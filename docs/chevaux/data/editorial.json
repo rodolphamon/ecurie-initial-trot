@@ -318,7 +318,8 @@
         "driver": "M. DAOUGABEL",
         "course_url": "https://www.geny.com/course/1693655-2026-10-25-montauban-prix-de-toulouse/arrivee-rapports?orga=PMH",
         "type": "Trot attelé",
-        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026"
+        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
+        "entraineur": "Mathieu DAOUGABEL"
       },
       {
         "date": "2026-10-03",
@@ -4708,7 +4709,8 @@
         "type": "Trot attelé",
         "driver": "P. PACAUD",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
-        "source_url": "https://infonet.letrot.com/"
+        "source_url": "https://infonet.letrot.com/",
+        "entraineur": "Vincent HEBERT"
       },
       {
         "date": "2026-08-03",
@@ -4717,7 +4719,8 @@
         "type": "Trot attelé",
         "driver": "P. PACAUD",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
-        "source_url": "https://infonet.letrot.com/"
+        "source_url": "https://infonet.letrot.com/",
+        "entraineur": "Vincent HEBERT"
       }
     ],
     "mona-lisa-stardust": [
@@ -6105,7 +6108,8 @@
         "driver": "Pierre-Louis DESAUNETTE",
         "course_url": "https://www.geny.com/course/1654353-2026-05-24-royan-la-palmyre-prix-de-l-hippodrome-chatelaillon-plage/arrivee-rapports",
         "type": "Trot attelé",
-        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026"
+        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
+        "entraineur": "Pierre-Louis DESAUNETTE"
       }
     ],
     "nelson-star": [
@@ -6815,7 +6819,8 @@
         "rang": "3e",
         "source_url": "https://www.zone-turf.fr/cheval/andresy-2100847/",
         "jockey": "H. LEBOUC",
-        "course_url": "https://www.geny.com/course/1685399-2026-09-20-sable-sur-sarthe-prix-credit-mutuel/arrivee-rapports?orga=PMH"
+        "course_url": "https://www.geny.com/course/1685399-2026-09-20-sable-sur-sarthe-prix-credit-mutuel/arrivee-rapports?orga=PMH",
+        "entraineur": "Gilles PANNIER"
       },
       {
         "date": "2026-08-23",
