@@ -241,8 +241,7 @@ body[data-admin-view="actions"] #actions:not([hidden]){display:block!important}
  <p class="admin-hub-intro">Tous vos accès de gestion au même endroit.</p>
  <div class="admin-hub-grid">
   <a class="admin-hub-link" href="#associesPanel"><strong>👥 Membres et accès</strong><small>Associés et membres extérieurs</small></a>
-  <a class="admin-hub-link" href="#actions"><strong>✉️ Invitations</strong><small>Inviter et attribuer les chevaux</small></a>
-  <a class="admin-hub-link" href="#actions" data-press-link="true"><strong>📰 Accès Presse</strong><small>Inviter un journaliste en lecture publique</small></a>
+  <a class="admin-hub-link" href="#actions"><strong>✉️ Invitations</strong><small>Associés, professionnels et presse</small></a>
   <a class="admin-hub-link" href="../contribution/"><strong>🐎 Gestion sportive</strong><small>Engagements, gains, valeurs, records</small></a>
   <a class="admin-hub-link" href="effectif/"><strong>🏇 Gestion de l’effectif</strong><small>Achats, ventes, entraîneurs</small></a>
   <a class="admin-hub-link" href="tribune/"><strong>🛡️ Tribune</strong><small>Modérer les publications</small></a>
@@ -945,6 +944,6 @@ $('inviteForm').onsubmit=async e=>{
   }
  }finally{b.disabled=false}
 };
-document.querySelector('[data-press-link]')?.addEventListener('click',()=>{setTimeout(()=>{const field=$('inviteType');if(field){field.value='presse';field.dispatchEvent(new Event('change'));$('nom')?.focus();}},80)});
+
 await init();
 </script><script defer src="../nav.js?v=20261121ouverturesfiables1"></script></body></html>
