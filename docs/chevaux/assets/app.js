@@ -590,7 +590,33 @@ async function trainersPage(s){
  let placed=null;
  try{const response=await fetch(base+'../palmares/podiums.json',{cache:'no-store'});if(!response.ok)throw Error('Places indisponibles');const data=await response.json();if(!Array.isArray(data.podiums))throw Error('Historique des places indisponible');const unique=new Map();for(const v of data.podiums){if(v.compteInitial===false||!['galop','galop_rodolphe','blanche','nathalie','historique','orange'].includes(String(v.casaque||'').toLowerCase())||![2,3].includes(Number(v.classement))||!v.date||!v.cheval||!v.hippodrome)continue;unique.set(normalizeSearch([v.date,v.cheval,v.hippodrome].join('|')),v)}placed=[...unique.values()];}catch(e){console.warn(e)}
  const trainerPodiums=n=>{const victories=trainerWins(n);if(!victories||!placed)return null;const unique=new Set([...victories,...placed.filter(v=>trainerKey(v.entraineur)===trainerKey(n))].map(v=>normalizeSearch([v.date,v.cheval,v.hippodrome].join('|'))));return unique.size;};
- const highlights=n=>{const list=trainerWins(n);if(!list)return '<p>Palmarès momentanément indisponible.</p>';const rank=v=>/quint[eé]|groupe[ -]*(i{1,3}|[123])\b/i.test([v.note,v.source,v.course].join(' '));const major=list.filter(rank).sort((a,b)=>b.date.localeCompare(a.date));const recent=list.filter(v=>!rank(v)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,Math.max(0,3-major.length));return '<h2 class="section-title">Palmarès avec l’Écurie Initial</h2><div class="tr-panel">'+ (major.length?'<h3>Succès marquants</h3>':'')+major.map(v=>'<p>🏆 '+esc(v.cheval)+' · '+esc(v.hippodrome)+' · '+esc(dateFR(v.date))+' · '+esc(/quint[eé]/i.test([v.note,v.source,v.course].join(' '))?'Quinté+':'Course de Groupe')+'</p>').join('')+(recent.length?'<h3>Dernières victoires</h3>':'')+recent.map(v=>'<p>'+esc(v.cheval)+' · '+esc(v.hippodrome)+' · '+esc(dateFR(v.date))+'</p>').join('')+'</div>';};
+ const highlights=n=>{
+   const list=trainerWins(n);
+   if(!list)return '<p>Palmarès momentanément indisponible.</p>';
+   if(!list.length)return '';
+   // Une sélection éditoriale, non un classement officiel des courses.
+   const nameKey=v=>normalizeSearch(v).replace(/[^a-z0-9]/g,'');
+   const officialLabel=v=>{
+     const info=[v.note,v.course].join(' ');
+     if(/\bquint[eé]\b/i.test(info))return 'Quinté+';
+     const group=info.match(/\bgroupe\s*(i{1,3}|[123])\b/i);
+     return group?'Groupe '+group[1].toUpperCase():'';
+   };
+   const venueScore=v=>{
+     const h=nameKey(v.hippodrome);
+     if(/vincennes|longchamp|auteuil/.test(h))return 2;
+     if(/enghien|chantilly|deauville|saintcloud|cagnessurmer/.test(h))return 1;
+     return 0;
+   };
+   const priority=v=>officialLabel(v)?3:venueScore(v);
+   const sorted=[...list].sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date));
+   const selected=[],seen=new Set();
+   for(const v of sorted)if(officialLabel(v)&&selected.length<5){selected.push(v);seen.add(nameKey(v.cheval));}
+   for(const v of sorted)if(selected.length<5&&!selected.includes(v)&&!seen.has(nameKey(v.cheval))){selected.push(v);seen.add(nameKey(v.cheval));}
+   for(const v of sorted)if(selected.length<5&&!selected.includes(v))selected.push(v);
+   selected.sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date));
+   return '<h2 class="section-title">Palmarès avec l’Écurie Initial</h2><div class="paper tr-honours"><h3>Plus belles victoires</h3>'+selected.map(v=>'<div class="tr-race-row"><span class="tr-honour-icon" aria-hidden="true">🏆</span><div class="tr-race-copy"><strong>'+esc(v.cheval)+'</strong><span class="tr-race-meta">'+esc(dateFR(v.date))+' · '+esc(v.hippodrome)+'</span></div>'+(officialLabel(v)?'<span class="tr-race-badge tr-race-gold">'+esc(officialLabel(v))+'</span>':'')+'</div>').join('')+'<p class="tr-honour-note">Sélection privilégiant les grandes courses identifiées et les hippodromes de référence, avec différents chevaux lorsque possible.</p></div>';
+ };
  let published=[];try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');const {data}=await db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom,contenu');published=data||[];}catch(e){console.warn(e)}
  const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
  const imageUrl=v=>typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v)?v:safeUrl(v);
