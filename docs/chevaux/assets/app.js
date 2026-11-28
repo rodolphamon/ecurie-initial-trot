@@ -582,13 +582,16 @@ function horse(s){
 }
 
 async function trainersPage(s){
+ // Contourner le cache CDN des archives sportives, indépendamment du compteur officiel.
+ const historyVersion=Math.floor(Date.now()/60000);
+ const historyUrl=file=>base+'../palmares/'+file+'?v='+historyVersion;
  let wins=null;
- try{const [a,b]=await Promise.all([fetch(base+'../palmares/index.html',{cache:'no-store'}),fetch(base+'../palmares/victoires-a-ajouter.json',{cache:'no-store'})]);if(!a.ok||!b.ok)throw Error('Palmarès indisponible');const html=await a.text(),extra=await b.json();const match=html.match(/const results\s*=\s*(\[.*?\]);/s);if(!match)throw Error('Historique indisponible');const all=[...JSON.parse(match[1]),...(extra.victoires||[])];const unique=new Map();for(const v of all){if(v.classement&&v.classement!==1)continue;if(!v.date||!v.cheval||!v.hippodrome)continue;unique.set(normalizeSearch([v.date,v.cheval,v.hippodrome].join('|')),v)}wins=[...unique.values()];}catch(e){console.warn(e)}
+ try{const [a,b]=await Promise.all([fetch(historyUrl('index.html'),{cache:'no-store'}),fetch(historyUrl('victoires-a-ajouter.json'),{cache:'no-store'})]);if(!a.ok||!b.ok)throw Error('Palmarès indisponible');const html=await a.text(),extra=await b.json();const match=html.match(/const results\s*=\s*(\[.*?\]);/s);if(!match)throw Error('Historique indisponible');const all=[...JSON.parse(match[1]),...(extra.victoires||[])];const unique=new Map();for(const v of all){if(v.classement&&v.classement!==1)continue;if(!v.date||!v.cheval||!v.hippodrome)continue;unique.set(normalizeSearch([v.date,v.cheval,v.hippodrome].join('|')),v)}wins=[...unique.values()];}catch(e){console.warn(e)}
  const trainerAliases=Object.freeze({bmarie:'brunomarie',gpannier:'gillespannier',chheslouin:'charleyheslouin',mdaougabel:'mathieudaougabel',vhebert:'vincenthebert',lbarassin:'laurentbarassin',mhanquier:'michelhanquier',aripollrigo:'antonioripollrigo',pldesaunette:'pierrelouisdesaunette'});
  const trainerKey=n=>{const k=normalizeSearch(n||'').replace(/[^a-z0-9]/g,'');return trainerAliases[k]||k;};
  const trainerWins=n=>wins?.filter(v=>trainerKey(v.entraineur)===trainerKey(n));
  let placed=null;
- try{const response=await fetch(base+'../palmares/podiums.json',{cache:'no-store'});if(!response.ok)throw Error('Places indisponibles');const data=await response.json();if(!Array.isArray(data.podiums))throw Error('Historique des places indisponible');const unique=new Map();for(const v of data.podiums){if(![2,3].includes(Number(v.classement))||!v.date||!v.cheval||!v.hippodrome)continue;unique.set(normalizeSearch([v.date,v.cheval,v.hippodrome].join('|')),v)}placed=[...unique.values()];}catch(e){console.warn(e)}
+ try{const response=await fetch(historyUrl('podiums.json'),{cache:'no-store'});if(!response.ok)throw Error('Places indisponibles');const data=await response.json();if(!Array.isArray(data.podiums))throw Error('Historique des places indisponible');const unique=new Map();for(const v of data.podiums){if(![2,3].includes(Number(v.classement))||!v.date||!v.cheval||!v.hippodrome)continue;unique.set(normalizeSearch([v.date,v.cheval,v.hippodrome].join('|')),v)}placed=[...unique.values()];}catch(e){console.warn(e)}
  // Retrouver l'entraîneur historique dans le palmarès partagé, jamais dans l'effectif actuel.
   const historyKey=(date,horse,venue,rank)=>[date,...[horse,venue].map(v=>normalizeSearch(v||'').replace(/[^a-z0-9]/g,'')),String(rank)].join('|');
   const historicalTrainers=new Map();
