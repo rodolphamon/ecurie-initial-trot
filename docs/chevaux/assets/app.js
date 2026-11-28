@@ -589,7 +589,24 @@ async function trainersPage(s){
  const trainerWins=n=>wins?.filter(v=>trainerKey(v.entraineur)===trainerKey(n));
  let placed=null;
  try{const response=await fetch(base+'../palmares/podiums.json',{cache:'no-store'});if(!response.ok)throw Error('Places indisponibles');const data=await response.json();if(!Array.isArray(data.podiums))throw Error('Historique des places indisponible');const unique=new Map();for(const v of data.podiums){if(v.compteInitial===false||!['galop','galop_rodolphe','blanche','nathalie','historique','orange'].includes(String(v.casaque||'').toLowerCase())||![2,3].includes(Number(v.classement))||!v.date||!v.cheval||!v.hippodrome)continue;unique.set(normalizeSearch([v.date,v.cheval,v.hippodrome].join('|')),v)}placed=[...unique.values()];}catch(e){console.warn(e)}
- const trainerPodiums=n=>{const victories=trainerWins(n);if(!victories||!placed)return null;const unique=new Set([...victories,...placed.filter(v=>trainerKey(v.entraineur)===trainerKey(n))].map(v=>normalizeSearch([v.date,v.cheval,v.hippodrome].join('|'))));return unique.size;};
+ // Retrouver l'entraîneur historique dans le palmarès partagé, jamais dans l'effectif actuel.
+  const historyKey=(date,horse,venue,rank)=>[date,...[horse,venue].map(v=>normalizeSearch(v||'').replace(/[^a-z0-9]/g,'')),String(rank)].join('|');
+  const historicalTrainers=new Map();
+  for(const v of [...(wins||[]).map(v=>({...v,classement:1})),...(placed||[])]){
+    if(!v.entraineur)continue;
+    const key=historyKey(v.date,v.cheval,v.hippodrome,v.classement);
+    const previous=historicalTrainers.get(key);
+    if(previous===undefined)historicalTrainers.set(key,v.entraineur);
+    else if(trainerKey(previous)!==trainerKey(v.entraineur))historicalTrainers.set(key,'');
+  }
+  const trainerResult=(p,row)=>{
+    const x=resultDetails(s,p.id,row);
+    if(x.entraineur)return x;
+    const match=String(x.rang||'').trim().match(/^(\d+)\s*(?:er|re|e|eme|ème)?$/i);
+    const entraineur=match&&historicalTrainers.get(historyKey(x.date,p.name,x.hippodrome,Number(match[1])));
+    return entraineur?{...x,entraineur}:x;
+  };
+  const trainerPodiums=n=>{const victories=trainerWins(n);if(!victories||!placed)return null;const unique=new Set([...victories,...placed.filter(v=>trainerKey(v.entraineur)===trainerKey(n))].map(v=>normalizeSearch([v.date,v.cheval,v.hippodrome].join('|'))));return unique.size;};
  const highlights=n=>{
    const list=trainerWins(n);
    if(!list)return '<p>Palmarès momentanément indisponible.</p>';
@@ -635,7 +652,7 @@ async function trainersPage(s){
  const horses=(groups.get(selected)||[]).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
  const rows=(key)=>horses.flatMap(p=>(s.editor[key]?.[p.id]||[]).map(x=>({p,x})));
  const upcoming=rows('engagements').filter(({x})=>x.date>=currentParis().slice(0,10)&&!['forfait','elimine','eliminee','nonpartant','nonpartante','annule','annulee'].includes(normalizeSearch(x.statut||x.status||'').replace(/\s+/g,''))).sort((a,b)=>a.x.date.localeCompare(b.x.date));
- const recent=rows('performances').filter(({x})=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=currentParis().slice(0,10)&&normalizeSearch(x.rang)&&!/^(?:non\s*partant|forfait|annul|report|qualifi)/.test(normalizeSearch(x.rang))).map(({p,x})=>({p,x:resultDetails(s,p.id,x)})).filter(({x})=>x.entraineur&&trainerKey(x.entraineur)===trainerKey(selected)).sort((a,b)=>(b.x.date+(b.x.heure||'')).localeCompare(a.x.date+(a.x.heure||''))).slice(0,10);
+ const recent=rows('performances').filter(({x})=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=currentParis().slice(0,10)&&normalizeSearch(x.rang)&&!/^(?:non\s*partant|forfait|annul|report|qualifi)/.test(normalizeSearch(x.rang))).map(({p,x})=>({p,x:trainerResult(p,x)})).filter(({x})=>x.entraineur&&trainerKey(x.entraineur)===trainerKey(selected)).sort((a,b)=>(b.x.date+(b.x.heure||'')).localeCompare(a.x.date+(a.x.heure||''))).slice(0,10);
  const raceRows=(items,result)=>{
    if(!items.length)return '<p class="tr-race-empty">Aucune donnée vérifiée disponible.</p>';
    const row=({p,x})=>{
