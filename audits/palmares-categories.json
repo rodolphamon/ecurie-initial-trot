@@ -5,8 +5,8 @@
   "stats": {
     "lignes_brutes": 184,
     "victoires_uniques_incluses": 174,
-    "controlees": 39,
-    "a_controler": 135
+    "controlees": 48,
+    "a_controler": 126
   },
   "victoires": [
     {
@@ -546,11 +546,14 @@
       "cheval": "FETICHE ATOUT",
       "hippodrome": "LAVAL",
       "entraineur": "Charley MOTTIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix des Jonquilles (Groupe A)",
+      "categorie": "Course F",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.gbet.fr/courses/laval/2019-05-10/r6/c4/prix-des-jonquilles-gr-a/",
+        "https://www.zeturf.fr/fr/course-du-jour/2019-05-10/R6C4-laval-prix-des-jonquilles-groupe-a"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2019-05-10/R6/C4"
     },
     {
@@ -594,11 +597,14 @@
       "cheval": "FETICHE ATOUT",
       "hippodrome": "GRAIGNES",
       "entraineur": "Charley MOTTIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix Intermarché",
+      "categorie": "Course E",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.gbet.fr/courses/graignes/2019-11-22/r4/c2/prix-intermarche/",
+        "https://www.zeturf.fr/fr/course-du-jour/2019-11-22/R4C2-graignes-prix-intermarche"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2019-11-22/R4/C2"
     },
     {
@@ -606,12 +612,15 @@
       "cheval": "FETICHE ATOUT",
       "hippodrome": "MAUQUENCHY",
       "entraineur": "Charley MOTTIER",
-      "course": null,
+      "course": "Prix de l’Hippodrome des Bruyères",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2020-02-01/R4/C1"
+      "sources_verification": [
+        "https://www.canalturf.com/resultats-PMU/2020-02-01/mauquenchy/202906_prix-de-l-hippodrome-des-bruyeres.html"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2020-02-01/R4/C1",
+      "note": "Intitulé et victoire confirmés ; catégorie exacte à vérifier."
     },
     {
       "date": "2020-02-11",
@@ -633,11 +642,14 @@
       "cheval": "FETICHE ATOUT",
       "hippodrome": "LAVAL",
       "entraineur": "Charley MOTTIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix Jean Chouan",
+      "categorie": "Course E · Apprentis-lads-jockeys",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.gbet.fr/courses/laval/2020-03-05/r4/c6/prix-jean-chouan/",
+        "https://www.zeturf.fr/fr/course-du-jour/2020-03-05/R4C6-laval-prix-jean-chouan"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2020-03-05/R4/C6"
     },
     {
@@ -695,12 +707,15 @@
       "cheval": "FETICHE ATOUT",
       "hippodrome": "LAVAL",
       "entraineur": "Charley MOTTIER",
-      "course": null,
+      "course": "Prix Georges Lambert",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2020-11-15/R4/C6"
+      "sources_verification": [
+        "https://www.geny.com/course/1187442-2020-11-15-laval-prix-georges-lambert/arrivee-rapports"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2020-11-15/R4/C6",
+      "note": "Intitulé et victoire confirmés ; catégorie exacte à vérifier."
     },
     {
       "date": "2021-02-06",
@@ -719,11 +734,14 @@
       "cheval": "GOSPEL",
       "hippodrome": "LISIEUX",
       "entraineur": "Pierre-Louis DESAUNETTE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix Le Bistrot Gourmand",
+      "categorie": "Course E",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://province-courses.fr/24H/PDF/pdf/journal1218/21_03_24_24hautrot.pdf",
+        "https://www.gbet.fr/programme/2021-03-24/"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2021-03-24/R1/C3"
     },
     {
@@ -1234,11 +1252,14 @@
       "cheval": "KOBLENZA DAIRPET",
       "hippodrome": "LE CROISE-LAROCHE",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix du PMU « L’Arc de Triomphe » - Lille",
+      "categorie": "Course D",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.canalturf.com/pronostics-PMU/2023-05-24/le-croise-laroche/307416_prix-du-pmu-l-arc-de-triomphe-lille.html",
+        "https://www.gbet.fr/programme/2023-05-24/"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2023-05-24/R1/C1"
     },
     {
@@ -1270,11 +1291,13 @@
       "cheval": "HAMPTON AMERICA",
       "hippodrome": "LISIEUX",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix Les Bruyères Carré",
+      "categorie": "Course G · Amateurs",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.zeturf.fr/fr/course-du-jour/2023-07-06/R4C1-lisieux-prix-les-bruyeres-carre"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2023-07-06/R4/C1"
     },
     {
@@ -1306,11 +1329,13 @@
       "cheval": "HAMPTON AMERICA",
       "hippodrome": "SAINT-GALMIER",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix des Campanules - France Bleu",
+      "categorie": "Course F",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.zeturf.fr/fr/course-du-jour/2023-07-22/R4C1-saint-galmier-prix-des-campanules-france-bleu"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2023-07-22/R4/C1"
     },
     {
@@ -1330,12 +1355,15 @@
       "cheval": "GOSPEL",
       "hippodrome": "MESLAY-DU-MAINE",
       "entraineur": "Pierre-Louis DESAUNETTE",
-      "course": null,
+      "course": "Prix Groupama",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2023-08-01/R4/C3"
+      "sources_verification": [
+        "https://www.zeturf.fr/fr/course-du-jour/2023-08-01/R4C3-meslay-du-maine-prix-groupama"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2023-08-01/R4/C3",
+      "note": "Intitulé et victoire confirmés ; catégorie exacte à vérifier."
     },
     {
       "date": "2023-08-01",
@@ -1366,11 +1394,14 @@
       "cheval": "ILLAM DE MONGOCHY",
       "hippodrome": "CHATEAUBRIANT",
       "entraineur": "Alexis MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix Ready Cash",
+      "categorie": "Course F",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.geny.com/course/1426242-2023-08-10-chateaubriant-prix-ready-cash/arrivee-rapports",
+        "https://www.oneturf.fr/arrive/FR/10-08-2023/179791%2C1478734%2CCHATEAUBRIANT%2C7-PRIX-READY-CASH.html"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2023-08-10/R2/C7"
     },
     {
@@ -1428,11 +1459,13 @@
       "cheval": "HAMPTON AMERICA",
       "hippodrome": "AMIENS",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix du Musée Somme 1916 - Albert",
+      "categorie": "Course G · Amateurs",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.zeturf.fr/fr/course-du-jour/2023-11-03/R4C1-amiens-prix-du-musee-somme-1916-albert"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2023-11-03/R4/C1"
     },
     {
