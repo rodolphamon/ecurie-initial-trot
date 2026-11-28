@@ -1,0 +1,46 @@
+name: Audit historique des catégories du palmarès
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/audit-categories-palmares.yml'
+      - 'scripts/audit_categories_historiques.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: audit-categories-palmares
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Contrôler toutes les lignes non résolues
+        run: |
+          python scripts/audit_categories_historiques.py --self-test
+          python scripts/audit_categories_historiques.py --apply
+      - name: Publier les métadonnées et le rapport sans modifier les compteurs
+        id: save
+        run: |
+          if git diff --quiet -- audits/palmares-categories.json docs/palmares/index.html docs/palmares/victoires-a-ajouter.json; then exit 0; fi
+          git config user.name "Écurie Initial · audit"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audits/palmares-categories.json docs/palmares/index.html docs/palmares/victoires-a-ajouter.json
+          git commit -m "Audit groupé des catégories de course vérifiées"
+          git pull --rebase origin main
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Demander la publication GitHub Pages
+        if: steps.save.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
