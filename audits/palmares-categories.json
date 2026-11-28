@@ -5,8 +5,8 @@
   "stats": {
     "lignes_brutes": 184,
     "victoires_uniques_incluses": 174,
-    "controlees": 12,
-    "a_controler": 162
+    "controlees": 26,
+    "a_controler": 148
   },
   "victoires": [
     {
@@ -410,12 +410,15 @@
       "cheval": "CALIE DE POMMERAYE",
       "hippodrome": "VINCENNES",
       "entraineur": "Benoît BARASSIN",
-      "course": null,
+      "course": "Prix Justicia",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.letrot.com/courses/2016-11-01/7500/7"
+      "sources_verification": [
+        "https://www.zone-turf.fr/rapports/r5-c7-prix-justicia-415364.html"
+      ],
+      "source_officielle_reference": "https://www.letrot.com/courses/2016-11-01/7500/7",
+      "note": "Intitulé confirmé, catégorie exacte à contrôler."
     },
     {
       "date": "2017-01-09",
@@ -602,11 +605,14 @@
       "cheval": "FETICHE ATOUT",
       "hippodrome": "VINCENNES",
       "entraineur": "Charley MOTTIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix de Forcalquier",
+      "categorie": "Course E",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.gbet.fr/courses/vincennes/2020-02-11/r1/c4/prix-de-forcalquier/",
+        "https://www.leparisien.fr/sports/hippisme/pmu-arrivee-du-quinte-du-mardi-11-fevrier-a-vincennes-whole-lotta-love-avec-autorite-11-02-2020-8257512.php"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2020-02-11/7500/4"
     },
     {
@@ -808,11 +814,14 @@
       "cheval": "IBERIK DE MONGOCHY",
       "hippodrome": "VINCENNES",
       "entraineur": "Pierre-Louis DESAUNETTE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix André Choisselet",
+      "categorie": "Course D",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.oneturf.fr/arrive/FR/30-08-2021/152406%2C1238964%2CVINCENNES%2C2-PRIX-ANDRE-CHOISSELET.html",
+        "https://www.zone-turf.fr/quinte/lundi-30-aout-2021/"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2021-08-30/7500/2"
     },
     {
@@ -832,11 +841,14 @@
       "cheval": "IBERIK DE MONGOCHY",
       "hippodrome": "VINCENNES",
       "entraineur": "Pierre-Louis DESAUNETTE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix de Bagnères",
+      "categorie": "Course A",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.gbet.fr/courses/vincennes/2021-09-23/r1/c2/prix-de-bagneres/",
+        "https://www.gbet.fr/programme/2021-09-23/"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2021-09-23/7500/2"
     },
     {
@@ -918,11 +930,14 @@
       "cheval": "DARWIN LA MESANGE",
       "hippodrome": "VINCENNES",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix de Saint-Germain",
+      "categorie": "Amateurs",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.zone-turf.fr/cheval/darwin-la-mesange-533262/",
+        "https://quinturf.fr/resultats/resultats-quinte-31-12-21"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2021-12-31/7500/1"
     },
     {
@@ -1090,11 +1105,13 @@
       "cheval": "INDICE DELADOU",
       "hippodrome": "ENGHIEN",
       "entraineur": "Charley HESLOUIN",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix de la Place de Valois",
+      "categorie": "Course D",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.oneturf.fr/arrive/FR/13-08-2022/165613%2C1353206%2CENGHIEN-SOISY%2C5-PRIX-DE-LA-PLACE-DE-VALOIS.html"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2022-08-13/7502/5"
     },
     {
@@ -1102,11 +1119,13 @@
       "cheval": "HELIOS BONBON",
       "hippodrome": "VINCENNES",
       "entraineur": "Alexis MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix de Bosc Renoult",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.zeturf.fr/fr/course-du-jour/2022-08-31/R3C2-vincennes-prix-de-bosc-renoult"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2022-08-31/7500/2"
     },
     {
@@ -1138,11 +1157,14 @@
       "cheval": "ILLAM DE MONGOCHY",
       "hippodrome": "ENGHIEN",
       "entraineur": "Dominik LOCQUENEUX",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix de la Tour Montparnasse",
+      "categorie": "Course E",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.geny.com/course/1354155-2022-10-12-enghien-prix-de-la-tour-montparnasse/arrivee-rapports",
+        "https://www.zone-turf.fr/programmes/r1-enghien-soisy-156546.html"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2022-10-12/7502/2"
     },
     {
@@ -1526,11 +1548,13 @@
       "cheval": "LARIFLETTE",
       "hippodrome": "VINCENNES",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix de Perros-Guirec",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.geny.com/course/1523252-2024-10-01-vincennes-prix-de-perros-guirec/arrivee-rapports"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2024-10-01/7500/6"
     },
     {
@@ -1538,11 +1562,13 @@
       "cheval": "LARIFLETTE",
       "hippodrome": "ENGHIEN",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix de Mauron",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.zone-turf.fr/cheval/lahrana-du-hauty-2024732/"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2024-10-10/7502/7"
     },
     {
@@ -1550,11 +1576,13 @@
       "cheval": "LARIFLETTE",
       "hippodrome": "ENGHIEN",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix du Maine",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.zone-turf.fr/cheval/lariflette-1922912/"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2024-10-19/7502/7"
     },
     {
@@ -1574,11 +1602,13 @@
       "cheval": "LARIFLETTE",
       "hippodrome": "VINCENNES",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix Jacques Orliaguet",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.zeturf.fr/fr/course-du-jour/2025-02-07/R1C1-vincennes-prix-jacques-orliaguet"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2025-02-07/7500/1"
     },
     {
@@ -1799,11 +1829,13 @@
       "cheval": "MANDRAGORA FLEURY",
       "hippodrome": "VINCENNES",
       "entraineur": "Vincent HÉBERT",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix Hydrus",
+      "categorie": "Course D",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.geny.com/course/1602972-2025-09-23-vincennes-prix-hydrus/arrivee-rapports"
+      ],
       "source_officielle_reference": "https://www.letrot.com/fr/courses/replay-courses/2025-09-23/7500/6"
     },
     {
@@ -1910,11 +1942,14 @@
       "cheval": "MASTER PAT",
       "hippodrome": "CHANTILLY",
       "entraineur": "Gilles PANNIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix de la Route Neuve des Sablons",
+      "categorie": "Handicap divisé",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.france-sire.com/article-lessentiel-51934-chantilly_master_pat_d_un_bout_de_nez.php",
+        "https://www.zone-turf.fr/programmes/r4-chantilly-194996.html"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2026-02-20/R4/C7"
     },
     {
@@ -2118,11 +2153,13 @@
       "cheval": "LE ROI LEON",
       "hippodrome": "SAINT-CLOUD",
       "entraineur": "Gilles PANNIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix de Boadilla del Monte",
+      "categorie": "Handicap divisé",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.zone-turf.fr/cheval/le-roi-leon-2048676/"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2026-11-19/R1/C7"
     }
   ]
