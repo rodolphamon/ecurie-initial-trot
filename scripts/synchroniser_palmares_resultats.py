@@ -128,7 +128,9 @@ def synchronize(editorial, horses, wins, podiums):
                 continue
             jockey = (performance.get("jockey") or performance.get("driver")
                       or event.get("jockey") or event.get("driver") or "")
-            trainer = event.get("entraineur") or horse.get("trainer") or ""
+            trainer = performance.get("entraineur") or event.get("entraineur") or ""
+            if not str(trainer).strip():
+                continue  # Attendre le nom historique, jamais utiliser l’entraîneur actuel.
             casaque = ("galop" if discipline in ("galop", "obstacle")
                        else "nathalie" if normalized(horse.get("casaque")) in ("ORANGE", "NATHALIE")
                        else "blanche")
