@@ -625,14 +625,29 @@ async function trainersPage(s){
      if(/enghien|chantilly|deauville|saintcloud|cagnessurmer/.test(h))return 1;
      return 0;
    };
-   const priority=v=>({'Groupe I':6,'Groupe II':5,'Groupe III':4,'Quinté+':3}[officialLabel(v)]||venueScore(v));
+   const priority=v=>{
+     const prestige=({'Groupe I':60,'Groupe II':50,'Groupe III':40,'Quinté+':30})[officialLabel(v)];
+     if(prestige)return prestige;
+     const info=normalizeSearch([v.course,v.categorie].join(' '));
+     if(/\breclamer\b/.test(info))return -10+venueScore(v);
+     if(/coupe d europe des amateurs/.test(info))return 25;
+     const cat=info.match(/\bcourse ([a-g])\b/);
+     return (cat?14-'abcdefg'.indexOf(cat[1])*2:0)+venueScore(v);
+   };
    const sorted=[...list].sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date));
+   const raceKey=v=>normalizeSearch([v.date,v.cheval,v.hippodrome].join('|'));
+   let manual=[];try{const stored=published.find(x=>x.entraineur_nom===n)?.contenu?.succes_marquants;const parsed=Array.isArray(stored)?stored:JSON.parse(stored||'[]');if(Array.isArray(parsed))manual=parsed;}catch(e){}
    const selected=[],seen=new Set();
-   for(const v of sorted)if(officialLabel(v)){selected.push(v);seen.add(nameKey(v.cheval));}
-   for(const v of sorted)if(selected.length<5&&!selected.includes(v)&&!seen.has(nameKey(v.cheval))){selected.push(v);seen.add(nameKey(v.cheval));}
-   for(const v of sorted)if(selected.length<5&&!selected.includes(v))selected.push(v);
+   const add=v=>{if(v&&!selected.includes(v)){selected.push(v);seen.add(nameKey(v.cheval));}};
+   for(const v of sorted)if(officialLabel(v))add(v);
+   for(const key of manual)add(sorted.find(v=>raceKey(v)===key));
+   for(const v of sorted)if(selected.length<5&&!seen.has(nameKey(v.cheval)))add(v);
+   for(const v of sorted)if(selected.length<5)add(v);
    selected.sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date));
-   return '<h2 class="section-title">Palmarès avec l’Écurie Initial</h2><div class="paper tr-honours"><h3>Plus belles victoires</h3>'+selected.map(v=>'<div class="tr-race-row"><span class="tr-honour-icon" aria-hidden="true">🏆</span><div class="tr-race-copy"><strong>'+esc(v.cheval)+'</strong><span class="tr-race-meta">'+esc(dateFR(v.date))+' · '+esc(v.hippodrome)+'</span></div>'+(officialLabel(v)?'<span class="tr-race-badge tr-race-gold">'+esc(officialLabel(v))+'</span>':'')+'</div>').join('')+'</div>';
+   const courseName=v=>String(v.course||'').replace(/\s*[–—-]\s*(?:Groupe\s*(?:III|II|I|[123])|Quinté\+?)\s*$/i,'');
+   const category=v=>officialLabel(v)||String(v.categorie||'');
+   return '<h2 class="section-title">Palmarès avec l’Écurie Initial</h2><div class="paper tr-honours">'+selected.map(v=>'<div class="tr-race-row"><span class="tr-honour-icon" aria-hidden="true">🏆</span><div class="tr-race-copy"><strong>'+esc(v.cheval)+'</strong>'+(courseName(v)?'<span class="tr-race-meta">'+esc(courseName(v))+'</span>':'')+'<span class="tr-race-meta">'+esc(dateFR(v.date))+' · '+esc(v.hippodrome)+(category(v)&&!officialLabel(v)?' · '+esc(category(v)):'')+'</span></div>'+(officialLabel(v)?'<span class="tr-race-badge tr-race-gold">'+esc(officialLabel(v))+'</span>':'')+'</div>').join('')+'</div>';
+
  };
  let published=[];try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');const {data}=await db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom,contenu');published=data||[];}catch(e){console.warn(e)}
  const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
