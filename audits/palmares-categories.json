@@ -5,8 +5,8 @@
   "stats": {
     "lignes_brutes": 184,
     "victoires_uniques_incluses": 174,
-    "controlees": 26,
-    "a_controler": 148
+    "controlees": 39,
+    "a_controler": 135
   },
   "victoires": [
     {
@@ -98,12 +98,15 @@
       "cheval": "ACTRICE DE CERISY",
       "hippodrome": "CAEN",
       "entraineur": "Benoît CAILLIAU",
-      "course": null,
+      "course": "Prix de Saint-Wandrille",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2013-03-15/R1/C8"
+      "sources_verification": [
+        "https://www.zone-turf.fr/cheval/actrice-de-cerisy-208673/archives-2.html"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2013-03-15/R1/C8",
+      "note": "Intitulé confirmé ; catégorie exacte non vérifiée."
     },
     {
       "date": "2013-03-19",
@@ -230,12 +233,15 @@
       "cheval": "ADAMS",
       "hippodrome": "VINCENNES",
       "entraineur": "Hervé BIHEL",
-      "course": null,
+      "course": "Prix d’Erbray (Gr A)",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.letrot.com/courses/2013-12-27/7500/8"
+      "sources_verification": [
+        "https://www.zone-turf.fr/cheval/agitateur-250028/archives-2.html"
+      ],
+      "source_officielle_reference": "https://www.letrot.com/courses/2013-12-27/7500/8",
+      "note": "Intitulé confirmé ; catégorie exacte non vérifiée."
     },
     {
       "date": "2014-01-29",
@@ -290,12 +296,15 @@
       "cheval": "ACTRICE DE CERISY",
       "hippodrome": "CABOURG",
       "entraineur": "Romain LE CREPS",
-      "course": null,
+      "course": "Prix de Rollon",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2014-09-19/R2/C4"
+      "sources_verification": [
+        "https://www.zeturf.fr/fr/course-du-jour/2014-09-19/R2C4-cabourg-prix-de-rollon"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2014-09-19/R2/C4",
+      "note": "Intitulé confirmé ; catégorie exacte non vérifiée."
     },
     {
       "date": "2015-04-05",
@@ -386,11 +395,13 @@
       "cheval": "ADAMS",
       "hippodrome": "CAGNES-SUR-MER",
       "entraineur": "Roland JAFFRELOT",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix des Gorges de Pennafort",
+      "categorie": "Course E · Apprentis-lads-jockeys",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.gbet.fr/courses/cagnes-mer/2016-02-16/r5/c1/prix-des-gorges-de-pennafort/"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2016-02-16/R5/C1"
     },
     {
@@ -411,14 +422,13 @@
       "hippodrome": "VINCENNES",
       "entraineur": "Benoît BARASSIN",
       "course": "Prix Justicia",
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
+      "categorie": "Course D",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
       "sources_verification": [
-        "https://www.zone-turf.fr/rapports/r5-c7-prix-justicia-415364.html"
+        "https://www.gbet.fr/courses/vincennes/2016-11-01/r5/c7/prix-justicia/"
       ],
-      "source_officielle_reference": "https://www.letrot.com/courses/2016-11-01/7500/7",
-      "note": "Intitulé confirmé, catégorie exacte à contrôler."
+      "source_officielle_reference": "https://www.letrot.com/courses/2016-11-01/7500/7"
     },
     {
       "date": "2017-01-09",
@@ -451,9 +461,12 @@
       "entraineur": "Bruno MARIE",
       "course": "Prix de Monpazier",
       "categorie": "Course B",
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.gbet.fr/courses/vincennes/2017-03-04/r1/c8/prix-de-monpazier/",
+        "https://www.zone-turf.fr/quinte/samedi-4-mars-2017/"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2017-03-04/7500/8"
     },
     {
@@ -656,11 +669,13 @@
       "cheval": "FETICHE ATOUT",
       "hippodrome": "CAGNES-SUR-MER",
       "entraineur": "Charley MOTTIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix Miroiterie Aurore (Prix Ouragon)",
+      "categorie": "Course D",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.gbet.fr/courses/cagnes-mer/2020-08-08/r5/c4/prix-miroiterie-aurore-prix-ouragon/"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2020-08-08/R5/C4"
     },
     {
@@ -896,9 +911,11 @@
       "entraineur": "Bruno MARIE",
       "course": "Prix Unitas",
       "categorie": "À réclamer",
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.zeturf.fr/fr/course-du-jour/2021-11-16/R3C7-vincennes-prix-unitas"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2021-11-16/7500/7"
     },
     {
@@ -959,9 +976,12 @@
       "entraineur": "Bruno MARIE",
       "course": "Coupe d’Europe des Amateurs",
       "categorie": "Course E · Amateurs",
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.geny.com/course/1289974-2022-01-29-vincennes-coupe-d-europe-des-amateurs/arrivee-rapports",
+        "https://www.geny.com/course/1289981-2022-01-29-vincennes-prix-du-luxembourg/arrivee-rapports"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2022-01-29/7500/8"
     },
     {
@@ -969,11 +989,13 @@
       "cheval": "CABALLO D'AURE",
       "hippodrome": "CAGNES-SUR-MER",
       "entraineur": "Virgile FOUCAULT",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix de Cognac",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.geny.com/course/1294745-2022-02-22-cagnes-sur-mer-prix-de-cognac/arrivee-rapports"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2022-02-22/R4/C6"
     },
     {
@@ -1069,9 +1091,11 @@
       "entraineur": "Bruno MARIE",
       "course": "Prix Thusnelda",
       "categorie": "À réclamer",
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.zone-turf.fr/rapports/r4-c7-prix-thusnelda-838708.html"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2022-05-17/7500/7"
     },
     {
@@ -1172,11 +1196,13 @@
       "cheval": "JETHAN DE MONGOCHY",
       "hippodrome": "CAEN",
       "entraineur": "Charley HESLOUIN",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "course": "Prix d’Hérouvillette",
+      "categorie": "Course F",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.gbet.fr/courses/caen/2023-03-23/r3/c5/prix-d-herouvillette/"
+      ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2023-03-23/R3/C5"
     },
     {
@@ -1354,9 +1380,11 @@
       "entraineur": "Bruno MARIE",
       "course": "Prix de Givors",
       "categorie": "À réclamer",
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.geny.com/course/1433331-2023-09-07-vincennes-prix-de-givors/arrivee-rapports"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2023-09-07/7500/6"
     },
     {
@@ -1630,9 +1658,11 @@
       "entraineur": "Bruno MARIE",
       "course": "Prix de Suresnes",
       "categorie": "À réclamer",
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://hippigold.fr/courses/2025-04-04/r1c2/"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2025-04-04/7500/2"
     },
     {
@@ -1869,9 +1899,12 @@
       "entraineur": "Bruno MARIE",
       "course": "Prix des Gobelins",
       "categorie": "Course D",
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.geny.com/course/1606483-2025-10-08-enghien-prix-des-gobelins/arrivee-rapports",
+        "https://www.zone-turf.fr/programmes/mercredi-8-octobre-2025/"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2025-10-08/7502/6"
     },
     {
@@ -1932,9 +1965,11 @@
       "entraineur": "Bruno MARIE",
       "course": "Prix de Figeac",
       "categorie": "À réclamer",
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://www.zone-turf.fr/cheval/lariflette-1922912/"
+      ],
       "source_officielle_reference": "https://www.letrot.com/courses/2026-01-30/7500/3"
     },
     {
