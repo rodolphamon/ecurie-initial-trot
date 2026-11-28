@@ -181,11 +181,16 @@ def tests():
     data = {"engagements": {"alpha": [event]}, "performances": {"alpha": [performance]}}
     wins = {"date_reference": "2026-11-13", "victoires": []}
     podiums = {"podiums": []}
+    assert synchronize(data, horses, wins, podiums) == (0, 0)  # Aucun entraîneur historique vérifié
+    event["entraineur"] = "Entraîneur déclaré"
+    performance["entraineur"] = "Entraîneur officiel"
     assert synchronize(data, horses, wins, podiums) == (1, 0)
+    assert wins["victoires"][0]["entraineur"] == "Entraîneur officiel"
     assert wins["victoires"][0]["proprietaire"] == "Écurie Initial"
     assert synchronize(data, horses, wins, podiums) == (0, 0)  # no duplicates
     event2, perf2 = make("beta", "2e")
     event2["type"] = "Trot attelé"
+    event2["entraineur"] = "Mathieu TEST"
     data["engagements"]["beta"] = [event2]
     data["performances"]["beta"] = [perf2]
     assert synchronize(data, horses, wins, podiums) == (0, 1)
