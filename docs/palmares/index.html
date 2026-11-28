@@ -244,7 +244,10 @@ function victoireAdmiseAuCompteur(r){
  if(["julien","homa"].includes(r.casaque))return false;
  const discipline=["galop","obstacle"].includes(r.discipline)?"galop":["attele","monte","trot"].includes(r.discipline)?"trot":null;
  if(!discipline)return false;
- // Si le propriétaire est identifié, sa valeur fait foi, pas la casaque ni le jockey.
+ // Une admission explicite d’un podium sous casaque Initial, validée par le gérant,
+ // prime sur le libellé de copropriété. Les casaques extérieures restent exclues.
+ if(podiumsConfirmes.has(r)&&r.compteInitial===true)return true;
+ // Hors validation explicite, le propriétaire identifié fait foi.
  if(r.proprietaire)return proprietairesAdmis[discipline].has(nomProprietaire(r.proprietaire));
  // Historique : attribution validée via la casaque de chaque victoire.
  // Les succès sous d'autres couleurs (JULIEN, HOMA, etc.) restent exclus.
