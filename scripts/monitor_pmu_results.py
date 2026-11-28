@@ -348,7 +348,7 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None):
     today = current.date().isoformat()
     catchup = [(slug, row) for slug, rows in data.get("performances", {}).items()
                for row in rows if isinstance(row, dict) and row.get("officiel") is True
-               and (not row.get("arrivee") or any(
+               and (not row.get("entraineur") or not row.get("arrivee") or any(
                    not any(place.get(k) for k in ("driver", "jockey", "monte"))
                    for place in row["arrivee"] if isinstance(place, dict)))
                and yesterday <= row.get("date", "") <= today
@@ -441,6 +441,12 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None):
             # Pas de nom inventé si la déclaration ne l'indique pas.
             complete_performance(perf, evt)
             add_official_details(perf, race, runner, rank)
+            # Le participant officiel prévaut sur la déclaration si le nom est disponible.
+            official_trainer = runner.get("entraineur")
+            if isinstance(official_trainer, str) and official_trainer.strip():
+                perf["entraineur"] = official_trainer.strip()
+            if not perf.get("entraineur"):
+                print(f"[PMU] {slug} : entraîneur manquant, enrichissement à reprendre", file=sys.stderr)
             updates.append((slug, perf))
             print(f"[PMU] CONFIRMÉ : {slug}, {evt['course']}, n°{bib}, {val}")
         except (ValueError, TypeError, KeyError) as exc:
