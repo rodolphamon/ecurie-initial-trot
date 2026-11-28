@@ -608,9 +608,21 @@ async function trainersPage(s){
  if(groups.has(selected)||(selected&&s.profiles.some(p=>p.trainer===selected))){
  const horses=(groups.get(selected)||[]).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
  const rows=(key)=>horses.flatMap(p=>(s.editor[key]?.[p.id]||[]).map(x=>({p,x})));
- const upcoming=rows('engagements').filter(({x})=>x.date>=currentParis().slice(0,10)&&!['forfait','elimine','eliminee','nonpartant'].includes(normalizeSearch(x.statut||x.status||'').replace(/\s+/g,''))).sort((a,b)=>a.x.date.localeCompare(b.x.date));
+ const upcoming=rows('engagements').filter(({x})=>x.date>=currentParis().slice(0,10)&&!['forfait','elimine','eliminee','nonpartant','nonpartante','annule','annulee'].includes(normalizeSearch(x.statut||x.status||'').replace(/\s+/g,''))).sort((a,b)=>a.x.date.localeCompare(b.x.date));
  const recent=rows('performances').filter(({x})=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=currentParis().slice(0,10)&&normalizeSearch(x.rang)&&!/^(?:non\s*partant|forfait|annul|report|qualifi)/.test(normalizeSearch(x.rang))).map(({p,x})=>({p,x:resultDetails(s,p.id,x)})).filter(({x})=>x.entraineur&&trainerKey(x.entraineur)===trainerKey(selected)).sort((a,b)=>(b.x.date+(b.x.heure||'')).localeCompare(a.x.date+(a.x.heure||''))).slice(0,10);
- const raceRows=(items,result)=>items.length?items.map(({p,x})=>'<p style="padding:10px 14px;margin:0;border-bottom:1px solid #ddd"><a href="'+esc(link(p))+'"><strong>'+esc(p.name)+'</strong></a> · '+esc(dateFR(x.date))+' · '+esc(x.hippodrome)+' · '+esc(result?x.rang:(engagementStatus(x,p.sex)?.label||x.statut||''))+'</p>').join(''):'<p style="padding:14px">Aucune donnée vérifiée disponible.</p>';
+ const raceRows=(items,result)=>{
+   if(!items.length)return '<p class="tr-race-empty">Aucune donnée vérifiée disponible.</p>';
+   const row=({p,x})=>{
+     const status=engagementStatus(x,p.sex);
+     const raw=String(x.rang??'').trim(),m=raw.match(/^(\d+)\s*(?:er|re|e|eme|ème)?$/i);
+     const rank=m?Number(m[1]):null;
+     const label=result?(rank===1?'1'+(p.sex==='F'?'re':'er'):rank>1?rank+'e':displayRank(raw)):(status?.label||x.statut||x.status||'');
+     const kind=result?(rank===1?'gold':rank===2?'silver':rank===3?'bronze':'neutral'):(status?.kind||'neutral');
+     return '<a class="tr-race-row" href="'+esc(link(p)+(result?'#performances':''))+'"><div class="tr-race-copy"><strong>'+esc(p.name)+'</strong><span class="tr-race-meta">'+esc(dateFR(x.date))+' · '+esc(x.hippodrome)+(x.heure?' · '+esc(x.heure):'')+'</span></div><span class="tr-race-badge tr-race-'+esc(kind)+'">'+esc(label)+'</span></a>';
+   };
+   const first=items.slice(0,5).map(row).join(''),more=items.slice(5);
+   return first+(more.length?'<details class="tr-race-more"><summary>Voir les '+more.length+' '+(result?'résultats':'engagements')+' suivants</summary>'+more.map(row).join('')+'</details>':'');
+ };
  detail='<p><a href="'+base+'entraineurs.html">← Tous les entraîneurs</a></p>'+profile(selected)+highlights(selected)+'<p>'+esc([...new Set(horses.map(p=>p.discipline))].join(' · '))+'</p><h2 class="section-title">Chevaux de l’Écurie Initial</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px">'+horses.map(p=>'<a class="horse-card" href="'+esc(link(p))+'">'+photoMarkup(p,'card')+'<div style="padding:12px"><strong>'+esc(p.name)+'</strong></div></a>').join('')+'</div><h2 class="section-title">Prochains engagements avec l’Écurie Initial</h2><div class="paper">'+raceRows(upcoming,false)+'</div><h2 class="section-title">Derniers résultats avec l’Écurie Initial</h2><div class="paper">'+raceRows(recent,true)+'</div>';
  }
  $('#app').innerHTML=header()+'<main class="shell" style="padding-top:24px;padding-bottom:32px">'+(detail||'<h1>Nos entraîneurs</h1><p>Victoires et podiums (1re, 2e et 3e places) avec les chevaux de l’Écurie Initial.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">'+cards+'</div>')+'</main>'+footer();
