@@ -552,7 +552,7 @@ function horse(s){
           +'</div>'
           +'<div class="hero-meta">'
             +'<span class="orange-line hero-title-rule" aria-hidden="true"></span>'
-            +'<span class="hero-trainer" title="'+esc('Entraîneur : '+(p.trainer||'—'))+'"><span aria-hidden="true">🎩</span> <span class="hero-trainer-name">'+esc(p.trainer||'—')+'</span></span>'
+            +(p.trainer?'<a class="hero-trainer" href="'+esc(base+'entraineurs.html?entraineur='+encodeURIComponent(p.trainer))+'" title="'+esc('Voir la fiche entraîneur de '+p.trainer)+'" style="text-decoration:underline;text-underline-offset:3px"><span aria-hidden="true">🎩</span> <span class="hero-trainer-name">'+esc(p.trainer)+'</span></a>':'<span class="hero-trainer"><span aria-hidden="true">🎩</span> <span class="hero-trainer-name">—</span></span>')
 
             +(isRest?'<span class="tag rest">Au repos</span>':'')
           +'</div>'
@@ -605,8 +605,8 @@ async function trainersPage(s){
  const trainerLink=n=>base+'entraineurs.html?entraineur='+encodeURIComponent(n);
  const cards=names.map(n=>{const p=published.find(x=>trainerKey(x.entraineur_nom)===trainerKey(n))?.contenu||{},portrait=imageUrl(p.portrait),v=trainerWins(n),podiums=trainerPodiums(n);return '<a class="paper tr-list-card" href="'+esc(trainerLink(n))+'"><div class="tr-list-copy"><strong>'+esc(n)+'</strong><div class="tr-list-metric">🏆 Victoires : <b>'+esc(v?String(v.length):'—')+'</b></div><div class="tr-list-metric">🥇 Podiums : <b>'+esc(podiums===null?'—':String(podiums))+'</b></div></div>'+(portrait?'<img class="tr-list-photo" loading="lazy" src="'+esc(portrait)+'" alt="Portrait de '+esc(n)+'">':'<span class="tr-list-photo tr-list-placeholder" aria-label="Portrait non disponible">👤</span>')+'</a>';}).join('');
  let detail='';
- if(groups.has(selected)){
- const horses=groups.get(selected).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+ if(groups.has(selected)||(selected&&s.profiles.some(p=>p.trainer===selected))){
+ const horses=(groups.get(selected)||[]).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
  const rows=(key)=>horses.flatMap(p=>(s.editor[key]?.[p.id]||[]).map(x=>({p,x})));
  const upcoming=rows('engagements').filter(({x})=>x.date>=currentParis().slice(0,10)&&!['forfait','elimine','eliminee','nonpartant'].includes(normalizeSearch(x.statut||x.status||'').replace(/\s+/g,''))).sort((a,b)=>a.x.date.localeCompare(b.x.date));
  const recent=rows('performances').filter(({x})=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=currentParis().slice(0,10)&&normalizeSearch(x.rang)&&!/^(?:non\s*partant|forfait|annul|report|qualifi)/.test(normalizeSearch(x.rang))).map(({p,x})=>({p,x:resultDetails(s,p.id,x)})).filter(({x})=>x.entraineur&&trainerKey(x.entraineur)===trainerKey(selected)).sort((a,b)=>(b.x.date+(b.x.heure||'')).localeCompare(a.x.date+(a.x.heure||''))).slice(0,10);
