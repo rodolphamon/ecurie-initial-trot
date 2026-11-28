@@ -5,8 +5,12 @@
   "stats": {
     "lignes_brutes": 184,
     "victoires_uniques_incluses": 174,
-    "controlees": 48,
-    "a_controler": 126
+    "controlees": 69,
+    "a_controler": 105,
+    "dernier_lot_traite": 126,
+    "archives_indisponibles": 7,
+    "correspondances_partielles": 42,
+    "sans_correspondance": 56
   },
   "victoires": [
     {
@@ -19,7 +23,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "archive_indisponible",
+        "motif": "PMU HTTP 204"
+      }
     },
     {
       "date": "2009-09-12",
@@ -31,7 +39,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "archive_indisponible",
+        "motif": "PMU HTTP 204"
+      }
     },
     {
       "date": "2009-11-21",
@@ -43,7 +55,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "archive_indisponible",
+        "motif": "PMU HTTP 204"
+      }
     },
     {
       "date": "2010-05-09",
@@ -55,7 +71,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "archive_indisponible",
+        "motif": "PMU HTTP 204"
+      }
     },
     {
       "date": "2011-09-18",
@@ -67,7 +87,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "archive_indisponible",
+        "motif": "PMU HTTP 204"
+      }
     },
     {
       "date": "2011-10-02",
@@ -79,7 +103,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "archive_indisponible",
+        "motif": "PMU HTTP 204"
+      }
     },
     {
       "date": "2012-07-19",
@@ -91,7 +119,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "archive_indisponible",
+        "motif": "PMU HTTP 204"
+      }
     },
     {
       "date": "2013-03-15",
@@ -103,22 +135,70 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [
-        "https://www.zone-turf.fr/cheval/actrice-de-cerisy-208673/archives-2.html"
+        "https://www.zone-turf.fr/cheval/actrice-de-cerisy-208673/archives-2.html",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15032013",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15032013/R1/C8/participants"
       ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2013-03-15/R1/C8",
-      "note": "Intitulé confirmé ; catégorie exacte non vérifiée."
+      "note": "Intitulé confirmé ; catégorie exacte non vérifiée.",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE SAINT-WANDRILLE",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15032013",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15032013/R1/C8/participants"
+        ],
+        "categories_api": [],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "COUPLE ORDRE",
+          "DEUX SUR QUATRE",
+          "TRIO",
+          "TRIO ORDRE",
+          "MINI MULTI"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2013-03-19",
       "cheval": "ALIOTA DE CABERT",
       "hippodrome": "HYERES",
       "entraineur": "Benoît CAILLIAU",
-      "course": null,
+      "course": "PRIX DE LAGOUBRAN",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2013-03-19/R2/C7"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19032013",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19032013/R2/C7/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2013-03-19/R2/C7",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE LAGOUBRAN",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19032013",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19032013/R2/C7/participants"
+        ],
+        "categories_api": [
+          "NATIONALE AUTOSTART"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE ORDRE",
+          "TRIO ORDRE"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2013-05-19",
@@ -130,7 +210,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2013-05-26",
@@ -142,7 +226,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2013-06-23",
@@ -154,7 +242,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2013-07-21",
@@ -166,19 +258,47 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2013-07-27",
       "cheval": "RHEA SILVIA",
       "hippodrome": "COMPIEGNE",
       "entraineur": "Benoît CAILLIAU",
-      "course": null,
+      "course": "PRIX DE VAUDRAMPONT",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": null
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27072013",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27072013/R9/C5/participants"
+      ],
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE VAUDRAMPONT",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27072013",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27072013/R9/C5/participants"
+        ],
+        "categories_api": [
+          "COURSE AP"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "TRIO"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2013-08-11",
@@ -190,7 +310,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2013-08-15",
@@ -202,31 +326,87 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2013-09-08",
       "cheval": "RHEA SILVIA",
       "hippodrome": "COMPIEGNE",
       "entraineur": "Benoît CAILLIAU",
-      "course": null,
+      "course": "PRIX DE LA REINE DU MUGUET",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": null
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/08092013",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/08092013/R12/C4/participants"
+      ],
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE LA REINE DU MUGUET",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/08092013",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/08092013/R12/C4/participants"
+        ],
+        "categories_api": [
+          "APPRENTIS LADS JOCKEYS"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "TRIO"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2013-10-18",
       "cheval": "ADAMS",
       "hippodrome": "AMIENS",
       "entraineur": "Hervé BIHEL",
-      "course": null,
+      "course": "PRIX DE CARCASSONNE (Gr B)",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": null
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18102013",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18102013/R5/C3/participants"
+      ],
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE CARCASSONNE (Gr B)",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18102013",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18102013/R5/C3/participants"
+        ],
+        "categories_api": [
+          "AUTOSTART"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "COUPLE ORDRE",
+          "DEUX SUR QUATRE",
+          "TRIO",
+          "TRIO ORDRE",
+          "MULTI"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2013-12-27",
@@ -238,10 +418,35 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [
-        "https://www.zone-turf.fr/cheval/agitateur-250028/archives-2.html"
+        "https://www.zone-turf.fr/cheval/agitateur-250028/archives-2.html",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27122013",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27122013/R1/C8/participants"
       ],
       "source_officielle_reference": "https://www.letrot.com/courses/2013-12-27/7500/8",
-      "note": "Intitulé confirmé ; catégorie exacte non vérifiée."
+      "note": "Intitulé confirmé ; catégorie exacte non vérifiée.",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX D'ERBRAY (Gr A)",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27122013",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27122013/R1/C8/participants"
+        ],
+        "categories_api": [],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "COUPLE ORDRE",
+          "DEUX SUR QUATRE",
+          "TRIO",
+          "TRIO ORDRE",
+          "MINI MULTI"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2014-01-29",
@@ -253,7 +458,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2014-05-08",
@@ -265,7 +474,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2014-06-15",
@@ -277,7 +490,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2014-07-15",
@@ -289,7 +506,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2014-09-19",
@@ -301,22 +522,70 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [
-        "https://www.zeturf.fr/fr/course-du-jour/2014-09-19/R2C4-cabourg-prix-de-rollon"
+        "https://www.zeturf.fr/fr/course-du-jour/2014-09-19/R2C4-cabourg-prix-de-rollon",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19092014",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19092014/R2/C4/participants"
       ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2014-09-19/R2/C4",
-      "note": "Intitulé confirmé ; catégorie exacte non vérifiée."
+      "note": "Intitulé confirmé ; catégorie exacte non vérifiée.",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE ROLLON",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19092014",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19092014/R2/C4/participants"
+        ],
+        "categories_api": [],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "COUPLE ORDRE",
+          "DEUX SUR QUATRE",
+          "TRIO",
+          "MULTI"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2015-04-05",
       "cheval": "ACTRICE DE CERISY",
       "hippodrome": "BEAUMONT DE LOMAGNE",
       "entraineur": "Romain LE CREPS",
-      "course": null,
+      "course": "PRIX CHRISTOPHE ALBESA",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": null
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05042015",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05042015/R8/C6/participants"
+      ],
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX CHRISTOPHE ALBESA",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05042015",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05042015/R8/C6/participants"
+        ],
+        "categories_api": [
+          "AUTOSTART"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "TRIO"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2015-06-07",
@@ -328,7 +597,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2015-07-06",
@@ -340,7 +613,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2015-12-05",
@@ -352,43 +629,148 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2015-12-20",
       "cheval": "TYCOZ DE LADY",
       "hippodrome": "MESLAY-DU-MAINE",
       "entraineur": "Hervé BIHEL",
-      "course": null,
+      "course": "PRIX DES AMBULANCES SAINT DENIS D'ANJOU",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": null
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20122015",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20122015/R2/C6/participants"
+      ],
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DES AMBULANCES SAINT DENIS D'ANJOU",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20122015",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20122015/R2/C6/participants"
+        ],
+        "categories_api": [
+          "APPRENTIS LADS JOCKEYS"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "COUPLE ORDRE",
+          "E COUPLE ORDRE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2016-01-11",
       "cheval": "DJANGO DE MONGOCHY",
       "hippodrome": "CHATEAUBRIANT",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "PRIX GOETMALS WOOD",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2016-01-11/R7/C1"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11012016",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11012016/R7/C1/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2016-01-11/R7/C1",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX GOETMALS WOOD",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11012016",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11012016/R7/C1/participants"
+        ],
+        "categories_api": [],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "TRIO",
+          "E TRIO"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2016-01-20",
       "cheval": "DJANGO DE MONGOCHY",
       "hippodrome": "AGEN-LA GARENNE",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "PRIX MARMONT PACHAS",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2016-01-20/R3/C1"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20012016",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20012016/R3/C1/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2016-01-20/R3/C1",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX MARMONT PACHAS",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20012016",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20012016/R3/C1/participants"
+        ],
+        "categories_api": [
+          "NATIONALE AUTOSTART"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "COUPLE ORDRE",
+          "E COUPLE ORDRE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2016-02-16",
@@ -414,7 +796,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2016-11-01",
@@ -440,19 +826,53 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2017-01-09/R6/C8"
+      "source_officielle_reference": "https://www.equidia.fr/courses/2017-01-09/R6/C8",
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2017-02-26",
       "cheval": "VALMIN DE GUEUDE",
       "hippodrome": "AMIENS",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2017-02-26/R7/C8"
+      "course": "PRIX JACQUES DE SAINT-SAUVEUR",
+      "categorie": "Amateurs",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26022017",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26022017/R7/C8/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2017-02-26/R7/C8",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX JACQUES DE SAINT-SAUVEUR",
+        "categorie": "Amateurs",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26022017",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26022017/R7/C8/participants"
+        ],
+        "categories_api": [
+          "AMATEURS"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "TRIO",
+          "E TRIO",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2017-03-04",
@@ -474,12 +894,42 @@
       "cheval": "ELFE ATOUT",
       "hippodrome": "ARGENTAN",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": null
+      "course": "PRIX DU CAFE DE LA PAIX",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28052017",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28052017/R12/C8/participants"
+      ],
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DU CAFE DE LA PAIX",
+        "categorie": "À réclamer",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28052017",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28052017/R12/C8/participants"
+        ],
+        "categories_api": [
+          "A RECLAMER AUTOSTART"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "TRIO",
+          "E TRIO",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2018-04-02",
@@ -491,7 +941,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2018-06-03",
@@ -503,31 +957,109 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2018-08-06",
       "cheval": "ELFE ATOUT",
       "hippodrome": "MESLAY-DU-MAINE",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2018-08-06/R3/C2"
+      "course": "PRIX MARCEL GAUTIER",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/06082018",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/06082018/R3/C2/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2018-08-06/R3/C2",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX MARCEL GAUTIER",
+        "categorie": "À réclamer",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/06082018",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/06082018/R3/C2/participants"
+        ],
+        "categories_api": [
+          "A RECLAMER"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "COUPLE ORDRE",
+          "E COUPLE ORDRE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2018-11-28",
       "cheval": "CRYSTAL GIRL",
       "hippodrome": "LE CROISE-LAROCHE",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2018-11-28/R5/C8"
+      "course": "PRIX DES RECOLLETS",
+      "categorie": "Amateurs",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28112018",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28112018/R5/C8/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2018-11-28/R5/C8",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DES RECOLLETS",
+        "categorie": "Amateurs",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28112018",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28112018/R5/C8/participants"
+        ],
+        "categories_api": [
+          "AMATEURS"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "COUPLE ORDRE",
+          "E COUPLE ORDRE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2019-04-28",
@@ -539,7 +1071,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2019-05-10",
@@ -566,7 +1102,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2019-08-17",
@@ -578,7 +1118,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2019-11-11",
@@ -590,7 +1134,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2019-11-11/R9/C6"
+      "source_officielle_reference": "https://www.equidia.fr/courses/2019-11-11/R9/C6",
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2019-11-22",
@@ -617,10 +1165,44 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [
-        "https://www.canalturf.com/resultats-PMU/2020-02-01/mauquenchy/202906_prix-de-l-hippodrome-des-bruyeres.html"
+        "https://www.canalturf.com/resultats-PMU/2020-02-01/mauquenchy/202906_prix-de-l-hippodrome-des-bruyeres.html",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01022020",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01022020/R4/C1/participants"
       ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2020-02-01/R4/C1",
-      "note": "Intitulé et victoire confirmés ; catégorie exacte à vérifier."
+      "note": "Intitulé et victoire confirmés ; catégorie exacte à vérifier.",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE L'HIPPODROME DES BRUYERES",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01022020",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01022020/R4/C1/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2020-02-11",
@@ -657,12 +1239,47 @@
       "cheval": "FETICHE ATOUT",
       "hippodrome": "LAVAL",
       "entraineur": "Charley MOTTIER",
-      "course": null,
+      "course": "PRIX DE NUILLE SUR VICOIN",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2020-05-22/R4/C2"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/22052020",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/22052020/R4/C2/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2020-05-22/R4/C2",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE NUILLE SUR VICOIN",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/22052020",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/22052020/R4/C2/participants"
+        ],
+        "categories_api": [
+          "NATIONALE"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2020-06-16",
@@ -674,7 +1291,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2020-06-16/R2/C1"
+      "source_officielle_reference": "https://www.equidia.fr/courses/2020-06-16/R2/C1",
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2020-08-08",
@@ -700,7 +1321,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2020-11-15",
@@ -712,10 +1337,44 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [
-        "https://www.geny.com/course/1187442-2020-11-15-laval-prix-georges-lambert/arrivee-rapports"
+        "https://www.geny.com/course/1187442-2020-11-15-laval-prix-georges-lambert/arrivee-rapports",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15112020",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15112020/R4/C6/participants"
       ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2020-11-15/R4/C6",
-      "note": "Intitulé et victoire confirmés ; catégorie exacte à vérifier."
+      "note": "Intitulé et victoire confirmés ; catégorie exacte à vérifier.",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX GEORGES LAMBERT",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15112020",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15112020/R4/C6/participants"
+        ],
+        "categories_api": [
+          "NATIONALE"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2021-02-06",
@@ -727,7 +1386,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2021-03-24",
@@ -754,7 +1417,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2021-04-05/R7/C7"
+      "source_officielle_reference": "https://www.equidia.fr/courses/2021-04-05/R7/C7",
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2021-04-18",
@@ -766,31 +1433,107 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2021-05-02",
       "cheval": "GOSPEL",
       "hippodrome": "CHOLET",
       "entraineur": "Pierre-Louis DESAUNETTE",
-      "course": null,
+      "course": "PRIX QUARLOS",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2021-05-02/R5/C7"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02052021",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02052021/R5/C7/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2021-05-02/R5/C7",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX QUARLOS",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02052021",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02052021/R5/C7/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2021-05-13",
       "cheval": "CAID DORE",
       "hippodrome": "NANTES",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "GRAND PRIX DE LA COMPA",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2021-05-13/R2/C8"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/13052021",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/13052021/R2/C8/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2021-05-13/R2/C8",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "GRAND PRIX DE LA COMPA",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/13052021",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/13052021/R2/C8/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "PICK5",
+          "E PICK5",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2021-05-27",
@@ -816,19 +1559,58 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2021-06-11",
       "cheval": "CAID DORE",
       "hippodrome": "NANTES",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "PRIX RCA LA RADIO",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2021-06-11/R2/C8"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11062021",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11062021/R2/C8/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2021-06-11/R2/C8",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX RCA LA RADIO",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11062021",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11062021/R2/C8/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2021-08-30",
@@ -840,7 +1622,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2021-08-30",
@@ -867,7 +1653,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2021-09-23",
@@ -894,7 +1684,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2021-10-18",
@@ -906,7 +1700,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2021-10-19",
@@ -941,24 +1739,72 @@
       "cheval": "HIP HOP JULRY",
       "hippodrome": "AGEN-LA GARENNE",
       "entraineur": "Antonio RIPOLL RIGO",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2021-11-21/R8/C3"
+      "course": "PRIX GERARD LEVERRIER",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21112021",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21112021/R8/C3/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2021-11-21/R8/C3",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX GERARD LEVERRIER",
+        "categorie": "À réclamer",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21112021",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21112021/R8/C3/participants"
+        ],
+        "categories_api": [
+          "A RECLAMER AUTOSTART"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "TRIO"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2021-12-04",
       "cheval": "HERMES DU FOSSE",
       "hippodrome": "REIMS",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "GRAND PRIX DU CHAMPAGNE MICHEL GO (GR B)",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": null
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04122021",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04122021/R8/C7/participants"
+      ],
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "GRAND PRIX DU CHAMPAGNE MICHEL GO (GR B)",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04122021",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04122021/R8/C7/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "TRIO"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2021-12-31",
@@ -980,12 +1826,47 @@
       "cheval": "ILLAM DE MONGOCHY",
       "hippodrome": "ANGERS",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "PRIX ALBERT VIEL",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2022-01-15/R2/C2"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15012022",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15012022/R2/C2/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2022-01-15/R2/C2",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX ALBERT VIEL",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15012022",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15012022/R2/C2/participants"
+        ],
+        "categories_api": [
+          "AUTOSTART"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2022-01-29",
@@ -1040,19 +1921,47 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2022-03-20/R11/C8"
+      "source_officielle_reference": "https://www.equidia.fr/courses/2022-03-20/R11/C8",
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2022-04-10",
       "cheval": "JULY DU GUESNE",
       "hippodrome": "LE MONT-SAINT-MICHEL",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": null
+      "course": "PRIX DES BENEVOLES",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10042022",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10042022/R10/C1/participants"
+      ],
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DES BENEVOLES",
+        "categorie": "À réclamer",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10042022",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10042022/R10/C1/participants"
+        ],
+        "categories_api": [
+          "A RECLAMER"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "TRIO"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2022-04-18",
@@ -1064,19 +1973,58 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2022-04-18/R7/C8"
+      "source_officielle_reference": "https://www.equidia.fr/courses/2022-04-18/R7/C8",
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2022-04-30",
       "cheval": "GOSPEL",
       "hippodrome": "ARGENTAN",
       "entraineur": "Pierre-Louis DESAUNETTE",
-      "course": null,
+      "course": "PRIX CE BELLO ROMAIN",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2022-04-30/R5/C5"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/30042022",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/30042022/R5/C5/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2022-04-30/R5/C5",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX CE BELLO ROMAIN",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/30042022",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/30042022/R5/C5/participants"
+        ],
+        "categories_api": [
+          "EUROPEENNE"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2022-04-30",
@@ -1088,7 +2036,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2022-05-08",
@@ -1100,7 +2052,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2022-05-08/R8/C7"
+      "source_officielle_reference": "https://www.equidia.fr/courses/2022-05-08/R8/C7",
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2022-05-17",
@@ -1121,12 +2077,47 @@
       "cheval": "HOMAYA DU BOCAGE",
       "hippodrome": "NANTES",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "PRIX DES CAMELIAS",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2022-06-10/R3/C4"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10062022",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10062022/R3/C4/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2022-06-10/R3/C4",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DES CAMELIAS",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10062022",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10062022/R3/C4/participants"
+        ],
+        "categories_api": [
+          "APPRENTIS LADS JOCKEYS"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2022-07-08",
@@ -1180,19 +2171,47 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2022-10-09",
       "cheval": "JETHAN DE MONGOCHY",
       "hippodrome": "REIMS",
       "entraineur": "Charley HESLOUIN",
-      "course": null,
+      "course": "PRIX DE BETHENY (GR B)",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": null
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09102022",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09102022/R13/C4/participants"
+      ],
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE BETHENY (GR B)",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09102022",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09102022/R13/C4/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "TRIO"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2022-10-12",
@@ -1233,19 +2252,48 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2023-05-14",
       "cheval": "FANTOMAS DU VAL",
       "hippodrome": "CARPENTRAS",
       "entraineur": "Jean-Charles FERON",
-      "course": null,
+      "course": "PRIX DE LA VILLE DE CARPENTRAS",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": null
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/14052023",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/14052023/R11/C7/participants"
+      ],
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE LA VILLE DE CARPENTRAS",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/14052023",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/14052023/R11/C7/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "MINI MULTI",
+          "QUARTE PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2023-05-24",
@@ -1272,19 +2320,59 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2023-06-26",
       "cheval": "FANTOMAS DU VAL",
       "hippodrome": "HYERES",
       "entraineur": "Jean-Charles FERON",
-      "course": null,
+      "course": "PRIX PLACE DE L'AUDIT",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2023-06-26/R4/C2"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26062023",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26062023/R4/C2/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2023-06-26/R4/C2",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX PLACE DE L'AUDIT",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26062023",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26062023/R4/C2/participants"
+        ],
+        "categories_api": [
+          "AUTOSTART"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "QUARTE PLUS",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2023-07-06",
@@ -1310,7 +2398,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2023-07-14",
@@ -1322,7 +2414,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2023-07-22",
@@ -1348,7 +2444,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2023-08-01",
@@ -1360,10 +2460,44 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [
-        "https://www.zeturf.fr/fr/course-du-jour/2023-08-01/R4C3-meslay-du-maine-prix-groupama"
+        "https://www.zeturf.fr/fr/course-du-jour/2023-08-01/R4C3-meslay-du-maine-prix-groupama",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01082023",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01082023/R4/C3/participants"
       ],
       "source_officielle_reference": "https://www.equidia.fr/courses/2023-08-01/R4/C3",
-      "note": "Intitulé et victoire confirmés ; catégorie exacte à vérifier."
+      "note": "Intitulé et victoire confirmés ; catégorie exacte à vérifier.",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX GROUPAMA",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01082023",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01082023/R4/C3/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2023-08-01",
@@ -1375,7 +2509,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2023-08-01",
@@ -1387,7 +2525,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2023-08-10",
@@ -1428,7 +2570,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2023-09-17",
@@ -1440,19 +2586,56 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2023-09-28",
       "cheval": "MYMAP",
       "hippodrome": "LE MANS",
       "entraineur": "Gilles PANNIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2023-09-28/R3/C1"
+      "course": "PRIX DE COULAINES",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28092023",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28092023/R3/C1/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2023-09-28/R3/C1",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DE COULAINES",
+        "categorie": "À réclamer",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28092023",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28092023/R3/C1/participants"
+        ],
+        "categories_api": [
+          "A RECLAMER"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "TRIO",
+          "E TRIO",
+          "SUPER QUATRE",
+          "E SUPER QUATRE",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2023-11-03",
@@ -1473,24 +2656,94 @@
       "cheval": "ON LOCKDOWN",
       "hippodrome": "LE MANS",
       "entraineur": "Gilles PANNIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2023-11-13/R3/C8"
+      "course": "PRIX DU CONSEIL DEPARTEMENTAL",
+      "categorie": "Handicap divisé",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/13112023",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/13112023/R3/C8/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2023-11-13/R3/C8",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DU CONSEIL DEPARTEMENTAL",
+        "categorie": "Handicap divisé",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/13112023",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/13112023/R3/C8/participants"
+        ],
+        "categories_api": [
+          "HANDICAP CATEGORIE DIVISE"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2023-12-03",
       "cheval": "INDICE DELADOU",
       "hippodrome": "BEAUMONT DE LOMAGNE",
       "entraineur": "Charley HESLOUIN",
-      "course": null,
+      "course": "PRIX MAURICE DE FOLLEVILLE",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2023-12-03/R4/C2"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03122023",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03122023/R4/C2/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2023-12-03/R4/C2",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX MAURICE DE FOLLEVILLE",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03122023",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03122023/R4/C2/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2024-04-15",
@@ -1502,19 +2755,58 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2024-04-15/R8/C2"
+      "source_officielle_reference": "https://www.equidia.fr/courses/2024-04-15/R8/C2",
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2024-05-09",
       "cheval": "ON LOCKDOWN",
       "hippodrome": "LE LION D'ANGERS",
       "entraineur": "Gilles PANNIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2024-05-09/R4/C6"
+      "course": "PX DE LA REG. PAYS DE LA LOIRE-3E EP CHAL.APGO(PX DE LA GROSSE PIERRE)",
+      "categorie": "Handicap divisé",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09052024",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09052024/R4/C6/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2024-05-09/R4/C6",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PX DE LA REG. PAYS DE LA LOIRE-3E EP CHAL.APGO(PX DE LA GROSSE PIERRE)",
+        "categorie": "Handicap divisé",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09052024",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09052024/R4/C6/participants"
+        ],
+        "categories_api": [
+          "HANDICAP CATEGORIE DIVISE"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2024-05-14",
@@ -1549,24 +2841,94 @@
       "cheval": "ISOLEE DU BOUILLON",
       "hippodrome": "LISIEUX",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "PRIX SAINT DESIR LISIEUX",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2024-07-04/R4/C1"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04072024",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04072024/R4/C1/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2024-07-04/R4/C1",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX SAINT DESIR LISIEUX",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04072024",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04072024/R4/C1/participants"
+        ],
+        "categories_api": [
+          "AMATEURS AUTOSTART"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2024-07-15",
       "cheval": "GIORGIANA",
       "hippodrome": "SAINT-MALO",
       "entraineur": "Gilles PANNIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2024-07-15/R2/C8"
+      "course": "PRIX DES ILES ANGLO-NORMANDES",
+      "categorie": "Handicap",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15072024",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15072024/R2/C8/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2024-07-15/R2/C8",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DES ILES ANGLO-NORMANDES",
+        "categorie": "Handicap",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15072024",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15072024/R2/C8/participants"
+        ],
+        "categories_api": [
+          "HANDICAP DE CATEGORIE"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2024-07-21",
@@ -1578,7 +2940,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2024-08-18",
@@ -1590,7 +2956,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2024-09-15",
@@ -1602,7 +2972,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2024-10-01",
@@ -1656,7 +3030,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-01-19/R8/C7"
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-01-19/R8/C7",
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2025-02-07",
@@ -1677,12 +3055,47 @@
       "cheval": "JOHANNA ELEVEN",
       "hippodrome": "LYON (PARILLY)",
       "entraineur": "Gilles TOURON",
-      "course": null,
+      "course": "PRIX DU LANNEMEZAN",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-04-01/R3/C7"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01042025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01042025/R3/C7/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-04-01/R3/C7",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DU LANNEMEZAN",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01042025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01042025/R3/C7/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2025-04-04",
@@ -1703,12 +3116,45 @@
       "cheval": "GIORGIANA",
       "hippodrome": "ARGENTAN",
       "entraineur": "Gilles PANNIER",
-      "course": null,
+      "course": "PRIX DU PAYS D'ARGENTAN",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-04-09/R4/C6"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09042025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09042025/R4/C6/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-04-09/R4/C6",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DU PAYS D'ARGENTAN",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09042025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09042025/R4/C6/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "TRIO",
+          "E TRIO",
+          "SUPER QUATRE",
+          "E SUPER QUATRE",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2025-04-13",
@@ -1720,7 +3166,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2025-05-03",
@@ -1732,7 +3182,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-05-03/R12/C7"
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-05-03/R12/C7",
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2025-05-08",
@@ -1744,7 +3198,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2025-06-01",
@@ -1756,31 +3214,105 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": null
+      "source_officielle_reference": null,
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2025-06-15",
       "cheval": "LOVE ME MAZELI",
       "hippodrome": "LA CAPELLE",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "PRIX DU CROISE-LAROCHE",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.letrot.com/courses/2025-06-15/202/6"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15062025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15062025/R5/C6/participants"
+      ],
+      "source_officielle_reference": "https://www.letrot.com/courses/2025-06-15/202/6",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DU CROISE-LAROCHE",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15062025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15062025/R5/C6/participants"
+        ],
+        "categories_api": [
+          "NATIONALE AUTOSTART"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2025-06-19",
       "cheval": "INDICE DELADOU",
       "hippodrome": "VICHY",
       "entraineur": "Charley HESLOUIN",
-      "course": null,
+      "course": "PRIX D'ENGHIEN",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-06-19/R4/C7"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19062025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19062025/R4/C7/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-06-19/R4/C7",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX D'ENGHIEN",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19062025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19062025/R4/C7/participants"
+        ],
+        "categories_api": [
+          "APPRENTIS LADS JOCKEYS"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2025-06-19",
@@ -1802,36 +3334,136 @@
       "cheval": "INDICE DELADOU",
       "hippodrome": "LE MONT ST MICHEL",
       "entraineur": "Charley HESLOUIN",
-      "course": null,
+      "course": "PRIX DE PONTORSON",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-06-30/R3/C6"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/30062025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/30062025/R3/C6/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-06-30/R3/C6",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE PONTORSON",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/30062025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/30062025/R3/C6/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2025-07-26",
       "cheval": "ISOLEE DU BOUILLON",
       "hippodrome": "LE MANS",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "PRIX JEAN-CLAUDE RIVAULT",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-07-26/R4/C2"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26072025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26072025/R4/C2/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-07-26/R4/C2",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX JEAN-CLAUDE RIVAULT",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26072025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26072025/R4/C2/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2025-08-20",
       "cheval": "LARGO DE JOUDES",
       "hippodrome": "LES SABLES D'OLONNES",
       "entraineur": "Pierre-Louis DESAUNETTE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-08-20/R8/C7"
+      "course": "PRIX DE CAYOLA",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20082025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20082025/R8/C7/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-08-20/R8/C7",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DE CAYOLA",
+        "categorie": "À réclamer",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20082025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20082025/R8/C7/participants"
+        ],
+        "categories_api": [
+          "A RECLAMER"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "TRIO",
+          "E TRIO",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2025-09-03",
@@ -1853,12 +3485,47 @@
       "cheval": "GIORGIANA",
       "hippodrome": "LE CROISE-LAROCHE",
       "entraineur": "Gilles PANNIER",
-      "course": null,
+      "course": "PRIX DE LILLE",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-09-18/R4/C7"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18092025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18092025/R4/C7/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-09-18/R4/C7",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE LILLE",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18092025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18092025/R4/C7/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2025-09-18",
@@ -1880,12 +3547,36 @@
       "cheval": "LARGO DE JOUDES",
       "hippodrome": "VIRE NORMANDIE",
       "entraineur": "Pierre-Louis DESAUNETTE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-09-21/R13/C6"
+      "course": "PRIX JOURNEE MONDIALE ALZHEIMER",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21092025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21092025/R13/C6/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-09-21/R13/C6",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX JOURNEE MONDIALE ALZHEIMER",
+        "categorie": "À réclamer",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21092025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21092025/R13/C6/participants"
+        ],
+        "categories_api": [
+          "A RECLAMER"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "TRIO"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2025-09-23",
@@ -1906,24 +3597,83 @@
       "cheval": "LARGO DE JOUDES",
       "hippodrome": "LISIEUX",
       "entraineur": "Pierre-Louis DESAUNETTE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-10-05/R11/C7"
+      "course": "PRIX LA CHEVAUCHEE",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05102025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05102025/R11/C7/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-10-05/R11/C7",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX LA CHEVAUCHEE",
+        "categorie": "À réclamer",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05102025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05102025/R11/C7/participants"
+        ],
+        "categories_api": [
+          "A RECLAMER"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "TRIO"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2025-10-06",
       "cheval": "GIORGIANA",
       "hippodrome": "LE CROISE-LAROCHE",
       "entraineur": "Gilles PANNIER",
-      "course": null,
+      "course": "PRIX DES WEPPES",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-10-06/R4/C6"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/06102025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/06102025/R4/C6/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-10-06/R4/C6",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DES WEPPES",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/06102025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/06102025/R4/C6/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2025-10-08",
@@ -1945,12 +3695,49 @@
       "cheval": "ON LOCKDOWN",
       "hippodrome": "COMPIEGNE",
       "entraineur": "Gilles PANNIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-10-10/R4/C7"
+      "course": "PRIX DU CARREFOUR DU MONT DU TREMBLE",
+      "categorie": "Handicap divisé",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10102025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10102025/R4/C7/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-10-10/R4/C7",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DU CARREFOUR DU MONT DU TREMBLE",
+        "categorie": "Handicap divisé",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10102025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10102025/R4/C7/participants"
+        ],
+        "categories_api": [
+          "HANDICAP CATEGORIE DIVISE"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "PICK5",
+          "E PICK5",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2025-11-07",
@@ -1972,12 +3759,47 @@
       "cheval": "ON LOCKDOWN",
       "hippodrome": "LE MANS",
       "entraineur": "Gilles PANNIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-11-17/R3/C8"
+      "course": "PRIX DU MESNIL",
+      "categorie": "Handicap divisé",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/17112025",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/17112025/R3/C8/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-11-17/R3/C8",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DU MESNIL",
+        "categorie": "Handicap divisé",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/17112025",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/17112025/R3/C8/participants"
+        ],
+        "categories_api": [
+          "HANDICAP CATEGORIE DIVISE"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2025-12-08",
@@ -1989,7 +3811,11 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2025-12-08/R6/C1"
+      "source_officielle_reference": "https://www.equidia.fr/courses/2025-12-08/R6/C1",
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2026-01-30",
@@ -2025,48 +3851,184 @@
       "cheval": "MONA LISA STARDUST",
       "hippodrome": "AGEN-LA-GARENNE",
       "entraineur": "Michel HANQUIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.letrot.com/courses/2026-03-15/4701/2"
+      "course": "PRIX DE L'HIPPODROME DE MANACOR",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15032026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15032026/R8/C2/participants"
+      ],
+      "source_officielle_reference": "https://www.letrot.com/courses/2026-03-15/4701/2",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DE L'HIPPODROME DE MANACOR",
+        "categorie": "À réclamer",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15032026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15032026/R8/C2/participants"
+        ],
+        "categories_api": [
+          "A RECLAMER AUTOSTART"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "TRIO",
+          "E TRIO",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2026-03-20",
       "cheval": "ON LOCKDOWN",
       "hippodrome": "LE MANS",
       "entraineur": "Gilles PANNIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2026-03-20/R3/C8"
+      "course": "PRIX ALEXANDRE ROUSSEL - PRIX DE LA SOC. DES COURSES DE MAMERS",
+      "categorie": "Handicap",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20032026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20032026/R3/C8/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2026-03-20/R3/C8",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX ALEXANDRE ROUSSEL - PRIX DE LA SOC. DES COURSES DE MAMERS",
+        "categorie": "Handicap",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20032026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20032026/R3/C8/participants"
+        ],
+        "categories_api": [
+          "HANDICAP"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2026-03-31",
       "cheval": "BOBROVKHA",
       "hippodrome": "NANTES",
       "entraineur": "Gilles PANNIER",
-      "course": null,
+      "course": "PRIX DE VIEILLEVIGNE",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2026-03-31/R2/C2"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/31032026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/31032026/R2/C2/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2026-03-31/R2/C2",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE VIEILLEVIGNE",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/31032026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/31032026/R2/C2/participants"
+        ],
+        "categories_api": [
+          "COURSE A CONDITION QUALIF HP"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2026-04-04",
       "cheval": "GIORGIANA",
       "hippodrome": "LE CROISÉ-LAROCHE",
       "entraineur": "Gilles PANNIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2026-04-04/R4/C4"
+      "course": "PRIX DU PARC BARBIEUX",
+      "categorie": "Handicap divisé",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04042026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04042026/R4/C4/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2026-04-04/R4/C4",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DU PARC BARBIEUX",
+        "categorie": "Handicap divisé",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04042026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04042026/R4/C4/participants"
+        ],
+        "categories_api": [
+          "HANDICAP CATEGORIE DIVISE"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "QUARTE PLUS",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2026-06-02",
@@ -2087,72 +4049,272 @@
       "cheval": "ROSA MIA",
       "hippodrome": "ARGENTAN",
       "entraineur": "Gilles PANNIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2026-06-10/R3/C3"
+      "course": "PRIX DES TERRES D'ARGENTAN",
+      "categorie": "Handicap",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10062026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10062026/R3/C3/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2026-06-10/R3/C3",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DES TERRES D'ARGENTAN",
+        "categorie": "Handicap",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10062026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10062026/R3/C3/participants"
+        ],
+        "categories_api": [
+          "HANDICAP"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2026-07-02",
       "cheval": "LORD ON WAY",
       "hippodrome": "PORNICHET-LA-BAULE",
       "entraineur": "Bruno MARIE",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2026-07-02/R5/C6"
+      "course": "PRIX DES PARTENAIRES PMU",
+      "categorie": "À réclamer",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02072026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02072026/R5/C6/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2026-07-02/R5/C6",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX DES PARTENAIRES PMU",
+        "categorie": "À réclamer",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02072026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02072026/R5/C6/participants"
+        ],
+        "categories_api": [
+          "A RECLAMER"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2026-07-03",
       "cheval": "GIORGIANA",
       "hippodrome": "TARBES",
       "entraineur": "Gilles PANNIER",
-      "course": null,
-      "categorie": null,
-      "statut": "a_controler",
-      "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2026-07-03/R5/C1"
+      "course": "PRIX MAX DAGUZAN GARROS",
+      "categorie": "Handicap",
+      "statut": "controle",
+      "distinction": "Non Groupe / non Quinté+",
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03072026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03072026/R5/C1/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2026-07-03/R5/C1",
+      "dernier_controle_pmu": {
+        "etat": "controle",
+        "course": "PRIX MAX DAGUZAN GARROS",
+        "categorie": "Handicap",
+        "distinction": "Non Groupe / non Quinté+",
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03072026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03072026/R5/C1/participants"
+        ],
+        "categories_api": [
+          "HANDICAP"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MINI MULTI",
+          "E MINI MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": null
+      }
     },
     {
       "date": "2026-07-19",
       "cheval": "NEBRASKA FLEURY",
       "hippodrome": "CLAIREFONTAINE",
       "entraineur": "Pierre-Louis DESAUNETTE",
-      "course": null,
+      "course": "PRIX ETALON OTELLO PIERJI",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2026-07-19/R11/C5"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19072026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19072026/R11/C5/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2026-07-19/R11/C5",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX ETALON OTELLO PIERJI",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19072026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19072026/R11/C5/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "TRIO",
+          "E TRIO",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2026-08-02",
       "cheval": "NEBRASKA FLEURY",
       "hippodrome": "AIX-LES-BAINS",
       "entraineur": "Pierre-Louis DESAUNETTE",
-      "course": null,
+      "course": "PRIX DE LA TOUR DU PIN",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2026-08-02/R9/C2"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02082026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02082026/R9/C2/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2026-08-02/R9/C2",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX DE LA TOUR DU PIN",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02082026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02082026/R9/C2/participants"
+        ],
+        "categories_api": [
+          "NATIONALE"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "TRIO",
+          "E TRIO",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2026-08-09",
       "cheval": "LORD ON WAY",
       "hippodrome": "DIVONNE-LES-BAINS",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "PRIX ST GENIS POUILLY - PRIX DEPARTEMENT AIN",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2026-08-09/R3/C4"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09082026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09082026/R3/C4/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2026-08-09/R3/C4",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX ST GENIS POUILLY - PRIX DEPARTEMENT AIN",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09082026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09082026/R3/C4/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2026-08-10",
@@ -2164,43 +4326,152 @@
       "statut": "a_controler",
       "distinction": null,
       "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2026-08-10/R6/C6"
+      "source_officielle_reference": "https://www.equidia.fr/courses/2026-08-10/R6/C6",
+      "dernier_controle_pmu": {
+        "etat": "non_verifie",
+        "motif": "Aucune correspondance unique cheval/hippodrome/victoire définitive dans le programme PMU."
+      }
     },
     {
       "date": "2026-08-27",
       "cheval": "LORD ON WAY",
       "hippodrome": "PORNICHET-LA-BAULE",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "PRIX ANIM'S PG",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.equidia.fr/courses/2026-08-27/R5/C5"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27082026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27082026/R5/C5/participants"
+      ],
+      "source_officielle_reference": "https://www.equidia.fr/courses/2026-08-27/R5/C5",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX ANIM'S PG",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27082026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27082026/R5/C5/participants"
+        ],
+        "categories_api": [
+          "INCONNU"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2026-09-04",
       "cheval": "LORD ON WAY",
       "hippodrome": "LYON-PARILLY",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "PRIX YVAN BERGER",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.letrot.com/courses/2026-09-04/6901/6"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04092026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04092026/R3/C6/participants"
+      ],
+      "source_officielle_reference": "https://www.letrot.com/courses/2026-09-04/6901/6",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX YVAN BERGER",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04092026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04092026/R3/C6/participants"
+        ],
+        "categories_api": [
+          "NATIONALE"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2026-09-21",
       "cheval": "LORD ON WAY",
       "hippodrome": "LA CAPELLE",
       "entraineur": "Bruno MARIE",
-      "course": null,
+      "course": "PRIX OFFICE DE TOURISME DE THIERACHE",
       "categorie": null,
       "statut": "a_controler",
       "distinction": null,
-      "sources_verification": [],
-      "source_officielle_reference": "https://www.letrot.com/courses/2026-09-21/202/7"
+      "sources_verification": [
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21092026",
+        "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21092026/R1/C7/participants"
+      ],
+      "source_officielle_reference": "https://www.letrot.com/courses/2026-09-21/202/7",
+      "dernier_controle_pmu": {
+        "etat": "partiel",
+        "course": "PRIX OFFICE DE TOURISME DE THIERACHE",
+        "categorie": null,
+        "distinction": null,
+        "sources": [
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21092026",
+          "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21092026/R1/C7/participants"
+        ],
+        "categories_api": [
+          "NATIONALE AUTOSTART"
+        ],
+        "paris_api": [
+          "SIMPLE GAGNANT",
+          "E SIMPLE GAGNANT",
+          "SIMPLE PLACE",
+          "E SIMPLE PLACE",
+          "COUPLE GAGNANT",
+          "E COUPLE GAGNANT",
+          "COUPLE PLACE",
+          "E COUPLE PLACE",
+          "DEUX SUR QUATRE",
+          "E DEUX SUR QUATRE",
+          "TRIO",
+          "E TRIO",
+          "MULTI",
+          "E MULTI",
+          "REPORT PLUS",
+          "E REPORT PLUS"
+        ],
+        "motif": "Catégorie de prestige ou liste des paris non suffisamment documentée."
+      }
     },
     {
       "date": "2026-11-19",
