@@ -2736,7 +2736,7 @@
       "casaque": "galop_rodolphe",
       "jockey": "J. MOBIAN",
       "proprietaire": "R. HAMON / R. LE CREPS / N. BARRE",
-      "compteInitial": false,
+      "compteInitial": true,
       "source_officielle": "https://www.equidia.fr/courses/2021-09-17/R4/C2"
     },
     {
@@ -2760,7 +2760,7 @@
       "casaque": "galop_rodolphe",
       "jockey": "M. GUYON",
       "proprietaire": "R. HAMON / R. LE CREPS",
-      "compteInitial": false,
+      "compteInitial": true,
       "source_officielle": "https://www.equidia.fr/courses/2021-08-03/R1/C7"
     },
     {
@@ -2808,7 +2808,7 @@
       "casaque": "galop_rodolphe",
       "jockey": "M. GUYON",
       "proprietaire": "R. HAMON / R. LE CREPS",
-      "compteInitial": false,
+      "compteInitial": true,
       "source_officielle": "https://www.equidia.fr/courses/2021-07-14/R1/C6"
     },
     {
