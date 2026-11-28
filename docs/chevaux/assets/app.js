@@ -607,6 +607,7 @@ async function trainersPage(s){
     return entraineur?{...x,entraineur}:x;
   };
   const trainerPodiums=n=>{const victories=trainerWins(n);if(!victories||!placed)return null;const unique=new Set([...victories,...placed.filter(v=>trainerKey(v.entraineur)===trainerKey(n))].map(v=>normalizeSearch([v.date,v.cheval,v.hippodrome].join('|'))));return unique.size;};
+ const trainerHeading=(title,subtitle="")=>'<h2 class="tr-section-heading"><span class="tr-section-title">'+esc(title)+'</span>'+(subtitle?'<span class="tr-section-subtitle">'+esc(subtitle)+'</span>':'')+'</h2>';
  const highlights=n=>{
    const list=trainerWins(n);
    if(!list)return '<p>Palmarès momentanément indisponible.</p>';
@@ -646,7 +647,7 @@ async function trainersPage(s){
    selected.sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date));
    const courseName=v=>String(v.course||'').replace(/\s*[–—-]\s*(?:Groupe\s*(?:III|II|I|[123])|Quinté\+?)\s*$/i,'');
    const category=v=>officialLabel(v)||String(v.categorie||'');
-   return '<h2 class="section-title">Plus beaux succès avec l’Écurie Initial</h2><div class="paper tr-honours">'+selected.map(v=>'<div class="tr-race-row"><span class="tr-honour-icon" aria-hidden="true">🏆</span><div class="tr-race-copy"><strong>'+esc(v.cheval)+'</strong>'+(courseName(v)?'<span class="tr-race-meta">'+esc(courseName(v))+'</span>':'')+'<span class="tr-race-meta">'+esc(dateFR(v.date))+' · '+esc(v.hippodrome)+(category(v)&&!officialLabel(v)?' · '+esc(category(v)):'')+'</span></div>'+(officialLabel(v)?'<span class="tr-race-badge tr-race-gold">'+esc(officialLabel(v))+'</span>':'')+'</div>').join('')+'</div>';
+   return trainerHeading("Plus beaux succès","Avec l’Écurie Initial")+'<div class="paper tr-honours">'+selected.map(v=>'<div class="tr-race-row"><span class="tr-honour-icon" aria-hidden="true">🏆</span><div class="tr-race-copy"><strong>'+esc(v.cheval)+'</strong>'+(courseName(v)?'<span class="tr-race-meta">'+esc(courseName(v))+'</span>':'')+'<span class="tr-race-meta">'+esc(dateFR(v.date))+' · '+esc(v.hippodrome)+(category(v)&&!officialLabel(v)?' · '+esc(category(v)):'')+'</span></div>'+(officialLabel(v)?'<span class="tr-race-badge tr-race-gold">'+esc(officialLabel(v))+'</span>':'')+'</div>').join('')+'</div>';
 
  };
  let published=[];try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');const {data}=await db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom,contenu');published=data||[];}catch(e){console.warn(e)}
@@ -683,7 +684,7 @@ async function trainersPage(s){
    if(items.length<=5)return content;
    return '<div class="tr-race-view"><div class="tr-race-scroll" tabindex="0" role="region" aria-label="'+esc(result?'Derniers résultats : faire défiler verticalement':'Prochains engagements : faire défiler verticalement')+'">'+content+'</div><div class="tr-race-track" aria-hidden="true"><span></span></div></div>';
  };
- detail='<p><a href="'+base+'entraineurs.html">← Tous les entraîneurs</a></p>'+profile(selected)+highlights(selected)+'<p>'+esc([...new Set(horses.map(p=>p.discipline))].join(' · '))+'</p><h2 class="section-title">Chevaux de l’Écurie Initial</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px">'+horses.map(p=>'<a class="horse-card" href="'+esc(link(p))+'">'+photoMarkup(p,'card')+'<div style="padding:12px"><strong>'+esc(p.name)+'</strong></div></a>').join('')+'</div><h2 class="section-title">Prochains engagements avec l’Écurie Initial</h2><div class="paper">'+raceRows(upcoming,false)+'</div><h2 class="section-title">Derniers résultats avec l’Écurie Initial</h2><div class="paper">'+raceRows(recent,true)+'</div>';
+ detail='<p><a href="'+base+'entraineurs.html">← Tous les entraîneurs</a></p>'+profile(selected)+highlights(selected)+trainerHeading("Chevaux de l’Écurie Initial",[...new Set(horses.map(p=>p.discipline).filter(Boolean))].join(" · "))+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px">'+horses.map(p=>'<a class="horse-card" href="'+esc(link(p))+'">'+photoMarkup(p,'card')+'<div style="padding:12px"><strong>'+esc(p.name)+'</strong></div></a>').join('')+'</div>'+trainerHeading("Prochains engagements","Avec l’Écurie Initial")+'<div class="paper">'+raceRows(upcoming,false)+'</div>'+trainerHeading("Derniers résultats","Avec l’Écurie Initial")+'<div class="paper">'+raceRows(recent,true)+'</div>';
  }
  $('#app').innerHTML=header()+'<main class="shell" style="padding-top:24px;padding-bottom:32px">'+(detail||'<h1>Nos entraîneurs</h1><p>Victoires et podiums (1re, 2e et 3e places) avec les chevaux de l’Écurie Initial.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">'+cards+'</div>')+'</main>'+footer();
  for(const view of document.querySelectorAll('.tr-race-view')){
