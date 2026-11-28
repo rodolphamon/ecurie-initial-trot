@@ -614,10 +614,10 @@ async function trainersPage(s){
    // Une sélection éditoriale, non un classement officiel des courses.
    const nameKey=v=>normalizeSearch(v).replace(/[^a-z0-9]/g,'');
    const officialLabel=v=>{
-     const info=[v.note,v.course].join(' ');
-     if(/\bquint[eé]\b/i.test(info))return 'Quinté+';
-     const group=info.match(/\bgroupe\s*(i{1,3}|[123])\b/i);
-     return group?'Groupe '+group[1].toUpperCase():'';
+     const info=normalizeSearch([v.note,v.course,v.categorie,v.groupe].filter(Boolean).join(' '));
+     const group=info.match(/\bgroupe\s*(iii|ii|i|[123])\b/i);
+     if(group)return 'Groupe '+({'1':'I','2':'II','3':'III'}[group[1]]||group[1].toUpperCase());
+     return /\bquinte\b/i.test(info)?'Quinté+':'';
    };
    const venueScore=v=>{
      const h=nameKey(v.hippodrome);
@@ -625,10 +625,10 @@ async function trainersPage(s){
      if(/enghien|chantilly|deauville|saintcloud|cagnessurmer/.test(h))return 1;
      return 0;
    };
-   const priority=v=>officialLabel(v)?3:venueScore(v);
+   const priority=v=>({'Groupe I':6,'Groupe II':5,'Groupe III':4,'Quinté+':3}[officialLabel(v)]||venueScore(v));
    const sorted=[...list].sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date));
    const selected=[],seen=new Set();
-   for(const v of sorted)if(officialLabel(v)&&selected.length<5){selected.push(v);seen.add(nameKey(v.cheval));}
+   for(const v of sorted)if(officialLabel(v)){selected.push(v);seen.add(nameKey(v.cheval));}
    for(const v of sorted)if(selected.length<5&&!selected.includes(v)&&!seen.has(nameKey(v.cheval))){selected.push(v);seen.add(nameKey(v.cheval));}
    for(const v of sorted)if(selected.length<5&&!selected.includes(v))selected.push(v);
    selected.sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date));
