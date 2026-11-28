@@ -182,7 +182,9 @@
         "driver": "Y. LEBOURGEOIS",
         "course_url": "https://www.zone-turf.fr/rapports/phh-c5-prix-race-and-care-1163012.html",
         "type": "Trot attelé",
-        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026"
+        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
+        "entraineur": "Pierre-Louis DESAUNETTE",
+        "entraineur_source_url": "https://turfoo.fr/fiches/chevaux/memphis-belle/"
       },
       {
         "date": "2026-09-13",
@@ -192,7 +194,9 @@
         "driver": "A. BOURGOIN-TIMBERT",
         "course_url": "https://www.zone-turf.fr/rapports/phh-c5-prix-du-pmu-le-totem-1161360.html",
         "type": "Trot attelé",
-        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026"
+        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
+        "entraineur": "Pierre-Louis DESAUNETTE",
+        "entraineur_source_url": "https://turfoo.fr/fiches/chevaux/memphis-belle/"
       },
       {
         "date": "2026-08-30",
@@ -202,7 +206,9 @@
         "driver": "J. CHAVATTE",
         "course_url": "https://www.geny.com/course/1680148-2026-08-30-villeneuve-sur-lot-prix-du-cafe-theatre-chez-tonton-gr-a/arrivee-rapports?orga=PMH",
         "type": "Trot attelé",
-        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026"
+        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
+        "entraineur": "Pierre-Louis DESAUNETTE",
+        "entraineur_source_url": "https://turfoo.fr/fiches/chevaux/memphis-belle/"
       }
     ],
     "lucky-des-gaudines": [
@@ -510,7 +516,9 @@
         "driver": "L. QUESNEL",
         "type": "Trot attelé",
         "source_description": "Geny, résultats consultés le 24/11/2026",
-        "course_url": "https://www.geny.com/course/1678722-2026-08-24-castera-verduzan-prix-du-casino-de-castera-verduzan/arrivee-rapports"
+        "course_url": "https://www.geny.com/course/1678722-2026-08-24-castera-verduzan-prix-du-casino-de-castera-verduzan/arrivee-rapports",
+        "entraineur": "Mathieu DAOUGABEL",
+        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/lucky-des-gaudines/"
       }
     ],
     "gonafoot": [
@@ -2186,7 +2194,9 @@
         "hippodrome": "Toulouse",
         "rang": "7e",
         "jockey": "I. MENDIZABAL",
-        "source_url": "https://www.canalturf.com/courses_fiche_cheval.php?idcheval=412006"
+        "source_url": "https://www.canalturf.com/courses_fiche_cheval.php?idcheval=412006",
+        "entraineur": "Gilles PANNIER",
+        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/douriann/"
       },
       {
         "date": "2026-09-29",
@@ -3260,7 +3270,9 @@
         "hippodrome": "Clairefontaine",
         "rang": "Non placé",
         "source_url": "https://www.canalturf.com/courses_fiche_cheval.php?idcheval=491275",
-        "jockey": "A. MOLINS"
+        "jockey": "A. MOLINS",
+        "entraineur": "Gilles PANNIER",
+        "entraineur_source_url": "https://sd99.turf-fr.com/courses-pmu/partants/r4-prix-du-lieu-bill-388544"
       },
       {
         "date": "2026-09-25",
@@ -4415,7 +4427,9 @@
         "type": "Trot attelé",
         "driver": "A. LAMY",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
-        "source_url": "https://infonet.letrot.com/"
+        "source_url": "https://infonet.letrot.com/",
+        "entraineur": "Bruno MARIE",
+        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/isolee-du-bouillon/"
       }
     ],
     "mandragora-fleury": [
@@ -4815,7 +4829,9 @@
         "type": "Trot attelé",
         "driver": "M. HANQUIER",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
-        "source_url": "https://infonet.letrot.com/"
+        "source_url": "https://infonet.letrot.com/",
+        "entraineur": "Michel HANQUIER",
+        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/mona-lisa-stardust/"
       },
       {
         "date": "2026-10-05",
@@ -4824,7 +4840,9 @@
         "type": "Trot attelé",
         "driver": "M. GERGOUIL",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
-        "source_url": "https://infonet.letrot.com/"
+        "source_url": "https://infonet.letrot.com/",
+        "entraineur": "Michel HANQUIER",
+        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/mona-lisa-stardust/"
       },
       {
         "date": "2026-09-18",
@@ -4918,7 +4936,9 @@
         "type": "Trot attelé",
         "driver": "M. GRASSET",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
-        "source_url": "https://infonet.letrot.com/"
+        "source_url": "https://infonet.letrot.com/",
+        "entraineur": "Michel HANQUIER",
+        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/mona-lisa-stardust/"
       }
     ],
     "moondance-okina": [
@@ -6098,7 +6118,9 @@
         "driver": "Pierre-Louis DESAUNETTE",
         "course_url": "https://www.geny.com/en/course/1666670-2026-07-12-bernay-prix-de-la-commune-de-serquigny/arrivee-rapports?orga=PMH",
         "type": "Trot attelé",
-        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026"
+        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
+        "entraineur": "Pierre-Louis DESAUNETTE",
+        "entraineur_source_url": "https://www.geny.com/cheval/2879761-nebraska-fleury/course/1673177"
       },
       {
         "date": "2026-05-24",
@@ -6120,7 +6142,9 @@
         "type": "Trot attelé",
         "driver": "M. GERGOUIL",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
-        "source_url": "https://infonet.letrot.com/"
+        "source_url": "https://infonet.letrot.com/",
+        "entraineur": "Michel HANQUIER",
+        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/nelson-star/"
       },
       {
         "date": "2026-08-17",
@@ -6129,7 +6153,9 @@
         "type": "Trot attelé",
         "driver": "M. HANQUIER",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
-        "source_url": "https://infonet.letrot.com/"
+        "source_url": "https://infonet.letrot.com/",
+        "entraineur": "Michel HANQUIER",
+        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/nelson-star/"
       },
       {
         "date": "2026-08-09",
@@ -6139,7 +6165,9 @@
         "driver": "Pierre GERAY",
         "course_url": "https://www.geny.com/course/1675038-2026-08-09-fleurance-prix-roger-barrieu-gr-b/arrivee-rapports?orga=PMH",
         "type": "Trot attelé",
-        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026"
+        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
+        "entraineur": "Michel HANQUIER",
+        "entraineur_source_url": "https://www.zone-turf.fr/programmes/phh-fleurance-198113.html"
       },
       {
         "date": "2026-08-02",
@@ -6149,7 +6177,9 @@
         "driver": "Michel HANQUIER",
         "course_url": "https://www.geny.com/course/1673098-2026-08-02-eauze-prix-d-espas/arrivee-rapports?orga=PMH",
         "type": "Trot attelé",
-        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026"
+        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
+        "entraineur": "Michel HANQUIER",
+        "entraineur_source_url": "https://www.zone-turf.fr/programmes/phh-eauze-197975.html"
       },
       {
         "date": "2026-07-14",
@@ -6159,7 +6189,9 @@
         "driver": "Matthéo GERGOUIL",
         "course_url": "https://www.geny.com/course/1668043-2026-07-14-le-dorat-prix-de-la-commune-de-saint-ouen/arrivee-rapports?orga=PMH",
         "type": "Trot attelé",
-        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026"
+        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
+        "entraineur": "Michel HANQUIER",
+        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/nelson-star/"
       }
     ],
     "nostalgie-dairpet": [
@@ -6811,7 +6843,9 @@
         "hippodrome": "Clairefontaine",
         "rang": "Non placé",
         "source_url": "https://www.zone-turf.fr/cheval/andresy-2100847/",
-        "jockey": "H. LEBOUC"
+        "jockey": "H. LEBOUC",
+        "entraineur": "Gilles PANNIER",
+        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/andresy/"
       },
       {
         "date": "2026-09-20",
@@ -9783,7 +9817,9 @@
         "hippodrome": "ParisLongchamp",
         "rang": "Non placé",
         "source_url": "https://www.canalturf.com/courses_fiche_cheval.php?idcheval=385290",
-        "jockey": "L. BOISSEAU"
+        "jockey": "L. BOISSEAU",
+        "entraineur": "Gilles PANNIER",
+        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/on-lockdown/"
       }
     ],
     "saturday-night": [
@@ -10995,7 +11031,9 @@
         "hippodrome": "Deauville",
         "rang": "Non placé",
         "source_url": "https://www.canalturf.com/courses_fiche_cheval.php?idcheval=370898",
-        "jockey": "O. D'ANDIGNÉ"
+        "jockey": "O. D'ANDIGNÉ",
+        "entraineur": "Gilles PANNIER",
+        "entraineur_source_url": "https://www.turfoo.fr/programmes-courses/260625/reunion4-deauville/course6-prix-de-granville/statistiques/"
       },
       {
         "date": "2026-06-10",
