@@ -582,8 +582,8 @@ function horse(s){
 }
 
 async function trainersPage(s){
- let wins=null;
- try{const [a,b]=await Promise.all([fetch(base+'../palmares/index.html',{cache:'no-store'}),fetch(base+'../palmares/victoires-a-ajouter.json',{cache:'no-store'})]);if(!a.ok||!b.ok)throw Error('Palmarès indisponible');const html=await a.text(),extra=await b.json();const match=html.match(/const results\s*=\s*(\[.*?\]);/s);if(!match)throw Error('Historique indisponible');const all=[...JSON.parse(match[1]),...(extra.victoires||[])];const unique=new Map();for(const v of all){if(v.compteInitial===false||v.casaque==='HOMA'||v.classement&&v.classement!==1)continue;if(!v.date||!v.cheval||!v.hippodrome)continue;unique.set(normalizeSearch([v.date,v.cheval,v.hippodrome].join('|')),v)}wins=[...unique.values()];}catch(e){console.warn(e)}
+ let wins=null, collaborationWins=[];
+ try{const [a,b]=await Promise.all([fetch(base+'../palmares/index.html',{cache:'no-store'}),fetch(base+'../palmares/victoires-a-ajouter.json',{cache:'no-store'})]);if(!a.ok||!b.ok)throw Error('Palmarès indisponible');const html=await a.text(),extra=await b.json();const match=html.match(/const results\s*=\s*(\[.*?\]);/s);if(!match)throw Error('Historique indisponible');const all=[...JSON.parse(match[1]),...(extra.victoires||[])];const unique=new Map();for(const v of all){if(v.classement&&v.classement!==1)continue;if(!v.date||!v.cheval||!v.hippodrome)continue;if(v.compteInitial===false||String(v.casaque).toLowerCase()==='homa'){if(normalizeSearch(v.cheval)==='juninio fleury')collaborationWins.push(v);continue;}unique.set(normalizeSearch([v.date,v.cheval,v.hippodrome].join('|')),v)}wins=[...unique.values()];}catch(e){console.warn(e)}
  const trainerAliases=Object.freeze({bmarie:'brunomarie',gpannier:'gillespannier',chheslouin:'charleyheslouin',mdaougabel:'mathieudaougabel',vhebert:'vincenthebert',lbarassin:'laurentbarassin',mhanquier:'michelhanquier',aripollrigo:'antonioripollrigo',pldesaunette:'pierrelouisdesaunette'});
  const trainerKey=n=>{const k=normalizeSearch(n||'').replace(/[^a-z0-9]/g,'');return trainerAliases[k]||k;};
  const trainerWins=n=>wins?.filter(v=>trainerKey(v.entraineur)===trainerKey(n));
@@ -635,19 +635,20 @@ async function trainersPage(s){
      const cat=info.match(/\bcourse ([a-g])\b/);
      return (cat?14-'abcdefg'.indexOf(cat[1])*2:0)+venueScore(v);
    };
+   const external=collaborationWins.filter(v=>trainerKey(v.entraineur)===trainerKey(n));
    const sorted=[...list].sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date));
    const raceKey=v=>normalizeSearch([v.date,v.cheval,v.hippodrome].join('|'));
    let manual=[];try{const stored=published.find(x=>x.entraineur_nom===n)?.contenu?.succes_marquants;const parsed=Array.isArray(stored)?stored:JSON.parse(stored||'[]');if(Array.isArray(parsed))manual=parsed;}catch(e){}
    const selected=[],seen=new Set();
    const add=v=>{if(v&&!selected.includes(v)){selected.push(v);seen.add(nameKey(v.cheval));}};
    for(const v of sorted)if(officialLabel(v))add(v);
-   for(const key of manual)add(sorted.find(v=>raceKey(v)===key));
+   for(const key of manual)add([...sorted,...external].find(v=>raceKey(v)===key));
    for(const v of sorted)if(selected.length<5&&!seen.has(nameKey(v.cheval)))add(v);
    for(const v of sorted)if(selected.length<5)add(v);
    selected.sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date));
    const courseName=v=>String(v.course||'').replace(/\s*[–—-]\s*(?:Groupe\s*(?:III|II|I|[123])|Quinté\+?)\s*$/i,'');
    const category=v=>officialLabel(v)||String(v.categorie||'');
-   return trainerHeading("Plus beaux succès","Avec l’Écurie Initial")+'<div class="paper tr-honours">'+selected.map(v=>'<div class="tr-race-row"><span class="tr-honour-icon" aria-hidden="true">🏆</span><div class="tr-race-copy"><strong>'+esc(v.cheval)+'</strong>'+(courseName(v)?'<span class="tr-race-meta">'+esc(courseName(v))+'</span>':'')+'<span class="tr-race-meta">'+esc(dateFR(v.date))+' · '+esc(v.hippodrome)+(category(v)&&!officialLabel(v)?' · '+esc(category(v)):'')+'</span></div>'+(officialLabel(v)?'<span class="tr-race-badge tr-race-gold">'+esc(officialLabel(v))+'</span>':'')+'</div>').join('')+'</div>';
+   return trainerHeading("Plus beaux succès","Avec les chevaux de l’Écurie Initial")+'<div class="paper tr-honours">'+selected.map(v=>'<div class="tr-race-row"><span class="tr-honour-icon" aria-hidden="true">🏆</span><div class="tr-race-copy"><strong>'+esc(v.cheval)+'</strong>'+(courseName(v)?'<span class="tr-race-meta">'+esc(courseName(v))+'</span>':'')+'<span class="tr-race-meta">'+esc(dateFR(v.date))+' · '+esc(v.hippodrome)+(v.compteInitial===false||String(v.casaque).toLowerCase()==='homa'?' · Hors compteur Écurie Initial':'')+(category(v)&&!officialLabel(v)?' · '+esc(category(v)):'')+'</span></div>'+(officialLabel(v)?'<span class="tr-race-badge tr-race-gold">'+esc(officialLabel(v))+'</span>':'')+'</div>').join('')+'</div>';
 
  };
  let published=[];try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');const {data}=await db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom,contenu');published=data||[];}catch(e){console.warn(e)}
