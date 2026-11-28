@@ -46,6 +46,7 @@ function mergeArrivalDetails(previous,incoming){
 // Résultats officiels déjà enregistrés par le moteur push, sans attendre GitHub Pages.
 async function freshPerformances(editor){
   const merged={...(editor.performances||{})};
+  const directJob=fetch('https://yeecwaaizmvrhwobukfa.supabase.co/functions/v1/public-race-results',{cache:'no-store',signal:AbortSignal.timeout(4500)}).then(response=>({response}),error=>({error}));
   try{
     const response=await fetch('https://raw.githubusercontent.com/rodolphamon/ecurie-initial-trot/main/docs/chevaux/data/editorial.json?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(4500)});
     if(response.ok){
@@ -61,7 +62,7 @@ async function freshPerformances(editor){
     }
   }catch(e){console.info('Source GitHub directe indisponible',e)}
   try{
-    const response=await fetch('https://yeecwaaizmvrhwobukfa.supabase.co/functions/v1/public-race-results',{cache:'no-store',signal:AbortSignal.timeout(4500)});
+    const item=await directJob;if(item.error)throw item.error;const response=item.response;
     if(!response.ok)throw Error('Résultats directs indisponibles');
     const data=await response.json();
     for(const [slug,rows] of Object.entries(data.performances||{})){
@@ -101,6 +102,7 @@ function loadCourseFieldAssets(){
 async function load(){let paths=[base+'data/chevaux.json',base+'data/editorial.json',base+'../data/effectif-trot.json',base+'../data/effectif-galop.json'];let requests=await Promise.all(paths.map(async p=>{let r=await pageFetch(p+(p.endsWith('/data/editorial.json')?'?v='+Date.now():''),{cache:'no-store'});if(!r.ok)throw Error('Impossible de charger '+p);return r.json()}));let [all,editor,trot,galop]=requests;const freshJob=bounded(freshPerformances(editor),5000).catch(()=>editor.performances||{});
 const fieldsJob=document.body.dataset.page==='fiche'?bounded(loadCourseFields(),5000).catch(()=>[]):Promise.resolve([]);
 const assetsJob=document.body.dataset.page==='fiche'?bounded(loadCourseFieldAssets(),3000).catch(error=>console.warn('Affichage de la liste des partants indisponible',error)):Promise.resolve();
+const replayJob=pageFetch(base+'../palmares/replays.json',{cache:'no-store'}).then(response=>({response}),error=>({error}));
 try{const q=await pageFetch(base+'data/qualifications.json',{cache:'no-store'});if(q.ok){let videos=await q.json();editor.qualifications={...(editor.qualifications||{}),...(videos.qualifications||{})};}}catch(e){console.warn('Vidéos de qualification temporairement indisponibles',e)}let gallop=new Map((galop.horses||[]).map(h=>{
   if(/obstacle/i.test(h.discipline||'')){
     return [h.id,{...h,value_historique_non_ventilee:h.value??null,value_plat:h.value_plat??null,value_obstacle:h.value_obstacle??null}];
@@ -179,7 +181,7 @@ try{
    trot.horses[row.cheval_slug].record=row.chrono;
  }
 }catch(error){console.warn('Contributions en direct indisponibles, affichage des données de référence',error)}
-try{let response=await pageFetch(base+'../palmares/replays.json',{cache:'no-store'});if(response.ok){let data=await response.json();for(const replay of data.replays||[]){let url=absoluteUrl(replay.url);
+try{const item=await replayJob;if(item.error)throw item.error;let response=item.response;if(response.ok){let data=await response.json();for(const replay of data.replays||[]){let url=absoluteUrl(replay.url);
 let sourceLetrot=absoluteUrl(replay.lien_replay_original);
 let resultatLetrot=absoluteUrl(replay.lien_letrot_precedent);
 if(url&&replay.date&&replay.cheval){
@@ -586,6 +588,7 @@ async function trainersPage(s){
  const historyVersion=Math.floor(Date.now()/60000);
  const historyUrl=file=>base+'../palmares/'+file+'?v='+historyVersion;
  const historyJobs=['index.html','victoires-a-ajouter.json','podiums.json'].map(file=>pageFetch(historyUrl(file),{cache:'no-store'}).then(response=>({response}),error=>({error})));
+ let published=[];const publishedJob=(async()=>{let published=[];try{const {createClient}=await bounded(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),4000);const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');const {data}=await bounded(db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom,contenu'),5000);published=data||[];}catch(e){console.warn(e)}return published;})();
  let wins=null;
  try{const [a,b]=await Promise.all(historyJobs.slice(0,2)).then(items=>items.map(item=>{if(item.error)throw item.error;return item.response;}));if(!a.ok||!b.ok)throw Error('Palmarès indisponible');const html=await a.text(),extra=await b.json();const match=html.match(/const results\s*=\s*(\[.*?\]);/s);if(!match)throw Error('Historique indisponible');const all=[...JSON.parse(match[1]),...(extra.victoires||[])];const unique=new Map();for(const v of all){if(v.classement&&v.classement!==1)continue;if(!v.date||!v.cheval||!v.hippodrome)continue;unique.set(normalizeSearch([v.date,v.cheval,v.hippodrome].join('|')),v)}wins=[...unique.values()];}catch(e){console.warn(e)}
  const trainerAliases=Object.freeze({bmarie:'brunomarie',gpannier:'gillespannier',chheslouin:'charleyheslouin',mdaougabel:'mathieudaougabel',vhebert:'vincenthebert',lbarassin:'laurentbarassin',mhanquier:'michelhanquier',aripollrigo:'antonioripollrigo',pldesaunette:'pierrelouisdesaunette'});
@@ -655,7 +658,7 @@ async function trainersPage(s){
    return trainerHeading("Plus beaux succès","Avec les chevaux de l’Écurie Initial")+'<div class="paper tr-honours">'+selected.map(v=>'<div class="tr-race-row"><span class="tr-honour-icon" aria-hidden="true">🏆</span><div class="tr-race-copy"><strong>'+esc(v.cheval)+'</strong>'+(courseName(v)?'<span class="tr-race-meta">'+esc(courseName(v))+'</span>':'')+'<span class="tr-race-meta">'+esc(dateFR(v.date))+' · '+esc(v.hippodrome)+(category(v)&&!officialLabel(v)?' · '+esc(category(v)):'')+'</span></div>'+(officialLabel(v)?'<span class="tr-race-badge tr-race-gold">'+esc(officialLabel(v))+'</span>':'')+'</div>').join('')+'</div>';
 
  };
- let published=[];try{const {createClient}=await bounded(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),4000);const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');const {data}=await bounded(db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom,contenu'),5000);published=data||[];}catch(e){console.warn(e)}
+ published=await publishedJob;
  const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
  const imageUrl=v=>typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v)?v:safeUrl(v);
  const profile=n=>{const p=published.find(x=>x.entraineur_nom===n)?.contenu||{},list=trainerWins(n),portrait=imageUrl(p.portrait),photos=String(p.photos||'').split(/\n/).filter(imageUrl),video=safeUrl(p.video_installations);const stat=(v,label)=>'<div class="tr-stat"><strong>'+esc(String(v))+'</strong><span>'+esc(label)+'</span></div>';
