@@ -611,7 +611,7 @@ async function trainersPage(s){
  const highlights=n=>{
    const list=trainerWins(n);
    if(!list)return '<p>Palmarès momentanément indisponible.</p>';
-   if(!list.length)return '';
+   if(!list.length&&!collaborationWins.some(v=>trainerKey(v.entraineur)===trainerKey(n)))return '';
    // Une sélection éditoriale, non un classement officiel des courses.
    const nameKey=v=>normalizeSearch(v).replace(/[^a-z0-9]/g,'');
    const officialLabel=v=>{
@@ -646,6 +646,7 @@ async function trainersPage(s){
    for(const v of sorted)if(selected.length<5&&!seen.has(nameKey(v.cheval)))add(v);
    for(const v of sorted)if(selected.length<5)add(v);
    selected.sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date));
+   if(!selected.length)return '';
    const courseName=v=>String(v.course||'').replace(/\s*[–—-]\s*(?:Groupe\s*(?:III|II|I|[123])|Quinté\+?)\s*$/i,'');
    const category=v=>officialLabel(v)||String(v.categorie||'');
    return trainerHeading("Plus beaux succès","Avec les chevaux de l’Écurie Initial")+'<div class="paper tr-honours">'+selected.map(v=>'<div class="tr-race-row"><span class="tr-honour-icon" aria-hidden="true">🏆</span><div class="tr-race-copy"><strong>'+esc(v.cheval)+'</strong>'+(courseName(v)?'<span class="tr-race-meta">'+esc(courseName(v))+'</span>':'')+'<span class="tr-race-meta">'+esc(dateFR(v.date))+' · '+esc(v.hippodrome)+(v.compteInitial===false||String(v.casaque).toLowerCase()==='homa'?' · Hors compteur Écurie Initial':'')+(category(v)&&!officialLabel(v)?' · '+esc(category(v)):'')+'</span></div>'+(officialLabel(v)?'<span class="tr-race-badge tr-race-gold">'+esc(officialLabel(v))+'</span>':'')+'</div>').join('')+'</div>';
