@@ -103,8 +103,8 @@ def inspect_day(day, entries):
                     try: cache[code]=fetch_participants(day,code)
                     except Exception: cache[code]=None
                 runners=cache[code]
-                if not isinstance(runners,dict): continue
-                for p in runners.get("participants",[]):
+                if not isinstance(runners,list): continue
+                for p in runners:
                     if norm(p.get("nom")) != norm(v["cheval"]): continue
                     bib=number(p.get("numPmu"))
                     if not bib or rank_in_arrival(race,bib)[0]!=1: continue
