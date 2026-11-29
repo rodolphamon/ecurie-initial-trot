@@ -5099,7 +5099,9 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/16062026/R5/C4/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-06-16/R5/C4"
+        "course_url": "https://www.equidia.fr/courses/2026-06-16/R5/C4",
+        "allocation_place": 800,
+        "allocation_place_source_url": "https://province-courses.fr/fiche_cheval.php?id=22181836H"
       },
       {
         "date": "2026-06-02",
