@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-27",
+  "updated_at": "2026-11-29",
   "courses": [
     {
       "date": "2026-11-29",
@@ -50,7 +50,8 @@
         {
           "numero": 9,
           "cheval": "MAGNOLIA NAY",
-          "jockey": "M. LELIEVRE"
+          "jockey": "M. LELIEVRE",
+          "non_partant": true
         },
         {
           "numero": 10,
@@ -109,7 +110,8 @@
         {
           "numero": 6,
           "cheval": "LICORNE QUICK",
-          "driver": "P. GESRET"
+          "driver": "P. GESRET",
+          "non_partant": true
         },
         {
           "numero": 7,
