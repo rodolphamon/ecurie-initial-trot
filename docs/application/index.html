@@ -595,8 +595,21 @@ body.ei-assoc-view #appContent{padding-top:10px}
  #publicArea .cards .tribune-mobile-desc,#publicArea .cards .tribune-mobile-title{display:inline}
  #publicArea .cards .tribune-desktop-title{display:none}
 }
+
+.ei-private-countdown{margin:12px 0 20px;padding:18px 14px;border:1px solid #ebd6bf;border-radius:18px;background:#fff5e8;color:#252525;text-align:center;box-shadow:0 3px 10px #a85b1010}
+.ei-private-countdown[hidden]{display:none!important}
+.ei-private-countdown p{margin:8px 0;line-height:1.4}
+.ei-private-countdown .pc-heading{font-weight:800;color:#c45c10;font-size:14px;letter-spacing:.02em}
+.ei-private-countdown .pc-title{font-size:22px;font-weight:800;line-height:1.2}
+.ei-private-countdown .pc-subtitle{font-size:15px;color:#454545}
+.ei-private-countdown .pc-counter{font-size:clamp(30px,8vw,46px);font-weight:850;color:#d9650c;line-height:1.2;font-variant-numeric:tabular-nums}
+.ei-private-countdown .pc-date{font-size:15px;font-weight:600}
+.ei-private-countdown .pc-footer{font-size:14px;font-weight:750;color:#a94c0a}
+.ei-private-countdown hr{border:0;border-top:1px solid #ebd6bf;margin:12px 0}
 </style><link rel="apple-touch-icon" href="icon-ei-192.png"></head><body class="ei-prelaunch"><header><div class="brand"><img src="icon-ei-192.png" alt="Emblème officiel Écurie Initial"><div class="brand-copy"><strong>ÉCURIE <span class="brand-initial"><span class="brand-initial-i">I</span>NITIAL</span></strong></div><a class="brand-slogan" href="notre-histoire/" aria-label="Découvrir notre histoire depuis 2011" style="text-decoration:none"><span class="brand-slogan-line">PARTAGEONS NOTRE PASSION</span><span class="brand-slogan-date">DEPUIS 2011 <span aria-hidden="true">›</span></span></a></div></header><div id="prelaunch" hidden><div class="prelaunch-box"><h1>🐎 Bientôt votre espace Écurie Initial</h1><p><strong>Ouverture officielle le mardi 1er décembre 2026.</strong></p><p>Vous pouvez installer l’application dès aujourd’hui. Les invités peuvent confirmer leur compte et les visiteurs extérieurs peuvent demander leur inscription sans invitation. L’accès privé reste soumis à validation, avec ouverture générale le 1er décembre.</p><p>Jusqu’à cette date, les cinq comptes pilotes et les contributeurs expressément autorisés assurent les derniers essais.</p><div class="install-spot"><h2>📲 Installez l'application sur votre téléphone</h2><p>Retrouvez facilement l'Écurie Initial depuis votre écran d'accueil.</p><a href="installation/">📲 Installer l'application — voir les étapes</a><p style="font-size:15px;margin:10px 0 0">Android ou iPhone : suivez les instructions en gros caractères.</p></div><p class="access-spot">Pour accéder à votre compte :</p><a href="connexion/">🔑 Me connecter ou activer mon invitation</a> <a href="inscription/" style="margin-left:8px">Créer mon compte</a></div><p class="prelaunch-hint"><a href="../chevaux/entraineurs.html">👥 Découvrir nos entraîneurs</a></p><p class="prelaunch-hint">Notre site public reste accessible sur <a href="https://www.ecurie-initial.com/" style="background:none;color:#a54c0b;padding:0;font:inherit;text-decoration:underline">www.ecurie-initial.com</a>.</p></div><main id="appContent" hidden>
 <div class="home-welcome" role="note">La vie de l’Écurie, course après course.</div>
+<section id="eiPrivateCountdown" class="ei-private-countdown" hidden aria-label="Compte à rebours privé"><p class="pc-heading"></p><p class="pc-title"></p><p class="pc-subtitle"></p><hr><p class="pc-counter"></p><p class="pc-date"></p><hr><p class="pc-footer"></p></section>
+
 <a id="homeInstallLink" class="home-install-link" href="installation/">📲 Étape 1 — Installer l'application sur mon téléphone<span>Gratuit • Retrouvez notre logo sur votre écran d'accueil, puis activez vos notifications.</span></a>
 <a id="homeTrainerProfiles" class="home-install-link" href="fiches-entraineurs.html" hidden>Fiches entraîneurs<span>Compléter et gérer les fiches</span></a><a id="homeTrainerShortcut" class="home-install-link" href="espace-entraineurs/" hidden>🐎 Mon espace entraîneur<span>Mes chevaux, actualités et débriefings</span></a>
 <div id="publicArea">
@@ -661,7 +674,41 @@ const OPEN=Date.parse('2026-11-30T23:00:00Z');
 const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
 /* Connexion réelle : ne pas afficher « Connecté » avant la vérification du compte. */
 const assocAuth=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
+
+const countdownEl=document.getElementById('eiPrivateCountdown');
+let countdownData=null,countdownOwner=null,countdownGeneration=0;
+function clearPrivateCountdown(){
+ countdownGeneration++;countdownData=null;countdownOwner=null;countdownEl.hidden=true;
+ countdownEl.querySelectorAll('p').forEach(p=>{p.textContent=''});
+}
+function renderPrivateCountdown(){
+ if(!countdownData||!countdownOwner){countdownEl.hidden=true;return}
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const part=type=>today.find(p=>p.type===type)?.value;
+ const day=part('year')+'-'+part('month')+'-'+part('day');
+ if(day>countdownData.ends_on){clearPrivateCountdown();return}
+ const days=Math.round((Date.parse(countdownData.starts_on+'T00:00:00Z')-Date.parse(day+'T00:00:00Z'))/86400000);
+ const texts={'heading':countdownData.heading,'title':countdownData.title,'subtitle':countdownData.subtitle,'counter':days>0?'J − '+days:"C’est parti !",'date':countdownData.date_label,'footer':countdownData.footer};
+ for(const [key,value] of Object.entries(texts))countdownEl.querySelector('.pc-'+key).textContent=value;
+ countdownEl.hidden=false;
+}
+async function loadPrivateCountdown(userId){
+ clearPrivateCountdown();
+ const generation=countdownGeneration;
+ try{
+  const {data,error}=await assocAuth.from('ei_private_home_countdowns').select('heading,title,subtitle,footer,starts_on,ends_on,date_label').eq('user_id',userId).maybeSingle();
+  if(generation!==countdownGeneration||error||!data)return;
+  countdownData=data;countdownOwner=userId;renderPrivateCountdown();
+ }catch(_){/* Aucun contenu privé sans réponse serveur autorisée. */}
+}
+assocAuth.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'||(countdownOwner&&session?.user?.id!==countdownOwner))clearPrivateCountdown();
+});
+setInterval(renderPrivateCountdown,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!app.hidden)refreshAssocAccess()});
+
 async function refreshAssocAccess(){
+ clearPrivateCountdown();
  const panel=document.getElementById('assocAccess');
  const note=document.getElementById('assocAccessState');
  const action=document.getElementById('assocLogin');
@@ -689,6 +736,7 @@ async function refreshAssocAccess(){
   const {data:member,error:memberError}=await assocAuth.from('associes')
     .select('actif,type_compte,administrateur').eq('user_id',user.id).maybeSingle();
   if(memberError||!member?.actif)return;
+  void loadPrivateCountdown(user.id);
   note.textContent=member.type_compte==='exterieur'?'Votre compte membre est actif.'
     :member.type_compte==='observateur'?'Votre accès Team Initial est actif.'
     :member.type_compte==='presse'?'Votre compte Presse est actif : consultation publique uniquement.'
