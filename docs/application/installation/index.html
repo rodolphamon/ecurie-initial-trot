@@ -39,7 +39,7 @@ strong{font-weight:800}
 <h1>📲 Installer l'application Écurie Initial</h1>
 <p class="lead">Retrouvez l'Écurie directement sur l'écran d'accueil de votre téléphone, comme vos autres applications.</p>
 <div class="hero"><strong>✅ Installation gratuite</strong>Quelques gestes suffisent. Vous pouvez installer l'application maintenant, même si vous n'avez pas encore activé votre compte.</div>
-<p id="installedMessage" role="status" hidden>✅ L'application est déjà ouverte comme une application installée. Vous n'avez rien à faire.</p>
+<p id="installedMessage" role="status" hidden>✅ L'application est ouverte en mode installé. Vous pouvez maintenant activer vos notifications.</p>
 <button id="installNow" class="cta" type="button" hidden>📲 Installer maintenant</button>
 <section id="androidSteps" class="device" aria-labelledby="androidTitle">
 <h2 id="androidTitle">🤖 J'ai un téléphone Android</h2>
@@ -84,6 +84,7 @@ strong{font-weight:800}
 <p class="muted">Si la réception reste impossible, contactez l'Écurie pour faire vérifier un envoi avec votre téléphone verrouillé.</p>
 <a class="secondary" href="../notifications/">Ouvrir mes notifications</a>
 </section>
+<section class="device" aria-labelledby="nextTitle"><h2 id="nextTitle">✅ Étape 2 — Ouvrir l’application</h2><p>Revenez à l’écran d’accueil de votre téléphone et appuyez sur le logo Écurie Initial.</p><img src="../icon-ei-192.png" width="76" height="76" alt="Logo Écurie Initial" style="display:block;border-radius:15px;margin:12px auto"><p>Connectez-vous si nécessaire, puis activez les notifications pour recevoir les partants et les résultats.</p><a class="cta" id="nextNotifications" href="../notifications/" hidden>🔔 Activer mes notifications</a></section>
 <a class="secondary" href="../connexion/">🔑 Activer mon compte ou me connecter</a>
 <a class="secondary" href="../">← Retour à l'application</a>
 </div></main>
@@ -97,7 +98,8 @@ strong{font-weight:800}
  const isAndroid=/Android/i.test(agent);
  const first=isApple?'iphoneSteps':isAndroid?'androidSteps':null;
  if(first)document.getElementById(first).classList.add('recommended');
- if(standalone){alreadyInstalled.hidden=false;return}
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});
+ if(standalone){alreadyInstalled.hidden=false;document.getElementById('nextNotifications').hidden=false;return}
  let deferredPrompt=null;
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();
@@ -112,7 +114,7 @@ strong{font-weight:800}
   finally{button.hidden=true;button.disabled=false}
  });
  window.addEventListener('appinstalled',()=>{
-  button.hidden=true;alreadyInstalled.hidden=false;
+  button.hidden=true;alreadyInstalled.hidden=false;alreadyInstalled.textContent='✅ Installation signalée. Revenez à l’écran d’accueil et ouvrez le logo Écurie Initial pour continuer.';
  });
 })();
 </script>
