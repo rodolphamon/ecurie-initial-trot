@@ -16,8 +16,15 @@ Deno.serve(async req=>{
   if(authError||!user)return reply(401,{error:"Session invalide."});
   const admin=createClient(url,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data:me,error:roleError}=await admin.from("associes").select("actif,administrateur").eq("user_id",user.id).maybeSingle();
-  if(roleError||!me?.actif||!me.administrateur)return reply(403,{error:"Accès administrateur requis."});
   const body=await req.json();
+  if(body.action==="self_status"){
+    if(roleError||!me?.actif)return reply(403,{error:"Compte actif requis."});
+    // Retourne uniquement le statut du compte authentifié, jamais les données d'un autre membre.
+    const {data,error}=await admin.from("ei_push_subscriptions").select("id").eq("user_id",user.id).or("confirmed.eq.true,daily.eq.true,before15.eq.true,results.eq.true,withdrawn.eq.true,private_news.eq.true,general_news.eq.true,public_news.eq.true").limit(1);
+    if(error)return reply(503,{error:"Statut des notifications indisponible."});
+    return reply(200,{notifications_activees:(data||[]).length>0});
+  }
+  if(roleError||!me?.actif||!me.administrateur)return reply(403,{error:"Accès administrateur requis."});
   if(!Array.isArray(body.user_ids)||body.user_ids.length<1||body.user_ids.length>200||body.user_ids.some((id:unknown)=>typeof id!=="string"||!uuid.test(id)))return reply(400,{error:"Sélection invalide."});
   const ids=[...new Set<string>(body.user_ids)];
   const {data:members,error:memberError}=await admin.from("associes").select("user_id").in("user_id",ids).eq("actif",true).eq("administrateur",false);
