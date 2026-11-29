@@ -24,6 +24,10 @@ export async function offerPushOnboarding(db){
   if(!statusResponse.ok||accountStatus.notifications_activees!==false)return;
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const installed=!!(window.matchMedia?.('(display-mode: standalone)')?.matches||navigator.standalone===true);
+  const mobile=ios||/Android/i.test(navigator.userAgent);
+  // Sur téléphone, le bouton d’installation de l’accueil reste prioritaire.
+  // Ne pas bloquer les notifications manuelles des utilisateurs du navigateur.
+  if(mobile&&!installed)return;
   const supported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
   if(!supported&&!(ios&&!installed))return;
   const permissionDenied=supported&&Notification.permission==='denied';
@@ -45,7 +49,7 @@ export async function offerPushOnboarding(db){
   const dialog=document.createElement('section');
   dialog.setAttribute('aria-labelledby','ei-push-offer-title');
   dialog.style.cssText='background:#fff;border:2px solid #f47721;border-radius:14px;padding:17px;margin:10px 0 15px;color:#222;text-align:center;box-shadow:0 2px 8px #0000000d';
-  dialog.innerHTML='<h2 id="ei-push-offer-title" style="font-size:20px;margin:0 0 8px">🔔 Ne manquez rien de l’Écurie Initial !</h2><p style="margin:0 0 12px;font-size:14px;line-height:1.45">Recevez les prochains partants, les rappels avant les courses, les résultats et les actualités'+(isMember?' de vos chevaux':' de l’Écurie')+'.</p><button type="button" data-enable style="display:block;width:100%;background:#f47721;border:0;border-radius:9px;padding:13px;font-size:16px;font-weight:800;color:#171717;cursor:pointer">Activer mes notifications</button><p data-info role="status" style="font-size:13px;margin:8px 0"></p><div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap"><button type="button" data-later style="background:none;border:0;color:#555;font-size:13px;text-decoration:underline;padding:8px;cursor:pointer">Plus tard</button><button type="button" data-no style="background:none;border:0;color:#555;font-size:13px;text-decoration:underline;padding:8px;cursor:pointer">Non merci</button></div><p style="font-size:12px;color:#666;margin:7px 0 0">Vous pourrez modifier vos choix à tout moment dans Notifications.</p>';
+  dialog.innerHTML='<h2 id="ei-push-offer-title" style="font-size:20px;margin:0 0 8px">🔔 Étape 2 — Activez vos notifications</h2><p style="margin:0 0 12px;font-size:14px;line-height:1.45">Recevez les prochains partants, les rappels avant les courses, les résultats et les actualités'+(isMember?' de vos chevaux':' de l’Écurie')+'.</p><button type="button" data-enable style="display:block;width:100%;background:#f47721;border:0;border-radius:9px;padding:13px;font-size:16px;font-weight:800;color:#171717;cursor:pointer">Activer mes notifications</button><p data-info role="status" style="font-size:13px;margin:8px 0"></p><div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap"><button type="button" data-later style="background:none;border:0;color:#555;font-size:13px;text-decoration:underline;padding:8px;cursor:pointer">Plus tard</button><button type="button" data-no style="background:none;border:0;color:#555;font-size:13px;text-decoration:underline;padding:8px;cursor:pointer">Non merci</button></div><p style="font-size:12px;color:#666;margin:7px 0 0">Vous pourrez modifier vos choix à tout moment dans Notifications.</p>';
   const enable=dialog.querySelector('[data-enable]'),info=dialog.querySelector('[data-info]'),later=dialog.querySelector('[data-later]'),no=dialog.querySelector('[data-no]');
   const dismiss=value=>{write(CHOICE,value);dialog.remove();displayed=false;};
   later.onclick=()=>dismiss(String(Date.now()+3*86400000));
