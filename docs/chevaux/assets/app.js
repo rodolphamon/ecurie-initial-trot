@@ -694,7 +694,7 @@ async function trainersPage(s){
  if(groups.has(selected)||(selected&&s.profiles.some(p=>p.trainer===selected))){
  const horses=(groups.get(selected)||[]).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
  const rows=(key)=>horses.flatMap(p=>(s.editor[key]?.[p.id]||[]).map(x=>({p,x})));
- const upcoming=rows('engagements').filter(({x})=>x.date>=currentParis().slice(0,10)&&!['forfait','elimine','eliminee','nonpartant','nonpartante','annule','annulee'].includes(normalizeSearch(x.statut||x.status||'').replace(/\s+/g,''))).sort((a,b)=>a.x.date.localeCompare(b.x.date));
+ const upcoming=rows('engagements').filter(({p,x})=>x.date>=currentParis().slice(0,10)&&!x.reunion_annulee&&!(s.editor.performances?.[p.id]||[]).some(result=>result.date===x.date&&normalizeSearch(result.hippodrome)===normalizeSearch(x.hippodrome)&&normalizeSearch(result.rang)&&!/^(?:qualifi|report)/.test(normalizeSearch(result.rang)))&&!['forfait','elimine','eliminee','nonpartant','nonpartante','annule','annulee'].includes(normalizeSearch(x.statut||x.status||'').replace(/\s+/g,''))).sort((a,b)=>a.x.date.localeCompare(b.x.date));
  const recent=s.profiles.flatMap(p=>(s.editor.performances?.[p.id]||[]).map(x=>({p,x}))).filter(({x})=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=currentParis().slice(0,10)&&normalizeSearch(x.rang)&&!/^(?:non\s*partant|forfait|annul|report|qualifi)/.test(normalizeSearch(x.rang))).map(({p,x})=>({p,x:trainerResult(p,x)})).filter(({x})=>x.entraineur&&trainerKey(x.entraineur)===trainerKey(selected)).sort((a,b)=>(b.x.date+(b.x.heure||'')).localeCompare(a.x.date+(a.x.heure||''))).slice(0,10);
  const raceRows=(items,result)=>{
    if(!items.length)return '<p class="tr-race-empty">Aucune donnée vérifiée disponible.</p>';
