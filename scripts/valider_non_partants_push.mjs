@@ -246,3 +246,124 @@ await dispatchScenario({comment:true});
 await dispatchScenario({comment:true,commentEnabled:false});
 await dispatchScenario({comment:true,malformed:true});
 console.log('[OK] Commentaires privés : ciblage nominatif entraîneur, refus respecté et aucun doublon');
+
+
+// Le récapitulatif de 10 h doit suivre les choix de chaque appareil, y compris
+// les membres extérieurs actifs admis avant l'ouverture générale.
+async function morningScenario(category='daily'){
+  const clock=Date.parse(category==='before15'?'2026-11-29T12:50:00+01:00':'2026-11-29T10:00:00+01:00');
+  const specs=[
+    {id:'both',scope:'mine',owned:['lucky-des-gaudines','memphis-belle']},
+    {id:'one',scope:'mine',owned:['lucky-des-gaudines']},
+    {id:'other',scope:'mine',owned:['other-horse']},
+    {id:'all',scope:'all'},
+    {id:'exterior',scope:'all',exterior:true},
+    {id:'disabled',scope:'all',daily:false},
+    {id:'not-pilot',scope:'all',exterior:true,pilot:false},
+    {id:'inactive',scope:'all',exterior:true,active:false},
+    {id:'anonymous',scope:'all',exterior:true,user:null},
+    {id:'inactive-associate',scope:'all',active:false},
+    {id:'non-pilot-associate',scope:'all',pilot:false},
+    {id:'new-device',scope:'all',created:new Date(clock+1000).toISOString()},
+  ];
+  const subscriptions=specs.map(s=>({id:s.id,user_id:s.user===null?null:s.id,
+    audience:s.exterior?'visitor':'associate',scope:s.scope,daily:s.daily!==false,
+    before15:true,results:true,private_news:true,public_news:true,
+    created_at:s.created||'2026-11-28T12:00:00Z',endpoint:'https://push.example/'+s.id}));
+  const members=specs.filter(s=>s.active!==false&&s.user!==null)
+    .map(s=>({user_id:s.id,type_compte:s.exterior?'exterieur':'associe'}));
+  const pilots=specs.filter(s=>s.pilot!==false&&s.user!==null).map(s=>({user_id:s.id}));
+  const participations=specs.flatMap(s=>(s.owned||[]).map(slug=>({user_id:s.id,cheval_slug:slug})));
+  const editorial={engagements:{
+    'lucky-des-gaudines':[{date:'2026-11-29',hippodrome:'Beaumont-de-Lomagne',heure:'13:05',statut:'partant'}],
+    'memphis-belle':[{date:'2026-11-29',hippodrome:'Reims',heure:'13:30',statut:'partant'},
+      {date:'2026-11-29',hippodrome:'Châteaubriant',statut:'forfait'}],
+    'other-horse':[{date:'2026-11-29',hippodrome:'Vincennes',statut:'declare'}],
+  },performances:{}};
+  const alerts=new Map(),deliveries=new Map(),sent=[];
+  if(category!=='daily'&&category!=='before15')alerts.set('fixture:'+category,{
+    id:'fixture:'+category,categorie:category,cheval_slug:'lucky-des-gaudines',
+    created_at:new Date(clock).toISOString(),expires_at:new Date(clock+3600000).toISOString(),
+    payload:{nom:'LUCKY DES GAUDINES',official:true,rang:'1',hippodrome:'Beaumont-de-Lomagne'},
+  });
+  class ClockDate extends Date{constructor(value){super(value??clock);}static now(){return clock;}}
+  function from(table){
+    let operation='select',value,head=false,one=false;const filters=[];
+    const query={
+      select(_fields,options){head=options?.head===true;return query;},
+      eq(k,v){filters.push([k,v]);return query;},in(){return query;},
+      gt(){return query;},order(){return query;},limit(){return query;},
+      maybeSingle(){one=true;return query;},single(){one=true;return query;},
+      upsert(v){operation='upsert';value=v;return query;},
+      insert(v){operation='insert';value=v;return query;},
+      update(v){operation='update';value=v;return query;},
+      then(resolve,reject){return Promise.resolve().then(()=>{
+        if(table==='ei_contributions_engagements')return {data:[],error:null};
+        if(table==='ei_push_races')return head?{count:1,error:null}:{data:{statut:'partant'},error:null};
+        if(table==='ei_push_alerts'){
+          if(operation==='upsert'){
+            if(!alerts.has(value.id))alerts.set(value.id,{...value,created_at:new Date(clock).toISOString()});
+            return {error:null};
+          }
+          return {data:[...alerts.values()],error:null};
+        }
+        if(table==='ei_push_subscriptions')return {data:subscriptions,error:null};
+        if(table==='associes')return {data:members,error:null};
+        if(table==='ei_lancement_pilotes')return {data:pilots,error:null};
+        if(table==='ei_contributeurs')return {data:[],error:null};
+        if(table==='participations_chevaux')return {data:participations,error:null};
+        if(table==='ei_push_receipts')return {data:one?{id:'fixture-receipt'}:[{accepted_at:new Date(clock).toISOString(),shown_at:new Date(clock).toISOString()}],error:null};
+        if(table==='ei_push_deliveries'){
+          const id=operation==='insert'?value.alert_id+'|'+value.subscription_id:
+            filters.find(([k])=>k==='alert_id')?.[1]+'|'+filters.find(([k])=>k==='subscription_id')?.[1];
+          const previous=deliveries.get(id);
+          if(operation==='insert'){
+            if(previous)return {error:{code:'23505'}};
+            deliveries.set(id,{attempts:1,updated_at:new Date(clock).toISOString(),...value});
+          }else if(operation==='update')deliveries.set(id,{...previous,...value});
+          return {data:previous||null,error:null};
+        }
+        throw Error('Table non simulée : '+table);
+      }).then(resolve,reject);},
+    };return query;
+  }
+  const context={Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
+    console:{log(){},warn(){},error(){}},
+    Deno:{env:{get:key=>key.includes('VAPID')?'test-only':''},serve(){}},
+    createClient:()=>({from}),
+    sendPushNotification:async(sub,message)=>{sent.push({sub,message});return true;},
+    fetch:async(url)=>{
+      if(url.includes('editorial.json'))return {ok:true,json:async()=>structuredClone(editorial)};
+      if(url.includes('chevaux.json'))return {ok:true,json:async()=>({horses:[
+        {id:'lucky-des-gaudines',name:'LUCKY DES GAUDINES'},
+        {id:'memphis-belle',name:'MEMPHIS BELLE'},{id:'other-horse',name:'OTHER HORSE'}]})};
+      if(url.startsWith('https://online.turfinfo.api.pmu.fr/'))return {ok:true,status:200,json:async()=>({reunions:[]})};
+      throw Error('Réseau réel interdit : '+url);
+    },
+  };
+  vm.createContext(context);vm.runInContext(javascript+'\nthis.dispatch=run;',context);
+  await context.dispatch();
+  const relevant=sent.filter(x=>x.message.tag===(category==='daily'?'daily:2026-11-29':category==='before15'?'before15:lucky-des-gaudines|2026-11-29|beaumont-de-lomagne':'fixture:'+category));
+  const expected=category==='daily'?['all','both','exterior','one']:
+    category==='private_news'?['both','one']:['all','both','disabled','exterior','one'];
+  assert.deepEqual(relevant.map(x=>x.sub.endpoint.split('/').at(-1)).sort(),expected,
+    category+' : choix respectés, extérieurs actifs admis, anonymes et comptes non admis exclus');
+  if(category==='daily'){
+    const alert=alerts.get('daily:2026-11-29');
+    assert.equal(alert.payload.partants.length,2,'Les forfaits et simples déclarés sont exclus');
+    const one=relevant.find(x=>x.sub.endpoint.endsWith('/one')).message;
+    assert.match(one.body,/LUCKY DES GAUDINES/);
+    assert.doesNotMatch(one.body,/MEMPHIS BELLE|Châteaubriant|Vincennes/);
+    assert.match(relevant.find(x=>x.sub.endpoint.endsWith('/all')).message.body,/MEMPHIS BELLE/);
+  }
+  const firstCount=sent.length;
+  await context.dispatch();
+  assert.equal(sent.length,firstCount,'Aucun doublon au cron suivant');
+}
+await morningScenario();
+await morningScenario('before15');
+await morningScenario('results');
+await morningScenario('private_news');
+console.log('[OK] Synthèse de 10 h avant ouverture : partants seuls, tous/mes chevaux, extérieurs admis, préférences, comptes actifs, confidentialité et aucun doublon');
+
+

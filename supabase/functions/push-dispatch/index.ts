@@ -582,6 +582,7 @@ async function run() {
   const active=new Set<string>();
   const associates=new Set<string>();
   const activeAccounts=new Set<string>();
+  const exteriorPilots=new Set<string>();
   const activeTrainers=new Set<string>();
   const pilots=new Set<string>();
   const admins=new Set<string>();
@@ -619,6 +620,7 @@ async function run() {
       for(const c of contributors||[])earlyContributors.add(c.user_id);
     }
     for(const m of members||[]){
+      if(m.type_compte==="exterieur" && pilots.has(m.user_id))exteriorPilots.add(m.user_id);
       if(m.type_compte==="associe")associates.add(m.user_id);
       if(m.type_compte!=="exterieur")activeAccounts.add(m.user_id);
       // Les membres extérieurs utilisent exclusivement les abonnements publics.
@@ -686,8 +688,11 @@ async function run() {
       // comptes de la liste officielle des pilotes, jamais aux visiteurs
       // ni aux contributeurs admis uniquement pour travailler en préouverture.
       // Après le 1er décembre, les abonnés publics retrouvent leur accès normal.
-      const exteriorPilotReminder=alert.categorie==="before15" && sub.audience==="visitor" && !!sub.user_id && pilots.has(sub.user_id);
-      if(!isComment && prelaunch && !exteriorPilotReminder && (!member || (alert.categorie==="public_news" && !pilots.has(sub.user_id))))continue;
+      // Les membres extérieurs admis suivent les alertes de courses publiques
+      // qu'ils ont choisies, y compris la synthèse de 10 h et les résultats.
+      const exteriorPilotRace=["daily","before15","results"].includes(alert.categorie)
+        && sub.audience==="visitor" && !!sub.user_id && exteriorPilots.has(sub.user_id);
+      if(!isComment && prelaunch && !exteriorPilotRace && (!member || (alert.categorie==="public_news" && !pilots.has(sub.user_id))))continue;
       // Anomalies avant course : exclusivement l'administrateur,
       // jamais les associés ordinaires ou les visiteurs.
       const adminWarning=alert.categorie==="preflight_warning";
@@ -880,3 +885,4 @@ Deno.serve(async req=>{
   try{return Response.json({ok:true,...await run()})}
   catch(e){console.error("Push dispatch error",e);return Response.json({error:"Traitement impossible"},{status:500})}
 });
+
