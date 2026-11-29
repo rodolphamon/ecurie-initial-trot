@@ -7,6 +7,31 @@ const positive = (value: unknown): number | null => {
 };
 const label = (value: unknown): string => typeof value === "string" ? value.trim() : "";
 
+// Le PMU ne fournit que les cinq premiers montants. Identifier le barème par
+// ces cinq valeurs avant de compléter les 6e/7e places, sans inclure de primes.
+// France Galop : Conditions générales 2026, répartition des prix (hors primes).
+export function pmuAllocation(race: Record<string, any>, rank: number): number | null {
+  if (!Number.isSafeInteger(rank) || rank < 1) return null;
+  const amounts = ["1er", "2eme", "3eme", "4eme", "5eme"].map(s => positive(race["montantOffert" + s]));
+  if (rank <= 5) return amounts[rank - 1];
+  const total = positive(race.montantTotalOffert) || positive(race.montantPrix);
+  if (!total || amounts.some(n => n === null)) return null;
+  const discipline = text(race.discipline);
+  const grids = ["ATTELE", "MONTE"].includes(discipline) ? [[4500, 2500, 1400, 800, 500, 200, 100]]
+    : discipline === "PLAT" ? [[5000, 1900, 1400, 900, 400, 250, 150]]
+    : ["HAIE", "STEEPLE CHASE", "CROSS"].includes(discipline)
+      ? [[4500, 2200, 1300, 900, 500, 350, 250], [4600, 2300, 1300, 900, 450, 300, 150]] : [];
+  for (const rates of grids) {
+    const grid = rates.map(rate => Math.floor(total * rate / 10000));
+    // France Galop peut reporter les centimes flottants sur le deuxième.
+    const remainder = total - grid.reduce((a, b) => a + b, 0);
+    if (amounts.every((n, i) => n === grid[i]) || amounts.every((n, i) => n === grid[i] + (i === 1 ? remainder : 0)))
+      return rank <= grid.length ? grid[rank - 1] : 0;
+  }
+  // Un programme réparti intégralement sur cinq places ne rémunère pas la suite.
+  return amounts.reduce<number>((sum, n) => sum + (n || 0), 0) === total ? 0 : null;
+}
+
 export function pmuPerformance(event: Record<string, any>, race: Record<string, any>,
   participants: Record<string, any>[], bib: number, expectedName: string): Record<string, any> | null {
   if (race.arriveeDefinitive !== true || !Array.isArray(race.ordreArrivee) || !race.ordreArrivee.length
@@ -66,9 +91,8 @@ export function pmuPerformance(event: Record<string, any>, race: Record<string, 
   if (monte) { values[monteKey] = sameMonte ? declared : monte; target[monteKey] = values[monteKey]; }
   const chrono = positive(runner.reductionKilometrique);
   if (chrono) values.reduction_km = Math.floor(chrono / 60000) + "′" + String(Math.floor(chrono / 1000) % 60).padStart(2, "0") + "″" + Math.floor(chrono / 100) % 10;
-  const suffix = ({1: "1er", 2: "2eme", 3: "3eme", 4: "4eme", 5: "5eme"} as Record<number, string>)[target.rang];
-  if (suffix && arrivee.filter(row => row.rang === target.rang).length === 1)
-    values.allocation_place = positive(race["montantOffert" + suffix]);
+  if (arrivee.filter(row => row.rang === target.rang).length === 1)
+    values.allocation_place = pmuAllocation(race, target.rang);
   for (const [key, value] of Object.entries(values)) if (value !== null && value !== undefined && value !== "") result[key] = value;
   return result;
 }

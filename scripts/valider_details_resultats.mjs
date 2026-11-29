@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 async function load(path){
   const source=stripTypeScriptTypes(readFileSync(new URL(path,import.meta.url),'utf8'));
   return import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 }
-const {pmuPerformance}=await load('../supabase/functions/push-dispatch/pmu-performance.ts');
+const {pmuPerformance,pmuAllocation}=await load('../supabase/functions/push-dispatch/pmu-performance.ts');
 const {publicPerformance}=await load('../supabase/functions/public-race-results/projection.ts');
 const event={date:'2026-11-26',hippodrome:'Mauquenchy',course:'R4C4',driver:'Sébastien OLIVIER',ferrure:'F4',surface:'Sable',type_course:'Course E'};
 const race={arriveeDefinitive:true,ordreArrivee:[[14],[13],[12]],discipline:'ATTELE',distance:2850,
@@ -39,6 +41,49 @@ const tied=pmuPerformance(event,{...race,ordreArrivee:[[12,14],[13]]},runners,12
 assert.deepEqual(tied.arrivee.map(r=>r.rang),[1,1,3]);
 assert.equal(tied.allocation_place,undefined,'Pas de barème individuel appliqué aux ex aequo');
 console.log('[OK] Détails PMU, identité, recul, ex aequo, projection publique sans donnée privée');
+
+// Même contrat pour les deux producteurs : vrais montants aux 6e/7e places,
+// zéro hors des places payées, aucune estimation si le barème ne correspond pas.
+const allocationCases=[
+  ['ATTELE',40000,[18000,10000,5600,3200,2000],6,800],
+  ['MONTE',40000,[18000,10000,5600,3200,2000],7,400],
+  ['ATTELE',40000,[18000,10000,5600,3200,2000],8,0],
+  ['PLAT',17300,[8650,3287,2422,1557,692],6,432],
+  ['PLAT',17300,[8650,3288,2422,1557,692],7,259],
+  ['HAIE',21000,[9660,4830,2730,1890,945],7,315],
+  ['STEEPLE_CHASE',100000,[45000,22000,13000,9000,5000],6,3500],
+  ['PLAT',8000,[4000,1600,1200,800,400],6,0],
+  ['PLAT',17300,[8650,3287,2422,1557,null],6,null],
+  ['PLAT',17300,[8600,3200,2400,1500,600],7,null],
+  ['ATTELE',40000,[18000,10000,5600,3200,2000],0,null],
+].map(([discipline,total,amounts,rank,expected])=>({race:{discipline,montantTotalOffert:total,
+  ...Object.fromEntries(['1er','2eme','3eme','4eme','5eme'].map((suffix,i)=>['montantOffert'+suffix,amounts[i]]))},rank,expected}));
+for(const c of allocationCases)assert.equal(pmuAllocation(c.race,c.rank),c.expected,JSON.stringify(c));
+const eightRunners=Array.from({length:8},(_,i)=>({numPmu:i+1,nom:'CHEVAL '+(i+1)}));
+const eightRace={...allocationCases[0].race,arriveeDefinitive:true,ordreArrivee:eightRunners.map(r=>[r.numPmu])};
+const sixth=pmuPerformance(event,eightRace,eightRunners,6,'CHEVAL 6');
+assert.equal(sixth.allocation_place,800);
+const eighth=pmuPerformance(event,eightRace,eightRunners,8,'CHEVAL 8');
+assert.equal(eighth.allocation_place,0);
+assert.equal(publicPerformance({...eighth,performance:eighth}).allocation_place,0,'Le zéro vérifié reste public');
+const tiedSixth=pmuPerformance(event,{...eightRace,ordreArrivee:[[1],[2],[3],[4],[5],[6,7],[8]]},eightRunners,6,'CHEVAL 6');
+assert.equal(tiedSixth.allocation_place,undefined,'Le complément ne doit pas inventer un gain ex aequo');
+execFileSync('python',['-c',`
+import json,sys
+sys.path.insert(0,'scripts')
+from monitor_pmu_results import allocation_at_rank,add_official_details
+cases=json.load(sys.stdin)
+for c in cases:
+    assert allocation_at_rank(c['race'],c['rank'])==c['expected'], c
+race={**cases[0]['race'],'ordreArrivee':[[1],[2],[3],[4],[5],[6],[7],[8]]}
+perf={}
+add_official_details(perf,race,{'numPmu':8},8)
+assert perf['allocation_place']==0
+perf={'allocation_place':0}
+add_official_details(perf,race,{'numPmu':6},6)
+assert perf['allocation_place']==0
+`],{cwd:fileURLToPath(new URL('..',import.meta.url)),input:JSON.stringify(allocationCases),stdio:['pipe','pipe','pipe']});
+console.log('[OK] Gains 6e/7e, arrondis, zéro, barèmes incomplets et ex aequo dans les deux producteurs');
 
 const app=readFileSync(new URL('../docs/chevaux/assets/app.js',import.meta.url),'utf8');
 const context={console,URL,AbortSignal,fetch:async url=>({ok:true,json:async()=>url.includes('raw.githubusercontent')

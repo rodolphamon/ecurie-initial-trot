@@ -162,6 +162,34 @@ def verify_identity(day, code, bib, expected_name):
     return runner is not None, error
 
 
+def allocation_at_rank(race, rank):
+    """Complète les places payées seulement si les cinq montants identifient le barème."""
+    if isinstance(rank, bool) or not isinstance(rank, int) or rank < 1:
+        return None
+    amounts = [number(race.get("montantOffert" + s)) for s in ("1er", "2eme", "3eme", "4eme", "5eme")]
+    if rank <= 5:
+        return amounts[rank - 1]
+    total = number(race.get("montantTotalOffert")) or number(race.get("montantPrix"))
+    if not total or None in amounts:
+        return None
+    discipline = normalize(race.get("discipline"))
+    if discipline in ("ATTELE", "MONTE"):
+        grids = [(4500, 2500, 1400, 800, 500, 200, 100)]
+    elif discipline == "PLAT":
+        grids = [(5000, 1900, 1400, 900, 400, 250, 150)]
+    elif discipline in ("HAIE", "STEEPLE CHASE", "CROSS"):
+        grids = [(4500, 2200, 1300, 900, 500, 350, 250), (4600, 2300, 1300, 900, 450, 300, 150)]
+    else:
+        grids = []
+    for rates in grids:
+        grid = [total * rate // 10000 for rate in rates]
+        remainder = total - sum(grid)
+        rounded = [n + (remainder if i == 1 else 0) for i, n in enumerate(grid)]
+        if amounts == grid[:5] or amounts == rounded[:5]:
+            return grid[rank - 1] if rank <= len(grid) else 0
+    return 0 if sum(amounts) == total else None
+
+
 def add_official_details(perf, race, runner, rank):
     """Ajoute les données de cette arrivée, sans remplacer une valeur vérifiée."""
     before = dict(perf)
@@ -180,7 +208,6 @@ def add_official_details(perf, race, runner, rank):
     if starters is not None:
         starters = starters if starters >= rank else None
     # Le barème officiel à la place ne s'applique pas tel quel aux ex aequo.
-    suffix = {1: "1er", 2: "2eme", 3: "3eme", 4: "4eme", 5: "5eme"}.get(rank)
     tied = any(isinstance(group, list) and len(group) > 1
                and number(runner.get("numPmu")) in map(number, group) for group in race["ordreArrivee"])
     runners = {number(r.get("numPmu")): r for r in runner.get("_participants", [])
@@ -213,7 +240,7 @@ def add_official_details(perf, race, runner, rank):
         "distance": number(runner.get("handicapDistance")) or number(race.get("distance")),
         "partants": starters,
         "allocation": number(race.get("montantTotalOffert")) or number(race.get("montantPrix")),
-        "allocation_place": number(race.get("montantOffert" + suffix)) if suffix and not tied else None,
+        "allocation_place": allocation_at_rank(race, rank) if not tied else None,
         "reduction_km": km,
         "ferrure": ferrure.get(runner.get("deferre")),
         "entraineur": runner.get("entraineur"),
@@ -222,7 +249,9 @@ def add_official_details(perf, race, runner, rank):
         key = "driver" if normalize(race.get("discipline")) in ("ATTELE", "MONTE") else "jockey"
         values[key] = runner.get("driver")
     for key, value in values.items():
-        if value and not perf.get(key):
+        if key == "allocation_place" and value is not None and perf.get(key) is None:
+            perf[key] = value
+        elif key != "allocation_place" and value and not perf.get(key):
             perf[key] = value
     # Compléter les arrivées déjà publiées seulement après correspondance
     # du rang, du numéro et du nom ; conserver toute monte déjà renseignée.

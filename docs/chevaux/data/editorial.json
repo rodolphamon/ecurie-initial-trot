@@ -184,7 +184,10 @@
         "type": "Trot attelé",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "entraineur": "Pierre-Louis DESAUNETTE",
-        "entraineur_source_url": "https://turfoo.fr/fiches/chevaux/memphis-belle/"
+        "entraineur_source_url": "https://turfoo.fr/fiches/chevaux/memphis-belle/",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22231835L",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-09-13",
@@ -196,7 +199,10 @@
         "type": "Trot attelé",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "entraineur": "Pierre-Louis DESAUNETTE",
-        "entraineur_source_url": "https://turfoo.fr/fiches/chevaux/memphis-belle/"
+        "entraineur_source_url": "https://turfoo.fr/fiches/chevaux/memphis-belle/",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22231835L",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-08-30",
@@ -208,7 +214,10 @@
         "type": "Trot attelé",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "entraineur": "Pierre-Louis DESAUNETTE",
-        "entraineur_source_url": "https://turfoo.fr/fiches/chevaux/memphis-belle/"
+        "entraineur_source_url": "https://turfoo.fr/fiches/chevaux/memphis-belle/",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22231835L",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       }
     ],
     "lucky-des-gaudines": [
@@ -325,7 +334,10 @@
         "course_url": "https://www.geny.com/course/1693655-2026-10-25-montauban-prix-de-toulouse/arrivee-rapports?orga=PMH",
         "type": "Trot attelé",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
-        "entraineur": "Mathieu DAOUGABEL"
+        "entraineur": "Mathieu DAOUGABEL",
+        "allocation_place": 4125,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=21331519Q",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-10-03",
@@ -506,7 +518,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18092026/R5/C2/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-09-18/R5/C2"
+        "course_url": "https://www.equidia.fr/courses/2026-09-18/R5/C2",
+        "allocation_place": 310,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=21331519Q",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-08-24",
@@ -518,7 +533,10 @@
         "source_description": "Geny, résultats consultés le 24/11/2026",
         "course_url": "https://www.geny.com/course/1678722-2026-08-24-castera-verduzan-prix-du-casino-de-castera-verduzan/arrivee-rapports",
         "entraineur": "Mathieu DAOUGABEL",
-        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/lucky-des-gaudines/"
+        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/lucky-des-gaudines/",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=21331519Q",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       }
     ],
     "gonafoot": [
@@ -949,7 +967,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03092026/R2/C3/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-09-03/R2/C3"
+        "course_url": "https://www.equidia.fr/courses/2026-09-03/R2/C3",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03092026/R2/C3",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-11-25",
@@ -1051,7 +1073,11 @@
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/25112026/R1/C2/participants",
         "course_url": "https://www.equidia.fr/courses/2026-11-25/R1/C2",
         "video_url": "https://www.equidia.fr/courses/2026-11-25/R1/C2",
-        "video_source": "equidia_course"
+        "video_source": "equidia_course",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/25112026/R1/C2",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       }
     ],
     "zartop": [
@@ -1370,7 +1396,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/24082026/R4/C6/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-08-24/R4/C6"
+        "course_url": "https://www.equidia.fr/courses/2026-08-24/R4/C6",
+        "allocation_place": 480,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/24082026/R4/C6",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-08-03",
@@ -1570,7 +1600,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18072026/R4/C6/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-07-18/R4/C6"
+        "course_url": "https://www.equidia.fr/courses/2026-07-18/R4/C6",
+        "allocation_place": 259,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18072026/R4/C6",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       }
     ],
     "lord-on-way": [
@@ -1655,7 +1689,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05102026/R1/C1/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-10-05/R1/C1"
+        "course_url": "https://www.equidia.fr/courses/2026-10-05/R1/C1",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=21324736N",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-09-21",
@@ -2196,7 +2233,11 @@
         "jockey": "I. MENDIZABAL",
         "source_url": "https://www.canalturf.com/courses_fiche_cheval.php?idcheval=412006",
         "entraineur": "Gilles PANNIER",
-        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/douriann/"
+        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/douriann/",
+        "allocation_place": 288,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26102026/R4/C5",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-09-29",
@@ -2314,7 +2355,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/29092026/R1/C1/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-09-29/R1/C1"
+        "course_url": "https://www.equidia.fr/courses/2026-09-29/R1/C1",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/29092026/R1/C1",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-08-18",
@@ -2426,7 +2471,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18082026/R1/C8/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-08-18/R1/C8"
+        "course_url": "https://www.equidia.fr/courses/2026-08-18/R1/C8",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18082026/R1/C8",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-07-30",
@@ -2753,7 +2802,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/29102026/R2/C5/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-10-29/R2/C5"
+        "course_url": "https://www.equidia.fr/courses/2026-10-29/R2/C5",
+        "allocation_place": 315,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/29102026/R2/C5",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-09-11",
@@ -2847,7 +2900,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11092026/R5/C5/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-09-11/R5/C5"
+        "course_url": "https://www.equidia.fr/courses/2026-09-11/R5/C5",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11092026/R5/C5",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-08-20",
@@ -2917,7 +2974,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20082026/R2/C4/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-08-20/R2/C4"
+        "course_url": "https://www.equidia.fr/courses/2026-08-20/R2/C4",
+        "allocation_place": 407,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/20082026/R2/C4",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-07-22",
@@ -3075,7 +3136,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02072026/R1/C9/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-07-02/R1/C9"
+        "course_url": "https://www.equidia.fr/courses/2026-07-02/R1/C9",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02072026/R1/C9",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       }
     ],
     "le-roi-leon": [
@@ -3263,16 +3328,25 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28102026/R2/C5/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-10-28/R2/C5"
+        "course_url": "https://www.equidia.fr/courses/2026-10-28/R2/C5",
+        "allocation_place": 870,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28102026/R2/C5",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-10-23",
         "hippodrome": "Clairefontaine",
-        "rang": "Non placé",
+        "rang": "Annulée",
         "source_url": "https://www.canalturf.com/courses_fiche_cheval.php?idcheval=491275",
         "jockey": "A. MOLINS",
         "entraineur": "Gilles PANNIER",
-        "entraineur_source_url": "https://sd99.turf-fr.com/courses-pmu/partants/r4-prix-du-lieu-bill-388544"
+        "entraineur_source_url": "https://sd99.turf-fr.com/courses-pmu/partants/r4-prix-du-lieu-bill-388544",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/23102026/R4/C9",
+        "allocation_place_verification": "Course annulée confirmée par le PMU",
+        "statut": "annulee",
+        "course_annulee": true
       },
       {
         "date": "2026-09-25",
@@ -3580,7 +3654,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27082026/R1/C6/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-08-27/R1/C6"
+        "course_url": "https://www.equidia.fr/courses/2026-08-27/R1/C6",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27082026/R1/C6",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       }
     ],
     "indice-deladou": [
@@ -3658,7 +3736,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21102026/R1/C4/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-10-21/R1/C4"
+        "course_url": "https://www.equidia.fr/courses/2026-10-21/R1/C4",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=18139340A",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-10-10",
@@ -3770,7 +3851,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10102026/R1/C4/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-10-10/R1/C4"
+        "course_url": "https://www.equidia.fr/courses/2026-10-10/R1/C4",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=18139340A",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-03-06",
@@ -3835,7 +3919,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/06032026/R1/C4/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-03-06/R1/C4"
+        "course_url": "https://www.equidia.fr/courses/2026-03-06/R1/C4",
+        "allocation_place": 680,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=18139340A",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-02-20",
@@ -4137,7 +4224,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/07112026/R5/C3/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-11-07/R5/C3"
+        "course_url": "https://www.equidia.fr/courses/2026-11-07/R5/C3",
+        "allocation_place": 700,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=18116900R",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-10-15",
@@ -4226,7 +4316,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15102026/R4/C3/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-10-15/R4/C3"
+        "course_url": "https://www.equidia.fr/courses/2026-10-15/R4/C3",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=18116900R",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-09-27",
@@ -4322,7 +4415,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27092026/R1/C7/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-09-27/R1/C7"
+        "course_url": "https://www.equidia.fr/courses/2026-09-27/R1/C7",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=18116900R",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-09-12",
@@ -4418,7 +4514,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/12092026/R1/C9/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-09-12/R1/C9"
+        "course_url": "https://www.equidia.fr/courses/2026-09-12/R1/C9",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=18116900R",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-08-16",
@@ -4429,7 +4528,10 @@
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "source_url": "https://infonet.letrot.com/",
         "entraineur": "Bruno MARIE",
-        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/isolee-du-bouillon/"
+        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/isolee-du-bouillon/",
+        "allocation_place": 700,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=18116900R",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       }
     ],
     "mandragora-fleury": [
@@ -4643,7 +4745,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11092026/R1/C8/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-09-11/R1/C8"
+        "course_url": "https://www.equidia.fr/courses/2026-09-11/R1/C8",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22168747K",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-08-28",
@@ -4714,7 +4819,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28082026/R1/C3/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-08-28/R1/C3"
+        "course_url": "https://www.equidia.fr/courses/2026-08-28/R1/C3",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22168747K",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-08-15",
@@ -4724,7 +4832,10 @@
         "driver": "P. PACAUD",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "source_url": "https://infonet.letrot.com/",
-        "entraineur": "Vincent HEBERT"
+        "entraineur": "Vincent HEBERT",
+        "allocation_place": 2520,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22168747K",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-08-03",
@@ -4734,7 +4845,10 @@
         "driver": "P. PACAUD",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "source_url": "https://infonet.letrot.com/",
-        "entraineur": "Vincent HEBERT"
+        "entraineur": "Vincent HEBERT",
+        "allocation_place": 4500,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22168747K",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       }
     ],
     "mona-lisa-stardust": [
@@ -4820,7 +4934,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/13112026/R5/C1/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-11-13/R5/C1"
+        "course_url": "https://www.equidia.fr/courses/2026-11-13/R5/C1",
+        "allocation_place": 180,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22182526H",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-10-24",
@@ -4831,7 +4948,10 @@
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "source_url": "https://infonet.letrot.com/",
         "entraineur": "Michel HANQUIER",
-        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/mona-lisa-stardust/"
+        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/mona-lisa-stardust/",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22182526H",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-10-05",
@@ -4842,7 +4962,10 @@
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "source_url": "https://infonet.letrot.com/",
         "entraineur": "Michel HANQUIER",
-        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/mona-lisa-stardust/"
+        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/mona-lisa-stardust/",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22182526H",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-09-18",
@@ -4927,7 +5050,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18092026/R5/C8/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-09-18/R5/C8"
+        "course_url": "https://www.equidia.fr/courses/2026-09-18/R5/C8",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22182526H",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-09-05",
@@ -4938,7 +5064,10 @@
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "source_url": "https://infonet.letrot.com/",
         "entraineur": "Michel HANQUIER",
-        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/mona-lisa-stardust/"
+        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/mona-lisa-stardust/",
+        "allocation_place": 1200,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22182526H",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       }
     ],
     "moondance-okina": [
@@ -5020,7 +5149,10 @@
         "entraineur": "B. MARIE",
         "ferrure": "F4",
         "driver": "Sébastien OLIVIER",
-        "reduction_km": "1′17″4"
+        "reduction_km": "1′17″4",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22181836H",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-06-16",
@@ -5536,7 +5668,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/06102026/R4/C1/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-10-06/R4/C1"
+        "course_url": "https://www.equidia.fr/courses/2026-10-06/R4/C1",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22162017A",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-09-22",
@@ -5736,7 +5871,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26082026/R2/C6/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-08-26/R2/C6"
+        "course_url": "https://www.equidia.fr/courses/2026-08-26/R2/C6",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22162017A",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-08-08",
@@ -5905,7 +6043,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28072026/R4/C3/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-07-28/R4/C3"
+        "course_url": "https://www.equidia.fr/courses/2026-07-28/R4/C3",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22162017A",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       }
     ],
     "nebraska-fleury": [
@@ -6122,7 +6263,10 @@
         "type": "Trot attelé",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "entraineur": "Pierre-Louis DESAUNETTE",
-        "entraineur_source_url": "https://www.geny.com/cheval/2879761-nebraska-fleury/course/1673177"
+        "entraineur_source_url": "https://www.geny.com/cheval/2879761-nebraska-fleury/course/1673177",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=23317657U",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-05-24",
@@ -6133,7 +6277,10 @@
         "course_url": "https://www.geny.com/course/1654353-2026-05-24-royan-la-palmyre-prix-de-l-hippodrome-chatelaillon-plage/arrivee-rapports",
         "type": "Trot attelé",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
-        "entraineur": "Pierre-Louis DESAUNETTE"
+        "entraineur": "Pierre-Louis DESAUNETTE",
+        "allocation_place": 4000,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=23317657U",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       }
     ],
     "nelson-star": [
@@ -6146,7 +6293,10 @@
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "source_url": "https://infonet.letrot.com/",
         "entraineur": "Michel HANQUIER",
-        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/nelson-star/"
+        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/nelson-star/",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=23307584T",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-08-17",
@@ -6157,7 +6307,10 @@
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "source_url": "https://infonet.letrot.com/",
         "entraineur": "Michel HANQUIER",
-        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/nelson-star/"
+        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/nelson-star/",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=23307584T",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-08-09",
@@ -6169,7 +6322,10 @@
         "type": "Trot attelé",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "entraineur": "Michel HANQUIER",
-        "entraineur_source_url": "https://www.zone-turf.fr/programmes/phh-fleurance-198113.html"
+        "entraineur_source_url": "https://www.zone-turf.fr/programmes/phh-fleurance-198113.html",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=23307584T",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-08-02",
@@ -6181,7 +6337,10 @@
         "type": "Trot attelé",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "entraineur": "Michel HANQUIER",
-        "entraineur_source_url": "https://www.zone-turf.fr/programmes/phh-eauze-197975.html"
+        "entraineur_source_url": "https://www.zone-turf.fr/programmes/phh-eauze-197975.html",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=23307584T",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       },
       {
         "date": "2026-07-14",
@@ -6193,7 +6352,10 @@
         "type": "Trot attelé",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "entraineur": "Michel HANQUIER",
-        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/nelson-star/"
+        "entraineur_source_url": "https://www.turfoo.fr/fiches/chevaux/nelson-star/",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=23307584T",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       }
     ],
     "nostalgie-dairpet": [
@@ -6730,7 +6892,10 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04082026/R6/C4/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-08-04/R6/C4"
+        "course_url": "https://www.equidia.fr/courses/2026-08-04/R6/C4",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=23337024T",
+        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       }
     ],
     "andresy": [
@@ -6838,16 +7003,25 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05112026/R3/C5/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-11-05/R3/C5"
+        "course_url": "https://www.equidia.fr/courses/2026-11-05/R3/C5",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05112026/R3/C5",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-10-23",
         "hippodrome": "Clairefontaine",
-        "rang": "Non placé",
+        "rang": "Annulée",
         "source_url": "https://www.zone-turf.fr/cheval/andresy-2100847/",
         "jockey": "H. LEBOUC",
         "entraineur": "Gilles PANNIER",
-        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/andresy/"
+        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/andresy/",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/23102026/R4/C7",
+        "allocation_place_verification": "Course annulée confirmée par le PMU",
+        "statut": "annulee",
+        "course_annulee": true
       },
       {
         "date": "2026-09-20",
@@ -6856,7 +7030,10 @@
         "source_url": "https://www.zone-turf.fr/cheval/andresy-2100847/",
         "jockey": "H. LEBOUC",
         "course_url": "https://www.geny.com/course/1685399-2026-09-20-sable-sur-sarthe-prix-credit-mutuel/arrivee-rapports?orga=PMH",
-        "entraineur": "Gilles PANNIER"
+        "entraineur": "Gilles PANNIER",
+        "allocation_place": 1200,
+        "allocation_place_source_url": "https://www.zone-turf.fr/rapports/phh-c4-prix-credit-mutuel-1162307.html",
+        "allocation_place_verification": "Troisième place et allocation du troisième publiées dans la même course"
       },
       {
         "date": "2026-08-23",
@@ -7032,7 +7209,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11082026/R1/C5/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-08-11/R1/C5"
+        "course_url": "https://www.equidia.fr/courses/2026-08-11/R1/C5",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11082026/R1/C5",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       }
     ],
     "bailychka": [
@@ -7118,7 +7299,11 @@
         "distance": 1900,
         "partants": 11,
         "allocation": 27400,
-        "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/24112026/R1/C3/participants"
+        "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/24112026/R1/C3/participants",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/24112026/R1/C3",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-09-11",
@@ -7392,7 +7577,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/29052026/R5/C5/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-05-29/R5/C5"
+        "course_url": "https://www.equidia.fr/courses/2026-05-29/R5/C5",
+        "allocation_place": 216,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/29052026/R5/C5",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-05-03",
@@ -7509,7 +7698,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03052026/R1/C7/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-05-03/R1/C7"
+        "course_url": "https://www.equidia.fr/courses/2026-05-03/R1/C7",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03052026/R1/C7",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-04-11",
@@ -7615,7 +7808,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11042026/R4/C5/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-04-11/R4/C5"
+        "course_url": "https://www.equidia.fr/courses/2026-04-11/R4/C5",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/11042026/R4/C5",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-03-31",
@@ -7815,7 +8012,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04032026/R2/C6/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-03-04/R2/C6"
+        "course_url": "https://www.equidia.fr/courses/2026-03-04/R2/C6",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04032026/R2/C6",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       }
     ],
     "giorgiana": [
@@ -7939,7 +8140,11 @@
         "distance": 1200,
         "partants": 16,
         "allocation": 22100,
-        "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19112026/R1/C5/participants"
+        "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19112026/R1/C5/participants",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19112026/R1/C5",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-10-26",
@@ -8039,7 +8244,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26102026/R4/C4/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-10-26/R4/C4"
+        "course_url": "https://www.equidia.fr/courses/2026-10-26/R4/C4",
+        "allocation_place": 259,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/26102026/R4/C4",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-10-01",
@@ -8115,7 +8324,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01102026/R4/C2/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-10-01/R4/C2"
+        "course_url": "https://www.equidia.fr/courses/2026-10-01/R4/C2",
+        "allocation_place": 231,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01102026/R4/C2",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-09-01",
@@ -8304,7 +8517,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/31072026/R2/C8/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-07-31/R2/C8"
+        "course_url": "https://www.equidia.fr/courses/2026-07-31/R2/C8",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/31072026/R2/C8",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-07-03",
@@ -8547,7 +8764,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05052026/R1/C1/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-05-05/R1/C1"
+        "course_url": "https://www.equidia.fr/courses/2026-05-05/R1/C1",
+        "allocation_place": 792,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05052026/R1/C1",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-04-21",
@@ -8978,7 +9199,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21102026/R4/C2/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-10-21/R4/C2"
+        "course_url": "https://www.equidia.fr/courses/2026-10-21/R4/C2",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/21102026/R4/C2",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-10-09",
@@ -9090,7 +9315,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09102026/R4/C9/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-10-09/R4/C9"
+        "course_url": "https://www.equidia.fr/courses/2026-10-09/R4/C9",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09102026/R4/C9",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-09-14",
@@ -9297,7 +9526,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01092026/R1/C7/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-09-01/R1/C7"
+        "course_url": "https://www.equidia.fr/courses/2026-09-01/R1/C7",
+        "allocation_place": 388,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/01092026/R1/C7",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-08-20",
@@ -9617,7 +9850,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28102026/R2/C3/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-10-28/R2/C3"
+        "course_url": "https://www.equidia.fr/courses/2026-10-28/R2/C3",
+        "allocation_place": 231,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/28102026/R2/C3",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-10-09",
@@ -9812,7 +10049,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04092026/R5/C7/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-09-04/R5/C7"
+        "course_url": "https://www.equidia.fr/courses/2026-09-04/R5/C7",
+        "allocation_place": 231,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/04092026/R5/C7",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-04-05",
@@ -9821,7 +10062,11 @@
         "source_url": "https://www.canalturf.com/courses_fiche_cheval.php?idcheval=385290",
         "jockey": "L. BOISSEAU",
         "entraineur": "Gilles PANNIER",
-        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/on-lockdown/"
+        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/on-lockdown/",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/05042026/R1/C8",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       }
     ],
     "saturday-night": [
@@ -10036,7 +10281,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/29092026/R1/C7/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-09-29/R1/C7"
+        "course_url": "https://www.equidia.fr/courses/2026-09-29/R1/C7",
+        "allocation_place": 388,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/29092026/R1/C7",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-08-28",
@@ -10281,7 +10530,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19072026/R1/C8/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-07-19/R1/C8"
+        "course_url": "https://www.equidia.fr/courses/2026-07-19/R1/C8",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/19072026/R1/C8",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       }
     ],
     "victoria-secret": [
@@ -10389,7 +10642,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/13112026/R4/C5/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-11-13/R4/C5"
+        "course_url": "https://www.equidia.fr/courses/2026-11-13/R4/C5",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/13112026/R4/C5",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-09-18",
@@ -10495,7 +10752,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18092026/R4/C7/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-09-18/R4/C7"
+        "course_url": "https://www.equidia.fr/courses/2026-09-18/R4/C7",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18092026/R4/C7",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-08-31",
@@ -10838,7 +11099,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/31082026/R1/C7/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-08-31/R1/C7"
+        "course_url": "https://www.equidia.fr/courses/2026-08-31/R1/C7",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/31082026/R1/C7",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       },
       {
         "date": "2026-08-16",
@@ -11031,11 +11296,16 @@
       {
         "date": "2026-06-25",
         "hippodrome": "Deauville",
-        "rang": "Non placé",
+        "rang": "Annulée",
         "source_url": "https://www.canalturf.com/courses_fiche_cheval.php?idcheval=370898",
         "jockey": "O. D'ANDIGNÉ",
         "entraineur": "Gilles PANNIER",
-        "entraineur_source_url": "https://www.turfoo.fr/programmes-courses/260625/reunion4-deauville/course6-prix-de-granville/statistiques/"
+        "entraineur_source_url": "https://www.turfoo.fr/programmes-courses/260625/reunion4-deauville/course6-prix-de-granville/statistiques/",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/25062026/R4/C6",
+        "allocation_place_verification": "Course annulée confirmée par le PMU",
+        "statut": "annulee",
+        "course_annulee": true
       },
       {
         "date": "2026-06-10",
@@ -11140,7 +11410,11 @@
         "officiel": true,
         "statut": "officiel",
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10062026/R3/C6/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-06-10/R3/C6"
+        "course_url": "https://www.equidia.fr/courses/2026-06-10/R3/C6",
+        "allocation_place": 0,
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/10062026/R3/C6",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       }
     ],
     "olano-de-la-vallee": [

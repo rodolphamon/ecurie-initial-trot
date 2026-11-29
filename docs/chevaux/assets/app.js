@@ -456,7 +456,7 @@ function horse(s){
   const value=metric(p,d);
   const valueLabel=isGalop?(/obstacle/i.test(p.discipline||'')?'Valeurs handicap plat / obstacle':'Valeur handicap'):'Record';
   const gains=money(d.gains);
-  const perf=(s.editor.performances[id]||[]).filter(x=>x&&!/^(?:non\s*partant|forfait)/.test(normalizeSearch(x.rang))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(x=>resultDetails(s,id,x));
+  const perf=(s.editor.performances[id]||[]).filter(x=>x&&!/^(?:non\s*partant|forfait|annul|report)/.test(normalizeSearch(x.rang))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(x=>resultDetails(s,id,x));
   // Les forfaits restent visibles jusqu'à J-3, puis disparaissent dès J-2.
   const today=currentParis().slice(0,10);
   const limit=new Date(today+'T00:00:00Z');
@@ -496,7 +496,7 @@ function horse(s){
       const people=[['Monte',x.driver||x.jockey],['Entraîneur',x.entraineur]];
       const details=[
         ['Réduction kilométrique',!isGalop&&x.reduction_km],
-        [isGalop?'Gains obtenus (hors primes)':'Gains obtenus',Number.isFinite(x.allocation_place)?money(x.allocation_place):'Non renseignés'],
+        [isGalop?'Gains obtenus (hors primes)':'Gains obtenus',Number.isFinite(x.allocation_place)&&money(x.allocation_place)],
         ['Ferrure',!isGalop&&x.ferrure],
         ['Allocation de la course',Number.isFinite(x.allocation)&&money(x.allocation)]
       ];
