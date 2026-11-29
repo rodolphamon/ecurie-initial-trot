@@ -21,7 +21,7 @@ export async function offerPushOnboarding(db){
   if(memberError||!member?.actif||!['associe','observateur','exterieur','presse'].includes(member.type_compte))return;
   const statusResponse=await fetch(STATUS_API,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'self_status'}),cache:'no-store'});
   const accountStatus=await statusResponse.json().catch(()=>({}));
-  if(!statusResponse.ok||accountStatus.notifications_activees!==false)return;
+  if(!statusResponse.ok||typeof accountStatus.notifications_activees!=='boolean')return;
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const installed=!!(window.matchMedia?.('(display-mode: standalone)')?.matches||navigator.standalone===true);
   const mobile=ios||/Android/i.test(navigator.userAgent);
@@ -37,6 +37,8 @@ export async function offerPushOnboarding(db){
    if(!registration.active)registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Service indisponible')),5000))]);
    // Un abonnement local sans alertes peut exister : ouvrir ses réglages sans les écraser.
    settingsOnly=!!(await registration.pushManager.getSubscription());
+   // Un autre téléphone ou navigateur actif ne signifie pas que celui-ci l’est.
+   if(accountStatus.notifications_activees===true&&settingsOnly&&read(TOKEN))return;
    if(!settingsOnly){
     const response=await fetch(API,{headers:{apikey:KEY},cache:'no-store'});
     const config=await response.json();
@@ -44,6 +46,7 @@ export async function offerPushOnboarding(db){
     publicKey=config.publicKey;
    }
   }
+  if(accountStatus.notifications_activees===true&&permissionDenied)return;
   if(document.hidden||document.body.classList.contains('ei-prelaunch'))return;
   const isMember=['associe','observateur'].includes(member.type_compte);
   const dialog=document.createElement('section');
