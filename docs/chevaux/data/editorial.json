@@ -11153,6 +11153,25 @@
     ]
   },
   "engagements": {
+    "nebraska-fleury": [
+      {
+        "date": "2026-12-22",
+        "hippodrome": "Vincennes",
+        "type": "Attelé",
+        "statut": "engage",
+        "prix": "Prix du Florac",
+        "distance": "2700m G.P.",
+        "type_course": "Course C"
+      },
+      {
+        "date": "2027-01-01",
+        "hippodrome": "Vincennes",
+        "statut": "engage",
+        "prix": "Prix du Même sur Sarthe",
+        "distance": "2100m G.P.",
+        "type_course": "Course D"
+      }
+    ],
     "olano-de-la-vallee": [],
     "mona-lisa-stardust": [
       {
