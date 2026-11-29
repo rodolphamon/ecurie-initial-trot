@@ -20,7 +20,7 @@
 <div id="success" hidden class="note" style="border:2px solid #f47721" tabindex="-1" aria-labelledby="confirmation-title"><h2 id="confirmation-title">Confirmez votre adresse e-mail</h2>
 <p>Votre inscription est enregistrée. <strong>Il vous reste à confirmer votre adresse pour pouvoir vous connecter.</strong></p>
 <p>Ouvrez votre boîte de réception <strong id="confirmation-email"></strong>, puis cliquez sur le lien de confirmation dans l’e-mail de l’Écurie Initial. Si le message n’apparaît pas, vérifiez vos courriers indésirables (spams).</p></div>
-<section id="install-panel" class="install-panel" aria-label="Installation de l'application"><h2>📲 Installez l'application sur votre téléphone</h2><p>Une icône Écurie Initial directement sur votre écran d'accueil, même avant l'ouverture officielle.</p><a href="../installation/">Voir comment l'installer — Android ou iPhone</a></section>
+<section id="install-panel" class="install-panel" aria-label="Installation de l'application"><h2>📲 Installez l'application sur votre téléphone</h2><p>Étape suivante : installez gratuitement l'application pour retrouver notre logo sur votre écran d'accueil. Ouvrez-la ensuite pour activer vos notifications.</p><a href="../installation/">📲 Installer l'application sur mon téléphone</a></section>
 </div></main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -44,7 +44,8 @@ $('registration').onsubmit=async e=>{
    options:{captchaToken:token,emailRedirectTo:new URL('../connexion/',location.href).href,data:{nom_demande:$('name').value.trim()}}});
   if(error)throw error;
   $('registration').hidden=true;
-  $('install-panel').hidden=true;
+  // Le guide d’installation doit rester accessible après l’inscription.
+  $('install-panel').hidden=!!(window.matchMedia?.('(display-mode: standalone)')?.matches||navigator.standalone===true);
   $('confirmation-email').textContent=email;
   msg('');
   $('success').hidden=false;
