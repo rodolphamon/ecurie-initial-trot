@@ -11684,7 +11684,6 @@
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix de Champagne-Ardenne",
-        "ferrure": "F4",
         "distance": "2050m Autostart",
         "type_course": "Course E"
       },
@@ -11703,7 +11702,6 @@
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix de la Napoule",
-        "ferrure": "F4",
         "surface": "Sable",
         "distance": "2925m",
         "type_course": "Course E"
@@ -11768,7 +11766,6 @@
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix Une Tempête Dans Ma Tête",
-        "ferrure": "F4",
         "surface": "Sable",
         "distance": "2625m",
         "type_course": "Course G"
@@ -11795,7 +11792,6 @@
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix Levasseur Réceptions",
-        "ferrure": "F4",
         "surface": "Sable",
         "distance": "2850m",
         "type_course": "Course D"
@@ -11807,7 +11803,6 @@
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix des Alpes",
-        "ferrure": "F4",
         "surface": "Sable",
         "distance": "2100m G.P. Auto",
         "type_course": "Course D"
@@ -11818,8 +11813,7 @@
         "type": "Attelé",
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
-        "prix": "Prix de Murat",
-        "ferrure": "F4"
+        "prix": "Prix de Murat"
       },
       {
         "date": "2026-12-24",
@@ -11827,8 +11821,7 @@
         "type": "Attelé",
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
-        "prix": "Prix d'Amboise",
-        "ferrure": "F4"
+        "prix": "Prix d'Amboise"
       },
       {
         "date": "2026-12-25",
@@ -11836,8 +11829,7 @@
         "type": "Attelé",
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
-        "prix": "Prix du Gard",
-        "ferrure": "F4"
+        "prix": "Prix du Gard"
       },
       {
         "date": "2027-01-02",
@@ -11845,8 +11837,7 @@
         "type": "Attelé",
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
-        "prix": "Prix de Nozay",
-        "ferrure": "F4"
+        "prix": "Prix de Nozay"
       }
     ],
     "lord-on-way": [
