@@ -69,6 +69,8 @@ body.ei-prelaunch{padding-bottom:0!important}
 #prelaunch .install-spot a{display:block;background:#f47721;color:#171717;font-size:18px;padding:16px;margin:8px 0 0}
 #prelaunch .access-spot{font-size:16px}
 #appContent .home-install-link{display:block;border-radius:12px;padding:13px 15px;margin:6px 0 14px;background:#fff2e7;border:2px solid #f47721;text-decoration:none;color:#171717;font-weight:800;text-align:center;font-size:17px}
+#appContent #homeInstallLink[hidden]{display:none!important}
+#appContent #homeInstallLink{background:#f47721;padding:18px 14px;font-size:19px}
 #appContent .home-install-link:focus-visible{outline:3px solid #171717;outline-offset:3px}
 #appContent .home-install-link span{display:block;font-size:13px;font-weight:500;margin-top:3px}
 #appContent #homeTrainerShortcut{background:#171717;color:#fff;border-color:#f47721}
@@ -595,7 +597,7 @@ body.ei-assoc-view #appContent{padding-top:10px}
 }
 </style><link rel="apple-touch-icon" href="icon-ei-192.png"></head><body class="ei-prelaunch"><header><div class="brand"><img src="icon-ei-192.png" alt="Emblème officiel Écurie Initial"><div class="brand-copy"><strong>ÉCURIE <span class="brand-initial"><span class="brand-initial-i">I</span>NITIAL</span></strong></div><a class="brand-slogan" href="notre-histoire/" aria-label="Découvrir notre histoire depuis 2011" style="text-decoration:none"><span class="brand-slogan-line">PARTAGEONS NOTRE PASSION</span><span class="brand-slogan-date">DEPUIS 2011 <span aria-hidden="true">›</span></span></a></div></header><div id="prelaunch" hidden><div class="prelaunch-box"><h1>🐎 Bientôt votre espace Écurie Initial</h1><p><strong>Ouverture officielle le mardi 1er décembre 2026.</strong></p><p>Vous pouvez installer l’application dès aujourd’hui. Les invités peuvent confirmer leur compte et les visiteurs extérieurs peuvent demander leur inscription sans invitation. L’accès privé reste soumis à validation, avec ouverture générale le 1er décembre.</p><p>Jusqu’à cette date, les cinq comptes pilotes et les contributeurs expressément autorisés assurent les derniers essais.</p><div class="install-spot"><h2>📲 Installez l'application sur votre téléphone</h2><p>Retrouvez facilement l'Écurie Initial depuis votre écran d'accueil.</p><a href="installation/">📲 Installer l'application — voir les étapes</a><p style="font-size:15px;margin:10px 0 0">Android ou iPhone : suivez les instructions en gros caractères.</p></div><p class="access-spot">Pour accéder à votre compte :</p><a href="connexion/">🔑 Me connecter ou activer mon invitation</a> <a href="inscription/" style="margin-left:8px">Créer mon compte</a></div><p class="prelaunch-hint"><a href="../chevaux/entraineurs.html">👥 Découvrir nos entraîneurs</a></p><p class="prelaunch-hint">Notre site public reste accessible sur <a href="https://www.ecurie-initial.com/" style="background:none;color:#a54c0b;padding:0;font:inherit;text-decoration:underline">www.ecurie-initial.com</a>.</p></div><main id="appContent" hidden>
 <div class="home-welcome" role="note">La vie de l’Écurie, course après course.</div>
-<a id="homeInstallLink" class="home-install-link" href="installation/">📲 Installer l'application sur mon téléphone<span>Un guide simple pour Android et iPhone</span></a>
+<a id="homeInstallLink" class="home-install-link" href="installation/">📲 Étape 1 — Installer l'application sur mon téléphone<span>Gratuit • Retrouvez notre logo sur votre écran d'accueil, puis activez vos notifications.</span></a>
 <a id="homeTrainerProfiles" class="home-install-link" href="fiches-entraineurs.html" hidden>Fiches entraîneurs<span>Compléter et gérer les fiches</span></a><a id="homeTrainerShortcut" class="home-install-link" href="espace-entraineurs/" hidden>🐎 Mon espace entraîneur<span>Mes chevaux, actualités et débriefings</span></a>
 <div id="publicArea">
 <h2 class="home-title"><span class="orange-dot" aria-hidden="true"></span>En ce moment</h2>
@@ -646,11 +648,14 @@ body.ei-assoc-view #appContent{padding-top:10px}
 function tab(priv){document.getElementById('publicArea').hidden=priv;document.getElementById('privateArea').hidden=!priv;document.body.classList.toggle('ei-assoc-view',priv);if(priv)window.scrollTo({top:0,behavior:'smooth'})}
 if(new URLSearchParams(location.search).get('espace')==='associes')tab(true);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-if(window.matchMedia?.('(display-mode: standalone)')?.matches||navigator.standalone===true){document.getElementById('homeInstallLink').hidden=true}
+const eiHomeInstalled=()=>window.matchMedia?.('(display-mode: standalone)')?.matches||navigator.standalone===true;
+const eiHomeInstall=document.getElementById('homeInstallLink');
+eiHomeInstall.hidden=!!eiHomeInstalled();
+window.addEventListener('appinstalled',()=>{eiHomeInstall.hidden=true});
 </script>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import {offerPushOnboarding} from './push-onboarding.js?v=20261129-relance1';
+import {offerPushOnboarding} from './push-onboarding.js?v=20261129-install-first';
 const app=document.getElementById('appContent'),waiting=document.getElementById('prelaunch');
 const OPEN=Date.parse('2026-11-30T23:00:00Z');
 const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
