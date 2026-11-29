@@ -17,7 +17,7 @@ label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}input,sele
 <section id="work" hidden>
 <div class="card"><label for="horse">Cheval concerné</label><select id="horse"><option value="">Sélectionner un cheval…</option></select><p id="horsehint" class="muted"></p></div>
 <div class="tabs"><button type="button" id="tabEng" class="on">📅 Engagements</button><button type="button" id="tabGain">💰 Gains et performances</button><button type="button" id="tabValue" hidden>📊 Valeur handicap (galop)</button><button type="button" id="tabRecord" hidden>⏱️ Record absolu (trot)</button></div>
-<div id="engSection" class="card"><h2>Engagements du cheval</h2><p class="muted">Ajouter un engagement, le modifier ou l’enlever. Précisez le type de course (handicap, réclamer…) et la surface (PSF, gazon, herbe ou sable) si connus. En cas d’heure ou de jockey inconnu, laissez le champ vide. Le calendrier n’affiche que les prochaines courses.</p><div id="events"></div><div class="flex"><button type="button" class="outline" id="add">+ Ajouter un engagement</button><button type="button" id="saveEng">Publier les engagements</button></div></div>
+<div id="engSection" class="card"><h2>Engagements du cheval</h2><p class="muted">Ajouter un engagement, le modifier ou l’enlever. Précisez le type de course (handicap, réclamer…) et la surface (PSF, gazon, herbe ou sable) si connus. En cas d’heure ou de jockey inconnu, laissez le champ vide. Seuls les engagements du jour et à venir sont affichés ici. Les courses passées restent conservées dans l’historique.</p><div id="events"></div><div class="flex"><button type="button" class="outline" id="add">+ Ajouter un engagement</button><button type="button" id="saveEng">Publier les engagements</button></div></div>
 <div id="gainSection" class="card" hidden><h2>Gains et performances</h2><p id="currentGain" class="muted"></p><form id="gainForm"><label for="gain">Gains totaux de carrière (€)</label><input id="gain" type="number" min="0" max="1000000000" step="1"><label for="source">Lien de vérification (facultatif)</label><input id="source" type="url" placeholder="https://..." pattern="https://.*"><p class="muted">Ne pas confondre les gains totaux du cheval avec les gains de l’année ou les allocations d’une course.</p><div id="combinedGalop" hidden><h3>📊 Valeur handicap</h3><label for="combinedPlat">Valeur handicap — Plat</label><input id="combinedPlat" type="number" min="0" max="120" step="0.1"><label for="combinedPlatSource">Lien de vérification plat (facultatif)</label><input id="combinedPlatSource" type="url" placeholder="https://..."><div id="combinedObstacle" hidden><label for="combinedObstacleValue">Valeur handicap — Obstacle</label><input id="combinedObstacleValue" type="number" min="0" max="120" step="0.1"><label for="combinedObstacleSource">Lien de vérification obstacle (facultatif)</label><input id="combinedObstacleSource" type="url" placeholder="https://..."></div></div><div id="combinedTrot" hidden><h3>⏱️ Record absolu</h3><label for="combinedRecord">Record personnel</label><input id="combinedRecord" type="text" placeholder="1'12&quot;4"><label for="combinedRecordSource">Lien de vérification record (facultatif)</label><input id="combinedRecordSource" type="url" placeholder="https://..."></div><div id="combinedStatus" hidden><h3>🐴 Statut du cheval</h3><label for="restStatus">Situation actuelle</label><select id="restStatus"><option value="false">En activité</option><option value="true">Au repos</option></select><p class="muted">Seule la mention « Au repos » apparaît sur la fiche publique. En activité : aucune mention.</p></div><button id="combinedSave" type="submit">Enregistrer les modifications</button></form></div>
 <div id="valueSection" class="card" hidden>
 <h2>Valeurs handicap — galop et obstacle</h2>
@@ -74,11 +74,15 @@ const surfaces=[['','— Non renseignée —'],['PSF','PSF'],['Gazon','Gazon'],[
 function msg(t,bad=false){$('msg').textContent=t;$('msg').className=bad?'bad':'good'}
 async function getJson(path){const r=await fetch(path+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Données indisponibles : '+path);return r.json()}
 function choice(){const p=profiles.find(x=>x.id===horseId);return p||null}
+function engagementToday(){return new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+function isPastEngagement(event,today=engagementToday()){return /^\d{4}-\d{2}-\d{2}$/.test(event.date||'')&&event.date<today}
 function renderEvents(){
   const host=$('events');host.replaceChildren();
   if(!horseId){host.textContent='Sélectionnez un cheval.';return}
-  if(!events.length){const p=document.createElement('p');p.className='muted';p.textContent='Aucun engagement enregistré pour ce cheval.';host.append(p)}
+  const today=engagementToday();
+  if(!events.some(event=>!isPastEngagement(event,today))){const p=document.createElement('p');p.className='muted';p.textContent='Aucun engagement du jour ou à venir pour ce cheval.';host.append(p)}
   events.forEach((event,index)=>{
+    if(isPastEngagement(event,today))return;
     const group=document.createElement('div');group.className='row';group.dataset.index=String(index);
     for(const [key,label,type] of fields){
       if(key==='corde'&&choice()?.casaque!=='galop')continue;
@@ -180,7 +184,9 @@ $('add').onclick=()=>{events.push({date:'',hippodrome:'',statut:'engage',...(cho
 $('saveEng').onclick=async()=>{
   if(!horseId||!canEng)return;
   const normalized=[];
+  const today=engagementToday();
   for(const event of events){
+    if(isPastEngagement(event,today)){normalized.push(event);continue;}
     if(!/^\d{4}-\d{2}-\d{2}$/.test(event.date||'')){msg('Chaque engagement doit avoir une date valide.',true);return}
     if(!String(event.hippodrome||'').trim()){msg('Chaque engagement doit préciser son hippodrome.',true);return}
     const clean={...event};
@@ -203,7 +209,8 @@ $('saveEng').onclick=async()=>{
   try{
     const {data,error}=await db.from('ei_contributions_engagements').upsert({cheval_slug:horseId,engagements:normalized},{onConflict:'cheval_slug'}).select('cheval_slug,engagements,updated_at').single();
     if(error)throw error;liveEng[horseId]=data;events=structuredClone(normalized);
-    msg('Engagements publiés pour '+choice().name+' : '+normalized.length+' course(s).');
+    renderEvents();
+    msg('Engagements publiés pour '+choice().name+' : '+normalized.filter(event=>!isPastEngagement(event)).length+' course(s) du jour ou à venir.');
   }catch(e){msg('Publication refusée : '+(e.message||'erreur inconnue'),true)}
   finally{btn.disabled=false}
 };
