@@ -1,6 +1,6 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-11-27",
+  "updated_at": "2026-11-29",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
@@ -221,6 +221,112 @@
       }
     ],
     "lucky-des-gaudines": [
+      {
+        "date": "2026-11-29",
+        "hippodrome": "Beaumont-de-Lomagne",
+        "rang": "7e",
+        "officiel": true,
+        "statut": "officiel",
+        "source_description": "PMU : arrivée définitive R5C5, cheval n°15",
+        "source_url": "https://www.pmu.fr/turf/",
+        "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/29112026",
+        "course": "R5C5",
+        "numero": 15,
+        "video_url": "https://www.equidia.fr/courses/2026-11-29/R5/C5",
+        "course_url": "https://www.equidia.fr/courses/2026-11-29/R5/C5",
+        "video_source": "equidia_course",
+        "driver": "Cyril GAZENGEL",
+        "arrivee": [
+          {
+            "rang": 1,
+            "numero": 4,
+            "cheval": "LETOILE AMERICAINE",
+            "driver": "S. STEFANO"
+          },
+          {
+            "rang": 2,
+            "numero": 7,
+            "cheval": "LE PREMIER ORTHON",
+            "driver": "M. CRIADO"
+          },
+          {
+            "rang": 3,
+            "numero": 3,
+            "cheval": "LEXINGTON DU BOURG",
+            "driver": "T. VLAEMYNCK DEBOST"
+          },
+          {
+            "rang": 4,
+            "numero": 14,
+            "cheval": "L'AMETHYSTE",
+            "driver": "M. GERGOUIL"
+          },
+          {
+            "rang": 5,
+            "numero": 2,
+            "cheval": "LE WINNER AS",
+            "driver": "PIERRICK LE MOEL"
+          },
+          {
+            "rang": 6,
+            "numero": 1,
+            "cheval": "LOVE QUEEN",
+            "driver": "TH. DUCOS"
+          },
+          {
+            "rang": 7,
+            "numero": 15,
+            "cheval": "LUCKY DES GAUDINES",
+            "driver": "C. GAZENGEL"
+          },
+          {
+            "rang": 8,
+            "numero": 11,
+            "cheval": "LORETTE UP STAR",
+            "driver": "V. CABOS"
+          },
+          {
+            "rang": 9,
+            "numero": 16,
+            "cheval": "LASCO DES LUCAS",
+            "driver": "A. HONORE"
+          },
+          {
+            "rang": 10,
+            "numero": 13,
+            "cheval": "LEAVING NEW YORK",
+            "driver": "TH. PRUDHON"
+          },
+          {
+            "rang": 11,
+            "numero": 10,
+            "cheval": "LICORNE D'OURVILLE",
+            "driver": "L. LALANDE"
+          },
+          {
+            "rang": 12,
+            "numero": 12,
+            "cheval": "LEWIS DE BLARY",
+            "driver": "F. MARTY"
+          },
+          {
+            "rang": 13,
+            "numero": 8,
+            "cheval": "LANCELOT DE BEYLEV",
+            "driver": "I.P. BLANCHON"
+          }
+        ],
+        "prix": "Prix weldom beaumont",
+        "type": "Trot attelé",
+        "type_course": "Autostart",
+        "distance": 2400,
+        "partants": 16,
+        "allocation": 20000,
+        "allocation_place": 200,
+        "reduction_km": "1′15″9",
+        "ferrure": "D4",
+        "entraineur": "M. DAOUGABEL"
+      },
       {
         "date": "2026-10-30",
         "hippodrome": "Toulouse",
