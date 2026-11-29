@@ -42,8 +42,10 @@
 .tr-directory .tr-directory-intro .tr-directory-context{display:block;font-size:14px;line-height:1.4;margin-top:2px;text-wrap:balance}
 @media(min-width:650px){.tr-directory .tr-directory-intro .tr-directory-lead{font-size:18px}.tr-directory .tr-directory-intro .tr-directory-context{font-size:16px}}
 
-.tr-team-person{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;padding:8px 0}
-.tr-team-person+.tr-team-person{border-top:1px solid #ece7e1}
-.tr-team-name{flex:1;min-width:0;font-size:17px;line-height:1.4;overflow-wrap:anywhere}
-.tr-team-photo{display:block;width:clamp(68px,22vw,100px);aspect-ratio:4/5;object-fit:cover;flex:none;border-radius:10px;background:#eee9e4}
-</style></head><body data-page="entraineurs"><div id="app"><p class="shell">Chargement des entraîneurs…</p></div><script defer src="assets/app.js?v=20261129trainer-completed-races"></script></body></html>
+.tr-team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;align-items:start}
+@media(min-width:650px){.tr-team-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px}}
+.tr-team-person{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;text-align:center}
+.tr-team-name{font-size:16px;font-weight:650;line-height:1.35;overflow-wrap:anywhere;max-width:100%}
+.tr-team-photo{display:block;width:100%;max-width:180px;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:#eee9e4}
+.tr-team-placeholder{display:grid;place-items:center;color:#918981}
+</style></head><body data-page="entraineurs"><div id="app"><p class="shell">Chargement des entraîneurs…</p></div><script defer src="assets/app.js?v=20261129trainer-team-grid"></script></body></html>
