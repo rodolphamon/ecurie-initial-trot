@@ -80,7 +80,7 @@
   }
   // En-tête Écurie Initial partagé par toutes les rubriques et fiches.
   const headerScript = document.createElement("script");
-  headerScript.src = new URL("header.js?v=20261118etoile-affinee3", applicationBase).href;
+  headerScript.src = new URL("header.js?v=20261129histoire1", applicationBase).href;
   document.body.appendChild(headerScript);
   const siteBase = new URL("../", applicationBase);
   const currentPath = window.location.pathname;
@@ -93,9 +93,11 @@
   const devenirBase = new URL("devenir-associe/", applicationBase);
   const notificationsBase = new URL("notifications/", applicationBase);
   const isContact = currentPath.startsWith(contactBase.pathname) || currentPath.startsWith(devenirBase.pathname) || currentPath.startsWith(teamBase.pathname);
+  const historyPath = new URL("notre-histoire/", applicationBase).pathname;
+  const isPublicHistory = currentPath === historyPath || currentPath === historyPath + "index.html";
   const onPrivate = currentPath.startsWith(applicationBase.pathname) &&
     (currentPath !== applicationBase.pathname || new URLSearchParams(location.search).get("espace") === "associes") &&
-    !isContact && !currentPath.startsWith(notificationsBase.pathname) && !currentPath.startsWith(new URL("actualites/",applicationBase).pathname);
+    !isContact && !isPublicHistory && !currentPath.startsWith(notificationsBase.pathname) && !currentPath.startsWith(new URL("actualites/",applicationBase).pathname);
 
   const installed = !!(window.matchMedia?.("(display-mode: standalone)")?.matches || navigator.standalone === true);
   const beforeOpening = Date.now() < Date.parse("2026-11-30T23:00:00Z");
@@ -110,7 +112,7 @@
   // Limiter ce suivi aux chemins /application/ et aux comptes autorisés ;
   // les pages publiques Chevaux, Résultats, Contact et Connexion sont exclues.
   const isDeepAppPage = currentPath.startsWith(applicationBase.pathname)
-    && !isAppHome && !isConnexion && !isContact
+    && !isAppHome && !isConnexion && !isContact && !isPublicHistory
     && !currentPath.startsWith(new URL("inscription/", applicationBase).pathname);
   if (isDeepAppPage) {
     let deepOpeningInFlight = false;
@@ -160,7 +162,7 @@
   // Avant le lancement, chacun doit pouvoir ouvrir la connexion pour accepter
   // son invitation et définir son mot de passe, même depuis la PWA installée.
   // Les autres rubriques restent soumises au contrôle de préouverture.
-  if (installed && beforeOpening && (isConnexion || isPublicNews)) return;
+  if (installed && beforeOpening && (isConnexion || isPublicNews || isPublicHistory)) return;
 
   // La fermeture s'applique à la PWA installée, pas aux pages du site public.
   async function canAccessInstalledApp() {

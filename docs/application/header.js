@@ -17,6 +17,9 @@ body.ei-unified-header-active[data-page] #app > header.top{display:none!importan
 #ei-unified-header .ei-uh-i{display:inline-block;position:relative;color:#f47721!important;font:inherit!important;font-size:1em!important;line-height:inherit!important;vertical-align:baseline!important}
 #ei-unified-header .ei-uh-star{position:absolute;left:50%;top:auto!important;bottom:calc(100% - .11em);transform:translateX(-50%);display:block;line-height:1;font-size:.46em;color:#f47721;-webkit-text-stroke:.8px #171717;paint-order:stroke fill;text-shadow:0 0 .3px #171717;pointer-events:none}
 #ei-unified-header .ei-uh-motto{display:block;margin:0!important;flex:0 1 auto;min-width:0;color:#171717!important;text-align:center!important;font-size:clamp(13px,1.6vw,25px)!important;font-weight:850!important;letter-spacing:0!important;line-height:1.25!important}
+#ei-unified-header a.ei-uh-motto{text-decoration:none!important;border-radius:6px} 
+#ei-unified-header a.ei-uh-motto:hover .ei-uh-date{text-decoration:underline!important}
+#ei-unified-header a.ei-uh-motto:focus-visible{outline:2px solid #f47721;outline-offset:4px}
 #ei-unified-header .ei-uh-motto-line{display:block;color:#171717!important}
 #ei-unified-header .ei-uh-date{display:block;color:#f47721!important;font-size:1.13em!important;margin-top:6px!important;font-weight:900!important;white-space:nowrap!important}
 @media(max-width:750px){
@@ -38,7 +41,7 @@ body.ei-unified-header-active[data-page] #app > header.top{display:none!importan
 }`;
 document.head.appendChild(style);
 const header=document.createElement("header");header.id="ei-unified-header";header.setAttribute("role","banner");
-header.innerHTML='<div class="ei-uh-inner"><a class="ei-uh-brand" href="'+root.href+'" aria-label="Accueil de l’application Écurie Initial"><img class="ei-uh-logo" src="'+new URL("icon-ei-192.png",root).href+'" alt="Logo Écurie Initial" width="88" height="88"><span class="ei-uh-wordmark">ÉCURIE <span class="ei-uh-i">I<span class="ei-uh-star" aria-hidden="true">★</span></span>NITIAL</span></a><p class="ei-uh-motto"><span class="ei-uh-motto-line">PARTAGEONS NOTRE PASSION</span><span class="ei-uh-date">DEPUIS 2011</span></p></div>';
+header.innerHTML='<div class="ei-uh-inner"><a class="ei-uh-brand" href="'+root.href+'" aria-label="Accueil de l’application Écurie Initial"><img class="ei-uh-logo" src="'+new URL("icon-ei-192.png",root).href+'" alt="Logo Écurie Initial" width="88" height="88"><span class="ei-uh-wordmark">ÉCURIE <span class="ei-uh-i">I<span class="ei-uh-star" aria-hidden="true">★</span></span>NITIAL</span></a><a class="ei-uh-motto" href="'+new URL("notre-histoire/",root).href+'" aria-label="Découvrir notre histoire depuis 2011"><span class="ei-uh-motto-line">PARTAGEONS NOTRE PASSION</span><span class="ei-uh-date">DEPUIS 2011 <span aria-hidden="true">›</span></span></a></div>';
 document.body.insertBefore(header,document.body.firstChild);
 document.body.classList.add("ei-unified-header-active");
 })();
