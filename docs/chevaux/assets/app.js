@@ -663,10 +663,10 @@ async function trainersPage(s){
  const imageUrl=v=>typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v)?v:safeUrl(v);
 
  const teamSection=p=>{
-  const people=[...new Set(String(p.collaborateurs||'').split(/\n/).map(v=>v.trim()).filter(Boolean))];
+  const people=[...new Set(String(p.collaborateurs||'').split(/\n/).map(v=>v.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'})||a.localeCompare(b,'fr'));
   if(!people.length)return '';
   let pictures=new Map();try{const raw=typeof p.collaborateurs_photos==='string'?JSON.parse(p.collaborateurs_photos||'[]'):p.collaborateurs_photos;pictures=new Map(Array.isArray(raw)?raw.filter(x=>Array.isArray(x)&&x.length===2):[]);}catch(e){}
-  return '<section class="tr-panel tr-team"><h2>À ses côtés</h2>'+people.map(person=>{const photo=imageUrl(pictures.get(person));return '<div class="tr-team-person"><span class="tr-team-name">'+esc(person)+'</span>'+(photo?'<img class="tr-team-photo" loading="lazy" src="'+esc(photo)+'" alt="Portrait de '+esc(person)+'">':'')+'</div>';}).join('')+'</section>';
+  return '<section class="tr-panel tr-team"><h2>À ses côtés</h2><div class="tr-team-grid">'+people.map(person=>{const photo=imageUrl(pictures.get(person));return '<div class="tr-team-person">'+(photo?'<img class="tr-team-photo" loading="lazy" src="'+esc(photo)+'" alt="Portrait de '+esc(person)+'">':'<div class="tr-team-photo tr-team-placeholder" role="img" aria-label="Photo non disponible"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></div>')+'<span class="tr-team-name">'+esc(person)+'</span></div>';}).join('')+'</div></section>';
  };
  const installationsVideo=url=>{
    if(!url)return '';
