@@ -257,7 +257,7 @@ body[data-admin-view="actions"] #actions:not([hidden]){display:block!important}
 <div class="metric-card"><strong id="summaryConnected">—</strong><span>Déjà connectés</span></div>
 <div class="metric-card"><strong id="summaryUsers">—</strong><span>Ont ouvert</span></div>
 <div class="metric-card highlight"><strong id="summaryOpenings">—</strong><span>Ouvertures</span></div>
-</div><div id="memberTypeFilter" class="member-type-filter" role="group" aria-label="Filtrer les comptes par type" data-active="tous"><button type="button" data-member-type="tous" aria-pressed="true">Tous</button><button type="button" data-member-type="associe" aria-pressed="false">Associés</button><button type="button" data-member-type="exterieur" aria-pressed="false">Extérieurs</button><button type="button" data-member-type="observateur" aria-pressed="false">Équipe</button><button type="button" data-member-type="presse" aria-pressed="false">Presse</button></div><div class="member-search-controls"><div class="member-search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg><input type="search" id="memberSearch" aria-label="Rechercher un membre par nom, prénom ou statut d’inscription" placeholder="Nom, prénom ou inscription…" autocomplete="off" spellcheck="false"></div><select id="memberRegistrationFilter" aria-label="Filtrer par statut d’inscription"><option value="tous">Toutes les inscriptions</option><option value="validee">Inscription validée</option><option value="attente">Invitation en attente</option><option value="inconnu">Non vérifiable</option></select></div><p id="memberSearchEmpty" role="status" hidden>Aucun membre ne correspond à votre recherche.</p><p id="registrationTrackingError" class="warning" role="alert" hidden>Le suivi des inscriptions et des ouvertures est momentanément indisponible. Les données historiques ne sont pas effacées ; les statistiques ne peuvent pas être affichées pour le moment.</p><label id="archivedToggle" hidden><input type="checkbox" id="showArchivedAccounts"><span id="archivedToggleLabel">Afficher les anciennes invitations</span></label><div class="members-table-wrap"><table><thead><tr><th>Membre</th><th>Statut</th><th>Suivi des accès</th><th>Rôle</th><th>Gestion du compte</th></tr></thead><tbody id="members"></tbody></table></div><p class="muted" id="count"></p></div></div><div class="panel" id="registryPanel" hidden>
+</div><div id="memberTypeFilter" class="member-type-filter" role="group" aria-label="Filtrer les comptes par type" data-active="tous"><button type="button" data-member-type="tous" aria-pressed="true">Tous</button><button type="button" data-member-type="associe" aria-pressed="false">Associés</button><button type="button" data-member-type="exterieur" aria-pressed="false">Extérieurs</button><button type="button" data-member-type="observateur" aria-pressed="false">Équipe</button><button type="button" data-member-type="presse" aria-pressed="false">Presse</button></div><div class="member-search-controls"><div class="member-search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg><input type="search" id="memberSearch" aria-label="Rechercher un membre par nom, prénom ou statut d’inscription" placeholder="Nom, prénom ou inscription…" autocomplete="off" spellcheck="false"></div><select id="memberRegistrationFilter" aria-label="Filtrer par statut d’inscription"><option value="tous">Toutes les inscriptions</option><option value="validee">Inscription validée</option><option value="attente">Invitation en attente</option><option value="inconnu">Non vérifiable</option></select><select id="memberPushFilter" aria-label="Filtrer par notifications"><option value="tous">Toutes les notifications</option><option value="non">Notifications non activées</option><option value="oui">Notifications activées</option><option value="inconnu">Notifications non vérifiables</option></select></div><p id="memberSearchEmpty" role="status" hidden>Aucun membre ne correspond à votre recherche.</p><p id="registrationTrackingError" class="warning" role="alert" hidden>Le suivi des inscriptions et des ouvertures est momentanément indisponible. Les données historiques ne sont pas effacées ; les statistiques ne peuvent pas être affichées pour le moment.</p><label id="archivedToggle" hidden><input type="checkbox" id="showArchivedAccounts"><span id="archivedToggleLabel">Afficher les anciennes invitations</span></label><div class="members-table-wrap"><table><thead><tr><th>Membre</th><th>Statut</th><th>Suivi des accès</th><th>Rôle</th><th>Gestion du compte</th></tr></thead><tbody id="members"></tbody></table></div><p class="muted" id="count"></p></div></div><div class="panel" id="registryPanel" hidden>
 <h2>📒 Répertoire des associés</h2>
 <p>Retrouvez ici les personnes de votre liste initiale, même si elles n'ont pas encore créé leur compte. Aucun e-mail n'est envoyé depuis cette liste.</p>
 <label for="registrySearch">Rechercher un associé déjà répertorié</label>
@@ -713,6 +713,7 @@ async function init(){
    }
    const registrationCell=make('td');
    const registration=registrationStatuses[m.user_id];
+   tr.dataset.pushStatus=registration?.notifications_activees===true?'oui':registration?.notifications_activees===false?'non':'inconnu';
    const state=registration?.etat||'inconnu';
    const hasConfirmed=Boolean(registration?.confirmation_le);
    const inscriptionLabels={
@@ -724,6 +725,8 @@ async function init(){
     const statusText=make('strong',inscriptionLabels[state]||'Non vérifiable');
    statusText.className='registration-state registration-'+state;
    registrationCell.append(statusText);
+   const pushLine=make('div',tr.dataset.pushStatus==='oui'?'🔔 Notifications activées':tr.dataset.pushStatus==='non'?'🔕 Notifications non activées':'Notifications non vérifiables');
+   registrationCell.append(pushLine);
    const dateLine=(label,dateValue)=>{
      if(!dateValue)return;
      const date=new Date(dateValue);
@@ -835,6 +838,7 @@ async function init(){
    const includeArchived=$('showArchivedAccounts').checked;
    const terms=normName($('memberSearch').value).split(' ').filter(Boolean);
     const selectedRegistration=$('memberRegistrationFilter').value;
+   const selectedPush=$('memberPushFilter').value;
    let visible=0,connected=0,users=0,openings=0;
    for(const row of $('members').querySelectorAll('tr.member-row')){
     const matchingType=selected==='tous'||(selected==='observateur'?row.dataset.teamMember==='true':selected==='exterieur'?row.dataset.memberType==='exterieur'&&row.dataset.teamMember!=='true':row.dataset.memberType===selected);
@@ -842,14 +846,15 @@ async function init(){
     const searchable=(row.dataset.memberName||'')+' '+(row.dataset.registrationSearch||'');
      const matchingName=terms.every(term=>searchable.includes(term));
      const matchingRegistration=selectedRegistration==='tous'||row.dataset.registrationFilter===selectedRegistration;
-    row.hidden=!(matchingType&&matchingArchive&&matchingName&&matchingRegistration);
+    const matchingPush=selectedPush==='tous'||row.dataset.pushStatus===selectedPush;
+    row.hidden=!(matchingType&&matchingArchive&&matchingName&&matchingRegistration&&matchingPush);
     if(row.hidden)continue;
     visible++;
     if(row.dataset.hasConnection==='true')connected++;
     if(row.dataset.hasOpenings==='true')users++;
     openings+=Number(row.dataset.openings||0);
    }
-   $('memberSearchEmpty').hidden=!((terms.length||selectedRegistration!=='tous')&&visible===0);
+   $('memberSearchEmpty').hidden=!((terms.length||selectedRegistration!=='tous'||selectedPush!=='tous')&&visible===0);
    const trackingAvailable=Object.keys(registrationStatuses).length>0;
    $('summaryAccounts').textContent=String(visible);
    $('summaryConnected').textContent=trackingAvailable?String(connected):'—';
@@ -871,6 +876,7 @@ async function init(){
   $('showArchivedAccounts').addEventListener('change',updateMemberList);
   $('memberSearch').addEventListener('input',updateMemberList);
    $('memberRegistrationFilter').addEventListener('change',updateMemberList);
+   $('memberPushFilter').addEventListener('change',updateMemberList);
   updateMemberList();
 
   $('adminDashboard').hidden=false;$('content').hidden=false;$('actions').hidden=false;$('privateNewsPanel').hidden=false;$('contributorPanel').hidden=false;$('tribunePanel').hidden=false;
