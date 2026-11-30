@@ -68,17 +68,17 @@ export async function offerPushOnboarding(db){
   }else{
    let pending=null;
    enable.onclick=async()=>{
-    enable.disabled=true;later.disabled=true;no.disabled=true;info.textContent='';
+    enable.disabled=true;later.disabled=true;no.disabled=true;info.textContent='Activation en cours…';
     try{
      // Demande système directement liée au clic de l'utilisateur.
      if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){
-      if(Notification.permission==='denied'){dismiss(String(Date.now()+30*86400000));return;}
+      if(Notification.permission==='denied'){info.textContent='Notifications bloquées. Sur iPhone : Réglages > Notifications > Écurie Initial. Sur Android : Réglages > Applications > Écurie Initial ou votre navigateur > Notifications. Autorisez-les puis réessayez.';return;}
       info.textContent='Autorisation non accordée. Vous pourrez réessayer.';return;
      }
      const {data:{session:current}}=await db.auth.getSession();
      if(current?.user?.id!==session.user.id||!current.access_token)throw Error('Reconnectez-vous avant d’activer les notifications.');
      const existing=await registration.pushManager.getSubscription();
-     if(existing&&!pending){dialog.remove();return;}
+     if(existing&&!pending){info.textContent='Une connexion existe déjà. Ouvrez Notifications pour vérifier vos alertes.';enable.textContent='Ouvrir mes notifications';enable.onclick=()=>{location.href=new URL('notifications/',base).href;};return;}
      pending=existing||await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(publicKey)});
      let token=read(TOKEN);
      if(!token){token=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(TOKEN,token);}
@@ -91,7 +91,7 @@ export async function offerPushOnboarding(db){
      try{localStorage.removeItem(CHOICE)}catch(_){}
      enable.hidden=true;later.hidden=true;no.hidden=true;info.textContent='✓ Vos notifications sont activées sur cet appareil.';
      window.dispatchEvent(new Event('ei-push-device-changed'));
-    }catch(e){info.textContent=e.message||'Activation impossible. Réessayez ou ouvrez Notifications.';}
+    }catch(e){info.textContent='Activation impossible : '+(e.message||'service indisponible')+'. Réessayez ou ouvrez Notifications.';}
     finally{enable.disabled=false;later.disabled=false;no.disabled=false;}
    };
   }
