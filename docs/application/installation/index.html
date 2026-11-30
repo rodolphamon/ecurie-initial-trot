@@ -39,6 +39,7 @@ strong{font-weight:800}
 <h1>📲 Installer l'application Écurie Initial</h1>
 <p class="lead">Retrouvez l'Écurie directement sur l'écran d'accueil de votre téléphone, comme vos autres applications.</p>
 <div class="hero"><strong>✅ Installation gratuite</strong>Quelques gestes suffisent. Vous pouvez installer l'application maintenant, même si vous n'avez pas encore activé votre compte.</div>
+<div class="hero" id="browserAdvice" role="note"><strong>⚠️ Important : utilisez le bon navigateur avant d’installer</strong><p><strong style="display:inline">Android (Samsung, Xiaomi, etc.) : Google Chrome.</strong><br><strong style="display:inline">iPhone : Safari.</strong></p><p>Évitez d’installer depuis WhatsApp, Messenger, Facebook ou un autre navigateur : l’activation des notifications pourrait échouer.</p><p id="browserWarning" hidden>Vous semblez utiliser un autre navigateur. Copiez le lien ci-dessous et ouvrez-le dans le navigateur recommandé.</p><button type="button" class="cta" id="copyInstallLink" hidden>Copier le lien d’installation</button><p id="copyStatus" role="status" class="muted"></p></div>
 <p id="installedMessage" role="status" hidden>✅ L'application est ouverte en mode installé. Vous pouvez maintenant activer vos notifications.</p>
 <button id="installNow" class="cta" type="button" hidden>📲 Installer maintenant</button>
 <section id="androidSteps" class="device" aria-labelledby="androidTitle">
@@ -72,9 +73,10 @@ strong{font-weight:800}
 </ol>
 <p>L'icône <strong>Écurie Initial</strong> apparaîtra sur votre écran.</p>
 </section>
-<p class="muted">Si vous avez ouvert le lien dans WhatsApp ou dans un e-mail, utilisez « Ouvrir dans Chrome » (Android) ou « Ouvrir dans Safari » (iPhone) avant de suivre ces étapes.</p>
+<p class="muted">Si vous avez ouvert le lien dans WhatsApp, Facebook, Messenger ou dans un e-mail, utilisez « Ouvrir dans Chrome » (Android) ou « Ouvrir dans Safari » (iPhone) avant de suivre ces étapes.</p>
 <section class="device" aria-labelledby="repairTitle">
-<h2 id="repairTitle">🔔 Mes notifications n'arrivent plus</h2>
+<h2 id="repairTitle">🔔 Mes notifications ne s’activent pas ou n'arrivent plus</h2>
+<p><strong>Si l’autorisation ne s’affiche pas sur Android :</strong> ouvrez la page Notifications directement dans Chrome. Si elle fonctionne dans Chrome mais pas depuis l’icône installée, désinstallez uniquement l’application du téléphone, puis réinstallez-la depuis Chrome. Votre compte et vos chevaux restent conservés. Vérifiez ensuite vos alertes.</p>
 <ol class="steps">
 <li>Dans l'application installée, ouvrez <strong>Notifications</strong>.</li>
 <li>Actualisez la page, puis appuyez sur <strong>« Réparer la réception sur ce téléphone »</strong>.</li>
@@ -94,8 +96,15 @@ strong{font-weight:800}
  const alreadyInstalled=document.getElementById('installedMessage');
  const standalone=window.matchMedia?.('(display-mode: standalone)')?.matches||navigator.standalone===true;
  const agent=navigator.userAgent||'';
- const isApple=/iPhone|iPad|iPod/i.test(agent);
+ const isApple=/iPhone|iPad|iPod/i.test(agent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const isAndroid=/Android/i.test(agent);
+ const inApp=/FBAN|FBAV|Instagram|WhatsApp|; wv\)|Line\//i.test(agent);
+ const chrome=/Chrome\//i.test(agent)&&!/SamsungBrowser|EdgA|OPR|UCBrowser|DuckDuckGo|Firefox|MiuiBrowser|HuaweiBrowser|Vivaldi/i.test(agent)&&!inApp;
+ const safari=/Safari\//i.test(agent)&&!/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(agent)&&!inApp;
+ const otherBrowser=!standalone&&((isAndroid&&!chrome)||(isApple&&!safari));
+ const copy=document.getElementById('copyInstallLink');
+ if(otherBrowser){document.getElementById('browserWarning').hidden=false;copy.hidden=false;}
+ copy.onclick=async()=>{const url=new URL('./',location.href).href;try{await navigator.clipboard.writeText(url);document.getElementById('copyStatus').textContent='Lien copié. Collez-le dans '+(isAndroid?'Chrome':'Safari')+'.';}catch(_){document.getElementById('copyStatus').textContent='Copiez cette adresse : '+url;}};
  const first=isApple?'iphoneSteps':isAndroid?'androidSteps':null;
  if(first)document.getElementById(first).classList.add('recommended');
  if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});
@@ -104,7 +113,7 @@ strong{font-weight:800}
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();
   deferredPrompt=event;
-  button.hidden=false;
+  if(!otherBrowser)button.hidden=false;
  });
  button.addEventListener('click',async()=>{
   if(!deferredPrompt){button.hidden=true;return}
