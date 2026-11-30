@@ -13,7 +13,7 @@ Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:headers(origin)});
  if(req.method!=="POST" || (origin && !allowed.has(origin)))return Response.json({error:"Non autorisé"},{status:403,headers:headers(origin)});
  try{
-   const {id,status,at,error}=await req.json();
+   const {id,status,at,error,receivedAt}=await req.json();
    if(typeof id!=="string"|| !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
      ||!["received","shown","error"].includes(status))return Response.json({error:"Données invalides"},{status:400,headers:headers(origin)});
    // Un client ne peut modifier que les horodatages d'un accusé existant.
@@ -22,16 +22,30 @@ Deno.serve(async req=>{
      .select("id,created_at,received_at,shown_at,display_error").eq("id",id).maybeSingle();
    if(readError)throw readError;
    if(!receipt || Date.now()-Date.parse(receipt.created_at)>7*86400000)return Response.json({ok:false},{status:404,headers:headers(origin)});
-   const measuredAt=(typeof at==="string" && Math.abs(Date.parse(at)-Date.now())<10*60*1000)
-     ?new Date(at).toISOString():new Date().toISOString();
-   const changes:Record<string,unknown>={};
-   if(status==="received"&&!receipt.received_at)changes.received_at=measuredAt;
-   if(status==="shown"&&!receipt.shown_at)changes.shown_at=measuredAt;
-   if(status==="error"&&!receipt.display_error)changes.display_error=String(error||"Erreur affichage").slice(0,90);
-   if(Object.keys(changes).length){
-     const {error:updateError}=await sb.from("ei_push_receipts").update(changes).eq("id",id);
+   // Conserver l'heure réelle après une remontée différée, dans la fenêtre
+   // de vie de cet accusé. Ne jamais antidater avant la création de l'envoi.
+   const created=Date.parse(receipt.created_at), now=Date.now();
+   const validTime=(value:unknown):string|null=>{
+     if(typeof value!=="string")return null;
+     const t=Date.parse(value);
+     return Number.isFinite(t)&&t>=created-120000&&t<=now+120000
+       ?new Date(Math.max(created,Math.min(t,now))).toISOString():null;
+   };
+   const measuredAt=validTime(at)||new Date(now).toISOString();
+   // Chaque colonne est écrite indépendamment, sans écraser un premier accusé
+   // déjà confirmé par une requête concurrente ou un nouvel essai du téléphone.
+   async function setOnce(column:string,value:string){
+     const {error:updateError}=await sb.from("ei_push_receipts").update({[column]:value}).eq("id",id).is(column,null);
      if(updateError)throw updateError;
    }
+   if(status==="received")await setOnce("received_at",measuredAt);
+   if(status==="shown"){
+     const originalReceived=validTime(receivedAt);
+     if(originalReceived&&Date.parse(originalReceived)<=Date.parse(measuredAt))
+       await setOnce("received_at",originalReceived);
+     await setOnce("shown_at",measuredAt);
+   }
+   if(status==="error")await setOnce("display_error",String(error||"Erreur affichage").slice(0,90));
    return Response.json({ok:true},{headers:headers(origin)});
  }catch(e){
    console.error("Push receipt",e instanceof Error?e.name:"unknown");
