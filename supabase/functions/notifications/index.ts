@@ -145,20 +145,28 @@ Deno.serve(async (request) => {
       if(adminError || !admin?.actif || !admin.administrateur)
         return respond({error:"Réservé à l’administration."},403,origin);
       if(action==="admin_test_recipients"){
+        // Tous les comptes actifs disposant d'un abonnement, y compris les extérieurs.
         const {data:subs,error:subError}=await db.from("ei_push_subscriptions")
-          .select("user_id").eq("audience","associate").not("user_id","is",null).limit(1000);
+          .select("user_id,audience,endpoint,results").not("user_id","is",null).limit(1000);
         if(subError)throw subError;
         const counts=new Map<string,number>();
-        for(const s of subs||[])counts.set(s.user_id,(counts.get(s.user_id)||0)+1);
+        for(const sub of subs||[]){
+          if(!validEndpoint(sub.endpoint)||sub.results!==true)continue;
+          const key=sub.user_id+":"+sub.audience;
+          counts.set(key,(counts.get(key)||0)+1);
+        }
+        const ids=[...new Set((subs||[]).map(sub=>sub.user_id))];
         if(!counts.size)return respond({recipients:[]},200,origin);
         const {data:members,error:memError}=await db.from("associes")
-          .select("user_id,nom_affiche").eq("actif",true).in("type_compte",["associe","observateur"])
-          .in("user_id",[...counts.keys()]).order("nom_affiche");
+          .select("user_id,nom_affiche,type_compte").eq("actif",true)
+          .in("user_id",ids).order("nom_affiche");
         if(memError)throw memError;
         const recipients=[];
         for(const m of members||[]){
-          if(await allowedMember(m.user_id))
-            recipients.push({id:m.user_id,name:m.nom_affiche,devices:counts.get(m.user_id)});
+          const audience=m.type_compte==="exterieur"?"visitor":"associate";
+          const devices=counts.get(m.user_id+":"+audience)||0;
+          if(devices && await allowedMember(m.user_id))
+            recipients.push({id:m.user_id,name:m.nom_affiche,devices});
         }
         return respond({recipients},200,origin);
       }
@@ -179,10 +187,10 @@ Deno.serve(async (request) => {
         return respond({error:"Choisissez un seul destinataire."},400,origin);
       const {data:member,error:memberError}=await db.from("associes")
         .select("user_id,nom_affiche,actif,type_compte").eq("user_id",target).maybeSingle();
-      if(memberError || !member?.actif || !["associe","observateur"].includes(member.type_compte) || !(await allowedMember(target)))
+      if(memberError || !member?.actif || !(await allowedMember(target)))
         return respond({error:"Destinataire non autorisé."},403,origin);
       const {data:devices,error:deviceError}=await db.from("ei_push_subscriptions")
-        .select("id,endpoint,results").eq("user_id",target).eq("audience","associate").limit(50);
+        .select("id,endpoint,results").eq("user_id",target).eq("audience",member.type_compte==="exterieur"?"visitor":"associate").limit(50);
       if(deviceError)throw deviceError;
       const valid=(devices||[]).filter(d=>validEndpoint(d.endpoint));
       if(!valid.length)return respond({error:"Aucun appareil inscrit aux notifications."},409,origin);
