@@ -21,6 +21,11 @@
 /* Suivi de l'inscription lisible sans confondre compte actif et connexion. */
 #members td:nth-child(3){min-width:145px}
 .registration-mobile{display:none}
+#members .member-push-line{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px}
+#members .member-push-remind{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;min-height:28px;border:1px solid #e6c7ad;border-radius:6px;background:#fff4e9;color:#95420b;font-size:11px;font-weight:bold;white-space:nowrap;line-height:1.2;text-decoration:none}
+#members .member-push-remind:focus-visible{outline:2px solid #f47721;outline-offset:2px}
+#members .member-push-feedback{display:block;flex-basis:100%;font-size:11px;color:#625952}
+#members .member-push-line [hidden]{display:none!important}
 .registration-usage{display:block;margin-top:7px;font-size:12px;color:#b6570b;line-height:1.3}
 #members td:nth-child(3){min-width:215px}
 .registration-state{display:block;font-size:12px;line-height:1.3;white-space:normal}
@@ -329,6 +334,11 @@ window.addEventListener('hashchange',()=>{
 const normName=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function status(id,value){$(id).textContent=value}
 function make(tag,content){const node=document.createElement(tag);if(content!==undefined)node.textContent=content;return node}
+function pushReminderMail(){
+ const subject='Écurie Initial — Activez vos notifications !';
+ const message="Bonjour,\n\nVous êtes inscrit à notre application Écurie Initial. Pour ne rien manquer des engagements, partants, rappels de courses, résultats et actualités, pensez à activer vos notifications.\n\nOuvrez ce lien sur votre téléphone :\nhttps://fiches.ecurie-initial.com/application/notifications/\n\nConnectez-vous si nécessaire, puis choisissez les alertes souhaitées et autorisez les notifications. Si vous rencontrez une difficulté, contactez-moi.\n\nÀ très bientôt,\nRodolphe — Écurie Initial";
+ return {subject,message};
+}
 async function action(body,functionSlug='gerer-associes'){
  // Refresh the admin session before operations such as sending invitations.
  const {data:{session},error:sessionError}=await db.auth.getSession();
@@ -726,7 +736,35 @@ async function init(){
    statusText.className='registration-state registration-'+state;
    registrationCell.append(statusText);
    const pushLine=make('div',tr.dataset.pushStatus==='oui'?'🔔 Notifications activées':tr.dataset.pushStatus==='non'?'🔕 Notifications non activées':'Notifications non vérifiables');
-   registrationCell.append(pushLine);
+    pushLine.className='member-push-line';
+    if(tr.dataset.pushStatus==='non'&&tr.dataset.registrationFilter==='validee'&&m.actif&&!m.administrateur){
+      const remind=make('button','✉ Relancer');
+      remind.type='button';remind.className='member-push-remind';
+      remind.title='Préparer un e-mail individuel de relance des notifications';
+      remind.setAttribute('aria-label','Relancer les notifications de '+m.nom_affiche+' par e-mail');
+      const feedback=make('span');feedback.className='member-push-feedback';feedback.setAttribute('role','status');feedback.hidden=true;
+      const fallback=make('a','Ouvrir le mail');fallback.className='member-push-remind';fallback.hidden=true;
+      remind.onclick=async()=>{
+        if(remind.disabled)return;
+        remind.disabled=true;feedback.hidden=false;feedback.textContent='Vérification…';fallback.hidden=true;fallback.removeAttribute('href');
+        try{
+          const result=await action({user_ids:[m.user_id]},'relance-notifications');
+          const emails=Array.isArray(result.emails)?result.emails:[];
+          if(emails.length!==1){
+            feedback.textContent='Compte non éligible ou adresse indisponible. Actualisez la liste.';
+            return;
+          }
+          const {subject,message}=pushReminderMail();
+          fallback.href='mailto:'+encodeURIComponent(emails[0])+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(message);
+          fallback.hidden=false;
+          feedback.textContent='Mail préparé : vérifiez et envoyez dans votre messagerie.';
+          window.location.href=fallback.href;
+        }catch(err){feedback.textContent=err.message||'Préparation impossible.';}
+        finally{remind.disabled=false;}
+      };
+      pushLine.append(remind,fallback,feedback);
+    }
+    registrationCell.append(pushLine);
    const dateLine=(label,dateValue)=>{
      if(!dateValue)return;
      const date=new Date(dateValue);
@@ -855,8 +893,7 @@ async function init(){
       if(generation!==pushReminderGeneration)return;
       const emails=Array.isArray(result.emails)?result.emails:[];
       if(!emails.length){status('pushReminderStatus','Aucun destinataire encore éligible.');return;}
-      const subject='Écurie Initial — Activez vos notifications !';
-      const message="Bonjour,\n\nVous êtes inscrit à notre application Écurie Initial. Pour ne rien manquer des engagements, partants, rappels de courses, résultats et actualités, pensez à activer vos notifications.\n\nOuvrez ce lien sur votre téléphone :\nhttps://fiches.ecurie-initial.com/application/notifications/\n\nConnectez-vous si nécessaire, puis choisissez les alertes souhaitées et autorisez les notifications. Si vous rencontrez une difficulté, contactez-moi.\n\nÀ très bientôt,\nRodolphe — Écurie Initial";
+       const {subject,message}=pushReminderMail();
       const groups=[];let group=[];
       for(const email of emails){
        if(group.length>=15||(group.length&&encodeURIComponent([...group,email].join(',')).length>1100)){groups.push(group);group=[];}
