@@ -137,11 +137,12 @@ const paris=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"n
 const day=s=>new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Paris"}).format(new Date(s+"T12:00:00Z"));
 let rows=[],filter="tous",courseFields=[];
 const isPartant=e=>e.statut==="partant"||e.statut==="declare";
-const subset=x=>filter==="tous"||filter==="partants"&&isPartant(x.e)||filter==="engagements"&&!isPartant(x.e);
+const isEngagement=e=>!isPartant(e)&&!["forfait","elimine"].includes(e.statut);
+const subset=x=>filter==="tous"||filter==="partants"&&isPartant(x.e)||filter==="engagements"&&isEngagement(x.e);
 function render(){
 document.getElementById("n-tous").textContent="("+rows.length+")";
 document.getElementById("n-partants").textContent="("+rows.filter(x=>isPartant(x.e)).length+")";
-document.getElementById("n-engagements").textContent="("+rows.filter(x=>!isPartant(x.e)).length+")";
+document.getElementById("n-engagements").textContent="("+rows.filter(x=>isEngagement(x.e)).length+")";
 const visible=rows.filter(subset),calendar=document.getElementById("calendar");
 if(!visible.length){calendar.innerHTML='<div class="empty">Aucun événement à venir dans cette catégorie.</div>';resize();return;}
 const byDate=new Map();
