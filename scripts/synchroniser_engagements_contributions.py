@@ -1,0 +1,83 @@
+"""Synchronise les contributions publiques vers le fichier éditorial, sans supprimer les engagements non recoupés."""
+import argparse
+import json
+import urllib.request
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+DATA = Path("docs/chevaux/data/editorial.json")
+URL = "https://yeecwaaizmvrhwobukfa.supabase.co/rest/v1/ei_contributions_engagements?select=cheval_slug,engagements"
+KEY = "sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3"
+
+def identity(e):
+    return (e.get("date"), str(e.get("hippodrome", "")).strip().casefold(), str(e.get("prix", "")).strip().casefold())
+
+def merge(data, rows, today):
+    for row in rows:
+        slug, events = row["cheval_slug"], row["engagements"]
+        if not isinstance(events, list):
+            raise ValueError("Invalid contribution array")
+        current = data["engagements"].setdefault(slug, [])
+        for event in events:
+            if not isinstance(event, dict) or not all(identity(event)):
+                raise ValueError("Incomplete engagement identity")
+            if event["date"] < today:
+                continue
+            matches = [i for i, old in enumerate(current) if identity(old) == identity(event)]
+            if len(matches) > 1:
+                print("Ambiguous engagement:", slug, identity(event))
+                continue
+            if not matches and any(old.get("date")==event["date"] and str(old.get("hippodrome","")).strip().casefold()==identity(event)[1] for old in current):
+                print("Possible conflicting race:", slug, identity(event))
+                continue
+            merged = dict(current[matches[0]]) if matches else {}
+            merged.update(event)
+            if merged.get("statut") not in ("declare", "partant"):
+                merged.pop("ferrure", None)
+            if merged.get("statut") in ("forfait", "elimine"):
+                for key in ("driver","jockey","monte","numero","corde"):
+                    merged.pop(key, None)
+            if matches:
+                current[matches[0]] = merged
+            else:
+                current.append(merged)
+    return data
+
+def self_test():
+    e = dict(date="2026-12-02", hippodrome="Deauville", prix="Prix A", statut="engage")
+    d = {"engagements":{"a":[dict(e, corde=2),dict(e,date="2026-12-03")]}}
+    rows = [{"cheval_slug":"a","engagements":[dict(e,statut="declare",surface="PSF")]},{"cheval_slug":"b","engagements":[dict(e,ferrure="F4")]}]
+    merge(d,rows,"2026-11-30")
+    assert d["engagements"]["a"][0]["corde"]==2
+    assert d["engagements"]["a"][0]["statut"]=="declare"
+    assert len(d["engagements"]["a"])==2
+    assert "ferrure" not in d["engagements"]["b"][0]
+    before=json.dumps(d)
+    merge(d,rows,"2026-11-30")
+    assert json.dumps(d)==before
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--self-test",action="store_true")
+    p.add_argument("--apply",action="store_true")
+    args=p.parse_args()
+    if args.self_test:
+        self_test()
+        return
+    req=urllib.request.Request(URL,headers={"apikey":KEY})
+    with urllib.request.urlopen(req,timeout=30) as response:
+        rows=json.load(response)
+    if not isinstance(rows,list) or not rows:
+        raise ValueError("No contributions returned; refusing to write")
+    data=json.loads(DATA.read_text(encoding="utf-8"))
+    before=json.dumps(data,ensure_ascii=False)
+    merge(data,rows,datetime.now(ZoneInfo("Europe/Paris")).date().isoformat())
+    if json.dumps(data,ensure_ascii=False)!=before and args.apply:
+        DATA.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        print("Contributions synchronisées")
+    else:
+        print("Lecture réussie; aucune écriture nécessaire ou mode simulation")
+
+if __name__=="__main__":
+    main()
