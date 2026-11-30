@@ -18,7 +18,10 @@ def roster(day, venue, slug, name, event, programme, fetch=pmu.fetch_participant
             continue
         for race in meeting.get("courses", []):
             code = f"R{pmu.number(meeting.get('numOfficiel'))}C{pmu.number(race.get('numOrdre'))}"
-            if event.get("course") and str(event["course"]).upper() != code:
+            known = str(event.get("course") or "").strip().upper()
+            # France Galop peut fournir C7 sans numéro de réunion. Le cheval,
+            # son numéro et l’hippodrome doivent toujours identifier une seule course.
+            if known and known != code and known != f"C{pmu.number(race.get('numOrdre'))}":
                 continue
             entries = fetch(day, code)
             own = [p for p in entries if pmu.normalize(p.get("nom")) == pmu.normalize(name)]
@@ -77,6 +80,8 @@ def self_test():
     fake = lambda day, code: entries
     row = roster("2026-11-26", "Mauquenchy", "moondance-okina", "MOONDANCE OKINA", {"course": "R4C4", "numero": 12}, programme, fake)
     assert row and row["partants"][0]["non_partant"] and row["partants"][1]["driver"] == "S. OLIVIER"
+    assert roster("2026-11-26", "Mauquenchy", "moondance-okina", "MOONDANCE OKINA", {"course": "C4", "numero": 12}, programme, fake) == row
+    assert roster("2026-11-26", "Mauquenchy", "moondance-okina", "MOONDANCE OKINA", {"course": "C14", "numero": 12}, programme, fake) is None
     assert roster("2026-11-26", "Mauquenchy", "moondance-okina", "MAUVAIS NOM", {}, programme, fake) is None
     assert roster("2026-11-26", "Mauquenchy", "moondance-okina", "MOONDANCE OKINA", {"numero": 3}, programme, fake) is None
     assert roster("2026-11-26", "Autre hippodrome", "moondance-okina", "MOONDANCE OKINA", {}, programme, fake) is None
