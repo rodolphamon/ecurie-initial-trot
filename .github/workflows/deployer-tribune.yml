@@ -15,13 +15,14 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - name: Vérifier les horaires, destinataires, reprises et isolation
         run: node scripts/valider_tribune.mjs
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3.2.0
         with:
           version: 2.81.2
       - name: Déployer le moteur de la Tribune uniquement
