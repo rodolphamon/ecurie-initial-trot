@@ -2,88 +2,78 @@
   "updated_at": "2026-11-30",
   "courses": [
     {
-      "cheval_slug": "saturday-night",
       "date": "2026-12-02",
       "hippodrome": "Deauville",
-      "course": "C7",
-      "prix": "Prix de la Halle au Beurre",
-      "provisoire": false,
-      "source_description": "Fiche France Galop après partants définitifs transmise le 30/11/2026. Montées non renseignées laissées vides.",
+      "course": "R1C7",
+      "cheval_slug": "saturday-night",
       "partants": [
         {
           "numero": 1,
           "cheval": "RUBENESQUE",
-          "jockey": "Thomas TRULLIER",
-          "corde": 2
+          "jockey": "T.TRULLIER"
         },
         {
           "numero": 2,
           "cheval": "SATURDAY NIGHT",
-          "jockey": "Anthony CRASTUS",
-          "corde": 11
+          "jockey": "A.CRASTUS"
         },
         {
           "numero": 3,
           "cheval": "BEETLEJUICE",
-          "corde": 1
+          "jockey": "M.GRANDIN"
         },
         {
           "numero": 4,
           "cheval": "EFFIRA",
-          "jockey": "Ambre MOLINS",
-          "corde": 8
+          "jockey": "A.MOLINS"
         },
         {
           "numero": 5,
           "cheval": "DARI RIVER",
-          "jockey": "Dorian PROVOST",
-          "corde": 9
+          "jockey": "D.PROVOST"
         },
         {
           "numero": 6,
           "cheval": "PRINCESSE BLONDE",
-          "corde": 10
+          "jockey": "J.MOUTARD"
         },
         {
           "numero": 7,
           "cheval": "JACK O'BOY",
-          "jockey": "Marie VELON",
-          "corde": 4
+          "jockey": "M.VELON"
         },
         {
           "numero": 8,
           "cheval": "DORIANELLO",
-          "jockey": "Hugo BOUTIN",
-          "corde": 5
+          "jockey": "H.BOUTIN"
         },
         {
           "numero": 9,
           "cheval": "DALYAMIX",
-          "jockey": "Maximilien JUSTUM",
-          "corde": 3
+          "jockey": "M.JUSTUM"
         },
         {
           "numero": 10,
           "cheval": "WALDKAUZ",
-          "corde": 7
+          "jockey": "A.MADAMET"
         },
         {
           "numero": 11,
           "cheval": "EVER FAST",
-          "corde": 6
+          "jockey": "J.CLAUDIC"
         },
         {
           "numero": 12,
           "cheval": "SEPTIMUS",
-          "jockey": "César BELMONT",
-          "corde": 12
+          "jockey": "C.BELMONT"
         },
         {
           "numero": 13,
           "cheval": "GRAN HABANO",
-          "corde": 13
+          "jockey": "L.BAILS"
         }
-      ]
+      ],
+      "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02122026/R1/C7/participants"
     }
   ]
 }
