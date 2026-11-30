@@ -5,7 +5,7 @@ alter table public.commentaires add constraint commentaires_id_publication_uniqu
 alter table public.commentaires add constraint commentaires_parent_same_post
   foreign key(parent_id,publication_id) references public.commentaires(id,publication_id) on delete cascade;
 create index commentaires_publication_created on public.commentaires(publication_id,created_at,id);
-create index commentaires_parent on public.commentaires(parent_id);
+create index commentaires_parent on public.commentaires(parent_id,publication_id);
 create index publications_created_id on public.publications(created_at desc,id);
 
 create function ei_internal.tribune_post_access(p uuid, writing boolean default false)
@@ -16,7 +16,7 @@ $$;
 revoke all on function ei_internal.tribune_post_access(uuid,boolean) from public,anon;
 grant execute on function ei_internal.tribune_post_access(uuid,boolean) to authenticated;
 
--- Un fichier associé ne peut pas être signé par un supporter qui en devine le chemin.
+-- Les photos partagées restent réservées aux membres ayant accès à la Tribune.
 drop policy "tribune photos lecture membres" on storage.objects;
 create policy "tribune photos lecture membres" on storage.objects for select to authenticated using(
  bucket_id='ei-tribune-photos' and (
