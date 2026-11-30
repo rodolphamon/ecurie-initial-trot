@@ -685,7 +685,12 @@ async function trainersPage(s){
  const groups=new Map();
  for(const p of s.profiles.filter(p=>p.active!==false&&p.trainer)){if(!groups.has(p.trainer))groups.set(p.trainer,[]);groups.get(p.trainer).push(p);}
  for(const row of published)if(!groups.has(row.entraineur_nom))groups.set(row.entraineur_nom,[]);
- const names=[...groups.keys()].sort((a,b)=>a.localeCompare(b,'fr'));
+ // Classement dynamique selon le palmarès de l'Écurie Initial.
+ const trainerRanking=new Map([...groups.keys()].map(n=>[n,{wins:trainerWins(n)?.length??-1,podiums:trainerPodiums(n)??-1}]));
+ const names=[...groups.keys()].sort((a,b)=>{
+   const x=trainerRanking.get(a),y=trainerRanking.get(b);
+   return y.wins-x.wins||y.podiums-x.podiums||a.localeCompare(b,'fr');
+ });
  const selected=new URLSearchParams(location.search).get('entraineur');
  const link=p=>base+(p.newHorse?'fiche/?cheval='+encodeURIComponent(p.id):encodeURIComponent(p.id)+'/');
  const trainerLink=n=>base+'entraineurs.html?entraineur='+encodeURIComponent(n);
