@@ -262,7 +262,7 @@ body[data-admin-view="actions"] #actions:not([hidden]){display:block!important}
 <div class="metric-card"><strong id="summaryConnected">—</strong><span>Déjà connectés</span></div>
 <div class="metric-card"><strong id="summaryUsers">—</strong><span>Ont ouvert</span></div>
 <div class="metric-card highlight"><strong id="summaryOpenings">—</strong><span>Ouvertures</span></div>
-</div><div id="memberTypeFilter" class="member-type-filter" role="group" aria-label="Filtrer les comptes par type" data-active="tous"><button type="button" data-member-type="tous" aria-pressed="true">Tous</button><button type="button" data-member-type="associe" aria-pressed="false">Associés</button><button type="button" data-member-type="exterieur" aria-pressed="false">Extérieurs</button><button type="button" data-member-type="observateur" aria-pressed="false">Équipe</button><button type="button" data-member-type="presse" aria-pressed="false">Presse</button></div><div class="member-search-controls"><div class="member-search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg><input type="search" id="memberSearch" aria-label="Rechercher un membre par nom, prénom ou statut d’inscription" placeholder="Nom, prénom ou inscription…" autocomplete="off" spellcheck="false"></div><select id="memberRegistrationFilter" aria-label="Filtrer par statut d’inscription"><option value="tous">Toutes les inscriptions</option><option value="validee">Inscription validée</option><option value="attente">Invitation en attente</option><option value="inconnu">Non vérifiable</option></select><select id="memberPushFilter" aria-label="Filtrer par notifications"><option value="tous">Toutes les notifications</option><option value="non">Notifications non activées</option><option value="oui">Notifications activées</option><option value="inconnu">Notifications non vérifiables</option></select></div><div id="pushReminderPanel" class="entry-reminder" hidden><h2>✉️ Relance des notifications</h2><p id="pushReminderInfo"></p><button id="pushReminderPrepare" type="button">Relancer par e-mail</button><p class="muted">Prépare des messages dans votre messagerie, en copie cachée (Cci). Vous devez confirmer l'envoi dans votre messagerie. Aucun mot de passe n'est modifié.</p><div id="pushReminderDrafts"></div><p id="pushReminderStatus" role="status" aria-live="polite"></p></div><p id="memberSearchEmpty" role="status" hidden>Aucun membre ne correspond à votre recherche.</p><p id="registrationTrackingError" class="warning" role="alert" hidden>Le suivi des inscriptions et des ouvertures est momentanément indisponible. Les données historiques ne sont pas effacées ; les statistiques ne peuvent pas être affichées pour le moment.</p><label id="archivedToggle" hidden><input type="checkbox" id="showArchivedAccounts"><span id="archivedToggleLabel">Afficher les anciennes invitations</span></label><div class="members-table-wrap"><table><thead><tr><th>Membre</th><th>Statut</th><th>Suivi des accès</th><th>Rôle</th><th>Gestion du compte</th></tr></thead><tbody id="members"></tbody></table></div><p class="muted" id="count"></p></div></div><div class="panel" id="registryPanel" hidden>
+</div><p style="font-size:11px;font-weight:bold;color:#625952;margin:10px 0 0">ACTIVITÉ DU JOUR</p><div class="access-summary" id="dailySummary" style="grid-template-columns:repeat(3,minmax(0,1fr))" aria-label="Activité du jour selon le filtre sélectionné" aria-live="polite" aria-atomic="true"><div class="metric-card highlight"><strong id="summaryCreatedToday">—</strong><span>Comptes créés aujourd’hui</span></div><div class="metric-card highlight"><strong id="summaryActiveToday">—</strong><span>Comptes actifs aujourd’hui</span></div><div class="metric-card highlight"><strong id="summaryOpeningsToday">—</strong><span>Ouvertures aujourd’hui</span></div></div><div id="memberTypeFilter" class="member-type-filter" role="group" aria-label="Filtrer les comptes par type" data-active="tous"><button type="button" data-member-type="tous" aria-pressed="true">Tous</button><button type="button" data-member-type="associe" aria-pressed="false">Associés</button><button type="button" data-member-type="exterieur" aria-pressed="false">Extérieurs</button><button type="button" data-member-type="observateur" aria-pressed="false">Équipe</button><button type="button" data-member-type="presse" aria-pressed="false">Presse</button></div><div class="member-search-controls"><div class="member-search"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg><input type="search" id="memberSearch" aria-label="Rechercher un membre par nom, prénom ou statut d’inscription" placeholder="Nom, prénom ou inscription…" autocomplete="off" spellcheck="false"></div><select id="memberRegistrationFilter" aria-label="Filtrer par statut d’inscription"><option value="tous">Toutes les inscriptions</option><option value="validee">Inscription validée</option><option value="attente">Invitation en attente</option><option value="inconnu">Non vérifiable</option></select><select id="memberPushFilter" aria-label="Filtrer par notifications"><option value="tous">Toutes les notifications</option><option value="non">Notifications non activées</option><option value="oui">Notifications activées</option><option value="inconnu">Notifications non vérifiables</option></select></div><div id="pushReminderPanel" class="entry-reminder" hidden><h2>✉️ Relance des notifications</h2><p id="pushReminderInfo"></p><button id="pushReminderPrepare" type="button">Relancer par e-mail</button><p class="muted">Prépare des messages dans votre messagerie, en copie cachée (Cci). Vous devez confirmer l'envoi dans votre messagerie. Aucun mot de passe n'est modifié.</p><div id="pushReminderDrafts"></div><p id="pushReminderStatus" role="status" aria-live="polite"></p></div><p id="memberSearchEmpty" role="status" hidden>Aucun membre ne correspond à votre recherche.</p><p id="registrationTrackingError" class="warning" role="alert" hidden>Le suivi des inscriptions et des ouvertures est momentanément indisponible. Les données historiques ne sont pas effacées ; les statistiques ne peuvent pas être affichées pour le moment.</p><label id="archivedToggle" hidden><input type="checkbox" id="showArchivedAccounts"><span id="archivedToggleLabel">Afficher les anciennes invitations</span></label><div class="members-table-wrap"><table><thead><tr><th>Membre</th><th>Statut</th><th>Suivi des accès</th><th>Rôle</th><th>Gestion du compte</th></tr></thead><tbody id="members"></tbody></table></div><p class="muted" id="count"></p></div></div><div class="panel" id="registryPanel" hidden>
 <h2>📒 Répertoire des associés</h2>
 <p>Retrouvez ici les personnes de votre liste initiale, même si elles n'ont pas encore créé leur compte. Aucun e-mail n'est envoyé depuis cette liste.</p>
 <label for="registrySearch">Rechercher un associé déjà répertorié</label>
@@ -916,7 +916,8 @@ async function init(){
    const terms=normName($('memberSearch').value).split(' ').filter(Boolean);
     const selectedRegistration=$('memberRegistrationFilter').value;
    const selectedPush=$('memberPushFilter').value;
-   let visible=0,connected=0,users=0,openings=0;
+   let visible=0,connected=0,users=0,openings=0,createdToday=0,activeToday=0,openingsToday=0;
+   let dailyAvailable=Object.values(registrationStatuses).some(r=>typeof r.ouvertures_aujourdhui==="number");
    for(const row of $('members').querySelectorAll('tr.member-row')){
     const matchingType=selected==='tous'||(selected==='observateur'?row.dataset.teamMember==='true':selected==='exterieur'?row.dataset.memberType==='exterieur'&&row.dataset.teamMember!=='true':row.dataset.memberType===selected);
     const matchingArchive=row.dataset.archived!=='true'||includeArchived;
@@ -930,6 +931,10 @@ async function init(){
     if(row.dataset.hasConnection==='true')connected++;
     if(row.dataset.hasOpenings==='true')users++;
     openings+=Number(row.dataset.openings||0);
+    const daily=registrationStatuses[row.dataset.memberId];
+    if(daily?.compte_cree_aujourdhui===true)createdToday++;
+    const n=Number(daily?.ouvertures_aujourdhui||0);
+    if(n>0){activeToday++;openingsToday+=n;}
    }
    $('memberSearchEmpty').hidden=!((terms.length||selectedRegistration!=='tous'||selectedPush!=='tous')&&visible===0);
    const trackingAvailable=Object.keys(registrationStatuses).length>0;
@@ -937,6 +942,9 @@ async function init(){
    $('summaryConnected').textContent=trackingAvailable?String(connected):'—';
    $('summaryUsers').textContent=trackingAvailable?String(users):'—';
    $('summaryOpenings').textContent=trackingAvailable?String(openings):'—';
+   $('summaryCreatedToday').textContent=dailyAvailable?String(createdToday):'—';
+   $('summaryActiveToday').textContent=dailyAvailable?String(activeToday):'—';
+   $('summaryOpeningsToday').textContent=dailyAvailable?String(openingsToday):'—';
    $('count').textContent=visible+' compte(s) affiché(s)'+(!includeArchived&&archivedCount?' · '+archivedCount+' ancienne(s) invitation(s) masquée(s)':'');
    updatePushReminder();
   };
@@ -956,6 +964,14 @@ async function init(){
    $('memberRegistrationFilter').addEventListener('change',updateMemberList);
    $('memberPushFilter').addEventListener('change',updateMemberList);
   updateMemberList();
+  let dailyRefreshBusy=false;
+  const refreshDaily=async()=>{
+   if(dailyRefreshBusy||document.hidden)return;
+   dailyRefreshBusy=true;
+   try{const tracking=await action({action:'list_registration_status'});for(const r of tracking.inscriptions||[]){if(registrationStatuses[r.user_id])Object.assign(registrationStatuses[r.user_id],{compte_cree_aujourdhui:r.compte_cree_aujourdhui,ouvertures_aujourdhui:r.ouvertures_aujourdhui});}updateMemberList();}catch(e){for(const id of ['summaryCreatedToday','summaryActiveToday','summaryOpeningsToday'])$(id).textContent='—';}finally{dailyRefreshBusy=false;}
+  };
+  setInterval(refreshDaily,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDaily();});
 
   $('adminDashboard').hidden=false;$('content').hidden=false;$('actions').hidden=false;$('privateNewsPanel').hidden=false;$('contributorPanel').hidden=false;$('tribunePanel').hidden=false;
   adminViewFromHash();
