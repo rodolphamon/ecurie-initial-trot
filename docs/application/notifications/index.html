@@ -138,6 +138,8 @@ async function init(){
  try{
   $('iosHelp').hidden=!(/iPhone|iPod|iPad/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+    $('notificationOptions').hidden=false;
+    for(const input of $('notificationOptions').querySelectorAll('input'))input.disabled=true;
     $('serviceState').textContent='Ce navigateur ne prend pas en charge les notifications Push. Sur iPhone, utilisez l’application installée.';return;
   }
   const {data:{session}}=await db.auth.getSession();
@@ -168,7 +170,7 @@ async function init(){
   }
   registration=await navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'});
   // Le premier abonnement exige un worker actif, pas seulement installé.
-  if(!registration.active)registration=await navigator.serviceWorker.ready;
+  if(!registration.active)registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Le service de notifications ne démarre pas. Fermez puis rouvrez l’application.')),10000))]);
   subscription=await registration.pushManager.getSubscription();
   const res=await fetch(API,{headers:{apikey:KEY},cache:'no-store'});
   const config=await res.json().catch(()=>({}));
@@ -218,7 +220,7 @@ async function init(){
   $('serviceState').textContent=preferencesActive?'Les notifications sont activées sur cet appareil.':'Cochez une alerte pour activer les notifications sur cet appareil.';
   $('disable').hidden=!subscription;
   $('repair').hidden=!preferencesActive;
- }catch(e){$('serviceState').textContent='Service en cours de configuration. Revenez prochainement.';}
+ }catch(e){$('notificationOptions').hidden=false;$('serviceState').textContent='Impossible de vérifier les notifications. Fermez puis rouvrez l’application.';message(e.message||'Service indisponible.',true);}
 }
 async function savePreferences(preferences){
  const saved=await callServer({action:'subscribe',deviceToken:deviceToken(),subscription:subscription.toJSON(),preferences});
@@ -245,12 +247,12 @@ $('notificationOptions').addEventListener('change',event=>{
  });
 });
 async function activateFromChoice(){
- activating=true;message('');
+ activating=true;message('Activation en cours…');
  try{
    // La demande d'autorisation est initiée directement par le geste de l'utilisateur.
    if(Notification.permission!=='granted'){
       const permission=await Notification.requestPermission();
-      if(permission!=='granted')throw Error('Autorisez les notifications dans les réglages du navigateur.');
+      if(permission!=='granted')throw Error(permission==='denied'?'Notifications bloquées : sur iPhone, Réglages > Notifications > Écurie Initial ; sur Android, Réglages > Applications > Écurie Initial ou votre navigateur > Notifications. Autorisez-les puis réessayez.':'Autorisation non accordée. Cochez de nouveau une alerte pour réessayer.');
    }
    if(!subscription){
      subscription=await registration.pushManager.getSubscription()||
@@ -260,8 +262,9 @@ async function activateFromChoice(){
    try{localStorage.removeItem('ei-push-onboarding-choice-v1')}catch(_){}
    preferencesActive=true;$('disable').hidden=false;$('repair').hidden=false;
    $('serviceState').textContent='Les notifications sont activées sur cet appareil.';
-   
- }catch(e){clearAlertChoices();message(e.message||'Activation impossible.',true)}
+   message('✓ Notifications activées et préférences enregistrées.');
+   window.dispatchEvent(new Event('ei-push-device-changed'));
+ }catch(e){clearAlertChoices();$('serviceState').textContent='Notifications non activées.';message(e.message||'Activation impossible. Réessayez.',true)}
  finally{activating=false}
 }
 $('disable').onclick=async()=>{
