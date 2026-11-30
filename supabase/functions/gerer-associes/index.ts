@@ -199,6 +199,9 @@ serve(async (req) => {
       // Comparer à la DERNIÈRE ouverture retenue (pas au dernier doublon).
       // La base empêche désormais aussi les nouvelles insertions rapprochées.
       const minOpeningGapMs = 5 * 60 * 1000;
+      const parisDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+      const today = parisDay(new Date());
+      const dailyOpenings = new Map<string, number>();
       const openingStats = new Map<string, { count: number; first: string; last: string; lastMs: number }>();
       for (let start = 0; start < 100000; start += 1000) {
         const { data, error } = await admin.from("ei_ouvertures_application")
@@ -216,6 +219,7 @@ serve(async (req) => {
           const openedMs = Date.parse(opening.ouvert_le);
           if (!Number.isFinite(openedMs)) continue;
           const prev = openingStats.get(opening.user_id);
+          if ((!prev || openedMs - prev.lastMs >= minOpeningGapMs) && parisDay(new Date(openedMs)) === today) dailyOpenings.set(opening.user_id, (dailyOpenings.get(opening.user_id) || 0) + 1);
           if (!prev) {
             openingStats.set(opening.user_id, {
               count: 1, first: opening.ouvert_le, last: opening.ouvert_le, lastMs: openedMs,
@@ -228,6 +232,14 @@ serve(async (req) => {
         }
         if (batch.length < 1000) break;
       }
+      const pushUsers = new Set<string>();
+      let pushKnown = true;
+      for (let start = 0; ; start += 1000) {
+        const {data,error} = await admin.from("ei_push_subscriptions").select("user_id").not("user_id","is",null).or("confirmed.eq.true,daily.eq.true,before15.eq.true,results.eq.true,withdrawn.eq.true,private_news.eq.true,general_news.eq.true,public_news.eq.true").order("id").range(start,start+999);
+        if(error){pushKnown=false;break;}
+        for(const row of data||[]) pushUsers.add(row.user_id);
+        if((data||[]).length<1000)break;
+      }
       const inscriptions = users.map(u => {
         const stats = openingStats.get(u.id);
         const confirmed = u.email_confirmed_at || u.confirmed_at || null;
@@ -238,12 +250,15 @@ serve(async (req) => {
           invitation_le: u.invited_at || null,
           confirmation_le: confirmed,
           derniere_connexion: u.last_sign_in_at || null,
+          notifications_activees: pushKnown ? pushUsers.has(u.id) : null,
           nombre_ouvertures: stats?.count || 0,
+          compte_cree_aujourdhui: !!u.created_at && parisDay(new Date(u.created_at)) === today,
+          ouvertures_aujourdhui: dailyOpenings.get(u.id) || 0,
           premiere_ouverture: stats?.first || null,
           derniere_ouverture: stats?.last || null,
         };
       });
-      return reply(200, { ok: true, inscriptions });
+      return reply(200, { ok: true, inscriptions, jour_statistiques: today });
     }
 
     if (body.action === "list_registry") {
