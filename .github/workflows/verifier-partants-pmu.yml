@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "scripts/verifier_partants_pmu.py"
+      - "scripts/synchroniser_engagements_contributions.py"
       - "scripts/completer_partants_courses.py"
       - "scripts/completer_arrivees_historiques.py"
       - "docs/chevaux/data/editorial.json"
@@ -33,8 +34,12 @@ jobs:
           python-version: '3.11'
       - name: Tester les règles de correspondance (sans réseau)
         run: |
+          python scripts/synchroniser_engagements_contributions.py --self-test
           python scripts/verifier_partants_pmu.py --self-test
           python scripts/completer_partants_courses.py --self-test
+      - name: Synchroniser les engagements des contributeurs
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python scripts/synchroniser_engagements_contributions.py --apply
       - name: Actualiser les listes officielles des courses à venir
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python scripts/completer_partants_courses.py --apply
