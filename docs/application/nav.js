@@ -159,6 +159,87 @@
     }
   }
 
+
+  // Mesure facultative du temps visible, sans historique de navigation.
+  if ((isAppHome || isDeepAppPage) && !currentPath.startsWith(new URL("administration/", applicationBase).pathname)) {
+    (async () => {
+      const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+      const api = "https://yeecwaaizmvrhwobukfa.supabase.co", key = "sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3";
+      const db = createClient(api,key);
+      let userId=null,token=null,consentKey=null,sessionKey=null,segment=null,sessionId=null,lastTick=0,elapsed=0,timer=null,ui=null,generation=0;
+      const choice=()=>{try{return consentKey?localStorage.getItem(consentKey):null}catch(_){return null}};
+      const uuid=()=>crypto.randomUUID();
+      const write=(seconds,seg,sid)=>{
+        if(!token||!seg||!sid||seconds<1)return;
+        // Requête idempotente et compatible avec la fermeture de page.
+        fetch(api+"/rest/v1/rpc/ei_record_usage",{method:"POST",keepalive:true,cache:"no-store",
+          headers:{"Content-Type":"application/json",apikey:key,Authorization:"Bearer "+token},
+          body:JSON.stringify({p_session:sid,p_segment:seg,p_seconds:Math.min(43200,seconds)})
+        }).catch(()=>{});
+      };
+      const tick=(ending=false)=>{
+        if(!segment)return;
+        if(!ending&&document.hidden)return;
+        const now=performance.now();
+        elapsed+=Math.max(0,Math.min(20000,now-lastTick));
+        lastTick=now;
+        if(choice()==="yes")write(Math.floor(elapsed/1000),segment,sessionId);
+        try{sessionStorage.setItem(sessionKey,JSON.stringify({id:sessionId,at:Date.now()}))}catch(_){}
+      };
+      const stop=(flush=true)=>{
+        if(timer!==null)clearInterval(timer);timer=null;
+        if(segment&&flush)tick(true);
+        segment=null;sessionId=null;elapsed=0;lastTick=0;
+      };
+      const start=()=>{
+        if(segment||document.hidden||choice()!=="yes"||!token||!userId)return;
+        if(!crypto.randomUUID)return;
+        let prior=null;try{prior=JSON.parse(sessionStorage.getItem(sessionKey)||"null")}catch(_){}
+        const age=prior?Date.now()-prior.at:Infinity;
+        sessionId=prior&&age>=0&&age<90000&&/^[0-9a-f-]{36}$/i.test(prior.id)?prior.id:uuid();
+        segment=uuid();lastTick=performance.now();elapsed=0;
+        timer=setInterval(()=>tick(),15000);
+      };
+      const sync=()=>{if(document.hidden||choice()!=="yes")stop(choice()==="yes");else start()};
+      function renderChoice(){
+        if(!isAppHome||!userId)return;
+        if(!ui){
+          ui=document.createElement("details");ui.id="ei-usage-choice";
+          ui.style.cssText="margin:12px auto;max-width:680px;padding:8px 14px;font:13px/1.5 Arial,sans-serif;color:inherit";
+          document.body.appendChild(ui);
+        }
+        ui.replaceChildren();
+        const summary=document.createElement("summary");summary.textContent="Confidentialité · mesure d’utilisation";ui.append(summary);
+        const info=document.createElement("p");info.textContent="Avec votre accord, Écurie Initial mesure le temps où l’application est visible, associé à votre compte, pour améliorer le service. Seuls les administrateurs voient les statistiques individuelles. Aucune page consultée ni contenu n’est enregistré. Conservation : 90 jours. Le refus n’affecte ni votre accès ni vos notifications. Vous pouvez retirer votre accord ici à tout moment.";ui.append(info);
+        const current=choice();
+        const state=document.createElement("p");state.textContent=current==="yes"?"Mesure autorisée sur cet appareil.":current==="no"?"Mesure désactivée sur cet appareil.":"Choisissez si vous souhaitez partager votre temps d’utilisation.";ui.append(state);
+        for(const [value,label] of [["yes","Autoriser"],["no","Refuser / désactiver"]]){
+          const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=current===value;
+          b.style.cssText="margin:4px;padding:8px 10px;border:1px solid #999;border-radius:6px;background:#fff;color:#222";
+          b.onclick=()=>{try{localStorage.setItem(consentKey,value)}catch(_){return}sync();renderChoice()};ui.append(b);
+        }
+        if(current===null)ui.open=true;
+      }
+      async function setSession(session){
+        const epoch=++generation;
+        if(!session?.user?.id){stop(false);userId=null;token=null;consentKey=null;sessionKey=null;ui?.remove();ui=null;return}
+        if(userId===session.user.id){token=session.access_token;sync();return}
+        stop(false);userId=null;token=null;ui?.remove();ui=null;
+        const {data:access,error}=await db.rpc("ei_etat_lancement");
+        if(epoch!==generation||error||access?.autorise!==true)return;
+        userId=session.user.id;token=session.access_token;
+        consentKey="ei-usage-consent-v1-"+userId;sessionKey="ei-usage-session-v1-"+userId;
+        renderChoice();sync();
+      }
+      document.addEventListener("visibilitychange",sync);
+      window.addEventListener("pagehide",()=>stop());
+      window.addEventListener("pageshow",sync);
+      window.addEventListener("storage",e=>{if(e.key===consentKey){sync();renderChoice()}});
+      db.auth.onAuthStateChange((_event,session)=>setTimeout(()=>setSession(session).catch(()=>{}),0));
+      const {data:{session}}=await db.auth.getSession();await setSession(session);
+    })().catch(()=>{});
+  }
+
   // Avant le lancement, chacun doit pouvoir ouvrir la connexion pour accepter
   // son invitation et définir son mot de passe, même depuis la PWA installée.
   // Les autres rubriques restent soumises au contrôle de préouverture.
