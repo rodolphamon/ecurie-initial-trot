@@ -15,3 +15,8 @@
 .ei-field-slider::-webkit-slider-thumb{appearance:none;width:44px;height:11px;margin-top:-3px;border-radius:6px;background:#ed741e}
 .ei-field-slider::-moz-range-track{height:5px;border-radius:5px;background:#eadfd7}
 .ei-field-slider::-moz-range-thumb{width:44px;height:11px;border:0;border-radius:6px;background:#ed741e}
+
+.ei-field-head-visible th{white-space:nowrap;padding:6px 9px;text-align:left;font-size:12px;color:#66584e;border-bottom:1px solid #eadfd7}
+.ei-field-head-visible th:first-child,.ei-field-head-visible th:nth-child(3){text-align:center}
+.ei-field-table:has(.ei-field-head-visible) td:first-child,.ei-field-table:has(.ei-field-head-visible) td:nth-child(3){text-align:center}
+.ei-field-table:has(.ei-field-head-visible) td:nth-child(4){text-align:left}
