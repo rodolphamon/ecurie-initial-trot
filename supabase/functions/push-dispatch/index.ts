@@ -437,7 +437,9 @@ async function pmuPreflight(
 
 async function run() {
   const now=Date.now(), clock=parisNow(new Date(now)), nextHour=now+3600_000;
-  const prelaunch = now < PILOT_LAUNCH_AT;
+  const launchState = await sb.rpc("ei_lancement_ouvert");
+  if(launchState.error)console.warn("Contrôle ouverture publique indisponible",launchState.error.code);
+  const prelaunch = now < PILOT_LAUNCH_AT && launchState.data !== true;
   const [ed,horses]=await Promise.all([getJSON(editorialUrl),getJSON(horsesUrl)]);
   const horseNames:Record<string,string>={};
   const src=horses.horses||horses;
@@ -582,6 +584,7 @@ async function run() {
   const active=new Set<string>();
   const associates=new Set<string>();
   const activeAccounts=new Set<string>();
+  const activeExteriorAccounts=new Set<string>();
   const exteriorPilots=new Set<string>();
   const activeTrainers=new Set<string>();
   const pilots=new Set<string>();
@@ -620,7 +623,7 @@ async function run() {
       for(const c of contributors||[])earlyContributors.add(c.user_id);
     }
     for(const m of members||[]){
-      if(m.type_compte==="exterieur" && pilots.has(m.user_id))exteriorPilots.add(m.user_id);
+      if(m.type_compte==="exterieur"){activeExteriorAccounts.add(m.user_id);if(pilots.has(m.user_id))exteriorPilots.add(m.user_id);}
       if(m.type_compte==="associe")associates.add(m.user_id);
       if(m.type_compte!=="exterieur")activeAccounts.add(m.user_id);
       // Les membres extérieurs utilisent exclusivement les abonnements publics.
@@ -679,6 +682,8 @@ async function run() {
       if(targetedPartant && sub.id!==targetSub)continue;
       if(Date.parse(sub.created_at)>Date.parse(alert.created_at))continue;
       const member=sub.audience==="associate" && !!sub.user_id && active.has(sub.user_id);
+      // Diagnostic nominatif: compte actif et audience cohérente, jamais de visiteur anonyme.
+      if(diagnostic && !(member || (sub.audience==="visitor" && activeExteriorAccounts.has(sub.user_id))))continue;
       if(isComment){
         if(sub.user_id!==commentTarget)continue;
         if(commentKind==="trainer"){if(!activeTrainers.has(sub.user_id))continue;}
