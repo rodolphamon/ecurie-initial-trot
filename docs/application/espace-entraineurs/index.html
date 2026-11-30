@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171717">
-<title>Espace entraîneurs · Écurie Initial (test)</title>
+<title>Espace entraîneurs · Écurie Initial</title>
 <style>
 :root{--orange:#f47721;--ink:#171717}*{box-sizing:border-box}
 body{margin:0;background:#f6f4f1;color:#242424;font:15px/1.5 Arial,sans-serif}
@@ -20,15 +20,15 @@ button:disabled{opacity:.55;cursor:wait}.muted{color:#666;font-size:13px}
 </style></head>
 <body><header><strong>ÉCURIE <em>INITIAL</em> · Entraîneurs</strong></header>
 <main><p><a href="../">← Accueil de l'application</a></p><p id="trainerAdminLink" hidden><a href="gestion.html">🛠️ Gérer les fiches et les comptes entraîneurs</a></p>
-<article><div class="row"><h1>Espace entraîneurs</h1><span class="badge">TEST — accès réservé</span></div>
-<p class="muted">Les publications sont directes, sans validation préalable. Seuls les chevaux actuellement confiés à l'entraîneur peuvent être sélectionnés. Les actualités restent dans cet espace de test pour le moment.</p>
+<article><div class="row"><h1>Espace entraîneurs</h1><span class="badge">Accès réservé</span></div>
+<p class="muted">Les publications sont directes, sans validation préalable. Seuls les chevaux actuellement confiés à l'entraîneur peuvent être sélectionnés. La visibilité est choisie pour chaque publication.</p>
 <p id="status" role="status">Vérification de vos accès…</p></article>
 <section id="workspace" hidden>
 <article><h2 id="trainerName">Mes chevaux</h2><p id="horseCount" class="muted"></p><form id="publish">
 <label for="horse">Cheval</label><select id="horse" required></select>
 <label for="title">Titre</label><input id="title" maxlength="150" minlength="3" required placeholder="Des nouvelles de l'entraînement">
 <label for="message">Information</label><textarea id="message" maxlength="5000" placeholder="Comment se porte le cheval ?"></textarea>
-<label for="visibility">Qui peut voir cette information ?</label><select id="visibility"><option value="associes">Associés du cheval</option><option value="public">Tous les membres de l'application (test)</option></select>
+<label for="visibility">Qui peut voir cette information ?</label><select id="visibility"><option value="associes">Associés du cheval</option><option value="public">Tous les membres de l'application</option></select>
 <label for="media">Photo ou vidéo (facultative, compression automatique si nécessaire)</label><input id="media" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/webm">
 <p class="muted" id="mediaHelp">Les vidéos de plus de 50 Mo seront compressées sur votre téléphone avant l’envoi. Gardez cet écran ouvert pendant la compression.</p><fieldset><legend>🎙️ Message vocal (facultatif, jusqu’à 2 minutes)</legend>
 <div class="voice-controls">
@@ -318,7 +318,7 @@ $('publish').addEventListener('submit',async e=>{
   });
   if(result.error)throw result.error;
   $('title').value='';$('message').value='';$('media').value='';clearVoicePreview();
-  write('Publication enregistrée. Elle est visible dans cet espace de test.','success');
+  write('Publication enregistrée avec la visibilité choisie.','success');
   await loadPosts();
  }catch(err){
   if(path)await db.storage.from(bucket).remove([path]).catch(()=>{});

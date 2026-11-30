@@ -62,11 +62,18 @@ export function pmuPerformance(event: Record<string, any>, race: Record<string, 
     }
   }
   const target = arrivee.find(row => row.numero === bib);
-  if (!target) return null;
+  // An absent runner is NOT automatically disqualified: require an explicit PMU incident.
+  const trot = ["ATTELE","MONTE"].includes(text(race.discipline));
+  const incident = text(runner.incident);
+  const disqualified = trot && runner.statut !== "NON_PARTANT" &&
+    /^(?:DISQUALIFIE|DISQUALIFIEE|DISQUALIFIE POUR ALLURES? IRREGULIERES?|DISQUALIFIEE POUR ALLURES? IRREGULIERES?|DISQUALIFIE AU POTEAU|DISQUALIFIEE AU POTEAU|DAI|DA)$/.test(incident);
+  if (!target && !disqualified) return null;
+  if (target && disqualified) return null;
+  const rank = target ? String(target.rang) : "DAI";
   const course = event.course.toUpperCase();
   const url = "https://www.equidia.fr/courses/" + event.date + "/" + course.replace("C", "/C");
   const result: Record<string, any> = {
-    date: event.date, hippodrome: event.hippodrome, rang: String(target.rang),
+    date: event.date, hippodrome: event.hippodrome, rang: rank,
     officiel: true, statut: "officiel", course, numero: bib, arrivee,
     source_description: "PMU : arrivée définitive " + course + ", cheval n°" + bib,
     course_url: url, video_url: url, video_source: "equidia_course",
@@ -88,11 +95,12 @@ export function pmuPerformance(event: Record<string, any>, race: Record<string, 
   const actual = names(monte), known = names(declared);
   const sameMonte = monte && declared && actual[0]?.[0] === known[0]?.[0]
     && actual.slice(1).join(" ") === known.slice(1).join(" ");
-  if (monte) { values[monteKey] = sameMonte ? declared : monte; target[monteKey] = values[monteKey]; }
+  if (monte) { values[monteKey] = sameMonte ? declared : monte; if(target) target[monteKey] = values[monteKey]; }
   const chrono = positive(runner.reductionKilometrique);
-  if (chrono) values.reduction_km = Math.floor(chrono / 60000) + "′" + String(Math.floor(chrono / 1000) % 60).padStart(2, "0") + "″" + Math.floor(chrono / 100) % 10;
-  if (arrivee.filter(row => row.rang === target.rang).length === 1)
+  if (target && chrono) values.reduction_km = Math.floor(chrono / 60000) + "′" + String(Math.floor(chrono / 1000) % 60).padStart(2, "0") + "″" + Math.floor(chrono / 100) % 10;
+  if (target && arrivee.filter(row => row.rang === target.rang).length === 1)
     values.allocation_place = pmuAllocation(race, target.rang);
+  if (!target && disqualified) values.allocation_place = 0;
   for (const [key, value] of Object.entries(values)) if (value !== null && value !== undefined && value !== "") result[key] = value;
   return result;
 }

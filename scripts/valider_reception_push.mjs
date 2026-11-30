@@ -84,9 +84,18 @@ function worker({displayFails=false,displayHangs=false,cacheFails=false,cacheHan
   return {handlers,shown,reports,timers,order,get skipped(){return skipped;}};
 }
 // Les accusés passent désormais par une outbox locale. Simuler explicitement
-// son délai de secours de 800 ms, sans désactiver le test d'affichage.
+// ses délais de secours, sans libérer le délai d'affichage ni celui du réseau.
 async function drainMicrotasks(){for(let i=0;i<30;i++)await Promise.resolve();}
-async function releaseStorage(r){await drainMicrotasks();const pending=[...r.timers.values()].filter(t=>t.ms===800);assert.ok(pending.length,'Le stockage bloqué doit avoir un délai de secours');for(const timer of pending)timer.fn();await drainMicrotasks();}
+async function releaseStorage(r){
+  await drainMicrotasks();let released=false;
+  for(let turn=0;turn<8;turn++){
+    const pending=[...r.timers.entries()].filter(([,t])=>[500,800,1000,1500].includes(t.ms));
+    if(!pending.length)break;
+    for(const [id,timer] of pending){r.timers.delete(id);timer.fn();released=true;}
+    await drainMicrotasks();
+  }
+  assert.ok(released,'Le stockage bloqué doit avoir un délai de secours');
+}
 for(const displayFails of [false,true]){
   const r=worker({displayFails});let completion;
   r.handlers.push({data:{json(){return {title:'Course',receipt_id:'12345678-1234-4234-8234-123456789abc'};}},
@@ -97,7 +106,7 @@ for(const displayFails of [false,true]){
   await releaseStorage(r);
   assert.ok(r.reports.some(p=>p.status==='received'));
   assert.ok(r.reports.some(p=>p.status===(displayFails?'error':'shown')));
-  const deadline=[...r.timers.values()].find(timer=>timer.ms===7500);
+  const deadline=[...r.timers.values()].find(timer=>timer.ms===12000);
   assert.ok(deadline,'Le traitement Push doit avoir une échéance');
   deadline.fn();
   await completion;
@@ -129,6 +138,40 @@ for(const cacheFails of [false,true]){
   assert.ok(reply.version,'La version du worker actif doit pouvoir être identifiée');
 }
 console.log('[OK] Affichage immédiat avec stockage et télémétrie bloqués, erreur mesurée et installation possible sans cache');
+
+// Vérifier aussi le stockage qui fonctionne : panne réseau, reprise et date initiale.
+{
+  const entries=new Map(),requests=[],syncs=[];let online=false;
+  const indexedDB={open(){
+    const request={result:{objectStoreNames:{contains(){return true;}},close(){},transaction(){
+      const tx={objectStore(){return {
+        get(key){return {result:entries.get(key)};},getAll(){return {result:[...entries.values()]};},
+        put(value){entries.set(value.key,structuredClone(value));return {};},
+        delete(key){entries.delete(key);return {};},
+      };}};
+      queueMicrotask(()=>tx.oncomplete?.());return tx;
+    }}};
+    queueMicrotask(()=>request.onsuccess?.());return request;
+  }};
+  const context={URL,Date,AbortController,Promise,console,indexedDB,setTimeout,clearTimeout,
+    async fetch(_url,options){requests.push(JSON.parse(options.body));return {ok:online};},
+    self:{location:{origin:'https://fiches.ecurie-initial.com'},addEventListener(){},
+      registration:{sync:{async register(tag){syncs.push(tag);}}}},
+  };
+  vm.runInNewContext(workerSource,context);
+  const id='12345678-1234-4234-8234-123456789abc',at=new Date().toISOString();
+  await context.reportPushReceipt(id,'shown',at,null,at);
+  assert.equal(entries.size,1,'Une panne réseau doit conserver l’accusé');
+  assert.ok(syncs.includes('ei-push-receipts'));
+  await context.reportPushReceipt(id,'shown',new Date(Date.now()+1000).toISOString(),null,at);
+  assert.equal(entries.size,1,'La reprise ne crée pas de doublon');
+  assert.equal(requests.at(-1).at,at,'Conserver l’heure initiale');
+  online=true;
+  assert.equal(await context.flushReceipts(),false);
+  assert.equal(entries.size,0,'Supprimer de la file uniquement après acceptation');
+  assert.equal(requests.at(-1).receivedAt,at);
+}
+console.log('[OK] Accusés persistants : panne réseau, reprise, absence de doublon et heure initiale conservée');
 
 // Le même code partagé doit actualiser le worker depuis une fiche hors scope.
 const nav=readFileSync(new URL('../docs/application/nav.js',import.meta.url),'utf8');

@@ -250,7 +250,7 @@ console.log('[OK] Commentaires privés : ciblage nominatif entraîneur, refus re
 
 // Le récapitulatif de 10 h doit suivre les choix de chaque appareil, y compris
 // les membres extérieurs actifs admis avant l'ouverture générale.
-async function morningScenario(category='daily'){
+async function morningScenario(category='daily',launchOpen=false){
   const clock=Date.parse(category==='before15'?'2026-11-29T12:50:00+01:00':'2026-11-29T10:00:00+01:00');
   const specs=[
     {id:'both',scope:'mine',owned:['lucky-des-gaudines','memphis-belle']},
@@ -330,7 +330,7 @@ async function morningScenario(category='daily'){
   const context={Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     console:{log(){},warn(){},error(){}},
     Deno:{env:{get:key=>key.includes('VAPID')?'test-only':''},serve(){}},
-    createClient:()=>({from}),
+    createClient:()=>({from,rpc:async(name)=>{assert.equal(name,'ei_lancement_ouvert');return {data:launchOpen,error:null};}}),
     sendPushNotification:async(sub,message)=>{sent.push({sub,message});return true;},
     fetch:async(url)=>{
       if(url.includes('editorial.json'))return {ok:true,json:async()=>structuredClone(editorial)};
@@ -346,6 +346,9 @@ async function morningScenario(category='daily'){
   const relevant=sent.filter(x=>x.message.tag===(category==='daily'?'daily:2026-11-29':category==='before15'?'before15:lucky-des-gaudines|2026-11-29|beaumont-de-lomagne':'fixture:'+category));
   const expected=category==='daily'?['all','both','exterior','one']:
     category==='private_news'?['both','one']:['all','both','disabled','exterior','one'];
+  if(category!=='private_news')expected.push('non-pilot-associate');
+  if(launchOpen&&category!=='private_news')expected.push('not-pilot','anonymous');
+  expected.sort();
   assert.deepEqual(relevant.map(x=>x.sub.endpoint.split('/').at(-1)).sort(),expected,
     category+' : choix respectés, extérieurs actifs admis, anonymes et comptes non admis exclus');
   if(category==='daily'){
@@ -364,6 +367,8 @@ await morningScenario();
 await morningScenario('before15');
 await morningScenario('results');
 await morningScenario('private_news');
+for(const category of ['daily','before15','results','private_news'])await morningScenario(category,true);
+console.log('[OK] Ouverture anticipée : RPC serveur, comptes non pilotes et visiteurs publics admis, comptes inactifs et données privées exclus');
 console.log('[OK] Synthèse de 10 h avant ouverture : partants seuls, tous/mes chevaux, extérieurs admis, préférences, comptes actifs, confidentialité et aucun doublon');
 
 

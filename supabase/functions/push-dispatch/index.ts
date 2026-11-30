@@ -49,7 +49,7 @@ const esc=(s:unknown)=>String(s||"").slice(0,240);
 const displayRank=(value:unknown):string=>{
   const raw=esc(value).trim(),m=raw.match(/^(\d+)\s*(?:er|re|e|eme|ème)?$/i);
   const plain=raw.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-  return m?(Number(m[1])>9?"0":String(Number(m[1]))):/^(?:np|nc|non placee?|non classee?)$/.test(plain)?"0":/^(?:dai|disqualifiee?)$/.test(plain)?"DAI":/^(?:arr|arretee?)$/.test(plain)?"ARR":/^(?:t|tombee?)$/.test(plain)?"T":raw;
+  return m?(Number(m[1])>9?"0":String(Number(m[1]))):/^(?:np|nc|non placee?|non classee?)$/.test(plain)?"0":/^(?:da|dai|disqualifiee?)$/.test(plain)?"DAI":/^(?:arr|arretee?)$/.test(plain)?"ARR":/^(?:t|tombee?)$/.test(plain)?"T":raw;
 };
 // Annonce lisible, en reprenant exclusivement l'hippodrome et l'heure déclarés.
 function annonceCourse(nom:unknown, hippodrome:unknown, heure:unknown, jour:string):string {
@@ -130,7 +130,8 @@ async function pmuOfficialAlerts(
       const bib=pmuNumber(event.numero),departure=parisDeparture(event.date,event.heure);
       if(!m || !bib || !departure || !event.hippodrome)continue;
       const depart=Date.parse(departure),age=now-depart;
-      if(age<12*60000 || age>3*3600000)continue;
+      if(age<12*60000 || age>12*3600000)continue;
+      if(age>3*3600000 && new Date(now).getUTCMinutes()%5!==0)continue;
       // Les résultats déjà publiés par GitHub sont traités ci-dessous.
       const already=(editorial.performances?.[slug]||[]).some((p:Record<string,unknown>)=>
         p.date===event.date&&pmuText(p.hippodrome)===pmuText(event.hippodrome)
@@ -145,12 +146,14 @@ async function pmuOfficialAlerts(
   targets.sort((a,b)=>b.depart-a.depart);
   const programmeCache=new Map<string,any>();
   let added=0;
-  for(const item of targets.slice(0,4)){
+  const offset=targets.length>4?(Math.floor(now/60000)*4)%targets.length:0;
+  const batch=targets.slice(offset).concat(targets.slice(0,offset)).slice(0,4);
+  for(const item of batch){
     try{
       const {data:exists,error:existsError}=await sb.from("ei_push_alerts")
         .select("id,payload").eq("id",item.id).maybeSingle();
       if(existsError)throw existsError;
-      if(exists?.payload?.performance?.arrivee?.length)continue;
+      if(exists?.payload?.official===true && (exists.payload.source!=="PMU - arrivée définitive" || exists.payload.rang==="DAI" || exists.payload.performance?.arrivee?.length))continue;
       const day=item.event.date;
       let payload=programmeCache.get(day);
       if(!payload){
@@ -178,7 +181,7 @@ async function pmuOfficialAlerts(
         if(numbers.includes(item.bib)){rank=offset+1;break}
         offset+=numbers.length;
       }
-      if(!valid||rank<1)continue;
+      if(!valid)continue;
       const ymd=day.slice(8,10)+day.slice(5,7)+day.slice(0,4);
       const participants=await pmuJSON(PMU_PROGRAM+"/programme/"+ymd+
         "/R"+item.reunion+"/C"+item.course+"/participants");
@@ -191,7 +194,7 @@ async function pmuOfficialAlerts(
       if(!performance)continue;
       const alert:Alert={id:item.id,categorie:"results",cheval_slug:item.slug,payload:{
         nom:horseNames[item.slug],hippodrome:item.event.hippodrome,
-        date:day,rang:displayRank(rank===1?"1er":rank+"e"),official:true,pilotTest:false,
+        date:day,rang:displayRank(performance.rang),official:true,pilotTest:false,
         source:"PMU - arrivée définitive",performance,
       },expires_at:iso(now+36*3600_000)};
       if(exists){
@@ -200,7 +203,7 @@ async function pmuOfficialAlerts(
         if(error)throw error;
       }else await saveAlert(alert);
       console.log("[PMU-PUSH] Arrivée officielle vérifiée : "+item.slug+
-        " R"+item.reunion+"C"+item.course+" n°"+item.bib+" "+rank+"e");
+        " R"+item.reunion+"C"+item.course+" n°"+item.bib+" "+performance.rang);
       added++;
     }catch(error){
       console.warn("[PMU-PUSH] Vérification différée : "+item.slug+" "+
@@ -628,7 +631,7 @@ async function run() {
       if(m.type_compte!=="exterieur")activeAccounts.add(m.user_id);
       // Les membres extérieurs utilisent exclusivement les abonnements publics.
       if(m.type_compte!=="exterieur" &&
-         (launchOpen||pilots.has(m.user_id)||earlyContributors.has(m.user_id)))active.add(m.user_id);
+         (launchOpen||["associe","observateur","presse"].includes(m.type_compte)||pilots.has(m.user_id)||earlyContributors.has(m.user_id)))active.add(m.user_id);
       if(m.type_compte!=="exterieur"&&m.administrateur===true)admins.add(m.user_id);
     }
     const {data:parts,error:partsErr}=await sb.from("participations_chevaux").select("user_id,cheval_slug").in("user_id",userIds).limit(10000);
@@ -681,6 +684,10 @@ async function run() {
       if(diagnostic&&sub.user_id!==diagnosticTarget)continue;
       if(targetedPartant && sub.id!==targetSub)continue;
       if(Date.parse(sub.created_at)>Date.parse(alert.created_at))continue;
+      // Un compte désactivé ne doit pas contourner son retrait via son abonnement public.
+      // Les visiteurs anonymes conservent les seules alertes publiques autorisées.
+      if(sub.audience==="visitor" && sub.user_id &&
+         !activeAccounts.has(sub.user_id) && !activeExteriorAccounts.has(sub.user_id))continue;
       const member=sub.audience==="associate" && !!sub.user_id && active.has(sub.user_id);
       // Diagnostic nominatif: compte actif et audience cohérente, jamais de visiteur anonyme.
       if(diagnostic && !(member || (sub.audience==="visitor" && activeExteriorAccounts.has(sub.user_id))))continue;
@@ -890,4 +897,3 @@ Deno.serve(async req=>{
   try{return Response.json({ok:true,...await run()})}
   catch(e){console.error("Push dispatch error",e);return Response.json({error:"Traitement impossible"},{status:500})}
 });
-

@@ -13,7 +13,7 @@ label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}input,sele
 <main><nav><a href="../mes-chevaux/">← Retour à mon espace</a></nav><h1>Gestion sportive des chevaux</h1>
 <p class="muted">Modifiez les engagements, gains, valeurs handicap (galop) et records absolus (trot) et statut au repos. Sélectionnez un cheval pour activer les champs qui le concernent. Les changements enregistrés sont publiés directement sur les fiches, le calendrier et l’application.</p>
 <div id="loading" class="card">Vérification des autorisations…</div>
-<div id="denied" class="card" hidden><p>Vous n’avez pas accès à cette rubrique. Le gérant doit vous attribuer le rôle Contributeur. L’accès général reste également fermé avant le 1er décembre, sauf autorisation de test.</p><a href="../connexion/">Se connecter ou vérifier mon invitation</a></div>
+<div id="denied" class="card" hidden><p>Vous n’avez pas accès à cette rubrique. Le gérant doit vous attribuer le rôle Contributeur. Les autorisations sont vérifiées pour chaque compte.</p><a href="../connexion/">Se connecter ou vérifier mon invitation</a></div>
 <section id="work" hidden>
 <div class="card"><label for="horse">Cheval concerné</label><select id="horse"><option value="">Sélectionner un cheval…</option></select><p id="horsehint" class="muted"></p></div>
 <div class="tabs"><button type="button" id="tabEng" class="on">📅 Engagements</button><button type="button" id="tabGain">💰 Gains et performances</button><button type="button" id="tabValue" hidden>📊 Valeur handicap (galop)</button><button type="button" id="tabRecord" hidden>⏱️ Record absolu (trot)</button></div>
@@ -45,6 +45,7 @@ label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}input,sele
 </main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {normalizeEngagement,supportsShoeing} from './engagement-rules.js';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const $=s=>document.getElementById(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -69,7 +70,7 @@ const courseTypes=[
  ['Qualification','Qualification'],['Autre','Autre']
 ];
 const disciplines=[['','— Non renseignée —'],['Plat','Plat'],['Obstacle','Obstacle'],['Steeple','Steeple'],['Cross','Cross'],['Attelé','Attelé'],['Monté','Monté']];
-const shoeings=[['F4','F4'],['PA','PA'],['PP','PP'],['P4','P4'],['DA','DA'],['DP','DP'],['D4','D4']];
+const shoeings=[['','— Non renseignée —'],['F4','F4'],['PA','PA'],['PP','PP'],['P4','P4'],['DA','DA'],['DP','DP'],['D4','D4']];
 const surfaces=[['','— Non renseignée —'],['PSF','PSF'],['Gazon','Gazon'],['Herbe','Herbe'],['Sable','Sable']];
 function msg(t,bad=false){$('msg').textContent=t;$('msg').className=bad?'bad':'good'}
 async function getJson(path){const r=await fetch(path+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Données indisponibles : '+path);return r.json()}
@@ -85,9 +86,9 @@ function renderEvents(){
     if(isPastEngagement(event,today))return;
     const group=document.createElement('div');group.className='row';group.dataset.index=String(index);
     for(const [key,label,type] of fields){
-      if(key==='monte'&&event.statut==='elimine')continue;
+      if(key==='monte'&&['elimine','forfait'].includes(event.statut))continue;
       if(key==='corde'&&choice()?.casaque!=='galop')continue;
-      if(key==='ferrure'&&choice()?.casaque==='galop')continue;
+      if(key==='ferrure'&&!supportsShoeing(event,choice()?.casaque==='galop'))continue;
       const wrap=document.createElement('div');if(['source_description','prix'].includes(key))wrap.className='span2';
       const lab=document.createElement('label');lab.textContent=label;
       let input;
@@ -103,12 +104,11 @@ function renderEvents(){
       }else{input=document.createElement('input');input.type=type;if(key==='corde'){input.min='1';input.max='40';input.step='1';input.placeholder='Ex. 2';input.inputMode='numeric'}else input.maxLength=key==='source_description'?300:120}
       input.dataset.field=key;
       const riderKey=choice()?.casaque==='galop'?'jockey':'driver';
-      input.value=key==='monte'?(event[riderKey]??event.monte??''):(event[key]??(key==='statut'?'engage':key==='ferrure'?'F4':''));
+      input.value=key==='monte'?(event[riderKey]??event.monte??''):(event[key]??(key==='statut'?'engage':''));
       const updateField=()=>{
         if(key==='monte'){events[index][riderKey]=input.value;delete events[index].monte}
         else events[index][key]=input.value;
-        if(key==='statut'&&input.value==='elimine'){for(const k of ['monte','jockey','driver'])delete events[index][k];renderEvents();}
-        else if(key==='statut')renderEvents();
+        if(key==='statut'){events[index]=normalizeEngagement(events[index],choice()?.casaque==='galop');renderEvents();}
       };
       input.oninput=updateField;input.onchange=updateField;
       lab.htmlFor='ev'+index+key;input.id='ev'+index+key;
@@ -183,7 +183,7 @@ function tab(which){
 }
 $('tabEng').onclick=()=>tab('eng');$('tabGain').onclick=()=>tab('gain');$('tabValue').onclick=()=>tab('value');$('tabRecord').onclick=()=>tab('record');
 $('horse').onchange=selectHorse;
-$('add').onclick=()=>{events.push({date:'',hippodrome:'',statut:'engage',...(choice()?.casaque==='galop'?{}:{ferrure:'F4'})});renderEvents();$('events').lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'})};
+$('add').onclick=()=>{events.push({date:'',hippodrome:'',statut:'engage'});renderEvents();$('events').lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'})};
 $('saveEng').onclick=async()=>{
   if(!horseId||!canEng)return;
   const normalized=[];
@@ -192,20 +192,13 @@ $('saveEng').onclick=async()=>{
     if(isPastEngagement(event,today)){normalized.push(event);continue;}
     if(!/^\d{4}-\d{2}-\d{2}$/.test(event.date||'')){msg('Chaque engagement doit avoir une date valide.',true);return}
     if(!String(event.hippodrome||'').trim()){msg('Chaque engagement doit préciser son hippodrome.',true);return}
-    const clean={...event};
-    // « Monte » est un libellé unique ; les clés historiques jockey/driver restent inchangées.
-    if(clean.monte!==undefined){
-      const riderKey=choice()?.casaque==='galop'?'jockey':'driver';
-      clean[riderKey]=clean.monte;delete clean.monte;
-    }
-    if(clean.statut==='elimine'){for(const k of ['monte','jockey','driver'])delete clean[k];}
+    const clean=normalizeEngagement(event,choice()?.casaque==='galop');
     if(choice()?.casaque==='galop'&&clean.corde!==undefined&&clean.corde!==null&&String(clean.corde).trim()!==''){
       const corde=Number(clean.corde);
       if(!Number.isInteger(corde)||corde<1||corde>40){msg('La corde doit être un numéro entier entre 1 et 40.',true);return}
       clean.corde=corde;
     }
-    if(choice()?.casaque==='galop')delete clean.ferrure;
-    else{clean.ferrure=String(clean.ferrure||'F4').trim().toUpperCase();if(!shoeings.some(([v])=>v===clean.ferrure)){msg('Ferrure invalide : choisissez F4, PA, PP, P4, DA, DP ou D4.',true);return}}
+    if(clean.ferrure&&!shoeings.some(([v])=>v===clean.ferrure)){msg('Ferrure invalide : choisissez F4, PA, PP, P4, DA, DP ou D4.',true);return}
     for(const [k] of fields)if(typeof clean[k]==='string'){clean[k]=clean[k].trim();if(!clean[k])delete clean[k]}
     clean.statut=clean.statut||'engage';normalized.push(clean);
   }

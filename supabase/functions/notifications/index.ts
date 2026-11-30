@@ -93,8 +93,9 @@ const normalizePilotName = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
 async function allowedMember(id: string): Promise<boolean> {
   const { data: a, error } = await db.from("associes")
-    .select("actif,administrateur,nom_affiche").eq("user_id", id).maybeSingle();
+    .select("actif,administrateur,nom_affiche,type_compte").eq("user_id", id).maybeSingle();
   if (error || !a?.actif) return false;
+  if (["associe","observateur","presse"].includes(a.type_compte)) return true;
   if (launchOpen()) return true;
   const {data:open}=await db.rpc("ei_lancement_ouvert");
   if(open===true)return true;

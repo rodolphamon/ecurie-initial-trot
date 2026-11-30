@@ -40,6 +40,15 @@ assert.equal(pmuPerformance(event,race,runners.slice(1),12,'MOONDANCE OKINA'),nu
 const tied=pmuPerformance(event,{...race,ordreArrivee:[[12,14],[13]]},runners,12,'MOONDANCE OKINA');
 assert.deepEqual(tied.arrivee.map(r=>r.rang),[1,1,3]);
 assert.equal(tied.allocation_place,undefined,'Pas de barème individuel appliqué aux ex aequo');
+const incidentRunners=runners.map(r=>r.numPmu===12?{...r,incident:'DISQUALIFIE'}:r);
+const incidentRace={...race,ordreArrivee:[[14],[13]]};
+const disqualified=pmuPerformance(event,incidentRace,incidentRunners,12,'MOONDANCE OKINA');
+assert.equal(disqualified.rang,'DAI');
+assert.equal(disqualified.allocation_place,0);
+assert.equal(disqualified.reduction_km,undefined,'Pas de chrono classé inventé pour un DAI');
+assert.equal(pmuPerformance(event,incidentRace,runners,12,'MOONDANCE OKINA'),null,'Absent du classement ne signifie pas DAI');
+assert.equal(pmuPerformance(event,incidentRace,incidentRunners.map(r=>({...r,statut:'NON_PARTANT'})),12,'MOONDANCE OKINA'),null,'Un NP ne devient pas DAI');
+assert.equal(pmuPerformance(event,{...incidentRace,discipline:'PLAT'},incidentRunners,12,'MOONDANCE OKINA'),null,'Disqualification trot seulement');
 console.log('[OK] Détails PMU, identité, recul, ex aequo, projection publique sans donnée privée');
 
 // Même contrat pour les deux producteurs : vrais montants aux 6e/7e places,
