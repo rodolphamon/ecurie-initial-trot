@@ -87,16 +87,17 @@ async function transmitReceipt(entry){
    body:JSON.stringify({id:entry.id,status:entry.status,at:entry.at,error:entry.error,receivedAt:entry.receivedAt}),
    cache:'no-store',signal:controller.signal
   });
-  if(response.ok)await optionalWork(()=>receiptStore('readwrite',s=>s.delete(entry.key)),1000);
- }catch(_){}finally{clearTimeout(timer)}
+  if(response.ok){await optionalWork(()=>receiptStore('readwrite',s=>s.delete(entry.key)),1000);return true;}
+  return false;
+ }catch(_){return false;}finally{clearTimeout(timer)}
 }
 async function reportPushReceipt(id,status,at,error,receivedAt){
  if(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id))return;
- const entry={key:id+':'+status,id,status,at,error:error||null,receivedAt:receivedAt||null};
- await optionalWork(()=>receiptStore('readwrite',s=>s.put(entry)),800);
- // Réessai sur retour réseau si le navigateur prend en charge Background Sync.
- if(self.registration.sync)await optionalWork(()=>self.registration.sync.register('ei-push-receipts'),500);
- await transmitReceipt(entry);
+ let entry={key:id+':'+status,id,status,at,error:error||null,receivedAt:receivedAt||null};
+ // Conserver l'heure initiale si cet accusé attend déjà dans la file.
+ await optionalWork(async()=>{const previous=await receiptStore('readonly',s=>s.get(entry.key));if(previous)entry=previous;else await receiptStore('readwrite',s=>s.put(entry));},1500);
+ const sent=await transmitReceipt(entry);
+ if(!sent&&self.registration.sync)await optionalWork(()=>self.registration.sync.register('ei-push-receipts'),500);
 }
 async function flushReceipts(){
  let entries=[];
@@ -131,7 +132,7 @@ self.addEventListener('message',event=>{
   event.waitUntil(optionalWork(recoverReceipts,15000));
 });
 self.addEventListener('sync',event=>{
- if(event.tag==='ei-push-receipts')event.waitUntil(recoverReceipts().then(pending=>{if(pending)throw new Error('Receipts pending')}));
+ if(event.tag==='ei-push-receipts')event.waitUntil(flushReceipts().then(pending=>{if(pending)throw new Error('Receipts pending')}));
 });
 self.addEventListener('push',event=>{
   event.waitUntil((async()=>{
