@@ -12144,77 +12144,96 @@
             "corde": 2,
             "cheval": "RUBENESQUE",
             "jockey": "Thomas TRULLIER",
-            "numero": 1
+            "numero": 1,
+            "poids": 60
           },
           {
             "corde": 11,
             "cheval": "SATURDAY NIGHT",
             "jockey": "Anthony CRASTUS",
-            "numero": 2
+            "numero": 2,
+            "poids": 60
           },
           {
             "corde": 1,
             "cheval": "BEETLEJUICE",
-            "numero": 3
+            "numero": 3,
+            "jockey": "Marvin GRANDIN",
+            "poids": 60
           },
           {
             "corde": 8,
             "cheval": "EFFIRA",
             "jockey": "Ambre MOLINS",
-            "numero": 4
+            "numero": 4,
+            "poids": 60
           },
           {
             "corde": 9,
             "cheval": "DARI RIVER",
             "jockey": "Dorian PROVOST",
-            "numero": 5
+            "numero": 5,
+            "poids": 60
           },
           {
             "corde": 10,
             "cheval": "PRINCESSE BLONDE",
-            "numero": 6
+            "numero": 6,
+            "jockey": "Jérôme MOUTARD",
+            "poids": 59.5
           },
           {
             "corde": 4,
             "cheval": "JACK O'BOY",
             "jockey": "Marie VELON",
-            "numero": 7
+            "numero": 7,
+            "poids": 59.5
           },
           {
             "corde": 5,
             "cheval": "DORIANELLO",
             "jockey": "Hugo BOUTIN",
-            "numero": 8
+            "numero": 8,
+            "poids": 58.5
           },
           {
             "corde": 3,
             "cheval": "DALYAMIX",
             "jockey": "Maximilien JUSTUM",
-            "numero": 9
+            "numero": 9,
+            "poids": 58.5
           },
           {
             "corde": 7,
             "cheval": "WALDKAUZ",
-            "numero": 10
+            "numero": 10,
+            "jockey": "Augustin MADAMET",
+            "poids": 58.5
           },
           {
             "corde": 6,
             "cheval": "EVER FAST",
-            "numero": 11
+            "numero": 11,
+            "jockey": "Jérôme CLAUDIC",
+            "poids": 58
           },
           {
             "corde": 12,
             "cheval": "SEPTIMUS",
             "jockey": "César BELMONT",
-            "numero": 12
+            "numero": 12,
+            "poids": 57.5
           },
           {
             "corde": 13,
             "cheval": "GRAN HABANO",
-            "numero": 13
+            "numero": 13,
+            "jockey": "Léa BAILS",
+            "poids": 57.5
           }
         ],
-        "partants_source": "France Galop — fiche après partants définitifs, 30/11/2026"
+        "partants_source": "France Galop — fiche après partants définitifs, 30/11/2026",
+        "poids": 60
       }
     ]
   }
