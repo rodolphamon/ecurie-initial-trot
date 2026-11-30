@@ -11714,6 +11714,22 @@
         "notifier_partant": false,
         "surface": "Gazon",
         "type_course": "Course à conditions"
+      },
+      {
+        "date": "2026-12-08",
+        "part": "A (20 %)",
+        "prix": "Prix Famille Dubigeon",
+        "type": "Plat",
+        "statut": "engage",
+        "surface": "PSF",
+        "distance": "1700 m",
+        "allocation": 16300,
+        "entraineur": "Gilles Pannier",
+        "hippodrome": "Pornichet",
+        "source_url": "https://pro.france-galop.com/EspacePro/Course/CourseDetailsPage?anneeCourse=2026&specialite=P&numProgramme=6210",
+        "type_course": "Handicap",
+        "code_programme": "6210",
+        "source_description": "Programme France Galop communiqué le 30/11/2026 ; clôture des engagements à venir"
       }
     ],
     "giorgiana": [
@@ -12125,77 +12141,77 @@
         "corde": 11,
         "partants": [
           {
-            "numero": 1,
+            "corde": 2,
             "cheval": "RUBENESQUE",
             "jockey": "Thomas TRULLIER",
-            "corde": 2
+            "numero": 1
           },
           {
-            "numero": 2,
+            "corde": 11,
             "cheval": "SATURDAY NIGHT",
             "jockey": "Anthony CRASTUS",
-            "corde": 11
+            "numero": 2
           },
           {
-            "numero": 3,
+            "corde": 1,
             "cheval": "BEETLEJUICE",
-            "corde": 1
+            "numero": 3
           },
           {
-            "numero": 4,
+            "corde": 8,
             "cheval": "EFFIRA",
             "jockey": "Ambre MOLINS",
-            "corde": 8
+            "numero": 4
           },
           {
-            "numero": 5,
+            "corde": 9,
             "cheval": "DARI RIVER",
             "jockey": "Dorian PROVOST",
-            "corde": 9
+            "numero": 5
           },
           {
-            "numero": 6,
+            "corde": 10,
             "cheval": "PRINCESSE BLONDE",
-            "corde": 10
+            "numero": 6
           },
           {
-            "numero": 7,
+            "corde": 4,
             "cheval": "JACK O'BOY",
             "jockey": "Marie VELON",
-            "corde": 4
+            "numero": 7
           },
           {
-            "numero": 8,
+            "corde": 5,
             "cheval": "DORIANELLO",
             "jockey": "Hugo BOUTIN",
-            "corde": 5
+            "numero": 8
           },
           {
-            "numero": 9,
+            "corde": 3,
             "cheval": "DALYAMIX",
             "jockey": "Maximilien JUSTUM",
-            "corde": 3
+            "numero": 9
           },
           {
-            "numero": 10,
+            "corde": 7,
             "cheval": "WALDKAUZ",
-            "corde": 7
+            "numero": 10
           },
           {
-            "numero": 11,
+            "corde": 6,
             "cheval": "EVER FAST",
-            "corde": 6
+            "numero": 11
           },
           {
-            "numero": 12,
+            "corde": 12,
             "cheval": "SEPTIMUS",
             "jockey": "César BELMONT",
-            "corde": 12
+            "numero": 12
           },
           {
-            "numero": 13,
+            "corde": 13,
             "cheval": "GRAN HABANO",
-            "corde": 13
+            "numero": 13
           }
         ],
         "partants_source": "France Galop — fiche après partants définitifs, 30/11/2026"
