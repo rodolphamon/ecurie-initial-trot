@@ -1,4 +1,89 @@
 {
   "updated_at": "2026-11-30",
-  "courses": []
+  "courses": [
+    {
+      "cheval_slug": "saturday-night",
+      "date": "2026-12-02",
+      "hippodrome": "Deauville",
+      "course": "C7",
+      "prix": "Prix de la Halle au Beurre",
+      "provisoire": false,
+      "source_description": "Fiche France Galop après partants définitifs transmise le 30/11/2026. Montées non renseignées laissées vides.",
+      "partants": [
+        {
+          "numero": 1,
+          "cheval": "RUBENESQUE",
+          "jockey": "Thomas TRULLIER",
+          "corde": 2
+        },
+        {
+          "numero": 2,
+          "cheval": "SATURDAY NIGHT",
+          "jockey": "Anthony CRASTUS",
+          "corde": 11
+        },
+        {
+          "numero": 3,
+          "cheval": "BEETLEJUICE",
+          "corde": 1
+        },
+        {
+          "numero": 4,
+          "cheval": "EFFIRA",
+          "jockey": "Ambre MOLINS",
+          "corde": 8
+        },
+        {
+          "numero": 5,
+          "cheval": "DARI RIVER",
+          "jockey": "Dorian PROVOST",
+          "corde": 9
+        },
+        {
+          "numero": 6,
+          "cheval": "PRINCESSE BLONDE",
+          "corde": 10
+        },
+        {
+          "numero": 7,
+          "cheval": "JACK O'BOY",
+          "jockey": "Marie VELON",
+          "corde": 4
+        },
+        {
+          "numero": 8,
+          "cheval": "DORIANELLO",
+          "jockey": "Hugo BOUTIN",
+          "corde": 5
+        },
+        {
+          "numero": 9,
+          "cheval": "DALYAMIX",
+          "jockey": "Maximilien JUSTUM",
+          "corde": 3
+        },
+        {
+          "numero": 10,
+          "cheval": "WALDKAUZ",
+          "corde": 7
+        },
+        {
+          "numero": 11,
+          "cheval": "EVER FAST",
+          "corde": 6
+        },
+        {
+          "numero": 12,
+          "cheval": "SEPTIMUS",
+          "jockey": "César BELMONT",
+          "corde": 12
+        },
+        {
+          "numero": 13,
+          "cheval": "GRAN HABANO",
+          "corde": 13
+        }
+      ]
+    }
+  ]
 }
