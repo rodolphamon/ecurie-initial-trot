@@ -13,6 +13,7 @@ serve(async (req) => {
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
     "Content-Type": "application/json",
+    "Cache-Control": "no-store",
   };
   const reply = (status: number, data: unknown) => new Response(JSON.stringify(data), { status, headers: cors });
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
@@ -183,7 +184,7 @@ serve(async (req) => {
     // Accessible uniquement après vérification du JWT et du rôle administrateur ci-dessus.
     // Statistiques privées des inscriptions et ouvertures, réservées à l'administrateur authentifié.
     if (body.action === "list_registration_status") {
-      const users: Array<{ id: string; created_at?: string; invited_at?: string; email_confirmed_at?: string; confirmed_at?: string; last_sign_in_at?: string }> = [];
+      const users: Array<{ id: string; email?: string; created_at?: string; invited_at?: string; email_confirmed_at?: string; confirmed_at?: string; last_sign_in_at?: string }> = [];
       for (let page = 1; page <= 100; page++) {
         const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
         if (error) {
@@ -245,6 +246,7 @@ serve(async (req) => {
         const confirmed = u.email_confirmed_at || u.confirmed_at || null;
         return {
           user_id: u.id,
+          ...(body.include_email === true ? { email: u.email || null } : {}),
           etat: u.last_sign_in_at ? "connecte" : confirmed ? "email_confirme" : "invitation_en_attente",
           inscription_le: u.created_at || null,
           invitation_le: u.invited_at || null,
