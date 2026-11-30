@@ -105,6 +105,10 @@ db.auth.onAuthStateChange((event,session)=>{
  else if(event==='SIGNED_OUT')lastAuthenticatedAccessToken=null;
 });
 const tokenKey='ei-push-device-token-v1';
+function bounded(promise,label,ms=15000){
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' : délai dépassé. Réessayez.')),ms)})]).finally(()=>clearTimeout(timer));
+}
 function message(s,isError=false){$('status').textContent=s;$('status').className=isError?'error':'ok'}
 function checked(id){return $(id).checked}
 function chooseScope(scope){
@@ -119,19 +123,22 @@ function prefs(){return isMember?{
 function base64ToBytes(str){const padding='='.repeat((4-str.length%4)%4);const raw=atob((str+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
 function deviceToken(){let t=localStorage.getItem(tokenKey);if(!t){t=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(tokenKey,t)}return t}
 async function callServer(body){
- const {data:{session}}=await db.auth.getSession();
+ const {data:{session}}=await bounded(db.auth.getSession(),'Vérification de la connexion');
  let accessToken=session?.access_token||lastAuthenticatedAccessToken;
  if(!accessToken){
-  const {data:refreshed}=await db.auth.refreshSession();
+  const {data:refreshed}=await bounded(db.auth.refreshSession(),'Renouvellement de la connexion');
   accessToken=refreshed?.session?.access_token||null;
  }
  if(['mark_my_phone','send_my_phone_test'].includes(body.action)&&!accessToken)
   throw Error('Session absente dans cette fenêtre. Ouvrez la connexion directement sur fiches.ecurie-initial.com (sans cadre intégré), puis revenez dans Notifications.');
  const headers={'Content-Type':'application/json','apikey':KEY};
  if(accessToken)headers.Authorization='Bearer '+accessToken;
- const res=await fetch(API,{method:'POST',headers,body:JSON.stringify(body)});
- const d=await res.json().catch(()=>({}));
- if(!res.ok)throw Error(d.error||'Service de notifications indisponible ('+res.status+').');
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),15000);
+ let res;
+ try{res=await fetch(API,{method:'POST',headers,body:JSON.stringify(body),signal:controller.signal});}catch(e){if(controller.signal.aborted)throw Error('Serveur de notifications : délai dépassé. Réessayez.');throw e;}finally{clearTimeout(timer);}
+ const d=await bounded(res.json().catch(()=>({})),'Réponse du serveur');
+ if(!res.ok||d.ok===false)throw Error(d.error||'Service de notifications indisponible ('+res.status+').');
  return d
 }
 async function init(){
@@ -251,20 +258,23 @@ async function activateFromChoice(){
  try{
    // La demande d'autorisation est initiée directement par le geste de l'utilisateur.
    if(Notification.permission!=='granted'){
-      const permission=await Notification.requestPermission();
+      message('Autorisation du téléphone…');
+      const permission=await bounded(Notification.requestPermission(),'Autorisation du téléphone',20000);
       if(permission!=='granted')throw Error(permission==='denied'?'Notifications bloquées : sur iPhone, Réglages > Notifications > Écurie Initial ; sur Android, Réglages > Applications > Écurie Initial ou votre navigateur > Notifications. Autorisez-les puis réessayez.':'Autorisation non accordée. Cochez de nouveau une alerte pour réessayer.');
    }
    if(!subscription){
-     subscription=await registration.pushManager.getSubscription()||
-       await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64ToBytes(publicKey)});
+     message('Connexion au service Push du téléphone…');
+     subscription=await bounded(registration.pushManager.getSubscription(),'Recherche de la connexion Push')||
+       await bounded(registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64ToBytes(publicKey)}),'Création de la connexion Push',20000);
    }
+   message('Enregistrement des alertes auprès du serveur…');
    await savePreferences(prefs());
    try{localStorage.removeItem('ei-push-onboarding-choice-v1')}catch(_){}
    preferencesActive=true;$('disable').hidden=false;$('repair').hidden=false;
    $('serviceState').textContent='Les notifications sont activées sur cet appareil.';
    message('✓ Notifications activées et préférences enregistrées.');
    window.dispatchEvent(new Event('ei-push-device-changed'));
- }catch(e){clearAlertChoices();$('serviceState').textContent='Notifications non activées.';message(e.message||'Activation impossible. Réessayez.',true)}
+ }catch(e){$('serviceState').textContent='Activation non confirmée. Décochez puis recochez une alerte pour réessayer.';message(e.message||'Activation impossible. Réessayez.',true)}
  finally{activating=false}
 }
 $('disable').onclick=async()=>{
