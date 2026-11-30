@@ -11804,7 +11804,7 @@
         "date": "2026-12-04",
         "hippodrome": "Saint-Brieuc",
         "type": "Attelé",
-        "statut": "engage",
+        "statut": "forfait",
         "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 27/11/2026",
         "prix": "Prix Sas Mtm"
       },
@@ -11816,7 +11816,8 @@
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix de Champagne-Ardenne",
         "distance": "2050m Autostart",
-        "type_course": "Course E"
+        "type_course": "Course E",
+        "surface": "Sable"
       },
       {
         "date": "2026-12-18",
@@ -11824,7 +11825,9 @@
         "type": "Attelé",
         "statut": "engage",
         "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 27/11/2026",
-        "prix": "Prix des Orties"
+        "prix": "Prix des Orties",
+        "surface": "Sable",
+        "distance": "2725 autostart"
       },
       {
         "date": "2026-12-21",
@@ -11843,7 +11846,9 @@
         "type": "Attelé",
         "statut": "engage",
         "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 27/11/2026",
-        "prix": "Prix de la Drôme"
+        "prix": "Prix de la Drôme",
+        "surface": "Sable",
+        "distance": "2100 auto GP"
       },
       {
         "date": "2027-01-08",
@@ -11851,7 +11856,10 @@
         "type": "Attelé",
         "statut": "engage",
         "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 27/11/2026",
-        "prix": "Prix de Colombières"
+        "prix": "Prix de Colombières",
+        "surface": "Sable",
+        "distance": "2750",
+        "type_course": "Course E"
       }
     ],
     "memphis-belle": [
@@ -11887,8 +11895,7 @@
         "type": "Monté",
         "prix": "Prix de Nonant le Pin",
         "statut": "forfait",
-        "source_description": "Capture Infonet LeTROT transmise le 21/11/2026 (sans horaires ni déclaration de partant)",
-        "ferrure": "F4"
+        "source_description": "Capture Infonet LeTROT transmise le 21/11/2026 (sans horaires ni déclaration de partant)"
       },
       {
         "date": "2026-12-13",
@@ -11910,8 +11917,6 @@
         "statut": "elimine",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix de Meslay du Maine",
-        "driver": "Bruno MARIE ",
-        "ferrure": "F4",
         "surface": "Sable",
         "distance": "2700m",
         "type_course": "Course C"
@@ -12103,7 +12108,7 @@
         "date": "2026-12-02",
         "hippodrome": "Deauville",
         "type": "Plat",
-        "statut": "engage",
+        "statut": "declare",
         "prix": "Prix du Manoir de la Salamandre",
         "allocation": 50900,
         "distance": "1900 m",
@@ -12111,7 +12116,8 @@
         "part": "R (16 %)",
         "entraineur": "Gilles PANNIER",
         "type_course": "Handicap",
-        "source_description": "France Galop Espace Pro — capture des engagements valides du 24/11/2026 à 12h02 (état DP-P pour les partants, VA-P pour les engagements). Catégorie HAND. (C2) ; jockey et horaire non renseignés."
+        "source_description": "France Galop Espace Pro — capture des engagements valides du 24/11/2026 à 12h02 (état DP-P pour les partants, VA-P pour les engagements). Catégorie HAND. (C2) ; jockey et horaire non renseignés.",
+        "surface": "PSF"
       }
     ]
   }
