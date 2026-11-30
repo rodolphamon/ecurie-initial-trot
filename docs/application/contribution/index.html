@@ -85,6 +85,7 @@ function renderEvents(){
     if(isPastEngagement(event,today))return;
     const group=document.createElement('div');group.className='row';group.dataset.index=String(index);
     for(const [key,label,type] of fields){
+      if(key==='monte'&&event.statut==='elimine')continue;
       if(key==='corde'&&choice()?.casaque!=='galop')continue;
       if(key==='ferrure'&&choice()?.casaque==='galop')continue;
       const wrap=document.createElement('div');if(['source_description','prix'].includes(key))wrap.className='span2';
@@ -106,6 +107,8 @@ function renderEvents(){
       const updateField=()=>{
         if(key==='monte'){events[index][riderKey]=input.value;delete events[index].monte}
         else events[index][key]=input.value;
+        if(key==='statut'&&input.value==='elimine'){for(const k of ['monte','jockey','driver'])delete events[index][k];renderEvents();}
+        else if(key==='statut')renderEvents();
       };
       input.oninput=updateField;input.onchange=updateField;
       lab.htmlFor='ev'+index+key;input.id='ev'+index+key;
@@ -195,6 +198,7 @@ $('saveEng').onclick=async()=>{
       const riderKey=choice()?.casaque==='galop'?'jockey':'driver';
       clean[riderKey]=clean.monte;delete clean.monte;
     }
+    if(clean.statut==='elimine'){for(const k of ['monte','jockey','driver'])delete clean[k];}
     if(choice()?.casaque==='galop'&&clean.corde!==undefined&&clean.corde!==null&&String(clean.corde).trim()!==''){
       const corde=Number(clean.corde);
       if(!Number.isInteger(corde)||corde<1||corde>40){msg('La corde doit être un numéro entier entre 1 et 40.',true);return}
