@@ -1,7 +1,7 @@
 // Service Worker de l'application Écurie Initial.
 // Cache minimal ; aucun contenu privé conservé volontairement en cache.
-const CACHE='ei-app-shell-v18';
-const WORKER_VERSION='20261127-push-v18';
+const CACHE='ei-app-shell-v19';
+const WORKER_VERSION='20261130-push-v19';
 // Le cache facultatif ne doit pas laisser une mise à jour en installation
 // ou en activation indéfiniment si le stockage du navigateur se bloque.
 function optionalWork(work,ms=3000){
@@ -84,16 +84,18 @@ async function transmitReceipt(entry){
  try{
   const response=await fetch('https://yeecwaaizmvrhwobukfa.supabase.co/functions/v1/push-receipt',{
    method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({id:entry.id,status:entry.status,at:entry.at,error:entry.error}),
+   body:JSON.stringify({id:entry.id,status:entry.status,at:entry.at,error:entry.error,receivedAt:entry.receivedAt}),
    cache:'no-store',signal:controller.signal
   });
   if(response.ok)await optionalWork(()=>receiptStore('readwrite',s=>s.delete(entry.key)),1000);
  }catch(_){}finally{clearTimeout(timer)}
 }
-async function reportPushReceipt(id,status,at,error){
+async function reportPushReceipt(id,status,at,error,receivedAt){
  if(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id))return;
- const entry={key:id+':'+status,id,status,at,error:error||null};
+ const entry={key:id+':'+status,id,status,at,error:error||null,receivedAt:receivedAt||null};
  await optionalWork(()=>receiptStore('readwrite',s=>s.put(entry)),800);
+ // Réessai sur retour réseau si le navigateur prend en charge Background Sync.
+ if(self.registration.sync)await optionalWork(()=>self.registration.sync.register('ei-push-receipts'),500);
  await transmitReceipt(entry);
 }
 async function flushReceipts(){
@@ -102,10 +104,34 @@ async function flushReceipts(){
  const cutoff=Date.now()-7*86400000;
  const expired=entries.filter(e=>Date.parse(e.at)<cutoff);
  await optionalWork(()=>Promise.all(expired.map(e=>receiptStore('readwrite',s=>s.delete(e.key)))),800);
- await Promise.allSettled(entries.filter(e=>Date.parse(e.at)>=cutoff).slice(0,12).map(transmitReceipt));
+ await Promise.allSettled(entries.filter(e=>Date.parse(e.at)>=cutoff).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(0,24).map(transmitReceipt));
+ let pending=[];await optionalWork(async()=>{pending=await receiptStore('readonly',s=>s.getAll())},800);
+ return pending.some(e=>Date.parse(e.at)>=cutoff);
+}
+// Une notification encore présente prouve un affichage, même si le premier
+// accusé a été interrompu. L'heure est celle du constat, pas une heure inventée.
+async function reconcileVisibleReceipts(){
+ let notifications=[];
+ await optionalWork(async()=>{notifications=await self.registration.getNotifications()},1200);
+ const unique=new Map();
+ for(const n of notifications){
+  const d=n.data;
+  if(d?.receiptId && d?.receivedAt && Date.parse(d.receivedAt)>=Date.now()-7*86400000)
+   unique.set(d.receiptId,d);
+ }
+ await Promise.allSettled([...unique.values()].slice(0,24).map(d=>reportPushReceipt(d.receiptId,'shown',new Date().toISOString(),null,d.receivedAt)));
+}
+let flushTask;
+function recoverReceipts(){
+ if(!flushTask)flushTask=(async()=>{await reconcileVisibleReceipts();return await flushReceipts()})().finally(()=>{flushTask=null});
+ return flushTask;
 }
 self.addEventListener('message',event=>{
- if(event.data?.type==='ei-push-worker-info')event.waitUntil(optionalWork(flushReceipts,6500));
+ if(event.data?.type==='ei-push-worker-info'||event.data?.type==='ei-push-flush')
+  event.waitUntil(optionalWork(recoverReceipts,15000));
+});
+self.addEventListener('sync',event=>{
+ if(event.tag==='ei-push-receipts')event.waitUntil(recoverReceipts().then(pending=>{if(pending)throw new Error('Receipts pending')}));
 });
 self.addEventListener('push',event=>{
   event.waitUntil((async()=>{
@@ -128,7 +154,7 @@ self.addEventListener('push',event=>{
         icon:'/application/notification-transparent-192.png', // L'icône système officielle reste à gauche, pas de second logo à droite.
         badge:'/application/notification-ei-badge.png',
         tag:typeof payload.tag==='string'?payload.tag:undefined,
-        data:{url},renotify:false
+        data:{url,receiptId,receivedAt},renotify:false
       }));
     }catch(e){displayTask=Promise.reject(e)}
     // Ne pas attendre la résolution de showNotification pour constater la
@@ -145,12 +171,14 @@ self.addEventListener('push',event=>{
     let timer;
     try{
       await Promise.race([Promise.allSettled([localReceived,local,receivedReport,
-        reportPushReceipt(receiptId,displayStatus,displayAt,displayError),flushReceipts()]),
-        new Promise(resolve=>{timer=setTimeout(resolve,7500)})]);
+        reportPushReceipt(receiptId,displayStatus,displayAt,displayError,receivedAt),flushReceipts()]),
+        new Promise(resolve=>{timer=setTimeout(resolve,12000)})]);
     }finally{clearTimeout(timer);}
   })());
 });
 self.addEventListener('notificationclick',event=>{
+  const d=event.notification.data;
+  if(d?.receiptId)event.waitUntil(optionalWork(()=>reportPushReceipt(d.receiptId,'shown',new Date().toISOString(),null,d.receivedAt),8000));
   event.notification.close();
   event.waitUntil((async()=>{
     // Conserver le chemin, le ?info=... et l'ancre #nouvelles-privees.
