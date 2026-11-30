@@ -46,7 +46,9 @@ main{padding:12px 14px calc(100px + env(safe-area-inset-bottom))}
 .post-photo img{display:block;width:auto;max-width:100%;max-height:450px;object-fit:contain;border-radius:11px;border:1px solid #ece4dc}
 .photo-unavailable{font-size:13px;color:#68615b}
 @media(max-width:600px){.photo-choice,.photo-tools button{flex:1}.post-photo{width:100%}.post-photo img{width:100%;height:auto;max-height:430px}}
+.tribune-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}.tribune-action{background:#fff8f1;border:1px solid #e4d8cc;border-radius:9px;color:#60340e;padding:8px 11px;font-size:13px}.tribune-action[aria-pressed=true]{background:#ffe8d4;border-color:#f47721;color:#8d3b00}.tribune-like{display:inline-flex;gap:6px;align-items:center}.tribune-like small{max-width:160px}.comment-reply{margin-left:20px}.reply-context{font-size:12px;color:#80502d}.post:target,.comment:target,.tribune-target{outline:2px solid #f47721;outline-offset:5px;scroll-margin-top:100px}.comment-form-label{display:block;font-weight:700;margin:8px 0}.comment-form-cancel{background:#fff;color:#555;border:1px solid #ddd;margin-left:8px}.comments-more{margin:8px 0}#openAll{display:inline-block;margin:10px 0}@media(max-width:600px){.comment-reply{margin-left:12px}.tribune-action{font-size:13px}.tribune-actions button{width:auto}.comment-form-cancel{margin-left:0}}
 </style><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-192.png"></head><body><header><strong>ÉCURIE <span>INITIAL</span></strong><div style="font-size:12px;color:#ddd">La communauté de l'Écurie</div></header><main><section class="card tribune-intro"><h1>La Tribune des supporters</h1><p>La Tribune accueille tous les passionnés de l'Écurie Initial, associés ou supporters sans cheval. Partageons nos nouvelles et nos émotions dans un esprit convivial.</p><p id="loading">Vérification de votre accès privé…</p><div id="locked" hidden><p><strong>🔒 Réservé aux membres inscrits.</strong></p><p>Connectez-vous pour consulter et participer aux échanges.</p><a class="button" href="../connexion/">Se connecter</a></div><p id="message" role="status" aria-live="polite"></p></section><section class="card" id="officialNews"><h2>📣 Messages officiels de l’Écurie</h2><p class="muted">Annonces publiques, visibles même sans compte. <a href="../actualites/">Voir toutes les annonces</a></p><div id="officialNewsFeed"></div></section><div id="private" hidden><section class="card" id="postSection"><h2>Partagez une nouvelle</h2><p class="muted" id="welcome"></p><form id="postForm"><label for="postText">Votre message <span class="muted">(facultatif si vous ajoutez une photo)</span></label><textarea id="postText" rows="4" maxlength="5000" placeholder="Des nouvelles d'un cheval, un encouragement, un souvenir de course…"></textarea><div class="photo-tools"><label class="photo-choice" for="postPhoto">📷 Ajouter une photo<input id="postPhoto" type="file" accept="image/*" aria-label="Choisir une photo du téléphone ou prendre une photo"></label><button id="removePhoto" type="button" hidden>Retirer la photo</button></div><div id="photoSelection" hidden><img id="photoPreview" alt="Aperçu de la photo sélectionnée"></div><p class="muted">Photo ou message, ou les deux. Une photo par publication ; taille optimisée automatiquement.</p><button id="publishBtn" type="submit">Publier dans la Tribune</button></form></section><section class="card"><h2>Les échanges de l'écurie</h2><div id="feed"></div><button id="more" type="button" hidden>Afficher d'autres publications</button></section></div></main><script type="module">
+import {loadLikes,attachLike} from './interactions.js?v=20261130tribune1';
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');const $=id=>document.getElementById(id);let user=null,members=new Map(),offset=0,readOnly=false;const pageSize=15, PHOTO_BUCKET='ei-tribune-photos';let previewObjectUrl=null;
 function message(t,ok=false){$('message').textContent=t;$('message').className=ok?'ok':''}
@@ -55,9 +57,26 @@ function name(id){return members.get(id)||'Un membre'}
 function formattedMessage(value){const p=node('p');const parts=value.split(/(\*\*[^*\n]+\*\*)/g);for(const part of parts){if(part.startsWith('**')&&part.endsWith('**')&&part.length>4)p.append(node('strong',part.slice(2,-2)));else p.append(document.createTextNode(part))}return p}
 function date(value){return new Date(value).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})}
 async function loadMembers(){const{data,error}=await db.rpc('ei_tribune_membres');if(error)throw error;members=new Map((data||[]).map(x=>[x.user_id,x.nom_affiche]))}
-async function loadComments(postId,target){const{data,error}=await db.from('commentaires').select('id,auteur_id,contenu,created_at').eq('publication_id',postId).order('created_at',{ascending:true}).limit(100);if(error)throw error;target.replaceChildren();for(const c of data){const div=node('div',undefined,'comment');div.append(node('strong',name(c.auteur_id)),node('small',' · '+date(c.created_at)),formattedMessage(c.contenu));target.append(div)}}
-function renderPost(p){
- const article=node('article',undefined,'post');
+async function loadComments(postId,target,reply){
+ const comments=[];
+ for(let start=0;;start+=500){
+  const {data,error}=await db.from('commentaires').select('id,auteur_id,contenu,created_at,parent_id').eq('publication_id',postId).order('created_at',{ascending:true}).order('id').range(start,start+499);
+  if(error)throw error;comments.push(...data);if(data.length<500)break;
+ }
+ let likes=[];try{for(let i=0;i<comments.length;i+=100)likes.push(...await loadLikes(db,'tribune_comment_id',comments.slice(i,i+100).map(c=>c.id)));}catch(_){message('Les J’aime sont momentanément indisponibles.');}
+ const byId=new Map(comments.map(c=>[c.id,c]));target.replaceChildren();
+ for(const c of comments){
+  const div=node('div',undefined,'comment'+(c.parent_id?' comment-reply':''));div.id='commentaire-'+c.id;
+  if(c.parent_id)div.append(node('small','En réponse à '+name(byId.get(c.parent_id)?.auteur_id),'reply-context'));
+  div.append(node('strong',name(c.auteur_id)),node('small',' · '+date(c.created_at)),formattedMessage(c.contenu));
+  const actions=node('div',undefined,'tribune-actions');attachLike(actions,db,{column:'tribune_comment_id',id:c.id,userId:user.id,readOnly,rows:likes});
+  if(!readOnly){const button=node('button','↩ Répondre','tribune-action');button.type='button';button.onclick=()=>reply(c);actions.append(button);}
+  div.append(actions);target.append(div);
+ }
+ if(!comments.length)target.append(node('p','Aucun commentaire pour le moment.','muted'));
+}
+function renderPost(p,likes=[]){
+ const article=node('article',undefined,'post');article.id='publication-'+p.id;
  article.append(node('strong',name(p.auteur_id)),node('small',' · '+date(p.created_at)));
  if(p.contenu?.trim())article.append(formattedMessage(p.contenu));
  if(p.photo_path){
@@ -71,15 +90,56 @@ function renderPost(p){
    img.src=data.signedUrl;link.append(img);holder.replaceChildren(link);
   }).catch(()=>{holder.replaceChildren(node('small','Photo momentanément indisponible.','photo-unavailable'))});
  }
- const comments=node('div');
- const toggle=node('button','Commentaires');toggle.type='button';toggle.onclick=async()=>{toggle.disabled=true;try{await loadComments(p.id,comments);comments.hidden=!comments.hidden;if(!readOnly)form.hidden=!form.hidden}catch(e){message('Impossible de charger les commentaires.')}finally{toggle.disabled=false}};
- comments.hidden=true;
- const form=node('form');form.hidden=true;const field=node('textarea');field.rows=2;field.maxLength=1500;field.required=true;field.placeholder='Écrire un commentaire…';
- const submit=node('button','Commenter');submit.type='submit';form.append(field,submit);
- form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;const {error}=await db.from('commentaires').insert({publication_id:p.id,auteur_id:user.id,contenu:field.value.trim()});submit.disabled=false;if(error){message('Commentaire non publié. Réessayez.');return}field.value='';await loadComments(p.id,comments)};
- article.append(toggle,comments,form);return article
+ const comments=node('div');comments.hidden=true;
+ const form=node('form');form.hidden=true;let parent=null;
+ const label=node('label','Votre commentaire','comment-form-label');
+ const field=node('textarea');field.id='reponse-'+p.id;label.htmlFor=field.id;field.rows=2;field.maxLength=1500;field.required=true;field.placeholder='Écrire un commentaire…';
+ const submit=node('button','Commenter');submit.type='submit';
+ const cancel=node('button','Annuler la réponse','comment-form-cancel');cancel.type='button';cancel.hidden=true;
+ cancel.onclick=()=>{parent=null;label.textContent='Votre commentaire';submit.textContent='Commenter';cancel.hidden=true;};
+ form.append(label,field,submit,cancel);
+ const reply=c=>{parent=c.id;form.hidden=false;label.textContent='Répondre à '+name(c.auteur_id);submit.textContent='Répondre';cancel.hidden=false;field.focus();};
+ const refresh=()=>loadComments(p.id,comments,reply);
+ const toggle=node('button','💬 Commentaires','tribune-action');toggle.type='button';toggle.setAttribute('aria-expanded','false');
+ const open=async()=>{await refresh();comments.hidden=false;if(!readOnly)form.hidden=false;toggle.setAttribute('aria-expanded','true');};
+ toggle.onclick=async()=>{toggle.disabled=true;try{if(!comments.hidden){comments.hidden=true;form.hidden=true;toggle.setAttribute('aria-expanded','false');}else await open();}catch(_){message('Impossible de charger les commentaires. Réessayez.');}finally{toggle.disabled=false;}};
+ form.onsubmit=async e=>{
+  e.preventDefault();if(!field.value.trim()||submit.disabled)return;
+  submit.disabled=true;
+  try{
+   const {error}=await db.from('commentaires').insert({publication_id:p.id,auteur_id:user.id,contenu:field.value.trim(),parent_id:parent});
+   if(error)throw error;field.value='';cancel.onclick();
+   try{await refresh();}catch(_){message('Commentaire enregistré. Actualisez la page pour le voir.',true);}
+  }catch(_){message('Commentaire non publié. Votre texte est conservé. Réessayez.');}
+  finally{submit.disabled=false;}
+ };
+ const actions=node('div',undefined,'tribune-actions');attachLike(actions,db,{column:'tribune_post_id',id:p.id,userId:user.id,readOnly,rows:likes});actions.append(toggle);
+ article.append(actions,comments,form);article.openComments=open;return article;
 }
-async function loadPosts(reset=false){if(reset){offset=0;$('feed').replaceChildren()}const{data,error}=await db.from('publications') .select('id,auteur_id,contenu,created_at,photo_path').order('created_at',{ascending:false}).range(offset,offset+pageSize-1);if(error)throw error;if(reset&&data.length===0)$('feed').append(node('p','La Tribune attend son premier message !','muted'));for(const p of data)$('feed').append(renderPost(p));offset+=data.length;$('more').hidden=data.length<pageSize}
+const params=new URLSearchParams(location.search),requestedPost=params.get('publication'),requestedComment=params.get('commentaire');
+const uuid=value=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value||'');
+let focused=uuid(requestedPost);
+if(focused)$('locked').querySelector('a').href='../connexion/?retour='+encodeURIComponent(location.pathname+location.search);
+async function loadPosts(reset=false){
+ if(reset){offset=0;$('feed').replaceChildren();}
+ let query=db.from('publications').select('id,auteur_id,contenu,created_at,photo_path').order('created_at',{ascending:false}).order('id');
+ query=focused?query.eq('id',requestedPost):query.range(offset,offset+pageSize-1);
+ const {data,error}=await query;if(error)throw error;
+ if(reset&&!data.length)$('feed').append(node('p',focused?'Cette publication n’est plus disponible ou vous n’y avez pas accès.':'La Tribune attend son premier message !','muted'));
+ let likes=[];try{likes=await loadLikes(db,'tribune_post_id',data.map(p=>p.id));}catch(_){message('Les J’aime sont momentanément indisponibles.');}
+ for(const p of data){
+  const article=renderPost(p,likes);$('feed').append(article);
+  if(focused){
+   await article.openComments();
+   const target=uuid(requestedComment)?document.getElementById('commentaire-'+requestedComment):article;
+   requestAnimationFrame(()=>{(target||article).classList.add('tribune-target');(target||article).scrollIntoView({block:'center'});});
+  }
+ }
+ offset+=data.length;$('more').hidden=focused||data.length<pageSize;
+ if(focused&&!document.getElementById('openAll')){
+  const link=node('a','← Voir toute la Tribune');link.id='openAll';link.href='./';$('feed').before(link);
+ }
+}
 $('more').onclick=async()=>{try{await loadPosts()}catch(e){message('Impossible de charger les publications.')}};
 function resetPhoto(){
  if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null}

@@ -12,6 +12,10 @@ verify_jwt = false
 [functions.push-dispatch]
 verify_jwt = false
 
+# Tribune unique : cron authentifié, file séparée des notifications hippiques.
+[functions.tribune-dispatch]
+verify_jwt = false
+
 # Fonctions sauvegardées depuis le service Supabase en production (20/11/2026).
 # smart-service : requiert un JWT vérifié par la plateforme.
 [functions.smart-service]
