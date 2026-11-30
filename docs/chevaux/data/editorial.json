@@ -12108,16 +12108,21 @@
         "date": "2026-12-02",
         "hippodrome": "Deauville",
         "type": "Plat",
-        "statut": "declare",
-        "prix": "Prix du Manoir de la Salamandre",
-        "allocation": 50900,
+        "statut": "partant",
+        "prix": "Prix de la Halle au Beurre",
+        "allocation": 21100,
         "distance": "1900 m",
-        "code_programme": "1252",
+        "code_programme": "1255",
         "part": "R (16 %)",
         "entraineur": "Gilles PANNIER",
         "type_course": "Handicap",
-        "source_description": "France Galop Espace Pro — capture des engagements valides du 24/11/2026 à 12h02 (état DP-P pour les partants, VA-P pour les engagements). Catégorie HAND. (C2) ; jockey et horaire non renseignés.",
-        "surface": "PSF"
+        "source_description": "France Galop — fiche course après partants définitifs transmise par le gérant le 30/11/2026 ; handicap divisé Classe 3, 13 partants, 60 kg, valeur 31,5.",
+        "surface": "PSF",
+        "heure": "17:25",
+        "course": "C7",
+        "jockey": "Anthony CRASTUS",
+        "numero": 2,
+        "corde": 11
       }
     ]
   }
