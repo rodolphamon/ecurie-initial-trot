@@ -250,7 +250,7 @@ console.log('[OK] Commentaires privés : ciblage nominatif entraîneur, refus re
 
 // Le récapitulatif de 10 h doit suivre les choix de chaque appareil, y compris
 // les membres extérieurs actifs admis avant l'ouverture générale.
-async function morningScenario(category='daily',launchOpen=false){
+async function morningScenario(category='daily',launchOpen=false,rank='1'){
   const clock=Date.parse(category==='before15'?'2026-11-29T12:50:00+01:00':'2026-11-29T10:00:00+01:00');
   const specs=[
     {id:'both',scope:'mine',owned:['lucky-des-gaudines','memphis-belle']},
@@ -284,7 +284,7 @@ async function morningScenario(category='daily',launchOpen=false){
   if(category!=='daily'&&category!=='before15')alerts.set('fixture:'+category,{
     id:'fixture:'+category,categorie:category,cheval_slug:'lucky-des-gaudines',
     created_at:new Date(clock).toISOString(),expires_at:new Date(clock+3600000).toISOString(),
-    payload:{nom:'LUCKY DES GAUDINES',official:true,rang:'1',hippodrome:'Beaumont-de-Lomagne'},
+    payload:{nom:'LUCKY DES GAUDINES',official:true,rang:rank,hippodrome:'Beaumont-de-Lomagne'},
   });
   class ClockDate extends Date{constructor(value){super(value??clock);}static now(){return clock;}}
   function from(table){
@@ -349,6 +349,7 @@ async function morningScenario(category='daily',launchOpen=false){
   if(category!=='private_news')expected.push('non-pilot-associate');
   if(launchOpen&&category!=='private_news')expected.push('not-pilot','anonymous');
   expected.sort();
+  if(category==='results'&&rank==='NP')expected.length=0;
   assert.deepEqual(relevant.map(x=>x.sub.endpoint.split('/').at(-1)).sort(),expected,
     category+' : choix respectés, extérieurs actifs admis, anonymes et comptes non admis exclus');
   if(category==='daily'){
@@ -368,6 +369,9 @@ await morningScenario('before15');
 await morningScenario('results');
 await morningScenario('private_news');
 for(const category of ['daily','before15','results','private_news'])await morningScenario(category,true);
+await morningScenario('results',true,'NP');
+await morningScenario('results',false,'NP');
+console.log('[OK] Aucun envoi de résultat pour un non-partant NP, avant et après ouverture');
 console.log('[OK] Ouverture anticipée : RPC serveur, comptes non pilotes et visiteurs publics admis, comptes inactifs et données privées exclus');
 console.log('[OK] Synthèse de 10 h avant ouverture : partants seuls, tous/mes chevaux, extérieurs admis, préférences, comptes actifs, confidentialité et aucun doublon');
 

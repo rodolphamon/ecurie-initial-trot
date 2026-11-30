@@ -11,6 +11,25 @@ from completer_arrivees_historiques import venue_key
 OUTPUT = pmu.ROOT / "docs/chevaux/data/partants-courses.json"
 
 
+def enrich_rows(rows, references):
+    """Compléter seulement le même cheval/numéro, sans reprendre un ancien statut."""
+    known = {(pmu.number(p.get('numero')), pmu.normalize(p.get('cheval'))): p
+             for p in references if isinstance(p, dict)}
+    result = []
+    for row in rows:
+        old = known.get((row['numero'], pmu.normalize(row['cheval'])), {})
+        new = dict(row)
+        for field in ('corde', 'poids'):
+            if new.get(field) is None and old.get(field) is not None:
+                new[field] = old[field]
+        for field in ('jockey', 'driver'):
+            actual, previous = pmu.normalize(new.get(field)).split(), pmu.normalize(old.get(field)).split()
+            if actual and previous and actual[0][0] == previous[0][0] and actual[1:] == previous[1:]:
+                new[field] = old[field]
+        result.append(new)
+    return result
+
+
 def roster(day, venue, slug, name, event, programme, fetch=pmu.fetch_participants):
     matches = []
     for meeting in pmu.meetings(programme):
@@ -32,6 +51,7 @@ def roster(day, venue, slug, name, event, programme, fetch=pmu.fetch_participant
             if own[0].get("statut") not in ("PARTANT",):
                 continue
             key = "driver" if pmu.normalize(race.get("discipline")) == "ATTELE" else "jockey"
+            galop = pmu.normalize(race.get('discipline')) in ('PLAT', 'HAIE', 'STEEPLE CHASE', 'CROSS')
             rows = []
             for p in entries:
                 if not pmu.number(p.get("numPmu")) or not p.get("nom"):
@@ -40,6 +60,12 @@ def roster(day, venue, slug, name, event, programme, fetch=pmu.fetch_participant
                 person = pmu.label(p.get("driver") or p.get("jockey")).strip()
                 if person:
                     row[key] = person
+                if galop:
+                    if pmu.number(p.get('placeCorde')):
+                        row['corde'] = pmu.number(p['placeCorde'])
+                    weight = p.get('handicapPoids')
+                    if isinstance(weight, (int, float)) and not isinstance(weight, bool) and 100 <= weight <= 1000:
+                        row['poids'] = weight / 10
                 if p.get("statut") == "NON_PARTANT":
                     row["non_partant"] = True
                 rows.append(row)
@@ -90,6 +116,15 @@ def self_test():
     saved = {"courses": [manual]}
     assert previous_matching(saved, "moondance-okina", "2026-11-26", {"hippodrome": "Mauquenchy", "course": "R4C4", "numero": 12}, "MOONDANCE OKINA")[0]["course"] == "R4C4"
     assert not previous_matching(saved, "moondance-okina", "2026-11-26", {"hippodrome": "Mauquenchy", "course": "R4C5", "numero": 12}, "MOONDANCE OKINA")
+    gallop = {'reunions': [{'numOfficiel': 1, 'hippodrome': {'libelleCourt': 'DEAUVILLE'},
+                           'courses': [{'numOrdre': 7, 'discipline': 'PLAT', 'nombreDeclaresPartants': 1}]}]}
+    runner = {'numPmu': 2, 'nom': 'SATURDAY NIGHT', 'driver': 'A.CRASTUS', 'statut': 'PARTANT', 'placeCorde': 11, 'handicapPoids': 600}
+    checked = roster('2026-12-02', 'Deauville', 'saturday-night', 'SATURDAY NIGHT', {'course': 'C7', 'numero': 2}, gallop, lambda day, code: [runner])
+    assert checked['course'] == 'R1C7' and checked['partants'][0]['corde'] == 11 and checked['partants'][0]['poids'] == 60
+    detailed = enrich_rows(checked['partants'], [{'numero': 2, 'cheval': 'SATURDAY NIGHT', 'jockey': 'Anthony CRASTUS', 'non_partant': True}])
+    assert detailed[0]['jockey'] == 'Anthony CRASTUS' and 'non_partant' not in detailed[0]
+    assert enrich_rows([{'numero': 2, 'cheval': 'AUTRE', 'jockey': 'A.CRASTUS'}], detailed)[0]['jockey'] == 'A.CRASTUS'
+    print('[OK] Galop : corde et poids PMU, prénom complet conservé seulement pour la même monte, aucun ancien non-partant recopié')
     print("[OK] Partants : identité, numéro, hippodrome, liste complète et non-partants vérifiés")
 
 
@@ -130,6 +165,10 @@ def main():
                     programmes[day] = pmu.fetch_programme(day)[0]
                 result = roster(day, event["hippodrome"], slug, names[slug], event, programmes[day])
                 if result:
+                    old = previous_matching(previous, slug, day, event, names[slug])
+                    embedded = event.get('partants') if isinstance(event.get('partants'), list) else []
+                    references = [p for c in old for p in c.get('partants', [])] + embedded
+                    result['partants'] = enrich_rows(result['partants'], references)
                     courses.append(result)
                     print(f"[PARTANTS] {slug} {day} {result['course']} : {len(result['partants'])} concurrents vérifiés")
                 else:

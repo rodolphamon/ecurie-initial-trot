@@ -102,6 +102,9 @@ const normalize=app.slice(app.indexOf('function normalizeSearch('),app.indexOf('
 const display=app.slice(app.indexOf('const displayRank='),app.indexOf('const horseSex='));
 const fresh=app.slice(app.indexOf('function mergeArrivalDetails('),app.indexOf('async function loadCourseFields('));
 vm.runInNewContext(normalize+display+fresh+';globalThis.fresh=freshPerformances;',context);
+vm.runInNewContext(';globalThis.rank=displayRank;',context);
+for(const [input,expected] of [['NP','NP'],['Non-partant','NP'],['DA','DAI'],['DAI','DAI'],['NC','0'],['non placé','0'],['12e','0'],['2e','2']])assert.equal(context.rank(input),expected);
+console.log('[OK] Classements : NP reste non-partant, DA devient DAI, les non-classés et rangs au-delà de 9 restent à zéro');
 const merged=await context.fresh({performances:{}});
 assert.equal(merged.test.length,1);
 assert.equal(merged.test[0].driver,'Monte déjà vérifiée','Préserver les valeurs déjà vérifiées');

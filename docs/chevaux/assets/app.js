@@ -12,7 +12,7 @@ const currentParis=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',
 // En courses françaises, l'âge hippique avance le 1er janvier, sans attendre la date anniversaire.
 const horseAge=p=>{const born=Number(p.birth_year),now=Number(currentParis().slice(0,4));return Number.isInteger(born)&&born>=1990&&born<=now?now-born:null};
 // Affichage du classement : chiffres 1 à 9, puis 0 au-delà ; codes hippiques conservés.
-const displayRank=v=>{const raw=String(v||'').trim(),clean=normalizeSearch(raw),m=raw.match(/^(\d+)\s*(?:er|re|e|eme|ème)?$/i);if(m)return Number(m[1])>9?'0':String(Number(m[1]));if(/^(?:np|nc|non placee?|non classee?)$/.test(clean))return '0';if(/^(?:dai|disqualifiee?)$/.test(clean))return 'DAI';if(/^(?:arr|arretee?)$/.test(clean))return 'ARR';if(/^(?:t|tombee?)$/.test(clean))return 'T';return raw;};
+const displayRank=v=>{const raw=String(v||'').trim(),clean=normalizeSearch(raw),m=raw.match(/^(\d+)\s*(?:er|re|e|eme|ème)?$/i);if(m)return Number(m[1])>9?'0':String(Number(m[1]));if(/^(?:np|non partante?)$/.test(clean))return 'NP';if(/^(?:nc|non placee?|non classee?)$/.test(clean))return '0';if(/^(?:da|dai|disqualifiee?)$/.test(clean))return 'DAI';if(/^(?:arr|arretee?)$/.test(clean))return 'ARR';if(/^(?:t|tombee?)$/.test(clean))return 'T';return raw;};
 const horseSex=p=>['F','H','M'].includes(p.sex)?p.sex:null;
 // Statuts des engagements : toujours afficher le statut enregistré, sans l'inférer.
 function engagementStatus(entry,sex){
@@ -282,7 +282,7 @@ function latestResults(s,expanded=false){
       if(!result||!/^\d{4}-\d{2}-\d{2}$/.test(result.date||'')||result.date>today)continue;
       const rang=normalizeSearch(result.rang);
       // Les non-partants, annulations et qualifications ne sont pas des courses disputées.
-      if(!rang||/^(?:non\s*partant|forfait|annul|report|qualifi)/.test(rang))continue;
+      if(!rang||/^(?:np$|non\s*partant|forfait|annul|report|qualifi)/.test(rang))continue;
       performances.push({p,result:resultDetails(s,p.id,result)});
     }
   }
@@ -456,7 +456,7 @@ function horse(s){
   const value=metric(p,d);
   const valueLabel=isGalop?(/obstacle/i.test(p.discipline||'')?'Valeurs handicap plat / obstacle':'Valeur handicap'):'Record';
   const gains=money(d.gains);
-  const perf=(s.editor.performances[id]||[]).filter(x=>x&&!/^(?:non\s*partant|forfait|annul|report)/.test(normalizeSearch(x.rang))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(x=>resultDetails(s,id,x));
+  const perf=(s.editor.performances[id]||[]).filter(x=>x&&!/^(?:np$|non\s*partant|forfait|annul|report)/.test(normalizeSearch(x.rang))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(x=>resultDetails(s,id,x));
   // Les forfaits restent visibles jusqu'à J-3, puis disparaissent dès J-2.
   const today=currentParis().slice(0,10);
   const limit=new Date(today+'T00:00:00Z');
@@ -471,7 +471,7 @@ function horse(s){
       const replay=s.replayIndex[x.date+'|'+normalizeSearch(p.name)];
       const course=absoluteUrl(x.course_url);
       const direct=absoluteUrl(x.video_url);
-      const isNonPartant=/^(?:non\s*partant|forfait)/.test(normalizeSearch(x.rang));
+      const isNonPartant=/^(?:np$|non\s*partant|forfait)/.test(normalizeSearch(x.rang));
       // La fiche Equidia du résultat automatique est disponible comme destination
       // dès l'officialisation, même quand le replay n'est pas encore publié.
       // Ce lien prime sur les anciens liens de palmarès pour cette performance.
@@ -700,7 +700,7 @@ async function trainersPage(s){
  const horses=(groups.get(selected)||[]).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
  const rows=(key)=>horses.flatMap(p=>(s.editor[key]?.[p.id]||[]).map(x=>({p,x})));
  const upcoming=rows('engagements').filter(({p,x})=>x.date>=currentParis().slice(0,10)&&!x.reunion_annulee&&!(s.editor.performances?.[p.id]||[]).some(result=>result.date===x.date&&normalizeSearch(result.hippodrome)===normalizeSearch(x.hippodrome)&&normalizeSearch(result.rang)&&!/^(?:qualifi|report)/.test(normalizeSearch(result.rang)))&&!['forfait','elimine','eliminee','nonpartant','nonpartante','annule','annulee'].includes(normalizeSearch(x.statut||x.status||'').replace(/\s+/g,''))).sort((a,b)=>a.x.date.localeCompare(b.x.date));
- const recent=s.profiles.flatMap(p=>(s.editor.performances?.[p.id]||[]).map(x=>({p,x}))).filter(({x})=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=currentParis().slice(0,10)&&normalizeSearch(x.rang)&&!/^(?:non\s*partant|forfait|annul|report|qualifi)/.test(normalizeSearch(x.rang))).map(({p,x})=>({p,x:trainerResult(p,x)})).filter(({x})=>x.entraineur&&trainerKey(x.entraineur)===trainerKey(selected)).sort((a,b)=>(b.x.date+(b.x.heure||'')).localeCompare(a.x.date+(a.x.heure||''))).slice(0,10);
+ const recent=s.profiles.flatMap(p=>(s.editor.performances?.[p.id]||[]).map(x=>({p,x}))).filter(({x})=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=currentParis().slice(0,10)&&normalizeSearch(x.rang)&&!/^(?:np$|non\s*partant|forfait|annul|report|qualifi)/.test(normalizeSearch(x.rang))).map(({p,x})=>({p,x:trainerResult(p,x)})).filter(({x})=>x.entraineur&&trainerKey(x.entraineur)===trainerKey(selected)).sort((a,b)=>(b.x.date+(b.x.heure||'')).localeCompare(a.x.date+(a.x.heure||''))).slice(0,10);
  const raceRows=(items,result)=>{
    if(!items.length)return '<p class="tr-race-empty">Aucune donnée vérifiée disponible.</p>';
    const row=({p,x})=>{

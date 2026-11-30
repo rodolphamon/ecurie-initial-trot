@@ -49,7 +49,7 @@ const esc=(s:unknown)=>String(s||"").slice(0,240);
 const displayRank=(value:unknown):string=>{
   const raw=esc(value).trim(),m=raw.match(/^(\d+)\s*(?:er|re|e|eme|ème)?$/i);
   const plain=raw.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-  return m?(Number(m[1])>9?"0":String(Number(m[1]))):/^(?:np|nc|non placee?|non classee?)$/.test(plain)?"0":/^(?:da|dai|disqualifiee?)$/.test(plain)?"DAI":/^(?:arr|arretee?)$/.test(plain)?"ARR":/^(?:t|tombee?)$/.test(plain)?"T":raw;
+  return m?(Number(m[1])>9?"0":String(Number(m[1]))):/^(?:np|non[\s-]*partante?)$/.test(plain)?"NP":/^(?:nc|non placee?|non classee?)$/.test(plain)?"0":/^(?:da|dai|disqualifiee?)$/.test(plain)?"DAI":/^(?:arr|arretee?)$/.test(plain)?"ARR":/^(?:t|tombee?)$/.test(plain)?"T":raw;
 };
 // Annonce lisible, en reprenant exclusivement l'hippodrome et l'heure déclarés.
 function annonceCourse(nom:unknown, hippodrome:unknown, heure:unknown, jour:string):string {
@@ -548,6 +548,7 @@ async function run() {
     if(!Array.isArray(rows))continue;
     for(const perf of rows){
       const p=perf as Record<string,unknown>;
+      if(displayRank(p.rang||p.classement)==="NP")continue;
       if(slug==="andresy" && p.date==="2026-11-18" && /amiens/i.test(String(p.hippodrome||"")))continue;
       const official=p.officiel===true||p.statut==="officiel";
       const pilotValidated=prelaunch && p.valide_ecurie===true && p.notif_testeurs===true;
@@ -652,6 +653,7 @@ async function run() {
     // Les tests administrateur suivent la vraie file de résultats, avec un seul
     // compte destinataire. Un test incomplet ou mal formé ne doit jamais diffuser.
     const diagnostic=alert.id.startsWith("admin-test:");
+    if(!diagnostic && alert.categorie==="results" && displayRank(alert.payload?.rang)==="NP")continue;
     const diagnosticTarget=alert.payload?.diagnostic_target_user_id;
     const targetedPartant=diagnostic && alert.payload?.diagnostic_partant===true;
     const targetSub=alert.payload?.diagnostic_subscription_id;
