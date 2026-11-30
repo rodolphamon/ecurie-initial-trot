@@ -1,6 +1,6 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
@@ -11541,7 +11541,7 @@
         "hippodrome": "Vincennes",
         "type": "Attelé",
         "statut": "engage",
-        "prix": "Prix du Florac",
+        "prix": "Prix de Florac",
         "distance": "2700m G.P.",
         "type_course": "Course C"
       },
@@ -11549,9 +11549,34 @@
         "date": "2027-01-01",
         "hippodrome": "Vincennes",
         "statut": "engage",
-        "prix": "Prix du Même sur Sarthe",
+        "prix": "Prix du Mêle sur Sarthe",
         "distance": "2100m G.P.",
-        "type_course": "Course D"
+        "type_course": "Course D",
+        "type": "Attelé"
+      },
+      {
+        "date": "2027-01-15",
+        "hippodrome": "Toulouse",
+        "prix": "Prix d'Ytrac",
+        "type": "Attelé",
+        "statut": "engage",
+        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026"
+      },
+      {
+        "date": "2027-01-21",
+        "hippodrome": "Vincennes",
+        "prix": "Prix de Biarritz",
+        "type": "Attelé",
+        "statut": "engage",
+        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026"
+      },
+      {
+        "date": "2027-02-01",
+        "hippodrome": "Bordeaux",
+        "prix": "Prix Ourasi",
+        "type": "Attelé",
+        "statut": "engage",
+        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026"
       }
     ],
     "olano-de-la-vallee": [],
@@ -11973,6 +11998,14 @@
         "numero": "15",
         "heure": "13:05",
         "course": "R5C5"
+      },
+      {
+        "date": "2027-01-11",
+        "hippodrome": "Toulouse",
+        "prix": "Prix Quatty des Bourbes",
+        "type": "Attelé",
+        "statut": "engage",
+        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026"
       }
     ],
     "myrtille-marboula": [
