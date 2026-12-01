@@ -11664,64 +11664,64 @@
         "numero": "4",
         "partants": [
           {
-            "numero": 1,
             "cheval": "NOEMIE D'AVEL",
             "driver": "E. ROGY",
-            "jockey": "E. ROGY"
+            "jockey": "E. ROGY",
+            "numero": 1
           },
           {
-            "numero": 2,
             "cheval": "NIEBLITA",
             "driver": "A. COLLETTE",
-            "jockey": "A. COLLETTE"
+            "jockey": "A. COLLETTE",
+            "numero": 2
           },
           {
-            "numero": 3,
             "cheval": "NUITEE D'AMOUR",
             "driver": "LIL. BERTIN",
-            "jockey": "LIL. BERTIN"
+            "jockey": "LIL. BERTIN",
+            "numero": 3
           },
           {
-            "numero": 4,
             "cheval": "NOSTALGIE DAIRPET",
             "driver": "Adrien LAMY",
-            "jockey": "Adrien LAMY"
+            "jockey": "Adrien LAMY",
+            "numero": 4
           },
           {
-            "numero": 5,
             "cheval": "NAOMIE DU VIVIER",
             "driver": "B. ROCHARD",
-            "jockey": "B. ROCHARD"
+            "jockey": "B. ROCHARD",
+            "numero": 5
           },
           {
-            "numero": 6,
             "cheval": "NINIA FOREVER",
             "driver": "V. SAUSSAYE",
-            "jockey": "V. SAUSSAYE"
+            "jockey": "V. SAUSSAYE",
+            "numero": 6
           },
           {
-            "numero": 7,
             "cheval": "NOVA JOSSELYN",
             "driver": "A. ABRIVARD",
-            "jockey": "A. ABRIVARD"
+            "jockey": "A. ABRIVARD",
+            "numero": 7
           },
           {
-            "numero": 8,
             "cheval": "NYSKA",
             "driver": "M. MOTTIER",
-            "jockey": "M. MOTTIER"
+            "jockey": "M. MOTTIER",
+            "numero": 8
           },
           {
-            "numero": 9,
             "cheval": "NINAMYS",
             "driver": "P.PH. PLOQUIN",
-            "jockey": "P.PH. PLOQUIN"
+            "jockey": "P.PH. PLOQUIN",
+            "numero": 9
           },
           {
-            "numero": 10,
             "cheval": "NAGINATA",
             "driver": "A. GENDROT",
-            "jockey": "A. GENDROT"
+            "jockey": "A. GENDROT",
+            "numero": 10
           }
         ],
         "partants_source": "Capture Infonet LeTROT transmise par le gérant le 01/12/2026 ; 10 concurrents visibles et leurs jockeys"
@@ -12092,7 +12092,10 @@
         "prix": "Prix Quatty des Bourbes",
         "type": "Attelé",
         "statut": "engage",
-        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026"
+        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026",
+        "surface": "Sable",
+        "distance": "2700m",
+        "type_course": "Course F"
       }
     ],
     "myrtille-marboula": [

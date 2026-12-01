@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-01",
   "courses": [
     {
       "date": "2026-12-02",
@@ -100,6 +100,65 @@
         }
       ],
       "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02122026/R1/C7/participants"
+    },
+    {
+      "date": "2026-12-03",
+      "hippodrome": "Vincennes",
+      "course": "R1C3",
+      "cheval_slug": "nostalgie-dairpet",
+      "partants": [
+        {
+          "numero": 1,
+          "cheval": "NOEMIE D'AVEL",
+          "jockey": "E. ROGY"
+        },
+        {
+          "numero": 2,
+          "cheval": "NIEBLITA",
+          "jockey": "A. COLLETTE"
+        },
+        {
+          "numero": 3,
+          "cheval": "NUITEE D'AMOUR",
+          "jockey": "LIL. BERTIN"
+        },
+        {
+          "numero": 4,
+          "cheval": "NOSTALGIE DAIRPET",
+          "jockey": "Adrien LAMY"
+        },
+        {
+          "numero": 5,
+          "cheval": "NAOMIE DU VIVIER",
+          "jockey": "B. ROCHARD"
+        },
+        {
+          "numero": 6,
+          "cheval": "NINIA FOREVER",
+          "jockey": "V. SAUSSAYE"
+        },
+        {
+          "numero": 7,
+          "cheval": "NOVA JOSSELYN",
+          "jockey": "A. ABRIVARD"
+        },
+        {
+          "numero": 8,
+          "cheval": "NYSKA",
+          "jockey": "M. MOTTIER"
+        },
+        {
+          "numero": 9,
+          "cheval": "NINAMYS",
+          "jockey": "P.PH. PLOQUIN"
+        },
+        {
+          "numero": 10,
+          "cheval": "NAGINATA",
+          "jockey": "A. GENDROT"
+        }
+      ],
+      "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03122026/R1/C3/participants"
     }
   ]
 }
