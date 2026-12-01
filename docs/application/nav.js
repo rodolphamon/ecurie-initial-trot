@@ -205,20 +205,20 @@
         if(!isAppHome||!userId)return;
         if(!ui){
           ui=document.createElement("details");ui.id="ei-usage-choice";
-          ui.style.cssText="margin:12px auto;max-width:680px;padding:8px 14px;font:13px/1.5 Arial,sans-serif;color:inherit";
-          document.body.appendChild(ui);
+          ui.style.cssText="margin:16px auto 0;max-width:680px;padding:4px 0;font:13px/1.5 Arial,sans-serif;color:inherit";
+          (document.querySelector("main")||document.body).appendChild(ui);
         }
         ui.replaceChildren();
-        const summary=document.createElement("summary");summary.textContent="Confidentialité · mesure d’utilisation";ui.append(summary);
-        const info=document.createElement("p");info.textContent="Avec votre accord, Écurie Initial mesure le temps où l’application est visible, associé à votre compte, pour améliorer le service. Seuls les administrateurs voient les statistiques individuelles. Aucune page consultée ni contenu n’est enregistré. Conservation : 90 jours. Le refus n’affecte ni votre accès ni vos notifications. Vous pouvez retirer votre accord ici à tout moment.";ui.append(info);
         const current=choice();
+        const summary=document.createElement("summary");summary.textContent=current===null?"Confidentialité · mesure d’utilisation (facultative)":"Confidentialité";summary.style.cssText="cursor:pointer;text-decoration:underline;text-underline-offset:2px;color:inherit;text-align:center;padding:6px 0";ui.append(summary);
+        const info=document.createElement("p");info.textContent="Avec votre accord, Écurie Initial mesure le temps où l’application est visible, associé à votre compte, pour améliorer le service. Seuls les administrateurs voient les statistiques individuelles. Aucune page consultée ni contenu n’est enregistré. Conservation : 90 jours. Le refus n’affecte ni votre accès ni vos notifications. Vous pouvez retirer votre accord ici à tout moment.";ui.append(info);
         const state=document.createElement("p");state.textContent=current==="yes"?"Mesure autorisée sur cet appareil.":current==="no"?"Mesure désactivée sur cet appareil.":"Choisissez si vous souhaitez partager votre temps d’utilisation.";ui.append(state);
         for(const [value,label] of [["yes","Autoriser"],["no","Refuser / désactiver"]]){
           const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=current===value;
           b.style.cssText="margin:4px;padding:8px 10px;border:1px solid #999;border-radius:6px;background:#fff;color:#222";
-          b.onclick=()=>{try{localStorage.setItem(consentKey,value)}catch(_){return}sync();renderChoice()};ui.append(b);
+          b.onclick=()=>{try{localStorage.setItem(consentKey,value)}catch(_){return}sync();renderChoice();ui.open=false;ui.querySelector("summary")?.focus({preventScroll:true})};ui.append(b);
         }
-        if(current===null)ui.open=true;
+        ui.open=current===null;
       }
       async function setSession(session){
         const epoch=++generation;
