@@ -519,26 +519,20 @@ function horse(s){
   // La date et le statut partagent la première colonne : lisible même sur téléphone.
   const hasDeclared=eng.some(x=>['declare','partant'].includes(engagementStatus(x,sex)?.kind));
   const te=eng.length
-    ?'<div class="table-wrap"><table class="perf-table perf-engagements"><thead><tr><th>Date / Statut</th><th>Hippodrome</th>'+(hasDeclared?'<th>Heure</th>':'')+'<th>Épreuve</th>'+(hasDeclared?'<th>Monte</th>':'')+'</tr></thead><tbody>'+eng.map(x=>{
+    ?'<div class="table-wrap" style="container-type:inline-size"><table class="perf-table perf-engagements"><thead><tr><th>Date / Statut</th><th>Hippodrome</th>'+(hasDeclared?'<th>Heure</th>':'')+'<th>Épreuve</th>'+(hasDeclared?'<th>Monte</th>':'')+'</tr></thead><tbody>'+eng.map((x,index)=>{
       const status=engagementStatus(x,sex);
       const declared=status?.kind==='declare'||status?.kind==='partant';
        const ferrure=p.casaque!=='galop'&&declared&&/^(F4|PA|PP|P4|DA|DP|D4)$/.test(x.ferrure||'')?x.ferrure:'';
       const cancelled=x.reunion_annulee||(id==='andresy'&&x.date==='2026-11-18'&&/amiens/i.test(x.hippodrome||''));
       const badge=status?'<span class="ei-engagement-status ei-engagement-status-'+status.kind+'" aria-label="'+esc('Statut : '+status.label)+'">'+esc(status.label)+'</span>':'';
-      return '<tr><td class="ei-engagement-date-cell"><span class="ei-engagement-date">'+esc(dateFR(x.date))+'</span>'+badge+'</td><td>'+esc(x.hippodrome)+'</td>'
+      const field=declared&&!cancelled?window.EICourseField?.markup(x,p,s.editor.courseFields||[],'horse-field-'+index):'';
+      const fieldRow=field?'<tr class="ei-engagement-field-row" style="background:#fff"><td colspan="'+(hasDeclared?5:3)+'" style="padding:0"><div style="position:sticky;left:0;width:100%;width:100cqw;box-sizing:border-box;padding:8px 14px 12px;min-width:0">'+(x.numero?'<strong>N° '+esc(x.numero)+'</strong>':'')+field+'</div></td></tr>':'';
+      return '<tr style="background:'+(index%2?'#fffaf6':'#fff')+'"><td class="ei-engagement-date-cell"><span class="ei-engagement-date">'+esc(dateFR(x.date))+'</span>'+badge+'</td><td>'+esc(x.hippodrome)+'</td>'
         +(hasDeclared?'<td><span class="rank">'+esc(declared?(x.heure||'—'):'—')+'</span></td>':'')
         +'<td>'+(cancelled?'<strong style="color:#b42318">RÉUNION ANNULÉE</strong> · ':'')+esc([x.course,x.prix||x.type,x.type_course,x.surface,ferrure?'Ferrure : '+ferrure:''].filter(Boolean).join(' · ')||'Course')+'</td>'
-        +(hasDeclared?'<td>'+esc(declared?(x.driver||x.jockey||x.monte||'—'):'—')+'</td>':'')+'</tr>';
+        +(hasDeclared?'<td>'+esc(declared?(x.driver||x.jockey||x.monte||'—'):'—')+'</td>':'')+'</tr>'+fieldRow;
     }).join('')+'</tbody></table></div>'
     :'<div class="empty">Aucun prochain engagement renseigné.</div>';
-  const courseFields=eng.map((x,index)=>{
-    if(!['declare','partant'].includes(engagementStatus(x,sex)?.kind)||x.reunion_annulee)return '';
-    const markup=window.EICourseField?.markup(x,p,s.editor.courseFields||[],'horse-field-'+index);
-    if(!markup)return '';
-    const multiple=eng.filter(e=>['declare','partant'].includes(engagementStatus(e,sex)?.kind)&&!e.reunion_annulee).length>1;
-    const label=[multiple?(x.prix||x.course||'Course '+(index+1)):'',x.numero?'N° '+x.numero:''].filter(Boolean).join(' · ');
-    return '<div style="padding:10px 14px;border-top:1px solid #eadfd7">'+(label?'<strong>'+esc(label)+'</strong>':'')+markup+'</div>';
-  }).join('');
   document.title=p.name+' | Écurie Initial';
   $('#app').innerHTML=header()
     +'<main class="shell">'
@@ -574,7 +568,7 @@ function horse(s){
         :'')
       +'<section class="section">'
         +'<h2 class="section-title">'+(eng.length===1?'Prochain engagement':'Prochains engagements')+'</h2>'
-        +'<div class="paper">'+te+courseFields+'</div>'
+        +'<div class="paper">'+te+'</div>'
       +'</section>'
       +'<div class="bottom-actions">'
         +'<a class="action primary" href="'+base+'index.html">← Tous nos chevaux</a>'
