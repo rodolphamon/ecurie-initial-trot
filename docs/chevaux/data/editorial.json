@@ -11652,7 +11652,7 @@
         "hippodrome": "Vincennes",
         "type": "Monté",
         "statut": "partant",
-        "source_description": "Liste des partants et horaire transmis par le gérant le 01/12/2026",
+        "source_description": "Partants confirmés et horaire transmis par le gérant le 01/12/2026",
         "prix": "Prix de Chamalières",
         "ferrure": "P4",
         "driver": "Adrien LAMY",
@@ -11666,47 +11666,65 @@
           {
             "numero": 1,
             "cheval": "NOEMIE D'AVEL",
-            "driver": "E. ROGY"
+            "driver": "E. ROGY",
+            "jockey": "E. ROGY"
           },
           {
             "numero": 2,
-            "cheval": "NIEBLITA"
+            "cheval": "NIEBLITA",
+            "driver": "A. COLLETTE",
+            "jockey": "A. COLLETTE"
           },
           {
             "numero": 3,
-            "cheval": "NUITEE D'AMOUR"
+            "cheval": "NUITEE D'AMOUR",
+            "driver": "LIL. BERTIN",
+            "jockey": "LIL. BERTIN"
           },
           {
             "numero": 4,
             "cheval": "NOSTALGIE DAIRPET",
-            "driver": "Adrien LAMY"
+            "driver": "Adrien LAMY",
+            "jockey": "Adrien LAMY"
           },
           {
             "numero": 5,
-            "cheval": "NAOMIE DU VIVIER"
+            "cheval": "NAOMIE DU VIVIER",
+            "driver": "B. ROCHARD",
+            "jockey": "B. ROCHARD"
           },
           {
             "numero": 6,
-            "cheval": "NINIA FOREVER"
+            "cheval": "NINIA FOREVER",
+            "driver": "V. SAUSSAYE",
+            "jockey": "V. SAUSSAYE"
           },
           {
             "numero": 7,
-            "cheval": "NOVA JOSSELYN"
+            "cheval": "NOVA JOSSELYN",
+            "driver": "A. ABRIVARD",
+            "jockey": "A. ABRIVARD"
           },
           {
             "numero": 8,
-            "cheval": "NYSKA"
+            "cheval": "NYSKA",
+            "driver": "M. MOTTIER",
+            "jockey": "M. MOTTIER"
           },
           {
             "numero": 9,
-            "cheval": "NINAMYS"
+            "cheval": "NINAMYS",
+            "driver": "P.PH. PLOQUIN",
+            "jockey": "P.PH. PLOQUIN"
           },
           {
             "numero": 10,
-            "cheval": "NAGINATA"
+            "cheval": "NAGINATA",
+            "driver": "A. GENDROT",
+            "jockey": "A. GENDROT"
           }
         ],
-        "partants_source": "Capture des partants transmise par le gérant le 01/12/2026 ; 10 concurrents visibles, liste complète à contrôler sur PMU"
+        "partants_source": "Capture Infonet LeTROT transmise par le gérant le 01/12/2026 ; 10 concurrents visibles et leurs jockeys"
       },
       {
         "date": "2026-12-07",
