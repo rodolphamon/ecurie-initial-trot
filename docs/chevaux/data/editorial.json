@@ -1,9 +1,23 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-01",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
+      {
+        "date": "2026-11-29",
+        "hippodrome": "Reims",
+        "rang": "DAI",
+        "type": "Trot monté",
+        "driver": "Justin MAILLARD",
+        "prix": "Prix de Bjerke",
+        "distance": 2550,
+        "partants": 13,
+        "allocation": 15000,
+        "ferrure": "D4",
+        "source_url": "https://www.geny.com/cheval/2884884-memphis-belle",
+        "source_description": "Geny, résultat individuel DAI recoupé OneTurf et arrivée officielle hippodrome de Reims, consultation 01/12/2026"
+      },
       {
         "date": "2026-11-11",
         "hippodrome": "Graignes",
@@ -196,21 +210,6 @@
         "source_url": "https://www.geny.com/cheval/2884884-memphis-belle",
         "driver": "A. BOURGOIN-TIMBERT",
         "course_url": "https://www.zone-turf.fr/rapports/phh-c5-prix-du-pmu-le-totem-1161360.html",
-        "type": "Trot attelé",
-        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
-        "entraineur": "Pierre-Louis DESAUNETTE",
-        "entraineur_source_url": "https://turfoo.fr/fiches/chevaux/memphis-belle/",
-        "allocation_place": 0,
-        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22231835L",
-        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
-      },
-      {
-        "date": "2026-08-30",
-        "hippodrome": "Villeneuve-sur-Lot",
-        "rang": "Dai",
-        "source_url": "https://www.geny.com/cheval/2884884-memphis-belle",
-        "driver": "J. CHAVATTE",
-        "course_url": "https://www.geny.com/course/1680148-2026-08-30-villeneuve-sur-lot-prix-du-cafe-theatre-chez-tonton-gr-a/arrivee-rapports?orga=PMH",
         "type": "Trot attelé",
         "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
         "entraineur": "Pierre-Louis DESAUNETTE",
