@@ -3,7 +3,8 @@
 // Résultat officiel : exige "officiel": true sur la performance vérifiée.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { pmuPerformance } from "./pmu-performance.ts";
-import { sendPushNotification } from "npm:@mmmike/web-push/send";
+import { sendPushNotification } from "npm:@mmmike/web-push@1.5.0/send";
+import {shouldRetry,transportTTL,collapseTopic,mobileWithDedupe} from "./delivery-policy.ts";
 
 const env = (k: string) => Deno.env.get(k) || "";
 const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
@@ -91,7 +92,7 @@ async function saveAlert(row: Alert) {
   if(error)throw error;
 }
 async function getJSON(url:string) {
-  const r=await fetch(url,{headers:{"Cache-Control":"no-cache"},cache:"no-store"});
+  const r=await fetch(url,{headers:{"Cache-Control":"no-cache"},cache:"no-store",signal:AbortSignal.timeout(8000)});
   if(!r.ok)throw Error("Source JSON indisponible ("+r.status+")");
   return r.json();
 }
@@ -478,7 +479,7 @@ async function run() {
       }catch{staticFields=[];}
     }
     const code=String(e.course||"").toUpperCase();
-    const matches=staticFields.filter(c=>c.cheval_slug===slug&&c.date===e.date&&pmuText(c.hippodrome)===pmuText(e.hippodrome)
+    const matches=(staticFields||[]).filter(c=>c.cheval_slug===slug&&c.date===e.date&&pmuText(c.hippodrome)===pmuText(e.hippodrome)
       &&(!code||code===c.course||(/^C\d+$/.test(c.course)&&code.endsWith(c.course)&&pmuText(c.prix)===pmuText(e.prix)))
       &&containsRunner(c.partants,name,e.numero));
     return matches.length===1;
@@ -800,24 +801,28 @@ async function run() {
       }
       if(targetedPartant)message={title:"🧪 TEST · Prochain partant",body:annonceCourse("LUCKY DES GAUDINES","Beaumont-de-Lomagne","",jourCourse("2026-11-29",clock.date)),url:APP+"/chevaux/lucky-des-gaudines/?partants=2026-11-29"};
       if(!message)continue;
+      // Garder une marge avant le prochain cron; les destinataires restants
+      // restent dans la file et seront réservés au passage suivant.
+      if(Date.now()-now>40000)return {...counts,deferredBudget:true};
       // Le traitement peut chevaucher 22h30 : vérifier à nouveau avant chaque appareil.
       if(isSilentPeriodParis())return {...counts,quietHours:true};
       const {data:prev,error:prevErr}=await sb.from("ei_push_deliveries")
         .select("state,attempts,updated_at").eq("alert_id",alert.id).eq("subscription_id",sub.id).maybeSingle();
       if(prevErr)throw prevErr;
-      // One bounded retry for recent race alerts accepted but not acknowledged.
-      // Never replay historical alerts or administrator diagnostics.
+      // Reprise bornée, uniquement sur les mobiles équipés de la déduplication.
+      // Aucune reprise historique ni diagnostic, aucune modification d'abonnement.
       let retryUnacknowledged=false;
-      if(prev?.state==="sent" && prev.attempts===1 && !diagnostic &&
-         ["confirmed","daily","before15","results"].includes(alert.categorie) &&
-         Date.parse(alert.created_at)>=Date.parse("2026-11-27T17:30:00Z") &&
-         now-Date.parse(alert.created_at)<15*60000 &&
-         now-Date.parse(prev.updated_at)>=60000 &&
-         Date.parse(alert.expires_at)>Date.now()+30000){
+      const staleSending=prev?.state==="sending"&&Date.now()-Date.parse(prev.updated_at)>=120000;
+      if((prev?.state==="sent"||staleSending) && !diagnostic){
         const {data:acks,error:ackError}=await sb.from("ei_push_receipts")
-          .select("accepted_at,received_at,shown_at").eq("alert_id",alert.id).eq("subscription_id",sub.id);
+          .select("created_at,accepted_at,received_at,shown_at,duplicate_at,display_error,retry_safe").eq("alert_id",alert.id).eq("subscription_id",sub.id);
         if(ackError)throw ackError;
-        retryUnacknowledged=!!acks?.some(x=>x.accepted_at) && !acks?.some(x=>x.received_at||x.shown_at);
+        retryUnacknowledged=shouldRetry(alert,sub,prev,acks||[],Date.now());
+        // Une fonction interrompue après acceptation ne doit pas laisser une
+        // réservation éternelle. Clôturer sans réémettre si l'accusé existe.
+        if(staleSending && acks?.some(x=>x.accepted_at||x.received_at||x.shown_at) && !retryUnacknowledged){
+          await sb.from("ei_push_deliveries").update({state:"sent"}).eq("alert_id",alert.id).eq("subscription_id",sub.id).eq("state","sending").eq("attempts",prev.attempts);
+        }
       }
       if(prev && !retryUnacknowledged && (prev.state!=="failed"||prev.attempts>=3||Date.parse(prev.updated_at)>now-180000))continue;
       if(prev){
@@ -834,19 +839,19 @@ async function run() {
         // Les notifications de courses et d'actualité doivent être prioritaires sur
         // les téléphones en veille : éviter les retards liés au mode économie d'énergie.
         // Les rappels 15 min expirent rapidement pour ne pas apparaître après la course.
-        const remainingSeconds=Math.floor((Date.parse(alert.expires_at)-Date.now())/1000);
-        const pushOptions={urgency:"high" as const,
-          ttl:Math.max(1,Math.min(remainingSeconds,alert.categorie==="before15"?900:36*3600))};
+        const pushOptions={urgency:"high" as const,timeoutMs:8000,
+          topic:await collapseTopic(alert.id),ttl:transportTTL(alert.expires_at,alert.categorie)};
         // Un identifiant aléatoire distinct par appareil et par tentative permet
         // de mesurer la réception réelle sans divulguer l'abonnement Push.
         const {data:receipt,error:receiptError}=await sb.from("ei_push_receipts")
-          .insert({subscription_id:sub.id,alert_id:alert.id,category:alert.categorie})
+          .insert({subscription_id:sub.id,alert_id:alert.id,category:alert.categorie,retry_safe:mobileWithDedupe(sub)})
           .select("id").single();
         if(receiptError)console.warn("Suivi Push indisponible",receiptError.code);
-        const measuredMessage={...message,tag:targetedPartant?String(alert.payload.diagnostic_tag||alert.id):alert.id,...(receipt?.id?{receipt_id:receipt.id}:{})};
+        const measuredMessage={...message,tag:targetedPartant?String(alert.payload.diagnostic_tag||alert.id):alert.id,
+          expires_at:alert.expires_at,retry:retryUnacknowledged,...(receipt?.id?{receipt_id:receipt.id}:{})};
         // Contrôle final juste avant l'appel au fournisseur Push. Libérer la réservation
         // si l'heure de silence a commencé pendant les opérations en base.
-        if(isSilentPeriodParis() || Date.parse(alert.expires_at)<=Date.now()){
+        if(isSilentPeriodParis() || transportTTL(alert.expires_at,alert.categorie)<1){
           if(receipt?.id){
             const {error:receiptDeleteError}=await sb.from("ei_push_receipts").delete().eq("id",receipt.id);
             if(receiptDeleteError)throw receiptDeleteError;
@@ -857,6 +862,8 @@ async function run() {
           counts.attempts--;
           return {...counts,quietHours:true};
         }
+        // Recalcul après les accès base: aucune durée résiduelle ne franchit 22h30.
+        pushOptions.ttl=transportTTL(alert.expires_at,alert.categorie);
         const delivered=await sendPushNotification(
           {endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth_secret}},
           measuredMessage,vapid,pushOptions

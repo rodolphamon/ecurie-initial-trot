@@ -5,7 +5,8 @@ import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
 
 const filename=new URL('../supabase/functions/push-dispatch/index.ts',import.meta.url);
-const source=readFileSync(filename,'utf8').replace(/^import .*;\n/gm,'');
+const policy=readFileSync(new URL('../supabase/functions/push-dispatch/delivery-policy.ts',import.meta.url),'utf8').replace(/^export /gm,'');
+const source=policy+'\n'+readFileSync(filename,'utf8').replace(/^import .*;\n/gm,'');
 const javascript=stripTypeScriptTypes(source,{mode:'strip'});
 const own={nom:'MOONDANCE OKINA',numPmu:12,statut:'NON_PARTANT'};
 const event={date:'2026-11-26',hippodrome:'Mauquenchy',heure:'18:50',course:'R4C4',numero:12,statut:'partant'};
@@ -36,7 +37,7 @@ function runtime({entries=[own],conflict=false,ambiguous=false}={}){
     };return query;
   }};
   const context={Date,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
-    console:{log(){},warn(){},error(){}},
+    crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get(){return '';}},serve(){}},
     createClient(){return db;},
     async sendPushNotification(){throw Error('Tout envoi réel est interdit dans ce test');},
@@ -188,7 +189,7 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
     return query;
   }
   const context={Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
-    console:{log(){},warn(){},error(){}},
+    crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get:key=>key.includes('VAPID')?'test-only':''},serve(){}},
     createClient:()=>({from,rpc:async(name)=>{assert.equal(name,'ei_lancement_ouvert');return {data:true,error:null};}}),
     sendPushNotification:async(sub,message,_vapid,options)=>{sent.push({sub,message,options});return true;},
@@ -230,8 +231,8 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
   assert.match(sent[0].message.url,/cheval=moondance-okina.*statut=non-partant/);
   assert.equal(sent[0].options.urgency,'high');
   assert.equal(sent[0].message.tag,[...alerts.values()][0].id);
-  assert.equal(sent[0].options.ttl,Math.floor((Date.parse([...alerts.values()][0].expires_at)-clock)/1000),
-    'La notification doit expirer chez le fournisseur en même temps que l’alerte');
+  assert.ok(sent[0].options.ttl>0&&sent[0].options.ttl<=Math.floor((Date.parse([...alerts.values()][0].expires_at)-clock)/1000),
+    'La notification doit expirer au plus tard avec l’alerte ou avant le silence nocturne');
   await context.dispatch();
   assert.equal(sent.length,1,'Le même appareil ne doit pas recevoir de doublon');
 }
@@ -328,7 +329,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
     };return query;
   }
   const context={Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
-    console:{log(){},warn(){},error(){}},
+    crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get:key=>key.includes('VAPID')?'test-only':''},serve(){}},
     createClient:()=>({from,rpc:async(name)=>{assert.equal(name,'ei_lancement_ouvert');return {data:launchOpen,error:null};}}),
     sendPushNotification:async(sub,message)=>{sent.push({sub,message});return true;},

@@ -6,6 +6,7 @@ on:
     paths:
       - "supabase/functions/notifications/**"
       - "supabase/functions/push-dispatch/**"
+      - "supabase/functions/push-receipt/**"
       - "supabase/functions/public-race-results/**"
       - ".github/workflows/deployer-notifications.yml"
 permissions:
@@ -23,10 +24,12 @@ jobs:
         run: |
           notifications=false
           push_dispatch=false
+          push_receipt=false
           public_results=false
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             notifications=true
             push_dispatch=true
+            push_receipt=true
             public_results=true
           else
             if ! git diff --quiet HEAD^ HEAD -- supabase/functions/notifications; then
@@ -35,12 +38,16 @@ jobs:
             if ! git diff --quiet HEAD^ HEAD -- supabase/functions/push-dispatch; then
               push_dispatch=true
             fi
+            if ! git diff --quiet HEAD^ HEAD -- supabase/functions/push-receipt; then
+              push_receipt=true
+            fi
             if ! git diff --quiet HEAD^ HEAD -- supabase/functions/public-race-results; then
               public_results=true
             fi
           fi
           echo "notifications=$notifications" >> "$GITHUB_OUTPUT"
           echo "push_dispatch=$push_dispatch" >> "$GITHUB_OUTPUT"
+          echo "push_receipt=$push_receipt" >> "$GITHUB_OUTPUT"
           echo "public_results=$public_results" >> "$GITHUB_OUTPUT"
       - name: Installer Python pour les contrôles
         uses: actions/setup-python@v5
@@ -52,6 +59,8 @@ jobs:
           node-version: '22'
       - name: Vérifier les pages, rôles, fonctions et données AVANT le déploiement
         run: |
+          npm ci --prefix scripts/push-tests --ignore-scripts --no-audit --no-fund
+          npm test --prefix scripts/push-tests
           python scripts/verifier_application.py
           node scripts/valider_non_partants_push.mjs
           node scripts/valider_reception_push.mjs
@@ -62,7 +71,7 @@ jobs:
         with:
           version: 3.1.0
       - name: Déployer les fonctions Push modifiées
-        if: steps.changed.outputs.notifications == 'true' || steps.changed.outputs.push_dispatch == 'true' || steps.changed.outputs.public_results == 'true'
+        if: steps.changed.outputs.notifications == 'true' || steps.changed.outputs.push_dispatch == 'true' || steps.changed.outputs.push_receipt == 'true' || steps.changed.outputs.public_results == 'true'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
@@ -78,6 +87,9 @@ jobs:
           fi
           if [ "${{ steps.changed.outputs.push_dispatch }}" = "true" ]; then
             supabase functions deploy push-dispatch --project-ref yeecwaaizmvrhwobukfa --no-verify-jwt --yes
+          fi
+          if [ "${{ steps.changed.outputs.push_receipt }}" = "true" ]; then
+            supabase functions deploy push-receipt --project-ref yeecwaaizmvrhwobukfa --no-verify-jwt --yes
           fi
           # Lecture publique limitée aux performances officialisées et filtrées.
           if [ "${{ steps.changed.outputs.public_results }}" = "true" ]; then

@@ -1,7 +1,7 @@
 // Service Worker de l'application Écurie Initial.
 // Cache minimal ; aucun contenu privé conservé volontairement en cache.
-const CACHE='ei-app-shell-v20';
-const WORKER_VERSION='20261130-push-v20-tribune';
+const CACHE='ei-app-shell-v21';
+const WORKER_VERSION='20261201-push-v21';
 // Le cache facultatif ne doit pas laisser une mise à jour en installation
 // ou en activation indéfiniment si le stockage du navigateur se bloque.
 function optionalWork(work,ms=3000){
@@ -84,16 +84,18 @@ async function transmitReceipt(entry){
  try{
   const response=await fetch('https://yeecwaaizmvrhwobukfa.supabase.co/functions/v1/push-receipt',{
    method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({id:entry.id,status:entry.status,at:entry.at,error:entry.error,receivedAt:entry.receivedAt}),
+   body:JSON.stringify({id:entry.id,status:entry.status,at:entry.at,error:entry.error,receivedAt:entry.receivedAt,
+    workerVersion:entry.workerVersion,originalShownAt:entry.originalShownAt}),
    cache:'no-store',signal:controller.signal
   });
   if(response.ok){await optionalWork(()=>receiptStore('readwrite',s=>s.delete(entry.key)),1000);return true;}
   return false;
  }catch(_){return false;}finally{clearTimeout(timer)}
 }
-async function reportPushReceipt(id,status,at,error,receivedAt){
+async function reportPushReceipt(id,status,at,error,receivedAt,originalShownAt){
  if(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id))return;
- let entry={key:id+':'+status,id,status,at,error:error||null,receivedAt:receivedAt||null};
+ let entry={key:id+':'+status,id,status,at,error:error||null,receivedAt:receivedAt||null,
+  workerVersion:WORKER_VERSION,originalShownAt:originalShownAt||null};
  // Conserver l'heure initiale si cet accusé attend déjà dans la file.
  await optionalWork(async()=>{const previous=await receiptStore('readonly',s=>s.get(entry.key));if(previous)entry=previous;else await receiptStore('readwrite',s=>s.put(entry));},1500);
  const sent=await transmitReceipt(entry);
@@ -136,30 +138,30 @@ self.addEventListener('sync',event=>{
 });
 // Réservations atomiques et trace persistante : une reprise serveur ne réaffiche
 // jamais une Tribune déjà montrée, même après fermeture de la notification.
-function tribuneDisplay(id,shown=false){
+function notificationDisplay(id,shown=false,tribune=false){
  return new Promise(resolve=>{
   let settled=false;const finish=value=>{if(!settled){settled=true;clearTimeout(timer);resolve(value);}};
-  const timer=setTimeout(()=>finish('display'),1000);
+  const timer=setTimeout(()=>finish({state:'unavailable'}),1000);
   try{
-   const open=indexedDB.open('ei-tribune-displays-v1',1);
+   const open=indexedDB.open(tribune?'ei-tribune-displays-v1':'ei-push-displays-v1',1);
    open.onupgradeneeded=()=>open.result.createObjectStore('events');
-   open.onerror=open.onblocked=()=>finish('display');
+   open.onerror=open.onblocked=()=>finish({state:'unavailable'});
    open.onsuccess=()=>{
     const db=open.result;
     if(settled){db.close();return;}
-    const tx=db.transaction('events','readwrite'),store=tx.objectStore('events');let outcome='display';
+    const tx=db.transaction('events','readwrite'),store=tx.objectStore('events');let outcome={state:'display'};
     const read=store.get(id);
     read.onsuccess=()=>{
      const old=read.result;
-     if(shown){store.put({shown:true,at:Date.now()},id);outcome='shown';}
-     else if(old?.shown)outcome='shown';
-     else if(old&&Date.now()-old.at<20000)outcome='busy';
+     if(shown){store.put({shown:true,at:Date.now()},id);outcome={state:'shown'};}
+     else if(old?.shown&&Date.now()-old.at<7*86400000)outcome={state:'shown',at:old.at};
+     else if(old&&Date.now()-old.at<20000)outcome={state:'busy'};
      else store.put({shown:false,at:Date.now()},id);
     };
     tx.oncomplete=()=>{db.close();finish(outcome);};
-    tx.onerror=tx.onabort=()=>{db.close();finish('display');};
+    tx.onerror=tx.onabort=()=>{db.close();finish({state:'unavailable'});};
    };
-  }catch(_){finish('display');}
+  }catch(_){finish({state:'unavailable'});}
  });
 }
 function tribuneQuiet(){
@@ -180,7 +182,9 @@ self.addEventListener('push',event=>{
     const receiptId=typeof payload.receipt_id==='string'?payload.receipt_id:null;
     const receivedAt=new Date().toISOString();
     const tribuneId=typeof payload.tag==='string'&&/^tribune:(publication|commentaire):[0-9a-f-]{36}$/.test(payload.tag)?payload.tag:null;
-    // Afficher en priorité : aucun accès au stockage ni au réseau avant showNotification.
+    const eventId=typeof payload.tag==='string'&&payload.tag.length<=300&&!payload.tag.startsWith('admin-test:')?payload.tag:null;
+    let duplicateAt=null;
+    // Aucun réseau avant affichage. La réservation locale est bornée à 1 s.
     let displayTask;
     try{
       const display=()=>self.registration.showNotification(title,{
@@ -190,12 +194,17 @@ self.addEventListener('push',event=>{
         tag:typeof payload.tag==='string'?payload.tag:undefined,
         data:{url,receiptId,receivedAt},renotify:false
       });
-      displayTask=tribuneId?(async()=>{
-        if(tribuneQuiet())throw new Error('Tribune en attente du matin');
-        const state=await tribuneDisplay(tribuneId);
-        if(state==='shown')return;
-        if(state==='busy')throw new Error('Tribune en cours');
-        await display();await tribuneDisplay(tribuneId,true);
+      displayTask=eventId?(async()=>{
+        if(tribuneQuiet())throw new Error('quiet-hours');
+        if(payload.expires_at&&Date.parse(payload.expires_at)<=Date.now())throw new Error('expired');
+        const state=await notificationDisplay(eventId,false,!!tribuneId);
+        if(state.state==='shown'){duplicateAt=new Date(state.at).toISOString();return;}
+        if(state.state==='busy')throw new Error('display-busy');
+        // Si le stockage est indisponible, une reprise ne doit pas risquer
+        // de réafficher une notification dont le premier accusé a été perdu.
+        if(state.state==='unavailable'&&payload.retry)throw new Error('dedupe-unavailable');
+        try{await display();}catch(_){throw new Error('display-failed');}
+        await notificationDisplay(eventId,true,!!tribuneId);
       })():Promise.resolve(display());
     }catch(e){displayTask=Promise.reject(e)}
     // Ne pas attendre la résolution de showNotification pour constater la
@@ -205,14 +214,15 @@ self.addEventListener('push',event=>{
     let displayStatus='shown',displayError=null;
     let displayTimer;
     try{await Promise.race([displayTask,new Promise((_,reject)=>{displayTimer=setTimeout(()=>reject(new Error('display-timeout')),12000)})])}catch(e){
-      displayStatus='error';displayError=e?.message==='display-timeout'?'display-timeout':e instanceof Error?e.name:'erreur d’affichage';
+      displayStatus='error';displayError=['display-timeout','display-failed','quiet-hours','expired','display-busy','dedupe-unavailable'].includes(e?.message)?e.message:e instanceof Error?e.name:'erreur d’affichage';
     }finally{clearTimeout(displayTimer)}
+    if(duplicateAt)displayStatus='duplicate';
     const displayAt=new Date().toISOString();
     const local=recordPushStatus(displayStatus,displayError,{at:displayAt,version:WORKER_VERSION});
     let timer;
     try{
       await Promise.race([Promise.allSettled([localReceived,local,receivedReport,
-        reportPushReceipt(receiptId,displayStatus,displayAt,displayError,receivedAt),flushReceipts()]),
+        reportPushReceipt(receiptId,displayStatus,displayAt,displayError,receivedAt,duplicateAt),flushReceipts()]),
         new Promise(resolve=>{timer=setTimeout(resolve,12000)})]);
     }finally{clearTimeout(timer);}
   })());

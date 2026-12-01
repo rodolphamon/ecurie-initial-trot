@@ -13,9 +13,9 @@ Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:headers(origin)});
  if(req.method!=="POST" || (origin && !allowed.has(origin)))return Response.json({error:"Non autorisé"},{status:403,headers:headers(origin)});
  try{
-   const {id,status,at,error,receivedAt}=await req.json();
+   const {id,status,at,error,receivedAt,workerVersion,originalShownAt}=await req.json();
    if(typeof id!=="string"|| !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
-     ||!["received","shown","error"].includes(status))return Response.json({error:"Données invalides"},{status:400,headers:headers(origin)});
+     ||!["received","shown","error","duplicate"].includes(status))return Response.json({error:"Données invalides"},{status:400,headers:headers(origin)});
    // Un client ne peut modifier que les horodatages d'un accusé existant.
    // Les notifications périmées n'acceptent plus de télémétrie.
    const {data:receipt,error:readError}=await sb.from("ei_push_receipts")
@@ -38,12 +38,23 @@ Deno.serve(async req=>{
      const {error:updateError}=await sb.from("ei_push_receipts").update({[column]:value}).eq("id",id).is(column,null);
      if(updateError)throw updateError;
    }
-   if(status==="received")await setOnce("received_at",measuredAt);
+   if(typeof workerVersion==="string"&&/^[a-z0-9-]{1,64}$/i.test(workerVersion))await setOnce("worker_version",workerVersion);
+   if(status==="received"){
+     await setOnce("received_at",measuredAt);
+     await setOnce("received_reported_at",new Date(now).toISOString());
+   }
    if(status==="shown"){
      const originalReceived=validTime(receivedAt);
      if(originalReceived&&Date.parse(originalReceived)<=Date.parse(measuredAt))
        await setOnce("received_at",originalReceived);
      await setOnce("shown_at",measuredAt);
+     await setOnce("shown_reported_at",new Date(now).toISOString());
+   }
+   if(status==="duplicate"){
+     await setOnce("duplicate_at",measuredAt);
+     const original=Date.parse(String(originalShownAt||""));
+     if(Number.isFinite(original)&&original>=now-7*86400000&&original<=now)
+       await setOnce("original_shown_at",new Date(original).toISOString());
    }
    if(status==="error")await setOnce("display_error",String(error||"Erreur affichage").slice(0,90));
    return Response.json({ok:true},{headers:headers(origin)});
