@@ -41,7 +41,7 @@ body.ei-unified-header-active[data-page] #app > header.top{display:none!importan
 }`;
 document.head.appendChild(style);
 const header=document.createElement("header");header.id="ei-unified-header";header.setAttribute("role","banner");
-header.innerHTML='<div class="ei-uh-inner"><a class="ei-uh-brand" href="'+root.href+'" aria-label="Accueil de l’application Écurie Initial"><img class="ei-uh-logo" src="'+new URL("icon-ei-192.png",root).href+'" alt="Logo Écurie Initial" width="88" height="88"><span class="ei-uh-wordmark">ÉCURIE <span class="ei-uh-i">I<span class="ei-uh-star" aria-hidden="true">★</span></span>NITIAL</span></a><a class="ei-uh-motto" href="'+new URL("notre-histoire/",root).href+'" aria-label="Découvrir notre histoire depuis 2011"><span class="ei-uh-motto-line">PARTAGEONS NOTRE PASSION</span><span class="ei-uh-date">DEPUIS 2011 <span aria-hidden="true">›</span></span></a></div>';
+header.innerHTML='<div class="ei-uh-inner"><a class="ei-uh-brand" href="'+root.href+'" aria-label="Accueil de l’application Écurie Initial"><img class="ei-uh-logo" src="'+new URL("icon-ei-original-192.png?v=20261201logo",root).href+'" alt="Logo Écurie Initial" width="88" height="88"><span class="ei-uh-wordmark">ÉCURIE <span class="ei-uh-i">I<span class="ei-uh-star" aria-hidden="true">★</span></span>NITIAL</span></a><a class="ei-uh-motto" href="'+new URL("notre-histoire/",root).href+'" aria-label="Découvrir notre histoire depuis 2011"><span class="ei-uh-motto-line">PARTAGEONS NOTRE PASSION</span><span class="ei-uh-date">DEPUIS 2011 <span aria-hidden="true">›</span></span></a></div>';
 document.body.insertBefore(header,document.body.firstChild);
 document.body.classList.add("ei-unified-header-active");
 })();
