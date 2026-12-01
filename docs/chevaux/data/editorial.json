@@ -11661,7 +11661,52 @@
         "type_course": "Course D",
         "heure": "15:05",
         "course": "R1C3",
-        "numero": "4"
+        "numero": "4",
+        "partants": [
+          {
+            "numero": 1,
+            "cheval": "NOEMIE D'AVEL",
+            "driver": "E. ROGY"
+          },
+          {
+            "numero": 2,
+            "cheval": "NIEBLITA"
+          },
+          {
+            "numero": 3,
+            "cheval": "NUITEE D'AMOUR"
+          },
+          {
+            "numero": 4,
+            "cheval": "NOSTALGIE DAIRPET",
+            "driver": "Adrien LAMY"
+          },
+          {
+            "numero": 5,
+            "cheval": "NAOMIE DU VIVIER"
+          },
+          {
+            "numero": 6,
+            "cheval": "NINIA FOREVER"
+          },
+          {
+            "numero": 7,
+            "cheval": "NOVA JOSSELYN"
+          },
+          {
+            "numero": 8,
+            "cheval": "NYSKA"
+          },
+          {
+            "numero": 9,
+            "cheval": "NINAMYS"
+          },
+          {
+            "numero": 10,
+            "cheval": "NAGINATA"
+          }
+        ],
+        "partants_source": "Capture des partants transmise par le gérant le 01/12/2026 ; 10 concurrents visibles, liste complète à contrôler sur PMU"
       },
       {
         "date": "2026-12-07",
