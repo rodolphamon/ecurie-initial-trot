@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-02",
   "courses": [
     {
       "date": "2026-12-02",
@@ -59,7 +59,7 @@
         {
           "numero": 8,
           "cheval": "DORIANELLO",
-          "jockey": "Hugo BOUTIN",
+          "jockey": "T. PICCONE",
           "corde": 5,
           "poids": 58.5
         },
