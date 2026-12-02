@@ -4,7 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { pmuPerformance } from "./pmu-performance.ts";
 import { sendPushNotification } from "npm:@mmmike/web-push@1.5.0/send";
-import {shouldRetry,transportTTL,collapseTopic,mobileWithDedupe} from "./delivery-policy.ts";
+import {shouldRetry,transportTTL,collapseTopic,mobileWithDedupe,RELIABILITY_START} from "./delivery-policy.ts";
 
 const env = (k: string) => Deno.env.get(k) || "";
 const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
@@ -684,6 +684,9 @@ async function run() {
          currentRaceStates.get(alertKey)!==expectedStatus)continue;
     }
     for(const sub of subs||[]){
+      // Garder les preuves d'un endpoint expiré sans le contacter à nouveau.
+      if(sub.last_error==='push-endpoint-gone')continue;
+      if(['denied','default'].includes(sub.client_info?.permission))continue;
       if(diagnostic&&sub.user_id!==diagnosticTarget)continue;
       if(targetedPartant && sub.id!==targetSub)continue;
       if(Date.parse(sub.created_at)>Date.parse(alert.created_at))continue;
@@ -698,7 +701,7 @@ async function run() {
         if(sub.user_id!==commentTarget)continue;
         if(commentKind==="trainer"){if(!activeTrainers.has(sub.user_id))continue;}
         else if(sub.audience!=="associate" || !(member || (launchForComments?.data===true && activeAccounts.has(sub.user_id))))continue;
-      }else if(sub.audience==="associate"&&!member && alert.categorie!=="public_news")continue;
+      }else if(sub.audience==="associate"&&!member)continue;
       // Avant le lancement, les annonces publiques sont réservées aux seuls
       // comptes de la liste officielle des pilotes, jamais aux visiteurs
       // ni aux contributeurs admis uniquement pour travailler en préouverture.
@@ -809,6 +812,9 @@ async function run() {
       const {data:prev,error:prevErr}=await sb.from("ei_push_deliveries")
         .select("state,attempts,updated_at").eq("alert_id",alert.id).eq("subscription_id",sub.id).maybeSingle();
       if(prevErr)throw prevErr;
+      // Ce correctif n'est pas une campagne de rattrapage des anciennes alertes,
+      // y compris celles dont le transport avait échoué avant son déploiement.
+      if(prev && Date.parse(prev.updated_at)<RELIABILITY_START)continue;
       // Reprise bornée, uniquement sur les mobiles équipés de la déduplication.
       // Aucune reprise historique ni diagnostic, aucune modification d'abonnement.
       let retryUnacknowledged=false;
@@ -840,7 +846,14 @@ async function run() {
         // les téléphones en veille : éviter les retards liés au mode économie d'énergie.
         // Les rappels 15 min expirent rapidement pour ne pas apparaître après la course.
         const pushOptions={urgency:"high" as const,timeoutMs:8000,
-          topic:await collapseTopic(alert.id),ttl:transportTTL(alert.expires_at,alert.categorie)};
+          topic:await collapseTopic(alert.id),ttl:transportTTL(alert.expires_at,alert.categorie),
+          // Ne conserver aucun endpoint, clé, corps ou URL fournisseur dans les logs.
+          logger:{debug:(_message:string,data?:Record<string,unknown>)=>console.info(JSON.stringify({
+            event:"push-provider-response",subscription_id:sub.id,alert_id:alert.id,
+            category:alert.categorie,status:data?.status,ttl:data?.ttl,
+            permission:sub.client_info?.permission||"unknown",audience:sub.audience,
+            account_active:member||activeExteriorAccounts.has(sub.user_id),
+          }))}};
         // Un identifiant aléatoire distinct par appareil et par tentative permet
         // de mesurer la réception réelle sans divulguer l'abonnement Push.
         const {data:receipt,error:receiptError}=await sb.from("ei_push_receipts")
@@ -874,7 +887,12 @@ async function run() {
           if(trackError)console.warn("Accusé Push accepté non daté",trackError.code);
         }
         if(!delivered){
-          await sb.from("ei_push_subscriptions").delete().eq("id",sub.id);
+          // La bibliothèque renvoie false uniquement pour HTTP 404/410.
+          // Ne pas effacer l'identité des accusés via ON DELETE SET NULL.
+          const {error:goneError}=await sb.from("ei_push_subscriptions")
+            .update({last_error:"push-endpoint-gone"}).eq("id",sub.id);
+          if(goneError)throw goneError;
+          console.info(JSON.stringify({event:"push-subscription-inactive",subscription_id:sub.id,reason:"provider-404-or-410"}));
         }else counts.sent++;
         await sb.from("ei_push_deliveries").update({state:delivered?"sent":"gone",updated_at:iso(Date.now())}).eq("alert_id",alert.id).eq("subscription_id",sub.id);
       }catch(e){

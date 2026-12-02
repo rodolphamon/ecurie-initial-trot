@@ -8,12 +8,13 @@ import {IDBFactory as FDBFactory} from 'fake-indexeddb';
 import {sendPushNotification} from '@mmmike/web-push/send';
 import {shouldRetry,transportTTL,collapseTopic} from '../../supabase/functions/push-dispatch/delivery-policy.ts';
 
-const at=Date.parse('2026-12-01T10:00:00Z');
+const at=Date.parse('2026-12-02T11:00:00Z');
 const sub={client_info:{user_agent:'Mozilla/5.0 Android Mobile',worker_version:'20261201-push-v21'}};
-const alert={id:'public_news:future',categorie:'public_news',created_at:'2026-11-30T23:00:00Z',expires_at:'2026-12-02T10:00:00Z'};
+const alert={id:'public_news:future',categorie:'public_news',created_at:'2026-12-02T10:01:00Z',expires_at:'2026-12-03T10:00:00Z'};
 const previous={attempts:1,updated_at:new Date(at-120000).toISOString()};
 const first={created_at:previous.updated_at,accepted_at:previous.updated_at,retry_safe:true};
-assert.equal(shouldRetry(alert,sub,previous,[first],at),true,'Actualité nocturne: utiliser le premier envoi, pas la création');
+const failed={...first,received_at:first.created_at,display_error:'display-failed'};
+assert.equal(shouldRetry(alert,sub,previous,[first],at),false,'Un ACK absent ne permet aucun renvoi aveugle');
 for(const patch of [{shown_at:first.created_at},{duplicate_at:first.created_at},{received_at:first.created_at},{received_at:first.created_at,display_error:'display-timeout'},{retry_safe:false},{created_at:'2026-12-01T07:00:00Z'}])
  assert.equal(shouldRetry(alert,sub,previous,[{...first,...patch}],at),false);
 assert.equal(shouldRetry(alert,sub,{...previous,attempts:3},[first],at),false);
@@ -21,7 +22,10 @@ assert.equal(shouldRetry(alert,sub,{...previous,updated_at:new Date(at-60000).to
 for(const user_agent of ['Windows NT','Macintosh','X11; Linux','unidentified'])
  assert.equal(shouldRetry(alert,{client_info:{...sub.client_info,user_agent}},previous,[first],at),false);
 assert.equal(shouldRetry(alert,{client_info:{...sub.client_info,worker_version:'20261127-push-v18'}},previous,[first],at),false);
-assert.equal(shouldRetry(alert,sub,previous,[{...first,received_at:first.created_at,display_error:'display-failed'}],at),true);
+assert.equal(shouldRetry(alert,sub,previous,[failed],at),true);
+assert.equal(shouldRetry(alert,sub,previous,[failed,{...first,created_at:new Date(at-60000).toISOString()}],at),false,'Ne pas reprendre à cause de l’erreur d’un essai antérieur');
+assert.equal(shouldRetry(alert,sub,previous,[{...failed,created_at:'2026-12-02T09:00:00Z'}],at),false,'Aucun renvoi avant le correctif');
+assert.equal(shouldRetry(alert,{client_info:{...sub.client_info,worker_version:'20261202-push-v22'}},previous,[failed],at),true);
 assert.equal(transportTTL(alert.expires_at,'public_news',Date.parse('2026-12-01T21:29:50Z')),10);
 assert.equal(transportTTL(alert.expires_at,'public_news',Date.parse('2026-12-01T21:30:00Z')),0);
 assert.equal(transportTTL('2026-07-02T10:00:00Z','public_news',Date.parse('2026-07-01T20:29:50Z')),10);
@@ -48,22 +52,23 @@ console.log('[OK] Transport réel simulé: chiffrement, Urgency high, TTL et Top
 
 const source=readFileSync(new URL('../../docs/application/sw.js',import.meta.url),'utf8');
 let clock=at;class Clock extends Date{constructor(...a){super(...(a.length?a:[clock]));}static now(){return clock;}}
-function worker({storage=new FDBFactory(),fail=false,blocked=false}={}){
+function worker({storage=new FDBFactory(),fail=false,blocked=false,offline=false,displayDelay=0,fastTimeout=false,visible=[]}={}){
  const handlers={},shown=[],reports=[];
  const context={Date:Clock,Intl,URL,AbortController,console,Promise,setTimeout,clearTimeout,
   indexedDB:blocked?{open(){return {};}}:storage,
-  fetch:async(_url,options)=>{reports.push(JSON.parse(options.body));return {ok:true};},
+  setTimeout:(fn,ms)=>setTimeout(fn,fastTimeout&&ms===12000?10:ms),
+  fetch:async(_url,options)=>{reports.push(JSON.parse(options.body));return {ok:!offline};},
   self:{location:{origin:'https://fiches.ecurie-initial.com'},addEventListener(n,h){const old=handlers[n];handlers[n]=old?e=>{old(e);h(e);}:h;},
-   registration:{async showNotification(title,options){if(fail)throw Error('OS rejected');shown.push({title,options});},async getNotifications(){return shown.map(n=>({data:n.options.data}));}}}
+   registration:{async showNotification(title,options){if(fail)throw Error('OS rejected');if(displayDelay)await new Promise(r=>setTimeout(r,displayDelay));shown.push({title,options});},async getNotifications(){return [...visible,...shown.map(n=>({data:n.options.data}))];}}}
  };
  vm.runInNewContext(source,context);
- return {storage,shown,reports,context,async push(payload){let done;handlers.push({data:{json:()=>payload},waitUntil(p){done=p;}});await done;}};
+ return {storage,shown,reports,context,async push(payload){const tasks=[];handlers.push({data:{json:()=>payload},waitUntil(p){tasks.push(p);}});for(let i=0;i<tasks.length;i++)await tasks[i];},async recover(){const tasks=[];handlers.message({data:{type:'ei-push-flush'},waitUntil(p){tasks.push(p);}});for(let i=0;i<tasks.length;i++)await tasks[i];}};
 }
 const id=n=>`12345678-1234-4234-8234-${String(n).padStart(12,'0')}`;
 const payload={title:'Actualité',tag:'public_news:fixture',expires_at:alert.expires_at};
 {
  const a=worker();await a.push({...payload,receipt_id:id(1)});assert.equal(a.shown.length,1);
- assert.ok(a.reports.some(r=>r.status==='shown'&&r.workerVersion==='20261201-push-v21'));
+ assert.ok(a.reports.some(r=>r.status==='shown'&&r.workerVersion==='20261202-push-v22'));
  const restarted=worker({storage:a.storage});await restarted.push({...payload,retry:true,receipt_id:id(2)});
  assert.equal(restarted.shown.length,0,'Fermeture de la notification et redémarrage du worker: aucune répétition');
  assert.ok(restarted.reports.some(r=>r.status==='duplicate'&&r.originalShownAt));
@@ -84,6 +89,19 @@ const payload={title:'Actualité',tag:'public_news:fixture',expires_at:alert.exp
  assert.ok(a.reports.some(r=>r.error==='quiet-hours'));
  clock=at;const b=worker();await b.push({...payload,expires_at:new Date(at-1).toISOString(),receipt_id:id(9)});assert.equal(b.shown.length,0);
  assert.ok(b.reports.some(r=>r.error==='expired'));
+}
+{
+ clock=at;const a=worker({displayDelay:80,fastTimeout:true});await a.push({...payload,receipt_id:id(20)});
+ assert.equal(a.shown.length,1);assert.ok(a.reports.some(r=>r.error==='display-timeout'));
+ assert.ok(a.reports.some(r=>r.status==='shown'),'Le succès réel après le timeout remonte sans second affichage');
+}
+{
+ const a=worker({offline:true});await a.push({...payload,receipt_id:id(21)});
+ const recovered=worker({storage:a.storage});await recovered.recover();
+ assert.ok(recovered.reports.some(r=>r.status==='received'));assert.ok(recovered.reports.some(r=>r.status==='shown'));
+ assert.equal(recovered.shown.length,0,'La récupération des ACK ne rejoue aucune notification');
+ const old=worker({visible:[{data:{receiptId:id(22),receivedAt:new Date(at-60000).toISOString()}}]});await old.recover();
+ assert.ok(old.reports.every(r=>r.workerVersion==='unknown'),'Une notification ancienne ne prend pas la version du nouveau worker');
 }
 console.log('[OK] Vrai worker avec IndexedDB: redémarrage, notification fermée, concurrence, erreur système, stockage bloqué, silence et péremption');
 
@@ -107,6 +125,12 @@ console.log('[OK] Vrai worker avec IndexedDB: redémarrage, notification fermée
  await post({...body,status:'duplicate',at:new Date(at).toISOString(),originalShownAt:new Date(at-120000).toISOString()});
  assert.ok(records.get(id(10)).duplicate_at);assert.equal(records.get(id(10)).shown_at,undefined);
  assert.equal(records.get(id(10)).original_shown_at,new Date(at-120000).toISOString());
+ for(const status of ['error','duplicate']){
+  const key=status==='error'?id(30):id(31);records.set(key,{id:key,created_at:new Date(at-60000).toISOString()});
+  await post({...body,id:key,status,receivedAt:body.at,error:'display-failed'});
+  assert.equal(records.get(key).received_at,body.at);assert.ok(records.get(key).received_reported_at);
+  assert.equal(records.get(key).shown_at,undefined,'Un ACK erreur/doublon ne prouve pas un nouvel affichage');
+ }
  assert.equal((await post({...body,id:id(11)})).status,404);
  assert.equal((await post({...body,status:'accepted'})).status,400);
  const forbidden=await handle(new Request('https://example.com',{method:'POST',headers:{origin:'https://external.example'},body:JSON.stringify(body)}));assert.equal(forbidden.status,403);

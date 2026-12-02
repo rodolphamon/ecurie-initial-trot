@@ -1,6 +1,6 @@
 // File indépendante : ne lit ni ne modifie les alertes ou livraisons hippiques.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { sendPushNotification } from 'npm:@mmmike/web-push/send';
+import { sendPushNotification } from 'npm:@mmmike/web-push@1.5.0/send';
 import {isQuiet,nextAllowed,pushTTL} from './time.ts';
 const env=(k:string)=>Deno.env.get(k)||'';
 const db=createClient(env('SUPABASE_URL'),env('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});
@@ -27,10 +27,13 @@ async function run(){
    // Recontrôle des droits au dernier moment, après la réservation.
    const [{data:account,error:ae},{data:sub,error:se},{data:post,error:pe}]=await Promise.all([
     db.from('associes').select('actif,type_compte').eq('user_id',job.target_user_id).maybeSingle(),
-    db.from('ei_push_subscriptions').select('user_id,endpoint,p256dh,auth_secret').eq('id',job.subscription_id).maybeSingle(),
+    db.from('ei_push_subscriptions').select('user_id,endpoint,p256dh,auth_secret,last_error,client_info').eq('id',job.subscription_id).maybeSingle(),
     db.from('publications').select('id').eq('id',job.post_id).maybeSingle()
    ]);
    if(ae||se||pe)throw Error('Contrôle des droits indisponible');
+   if(sub?.last_error==='push-endpoint-gone'||['denied','default'].includes(sub?.client_info?.permission)){
+    await save({state:'cancelled'});continue;
+   }
    if(!post||!account?.actif||!['associe','exterieur','observateur'].includes(account.type_compte)||!sub||sub.user_id!==job.target_user_id||job.actor_id===job.target_user_id){await save({state:'cancelled'});continue;}
    const next=nextAllowed();
    if(isQuiet()||Date.parse(job.not_before)>Date.now()){
@@ -44,7 +47,7 @@ async function run(){
     const next=nextAllowed();await save({state:'pending',not_before:next.toISOString(),next_attempt:next.toISOString()});continue;
    }
    const sent=await sendPushNotification({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth_secret}},
-    {title,body,url,tag:job.event_id,receipt_id:receipt.id},vapid,{urgency:'high',ttl:pushTTL()});
+    {title,body,url,tag:job.event_id,receipt_id:receipt.id,expires_at:new Date(Date.now()+pushTTL()*1000).toISOString()},vapid,{urgency:'high',ttl:pushTTL(),timeoutMs:8000});
    if(!sent){await save({state:'gone',last_error:'Abonnement expiré'});continue;}
    const {error:ack}=await db.from('ei_push_receipts').update({accepted_at:new Date().toISOString()}).eq('id',receipt.id);if(ack)console.warn('Tribune receipt pending');
    // La réception affichée termine la livraison lors du prochain passage.

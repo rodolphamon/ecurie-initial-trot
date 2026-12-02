@@ -24,7 +24,7 @@ assert.equal(time.pushTTL(new Date('2026-11-30T14:00:00Z')),3600);
 console.log('[OK] Tribune : 22h30, minuit, 8h, report 9h Paris, été/hiver et expiration avant silence');
 
 const source=stripTypeScriptTypes(read('supabase/functions/tribune-dispatch/index.ts')).replace(/^import .*;\n/gm,'');
-async function engine({quiet=false,inactive=false,self=false,fail=false,kind='commentaire',reason='commentaire'}={}){
+async function engine({quiet=false,inactive=false,self=false,fail=false,gone=false,permission='granted',kind='commentaire',reason='commentaire'}={}){
  const jobs=[{id:'queue-1',event_id:'tribune:commentaire:12345678-1234-4234-8234-123456789abc',kind,reason,
   actor_id:self?'member-1':'member-2',target_user_id:'member-1',subscription_id:'sub-1',post_id:'post-1',comment_id:'comment-1',
   lease_token:'lease-1',attempts:1,not_before:'2026-11-30T08:00:00Z'}];
@@ -35,7 +35,7 @@ async function engine({quiet=false,inactive=false,self=false,fail=false,kind='co
   const q={select(){return q;},eq(k,v){filters.push([k,v]);return q;},update(v){operation='update';values=v;return q;},insert(v){operation='insert';values=v;return q;},
    maybeSingle(){return q;},single(){return q;},then(resolve,reject){
     if(operation!=='read'){writes.push({table,operation,values,filters});return Promise.resolve({data:{id:'receipt-1'},error:null}).then(resolve,reject);}
-    const data=table==='associes'?{actif:!inactive,type_compte:'associe'}:table==='publications'?{id:'post-1'}:{user_id:'member-1',endpoint:'https://fcm.googleapis.com/test',p256dh:'test',auth_secret:'test'};
+    const data=table==='associes'?{actif:!inactive,type_compte:'associe'}:table==='publications'?{id:'post-1'}:{user_id:'member-1',endpoint:'https://fcm.googleapis.com/test',p256dh:'test',auth_secret:'test',last_error:gone?'push-endpoint-gone':null,client_info:{permission}};
     return Promise.resolve({data,error:null}).then(resolve,reject);
    }};return q;
  }};
@@ -55,7 +55,7 @@ for(const opts of [{},{kind:'publication',reason:'admin'},{reason:'publication'}
  assert.ok(r.writes.some(w=>w.values.state==='awaiting'));
  assert.ok(r.writes.filter(w=>w.table==='ei_tribune_notifications').every(w=>w.filters.some(([k,v])=>k==='lease_token'&&v==='lease-1')));
 }
-for(const opts of [{inactive:true},{self:true}]){const r=await engine(opts);assert.equal(r.sent.length,0);assert.ok(r.writes.some(w=>w.values.state==='cancelled'));}
+for(const opts of [{inactive:true},{self:true},{gone:true},{permission:'denied'},{permission:'default'}]){const r=await engine(opts);assert.equal(r.sent.length,0);assert.ok(r.writes.some(w=>w.values.state==='cancelled'));}
 {const r=await engine({quiet:true});assert.equal(r.claims,0);assert.equal(r.sent.length,0);}
 {const r=await engine({fail:true});assert.equal(r.sent.length,0);assert.ok(r.writes.some(w=>w.values.state==='pending'&&w.values.next_attempt));}
 console.log('[OK] Moteur Tribune : destinataire actif, auteur exclu, lien direct, réservation unique, reprise réseau, silence et authentification du cron');

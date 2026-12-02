@@ -177,21 +177,22 @@ console.log('[OK] Accusés persistants : panne réseau, reprise, absence de doub
 const nav=readFileSync(new URL('../docs/application/nav.js',import.meta.url),'utf8');
 const updateCode=nav.slice(nav.indexOf('  if ("serviceWorker" in navigator)'),nav.indexOf('  // En-tête Écurie Initial partagé'));
 async function updateScenario({existing=true,path='/chevaux/moondance-okina/',failure=false,heartbeat=false}={}){
-  const listeners={},calls=[],heartbeats=[];let clock=1000000;
+  const listeners={},calls=[],heartbeats=[],messages=[];let clock=1000000;
   class Channel{
     constructor(){this.port1={close(){},onmessage:null};this.port2={close(){},reply:value=>this.port1.onmessage?.({data:value})};}
   }
   const context={URL,location:{pathname:path},Date:{now:()=>clock},
-    MessageChannel:Channel,setTimeout,clearTimeout,AbortController,Notification:{permission:'granted'},
+    MessageChannel:Channel,setTimeout,clearTimeout,setInterval(fn,ms){assert.equal(ms,300000);listeners.periodic=fn;},AbortController,Notification:{permission:'granted'},
     localStorage:{getItem(){return heartbeat?'a'.repeat(64):null;}},
     async fetch(_url,options){heartbeats.push(JSON.parse(options.body));return {};},
     applicationBase:new URL('https://fiches.ecurie-initial.com/application/'),
     document:{hidden:false,addEventListener(name,fn){listeners[name]=fn;}},
     window:{addEventListener(name,fn){listeners[name]=fn;}},
     navigator:{serviceWorker:{
+      addEventListener(name,fn){listeners[name]=fn;},
       async getRegistration(url){assert.equal(url,'https://fiches.ecurie-initial.com/application/');return existing?{}:undefined;},
       async register(url,options){calls.push({url,options});if(failure)throw Error('Hors réseau');return {async update(){},
-        active:{postMessage(_message,[port]){port.reply({version:'test-worker-v17'});}},
+        active:{postMessage(message,ports){messages.push(message);ports?.[0]?.reply({version:'test-worker-v17'});}},
         pushManager:{async getSubscription(){return {endpoint:'https://fcm.googleapis.com/test-device'};}},
       };},
     }},
@@ -202,6 +203,7 @@ async function updateScenario({existing=true,path='/chevaux/moondance-okina/',fa
   assert.equal(calls.length,1);
   assert.equal(calls[0].options.updateViaCache,'none');
   assert.equal(calls[0].options.scope,'https://fiches.ecurie-initial.com/application/');
+  if(!failure)assert.ok(messages.some(m=>m.type==='ei-push-flush'),'Récupérer les ACK même sans jeton local');
   if(heartbeat){
     assert.equal(heartbeats.length,1);
     assert.equal(heartbeats[0].action,'heartbeat');
@@ -219,6 +221,8 @@ async function updateScenario({existing=true,path='/chevaux/moondance-okina/',fa
   listeners['ei-push-device-changed']();
   for(let i=0;i<40;i++)await Promise.resolve();
   assert.equal(calls.length,beforeRepair+1,'Une réparation doit identifier immédiatement la nouvelle inscription');
+  const beforePeriodic=calls.length;clock+=300001;await listeners.periodic();
+  assert.equal(calls.length,beforePeriodic+1,'Une page laissée ouverte vérifie les mises à jour');
 }
 await updateScenario();
 await updateScenario({existing:false});

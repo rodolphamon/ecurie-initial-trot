@@ -1,7 +1,7 @@
 // Service Worker de l'application Écurie Initial.
 // Cache minimal ; aucun contenu privé conservé volontairement en cache.
-const CACHE='ei-app-shell-v21';
-const WORKER_VERSION='20261201-push-v21';
+const CACHE='ei-app-shell-v22';
+const WORKER_VERSION='20261202-push-v22';
 // Le cache facultatif ne doit pas laisser une mise à jour en installation
 // ou en activation indéfiniment si le stockage du navigateur se bloque.
 function optionalWork(work,ms=3000){
@@ -22,7 +22,7 @@ self.addEventListener('install',event=>{
   })]));
 });
 self.addEventListener('activate',event=>{
-  event.waitUntil(Promise.all([optionalWork(()=>self.clients.claim()),optionalWork(async()=>{
+  event.waitUntil(Promise.all([optionalWork(()=>self.clients.claim()),optionalWork(recoverReceipts,15000),optionalWork(async()=>{
     for(const k of await caches.keys())if(k.startsWith('ei-app-')&&k!==CACHE)await caches.delete(k);
   })]));
 });
@@ -92,10 +92,10 @@ async function transmitReceipt(entry){
   return false;
  }catch(_){return false;}finally{clearTimeout(timer)}
 }
-async function reportPushReceipt(id,status,at,error,receivedAt,originalShownAt){
+async function reportPushReceipt(id,status,at,error,receivedAt,originalShownAt,version=WORKER_VERSION){
  if(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id))return;
  let entry={key:id+':'+status,id,status,at,error:error||null,receivedAt:receivedAt||null,
-  workerVersion:WORKER_VERSION,originalShownAt:originalShownAt||null};
+  workerVersion:version,originalShownAt:originalShownAt||null};
  // Conserver l'heure initiale si cet accusé attend déjà dans la file.
  await optionalWork(async()=>{const previous=await receiptStore('readonly',s=>s.get(entry.key));if(previous)entry=previous;else await receiptStore('readwrite',s=>s.put(entry));},1500);
  const sent=await transmitReceipt(entry);
@@ -122,7 +122,7 @@ async function reconcileVisibleReceipts(){
   if(d?.receiptId && d?.receivedAt && Date.parse(d.receivedAt)>=Date.now()-7*86400000)
    unique.set(d.receiptId,d);
  }
- await Promise.allSettled([...unique.values()].slice(0,24).map(d=>reportPushReceipt(d.receiptId,'shown',new Date().toISOString(),null,d.receivedAt)));
+ await Promise.allSettled([...unique.values()].slice(0,24).map(d=>reportPushReceipt(d.receiptId,'shown',new Date().toISOString(),null,d.receivedAt,null,d.workerVersion||'unknown')));
 }
 let flushTask;
 function recoverReceipts(){
@@ -185,14 +185,14 @@ self.addEventListener('push',event=>{
     const eventId=typeof payload.tag==='string'&&payload.tag.length<=300&&!payload.tag.startsWith('admin-test:')?payload.tag:null;
     let duplicateAt=null;
     // Aucun réseau avant affichage. La réservation locale est bornée à 1 s.
-    let displayTask;
+    let displayTask,shownReport=Promise.resolve();
     try{
       const display=()=>self.registration.showNotification(title,{
         body,
         icon:'/application/notification-transparent-192.png', // L'icône système officielle reste à gauche, pas de second logo à droite.
         badge:'/application/notification-ei-badge.png',
         tag:typeof payload.tag==='string'?payload.tag:undefined,
-        data:{url,receiptId,receivedAt},renotify:false
+        data:{url,receiptId,receivedAt,workerVersion:WORKER_VERSION},renotify:false
       });
       displayTask=eventId?(async()=>{
         if(tribuneQuiet())throw new Error('quiet-hours');
@@ -204,9 +204,16 @@ self.addEventListener('push',event=>{
         // de réafficher une notification dont le premier accusé a été perdu.
         if(state.state==='unavailable'&&payload.retry)throw new Error('dedupe-unavailable');
         try{await display();}catch(_){throw new Error('display-failed');}
+        // Constater le succès à sa résolution réelle, même si le délai de
+        // diagnostic de 12 s a déjà expiré. Aucun nouvel affichage n'est lancé.
+        const shownAt=new Date().toISOString();
+        shownReport=reportPushReceipt(receiptId,'shown',shownAt,null,receivedAt);
+        event.waitUntil(optionalWork(()=>shownReport,10000));
         await notificationDisplay(eventId,true,!!tribuneId);
       })():Promise.resolve(display());
     }catch(e){displayTask=Promise.reject(e)}
+    // Laisser remonter un éventuel succès tardif sans attente illimitée.
+    event.waitUntil(optionalWork(()=>displayTask,30000));
     // Ne pas attendre la résolution de showNotification pour constater la
     // réception : l'affichage peut lui-même rester bloqué dans le système.
     const receivedReport=reportPushReceipt(receiptId,'received',receivedAt);
@@ -221,15 +228,16 @@ self.addEventListener('push',event=>{
     const local=recordPushStatus(displayStatus,displayError,{at:displayAt,version:WORKER_VERSION});
     let timer;
     try{
-      await Promise.race([Promise.allSettled([localReceived,local,receivedReport,
-        reportPushReceipt(receiptId,displayStatus,displayAt,displayError,receivedAt,duplicateAt),flushReceipts()]),
+      await Promise.race([Promise.allSettled([localReceived,local,receivedReport,shownReport,
+        // Les événements identifiés confirment eux-mêmes leur succès au-dessus.
+        ...(displayStatus==='shown'&&eventId?[]:[reportPushReceipt(receiptId,displayStatus,displayAt,displayError,receivedAt,duplicateAt)]),flushReceipts()]),
         new Promise(resolve=>{timer=setTimeout(resolve,12000)})]);
     }finally{clearTimeout(timer);}
   })());
 });
 self.addEventListener('notificationclick',event=>{
   const d=event.notification.data;
-  if(d?.receiptId)event.waitUntil(optionalWork(()=>reportPushReceipt(d.receiptId,'shown',new Date().toISOString(),null,d.receivedAt),8000));
+  if(d?.receiptId)event.waitUntil(optionalWork(()=>reportPushReceipt(d.receiptId,'shown',new Date().toISOString(),null,d.receivedAt,null,d.workerVersion||'unknown'),8000));
   event.notification.close();
   event.waitUntil((async()=>{
     // Conserver le chemin, le ?info=... et l'ancre #nouvelles-privees.

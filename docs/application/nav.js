@@ -24,6 +24,9 @@
     });
     const recordPushDevice = async registration => {
       try {
+        // La remontée des accusés fonctionne même sans jeton local d'inscription
+        // (et sur iPhone/iPad sans Background Sync).
+        registration.active?.postMessage({type:"ei-push-flush"});
         const token = localStorage.getItem("ei-push-device-token-v1");
         if (!token) return;
         const subscription = await registration.pushManager.getSubscription();
@@ -76,6 +79,13 @@
       if(updatingPushWorker)pushDeviceChanged=true;
       else updatePushWorker();
     });
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      lastPushWorkerCheck=0;
+      if(updatingPushWorker)pushDeviceChanged=true;
+      else updatePushWorker();
+    });
+    // Une page laissée ouverte reçoit aussi les mises à jour, sans réinstallation.
+    setInterval(updatePushWorker,300000);
     updatePushWorker();
   }
   // En-tête Écurie Initial partagé par toutes les rubriques et fiches.

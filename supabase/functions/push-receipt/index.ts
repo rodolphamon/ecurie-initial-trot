@@ -38,25 +38,34 @@ Deno.serve(async req=>{
      const {error:updateError}=await sb.from("ei_push_receipts").update({[column]:value}).eq("id",id).is(column,null);
      if(updateError)throw updateError;
    }
-   if(typeof workerVersion==="string"&&/^[a-z0-9-]{1,64}$/i.test(workerVersion))await setOnce("worker_version",workerVersion);
+   // Écritures indépendantes en parallèle : aucune chaîne de 5 à 7 allers-retours
+   // réseau avant de répondre au worker, dont la durée de vie est limitée.
+   const writes:Promise<void>[]=[];
+   if(typeof workerVersion==="string"&&/^[a-z0-9-]{1,64}$/i.test(workerVersion))writes.push(setOnce("worker_version",workerVersion));
    if(status==="received"){
-     await setOnce("received_at",measuredAt);
-     await setOnce("received_reported_at",new Date(now).toISOString());
+     writes.push(setOnce("received_at",measuredAt),setOnce("received_reported_at",new Date(now).toISOString()));
    }
-   if(status==="shown"){
+   if(status!=="received"){
      const originalReceived=validTime(receivedAt);
      if(originalReceived&&Date.parse(originalReceived)<=Date.parse(measuredAt))
-       await setOnce("received_at",originalReceived);
-     await setOnce("shown_at",measuredAt);
-     await setOnce("shown_reported_at",new Date(now).toISOString());
+       writes.push(setOnce("received_at",originalReceived));
+     // Un ACK d'erreur ou de doublon prouve aussi l'exécution du worker.
+     // Son heure est une borne de réception si l'heure initiale est absente.
+     else writes.push(setOnce("received_at",measuredAt));
+     writes.push(setOnce("received_reported_at",new Date(now).toISOString()));
+   }
+   if(status==="shown"){
+     writes.push(setOnce("shown_at",measuredAt),setOnce("shown_reported_at",new Date(now).toISOString()));
    }
    if(status==="duplicate"){
-     await setOnce("duplicate_at",measuredAt);
+     writes.push(setOnce("duplicate_at",measuredAt));
      const original=Date.parse(String(originalShownAt||""));
      if(Number.isFinite(original)&&original>=now-7*86400000&&original<=now)
-       await setOnce("original_shown_at",new Date(original).toISOString());
+       writes.push(setOnce("original_shown_at",new Date(original).toISOString()));
    }
-   if(status==="error")await setOnce("display_error",String(error||"Erreur affichage").slice(0,90));
+   if(status==="error")writes.push(setOnce("display_error",String(error||"Erreur affichage").slice(0,90)));
+   const results=await Promise.allSettled(writes);
+   if(results.some(r=>r.status==='rejected'))throw Error('Écriture ACK incomplète');
    return Response.json({ok:true},{headers:headers(origin)});
  }catch(e){
    console.error("Push receipt",e instanceof Error?e.name:"unknown");

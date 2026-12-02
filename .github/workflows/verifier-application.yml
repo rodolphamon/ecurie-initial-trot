@@ -12,6 +12,7 @@ on:
       - 'scripts/verifier_application.py'
       - 'scripts/valider_non_partants_push.mjs'
       - 'scripts/valider_reception_push.mjs'
+      - 'scripts/push-tests/**'
       - 'scripts/valider_details_resultats.mjs'
       - 'scripts/valider_engagements.mjs'
       - 'docs/chevaux/assets/app.js'
@@ -39,6 +40,8 @@ jobs:
           node-version: '22'
       - name: Vérifier pages, rôles, fonctions et données
         run: |
+          npm ci --prefix scripts/push-tests --ignore-scripts --no-audit --no-fund
+          npm test --prefix scripts/push-tests
           python scripts/verifier_application.py
           node scripts/valider_non_partants_push.mjs
           node scripts/valider_reception_push.mjs
