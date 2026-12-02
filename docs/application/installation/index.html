@@ -30,6 +30,15 @@ strong{font-weight:800}
 .muted{font-size:15px;color:#555}
 #installedMessage{background:#eaf6ec;border-radius:10px;padding:16px;font-weight:800}
 [hidden]{display:none!important}
+.safari-example{display:flex;align-items:center;gap:7px;background:#ededed;border:1px solid #d5d5d5;border-radius:22px;padding:8px;margin:9px 0;color:#171717;font-size:12px}
+.safari-example .address{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-symbol{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;border:2px solid #f47721;border-radius:10px;width:38px;height:38px;flex-shrink:0;background:#fff;color:#171717;font-weight:800;font-size:24px}
+.safari-example svg,.menu-symbol svg{width:26px;height:26px;display:block}
+.ios-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:8px 0}
+details summary{cursor:pointer;font-weight:700}
+.device .steps li{margin-bottom:8px}
+.device h2{line-height:1.2}
+
 @media(max-width:470px){.panel{padding:17px}.device{padding:14px}h2{font-size:20px}.cta{font-size:18px}}
 </style>
 </head>
@@ -37,9 +46,8 @@ strong{font-weight:800}
 <header><strong>ÉCURIE <span>INITIAL</span></strong><div>Installation sur votre téléphone</div></header>
 <main><div class="panel">
 <h1>📲 Installer l'application Écurie Initial</h1>
-<p class="lead">Retrouvez l'Écurie directement sur l'écran d'accueil de votre téléphone, comme vos autres applications.</p>
-<div class="hero"><strong>✅ Installation gratuite</strong>Quelques gestes suffisent. Vous pouvez installer l'application maintenant, même si vous n'avez pas encore activé votre compte.</div>
-<div class="hero" id="browserAdvice" role="note"><strong>⚠️ Important : utilisez le bon navigateur avant d’installer</strong><p><strong style="display:inline">Android (Samsung, Xiaomi, etc.) : Google Chrome.</strong><br><strong style="display:inline">iPhone : Safari.</strong></p><p>Évitez d’installer depuis WhatsApp, Messenger, Facebook ou un autre navigateur : l’activation des notifications pourrait échouer.</p><p id="browserWarning" hidden>Vous semblez utiliser un autre navigateur. Copiez le lien ci-dessous et ouvrez-le dans le navigateur recommandé.</p><button type="button" class="cta" id="copyInstallLink" hidden>Copier le lien d’installation</button><p id="copyStatus" role="status" class="muted"></p></div>
+<p class="lead">Gratuit, même sans compte. Suivez les étapes ci-dessous.</p>
+<div class="hero" id="browserAdvice" role="note"><strong id="browserTitle">⚠️ Ouvrez dans Safari (iPhone) ou Chrome (Android)</strong><p id="browserIntro">N'installez pas depuis WhatsApp, Messenger ou Facebook.</p><p id="browserWarning" hidden>Vous semblez utiliser un autre navigateur. Copiez le lien ci-dessous et ouvrez-le dans le navigateur recommandé.</p><button type="button" class="cta" id="copyInstallLink" hidden>Copier le lien d’installation</button><p id="copyStatus" role="status" class="muted"></p></div>
 <p id="installedMessage" role="status" hidden>✅ L'application est ouverte en mode installé. Vous pouvez maintenant activer vos notifications.</p>
 <button id="installNow" class="cta" type="button" hidden>📲 Installer maintenant</button>
 <section id="androidSteps" class="device" aria-labelledby="androidTitle">
@@ -50,8 +58,8 @@ strong{font-weight:800}
 <li>Choisissez <strong>« Ajouter à l'écran d'accueil »</strong> ou <strong>« Installer l'application »</strong>, puis confirmez.</li>
 </ol>
 <p>Vous retrouverez l'icône <strong>Écurie Initial</strong> sur votre téléphone.</p>
-<div class="hero" style="margin:16px 0 0">
-<strong>🔔 Téléphones Samsung : recevoir les notifications à temps</strong>
+<details class="hero" style="margin:16px 0 0">
+<summary>🔔 Samsung : notifications en retard ?</summary>
 <p>Si les notifications arrivent en retard ou seulement lorsque vous ouvrez l'application, vérifiez ce réglage :</p>
 <ol class="steps">
 <li>Ouvrez les <strong>Paramètres</strong> de votre téléphone.</li>
@@ -62,20 +70,23 @@ strong{font-weight:800}
 </ol>
 <p>Si le problème persiste, vérifiez les mêmes réglages pour <strong>Chrome</strong> et assurez-vous que ces applications ne sont pas en veille profonde.</p>
 <p class="muted">Ce réglage peut augmenter légèrement la consommation de batterie. Les intitulés peuvent varier selon le modèle de téléphone.</p>
-</div>
+</details>
 </section>
 <section id="iphoneSteps" class="device" aria-labelledby="iphoneTitle">
-<h2 id="iphoneTitle">🍎 J'ai un iPhone</h2>
+<h2 id="iphoneTitle">🍎 iPhone — 4 gestes pour installer</h2>
 <ol class="steps">
-<li>Ouvrez cette page dans <strong>Safari</strong>.</li>
-<li>Appuyez sur <strong>Partager</strong> (le carré avec une flèche vers le haut <strong>↑</strong>).</li>
-<li>Choisissez <strong>« Sur l'écran d'accueil »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>, puis appuyez sur <strong>« Ajouter »</strong>.</li>
+<li><strong>Dans Safari, ouvrez le menu de la page.</strong> Le bouton à trois traits est à gauche de l'adresse du site, généralement en bas de l'écran.
+<div class="safari-example" aria-label="Schéma : bouton du menu de page à gauche de l’adresse"><span class="menu-symbol"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 8h18M5 14h18M5 20h12"/></svg></span><span class="address">fiches.ecurie-initial.com</span><span aria-hidden="true">↻</span></div>
+<span class="muted">Si la barre n'est pas visible, faites défiler légèrement vers le haut. Selon votre version de Safari, utilisez le bouton Plus (…) ou directement le bouton Partager.</span>
+</li>
+<li><strong>Appuyez sur « Partager ».</strong><div class="ios-actions"><span class="menu-symbol"><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10H5v15h18V10h-4M14 18V3m-5 5 5-5 5 5"/></svg></span><span>Partager</span></div>Si nécessaire, ouvrez d'abord le menu Plus (…).</li>
+<li><strong>Faites défiler le menu et touchez « Sur l'écran d'accueil ».</strong><div class="safari-example"><span class="address" style="font-size:15px">Sur l’écran d’accueil</span><span class="menu-symbol" aria-hidden="true">⊞</span></div><span class="muted">Si cette option manque, descendez jusqu'à « Modifier les actions » et ajoutez-la.</span></li>
+<li><strong>Activez « Ouvrir comme app web » si proposé, puis touchez « Ajouter ».</strong><div class="safari-example"><span class="address">Écurie Initial</span><strong style="color:#0065bd;font-size:16px">Ajouter</strong></div></li>
 </ol>
-<p>L'icône <strong>Écurie Initial</strong> apparaîtra sur votre écran.</p>
+<p><strong>Terminé !</strong> Revenez à l'écran d'accueil et ouvrez le logo Écurie Initial.</p>
 </section>
-<p class="muted">Si vous avez ouvert le lien dans WhatsApp, Facebook, Messenger ou dans un e-mail, utilisez « Ouvrir dans Chrome » (Android) ou « Ouvrir dans Safari » (iPhone) avant de suivre ces étapes.</p>
-<section class="device" aria-labelledby="repairTitle">
-<h2 id="repairTitle">🔔 Mes notifications ne s’activent pas ou n'arrivent plus</h2>
+<details class="device" id="repairSteps" aria-labelledby="repairTitle">
+<summary id="repairTitle">🔔 Un problème de notifications ?</summary>
 <p><strong>Si l’autorisation ne s’affiche pas sur Android :</strong> ouvrez la page Notifications directement dans Chrome. Si elle fonctionne dans Chrome mais pas depuis l’icône installée, désinstallez uniquement l’application du téléphone, puis réinstallez-la depuis Chrome. Votre compte et vos chevaux restent conservés. Vérifiez ensuite vos alertes.</p>
 <ol class="steps">
 <li>Dans l'application installée, ouvrez <strong>Notifications</strong>.</li>
@@ -85,7 +96,7 @@ strong{font-weight:800}
 <p>Vos alertes choisies sont conservées. La réparation renouvelle uniquement la connexion du téléphone utilisé.</p>
 <p class="muted">Si la réception reste impossible, contactez l'Écurie pour faire vérifier un envoi avec votre téléphone verrouillé.</p>
 <a class="secondary" href="../notifications/">Ouvrir mes notifications</a>
-</section>
+</details>
 <section class="device" aria-labelledby="nextTitle"><h2 id="nextTitle">✅ Étape 2 — Ouvrir l’application</h2><p>Revenez à l’écran d’accueil de votre téléphone et appuyez sur le logo Écurie Initial.</p><img src="../icon-ei-original-192.png?v=20261201logo" width="76" height="76" alt="Logo Écurie Initial" style="display:block;border-radius:15px;margin:12px auto"><p>Connectez-vous si nécessaire, puis activez les notifications pour recevoir les partants et les résultats.</p><a class="cta" id="nextNotifications" href="../notifications/" hidden>🔔 Activer mes notifications</a></section>
 <a class="secondary" href="../connexion/">🔑 Activer mon compte ou me connecter</a>
 <a class="secondary" href="../">← Retour à l'application</a>
@@ -106,9 +117,16 @@ strong{font-weight:800}
  if(otherBrowser){document.getElementById('browserWarning').hidden=false;copy.hidden=false;}
  copy.onclick=async()=>{const url=new URL('./',location.href).href;try{await navigator.clipboard.writeText(url);document.getElementById('copyStatus').textContent='Lien copié. Collez-le dans '+(isAndroid?'Chrome':'Safari')+'.';}catch(_){document.getElementById('copyStatus').textContent='Copiez cette adresse : '+url;}};
  const first=isApple?'iphoneSteps':isAndroid?'androidSteps':null;
- if(first)document.getElementById(first).classList.add('recommended');
+ if(first){
+  const preferred=document.getElementById(first);
+  preferred.classList.add('recommended');
+  document.getElementById(isApple?'androidSteps':'iphoneSteps').hidden=true;
+  document.getElementById('browserTitle').textContent=isApple?'🍎 Utilisez Safari':'🤖 Utilisez Google Chrome';
+  if(!otherBrowser)document.getElementById('browserAdvice').hidden=true;
+ }
+ if(otherBrowser)document.getElementById('browserWarning').textContent='Ouvrez ce lien dans '+(isApple?'Safari':'Google Chrome')+'.';
  if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});
- if(standalone){alreadyInstalled.hidden=false;document.getElementById('nextNotifications').hidden=false;return}
+ if(standalone){alreadyInstalled.hidden=false;document.getElementById('nextNotifications').hidden=false;document.getElementById('androidSteps').hidden=true;document.getElementById('iphoneSteps').hidden=true;document.getElementById('browserAdvice').hidden=true;return}
  let deferredPrompt=null;
  window.addEventListener('beforeinstallprompt',event=>{
   event.preventDefault();
