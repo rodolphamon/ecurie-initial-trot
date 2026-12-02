@@ -1,6 +1,6 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-02",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
@@ -10175,6 +10175,110 @@
       }
     ],
     "saturday-night": [
+      {
+        "date": "2026-12-02",
+        "hippodrome": "Deauville",
+        "rang": "4e",
+        "officiel": true,
+        "statut": "officiel",
+        "source_description": "PMU : arrivée définitive R1C7, cheval n°2",
+        "source_url": "https://www.pmu.fr/turf/",
+        "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02122026",
+        "course": "R1C7",
+        "numero": 2,
+        "video_url": "https://www.equidia.fr/courses/2026-12-02/R1/C7",
+        "course_url": "https://www.equidia.fr/courses/2026-12-02/R1/C7",
+        "video_source": "equidia_course",
+        "jockey": "Anthony CRASTUS",
+        "entraineur": "G.PANNIER",
+        "arrivee": [
+          {
+            "rang": 1,
+            "numero": 4,
+            "cheval": "EFFIRA",
+            "jockey": "A.MOLINS"
+          },
+          {
+            "rang": 2,
+            "numero": 5,
+            "cheval": "DARI RIVER",
+            "jockey": "D.PROVOST"
+          },
+          {
+            "rang": 3,
+            "numero": 12,
+            "cheval": "SEPTIMUS",
+            "jockey": "C.BELMONT"
+          },
+          {
+            "rang": 4,
+            "numero": 2,
+            "cheval": "SATURDAY NIGHT",
+            "jockey": "A.CRASTUS"
+          },
+          {
+            "rang": 5,
+            "numero": 10,
+            "cheval": "WALDKAUZ",
+            "jockey": "A.MADAMET"
+          },
+          {
+            "rang": 6,
+            "numero": 7,
+            "cheval": "JACK O'BOY",
+            "jockey": "M.VELON"
+          },
+          {
+            "rang": 7,
+            "numero": 9,
+            "cheval": "DALYAMIX",
+            "jockey": "M.JUSTUM"
+          },
+          {
+            "rang": 8,
+            "numero": 6,
+            "cheval": "PRINCESSE BLONDE",
+            "jockey": "J.MOUTARD"
+          },
+          {
+            "rang": 9,
+            "numero": 1,
+            "cheval": "RUBENESQUE",
+            "jockey": "T.TRULLIER"
+          },
+          {
+            "rang": 10,
+            "numero": 13,
+            "cheval": "GRAN HABANO",
+            "jockey": "L.BAILS"
+          },
+          {
+            "rang": 11,
+            "numero": 11,
+            "cheval": "EVER FAST",
+            "jockey": "J.CLAUDIC"
+          },
+          {
+            "rang": 12,
+            "numero": 8,
+            "cheval": "DORIANELLO",
+            "jockey": "T. PICCONE"
+          },
+          {
+            "rang": 13,
+            "numero": 3,
+            "cheval": "BEETLEJUICE",
+            "jockey": "M.GRANDIN"
+          }
+        ],
+        "prix": "Prix de la halle au beurre",
+        "type": "Plat",
+        "type_course": "Handicap divisé",
+        "distance": 1900,
+        "partants": 13,
+        "allocation": 21100,
+        "allocation_place": 1899
+      },
       {
         "date": "2026-11-03",
         "hippodrome": "Deauville",
