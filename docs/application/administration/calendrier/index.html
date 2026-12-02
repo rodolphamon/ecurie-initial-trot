@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#191919"><title>Statistiques du calendrier — Écurie Initial</title><link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../icon-ei-original-192.png"><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f1ec;color:#292522;font:15px Arial,sans-serif}header{background:#191919;color:white;padding:18px;text-align:center;border-bottom:4px solid #f47721}header span{color:#f47721}main{max-width:760px;margin:auto;padding:16px 12px 90px}.panel{padding:18px;background:white;border:1px solid #e8ded6;border-radius:14px;margin:12px 0}h1{font-size:25px;margin:0 0 8px}h2{font-size:19px}p{line-height:1.5;color:#6b6058}a{color:#a8490b;font-weight:bold}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:14px 9px;border-radius:10px;background:#fff3e7;text-align:center;border:1px solid #f5d6bd}.metric strong{display:block;color:#a8490b;font-size:27px;font-variant-numeric:tabular-nums}.metric span{display:block;font-size:12px;margin-top:6px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 5px;border-bottom:1px solid #eee5de}th:nth-last-child(-n+2),td:nth-last-child(-n+2){text-align:right;font-variant-numeric:tabular-nums}button{border:0;background:#f47721;color:#171717;padding:10px 15px;border-radius:8px;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}[hidden]{display:none!important}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{font-size:12px}
+</style></head><body><header><strong>ÉCURIE <span>INITIAL</span></strong></header><main><a href="../">← Administration</a><section class="panel"><h1>🎄 Calendrier de l’Avent</h1><p id="status" role="status">Vérification des droits d’administrateur…</p><div id="denied" hidden><a href="../../connexion/">Se connecter</a></div><div id="content" hidden><div class="metrics"><div class="metric"><strong id="visits">—</strong><span>Visites totales</span></div><div class="metric"><strong id="todayVisits">—</strong><span>Visites aujourd’hui</span></div><div class="metric"><strong id="opens">—</strong><span>Ouvertures de cases</span></div><div class="metric"><strong id="todayOpens">—</strong><span>Ouvertures aujourd’hui</span></div></div><p class="muted">Comptage anonyme depuis la mise en service le 2 décembre 2026. Une visite correspond à un chargement de page, une ouverture à l’affichage d’une histoire. Ce ne sont pas des visiteurs uniques. Les ouvertures répétées sont comptées ; le mode aperçu est exclu. Journée : heure de Paris.</p><div class="toolbar"><h2>Détail par case</h2><button id="refresh" type="button">Actualiser</button></div><table><thead><tr><th>Jour</th><th>Cheval</th><th>Total</th><th>Auj.</th></tr></thead><tbody id="rows"></tbody></table><p id="updated" class="muted"></p></div></section></main>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
+const horses=[{"day":1,"name":"OLGA DE LA FONTE"},{"day":2,"name":"QUALIMERO"},{"day":3,"name":"SURCOUF BREIZH"},{"day":4,"name":"RHÉA SILVIA"},{"day":5,"name":"ADAMS"},{"day":6,"name":"UKAPI DE GODISSON"},{"day":7,"name":"TYCOZ DE LADY"},{"day":8,"name":"CALIE DE POMMERAYE"},{"day":9,"name":"DJANGO DE MONGOCHY"},{"day":10,"name":"FÉTICHE ATOUT"},{"day":11,"name":"GOSPEL"},{"day":12,"name":"CAÏD DORÉ"},{"day":13,"name":"JAZZY WOOD"},{"day":14,"name":"IBÉRIK DE MONGOCHY"},{"day":15,"name":"HANANE MONTAVAL"},{"day":16,"name":"INDICE DELADOU"},{"day":17,"name":"ISOLÉE DU BOUILLON"},{"day":18,"name":"FANTOMAS DU VAL"},{"day":19,"name":"ON LOCKDOWN"},{"day":20,"name":"LARIFLETTE"},{"day":21,"name":"FAVORI DE L'ITON"},{"day":22,"name":"GIORGIANA"},{"day":23,"name":"ROSA MIA"},{"day":24,"name":"DOURIANN"}];
+const $=id=>document.getElementById(id);
+const fmt=new Intl.NumberFormat('fr-FR');
+let busy=false;
+async function load(){
+ if(busy)return;busy=true;$('refresh').disabled=true;
+ try{
+  const {data,error}=await db.rpc('ei_admin_calendrier_stats');
+  if(error||!Array.isArray(data)||data.length!==25)throw Error('Statistiques indisponibles');
+  const map=new Map(data.map(r=>[Number(r.jour),r]));
+  const total=(key)=>horses.reduce((sum,h)=>sum+Number(map.get(h.day)?.[key]||0),0);
+  $('visits').textContent=fmt.format(map.get(0)?.total||0);
+  $('todayVisits').textContent=fmt.format(map.get(0)?.aujourdhui||0);
+  $('opens').textContent=fmt.format(total('total'));$('todayOpens').textContent=fmt.format(total('aujourdhui'));
+  const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  $('rows').replaceChildren(...horses.map(h=>{const tr=document.createElement('tr');const unlocked=now>='2026-12-'+String(h.day).padStart(2,'0');for(const v of [String(h.day).padStart(2,'0')+' déc.',unlocked?h.name:'À découvrir',unlocked?fmt.format(map.get(h.day)?.total||0):'—',unlocked?fmt.format(map.get(h.day)?.aujourdhui||0):'—']){const td=document.createElement('td');td.textContent=v;tr.append(td)}return tr}));
+  $('status').textContent='Fréquentation du calendrier public';$('updated').textContent='Actualisé à '+new Date().toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris'});
+ }catch(e){$('status').textContent='Statistiques indisponibles. Réessayez.';$('updated').textContent='';for(const id of ['visits','todayVisits','opens','todayOpens'])$(id).textContent='—';$('rows').replaceChildren();}
+ finally{busy=false;$('refresh').disabled=false}
+}
+try{
+ const {data:{user},error}=await db.auth.getUser();if(error||!user)throw Error('Accès réservé');
+ const {data:me,error:roleError}=await db.from('associes').select('administrateur,actif').eq('user_id',user.id).maybeSingle();
+ if(roleError||!me?.actif||!me.administrateur)throw Error('Accès réservé');
+ $('content').hidden=false;$('refresh').addEventListener('click',load);await load();
+ setInterval(()=>{if(!document.hidden)load()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}catch(e){$('status').textContent='Cette rubrique est réservée à l’administrateur.';$('denied').hidden=false;}
+</script><script defer src="../../nav.js?v=20261130usage1"></script></body></html>
