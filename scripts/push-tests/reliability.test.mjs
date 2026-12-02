@@ -131,6 +131,10 @@ console.log('[OK] Vrai worker avec IndexedDB: redémarrage, notification fermée
   assert.equal(records.get(key).received_at,body.at);assert.ok(records.get(key).received_reported_at);
   assert.equal(records.get(key).shown_at,undefined,'Un ACK erreur/doublon ne prouve pas un nouvel affichage');
  }
+ const unknown=id(32);records.set(unknown,{id:unknown,created_at:new Date(at-60000).toISOString()});
+ await post({...body,id:unknown,status:'shown',receivedAt:body.at,workerVersion:'unknown'});
+ assert.equal(records.get(unknown).worker_version,undefined);
+ await post({...body,id:unknown});assert.equal(records.get(unknown).worker_version,body.workerVersion);
  assert.equal((await post({...body,id:id(11)})).status,404);
  assert.equal((await post({...body,status:'accepted'})).status,400);
  const forbidden=await handle(new Request('https://example.com',{method:'POST',headers:{origin:'https://external.example'},body:JSON.stringify(body)}));assert.equal(forbidden.status,403);

@@ -41,7 +41,9 @@ Deno.serve(async req=>{
    // Écritures indépendantes en parallèle : aucune chaîne de 5 à 7 allers-retours
    // réseau avant de répondre au worker, dont la durée de vie est limitée.
    const writes:Promise<void>[]=[];
-   if(typeof workerVersion==="string"&&/^[a-z0-9-]{1,64}$/i.test(workerVersion))writes.push(setOnce("worker_version",workerVersion));
+   // Une ancienne notification retrouvée ne permet pas de déduire son worker.
+   // Laisser la colonne libre pour un éventuel accusé initial encore en attente.
+   if(typeof workerVersion==="string"&&workerVersion!=="unknown"&&/^[a-z0-9-]{1,64}$/i.test(workerVersion))writes.push(setOnce("worker_version",workerVersion));
    if(status==="received"){
      writes.push(setOnce("received_at",measuredAt),setOnce("received_reported_at",new Date(now).toISOString()));
    }

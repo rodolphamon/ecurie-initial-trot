@@ -22,7 +22,7 @@ self.addEventListener('install',event=>{
   })]));
 });
 self.addEventListener('activate',event=>{
-  event.waitUntil(Promise.all([optionalWork(()=>self.clients.claim()),optionalWork(recoverReceipts,15000),optionalWork(async()=>{
+  event.waitUntil(Promise.all([optionalWork(()=>self.clients.claim()),optionalWork(async()=>{
     for(const k of await caches.keys())if(k.startsWith('ei-app-')&&k!==CACHE)await caches.delete(k);
   })]));
 });
