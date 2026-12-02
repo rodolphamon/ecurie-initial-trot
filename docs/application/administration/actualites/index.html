@@ -43,9 +43,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <input id="title" type="text" maxlength="160" placeholder="Ex. Des nouvelles de l'entraînement">
     <label for="body">Votre information</label>
     <textarea id="body" maxlength="6000" placeholder="Compte rendu de l'entraîneur, nouvelles du cheval, informations aux associés…"></textarea>
-    <div id="mediaBox"><label for="media">Ajouter une photo ou une vidéo (facultatif)</label>
+    <div id="mediaBox"><label for="media" id="mediaLabel">Ajouter une photo ou une vidéo (facultatif)</label>
     <input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
-    <div class="muted">Formats : JPG, PNG, WEBP, MP4, WEBM ou MOV. Photo 12 Mo maximum, vidéo 45 Mo maximum. Un fichier par publication.</div>
+    <div class="muted" id="mediaHelp">Formats : JPG, PNG, WEBP, MP4, WEBM ou MOV. Photo 12 Mo maximum, vidéo 45 Mo maximum. Un fichier par publication.</div><button type="button" id="removeMedia" hidden style="background:#fff;border:1px solid #d5cec8;margin-top:8px">Retirer le fichier</button>
     <div id="preview"></div></div>
     <p class="checkline"><input type="checkbox" id="notify" checked><label for="notify">🔔 <strong id="notifyTitle">Prévenir toute la communauté</strong><span id="notifyHelp" class="muted" style="display:block">Appareils inscrits aux annonces publiques de l’Écurie.</span></label></p>
     <button type="submit" id="send">📣 Publier le message</button>
@@ -62,7 +62,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <button type="button" id="refreshNews">Actualiser la liste</button>
 </section>
 <section class="card"><h2>Confidentialité</h2>
-<p class="muted">Les messages aux associés restent privés. Les annonces « Toute la communauté » sont publiques : texte et titre visibles par tous, même sans connexion.</p>
+<p class="muted">Les messages aux associés restent privés. Les annonces « Toute la communauté » sont publiques : texte, titre et photo visibles par tous, même sans connexion.</p>
 <p class="muted">Une notification n’est envoyée qu’aux appareils ayant activé les alertes correspondantes. Les alertes privées restent limitées aux associés autorisés.</p>
 </section></main>
 <script type="module">
@@ -70,41 +70,46 @@ import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const $=id=>document.getElementById(id);
 const types={'image/jpeg':{kind:'image',ext:'jpg',max:12*1024*1024},'image/png':{kind:'image',ext:'png',max:12*1024*1024},'image/webp':{kind:'image',ext:'webp',max:12*1024*1024},'video/mp4':{kind:'video',ext:'mp4',max:45*1024*1024},'video/webm':{kind:'video',ext:'webm',max:45*1024*1024},'video/quicktime':{kind:'video',ext:'mov',max:45*1024*1024}};
-let objectURL=null;
+let objectURL=null,previousAudience=null;
 function status(msg,error=false){$('status').textContent=msg;$('status').className='status '+(error?'bad':'good')}
-function clearPreview(){if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}$('preview').replaceChildren()}
+function clearPreview(){if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}$('preview').replaceChildren();$('removeMedia').hidden=true}
 function chooseAudience(){
  const target=$('audience').value,everybody=target==='public',horse=target==='horse';
  $('horseSelectBox').hidden=!horse;
  $('horse').required=horse;
- $('mediaBox').hidden=everybody;
- if(everybody){$('media').value='';clearPreview()}
+ if(previousAudience!==null&&previousAudience!==target){$('media').value='';clearPreview()}
+ previousAudience=target;
+ $('mediaBox').hidden=false;
+ $('mediaLabel').textContent=everybody?'📷 Ajouter une photo (facultatif)':'Ajouter une photo ou une vidéo (facultatif)';
+ $('media').accept=everybody?'image/jpeg,image/png,image/webp':'image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime';
+ $('mediaHelp').textContent=everybody?'JPG, PNG ou WEBP, 12 Mo maximum. La photo sera publique, même sans connexion.':'Formats : JPG, PNG, WEBP, MP4, WEBM ou MOV. Photo 12 Mo maximum, vidéo 45 Mo maximum. Un fichier par publication.';
  $('notifyTitle').textContent=everybody?'Prévenir toute la communauté':horse?'Prévenir les propriétaires du cheval':'Prévenir tous les associés';
  $('notifyHelp').textContent=everybody
-  ?'Notification publique aux appareils inscrits aux annonces de l’Écurie, y compris les membres extérieurs. Le texte est visible sans connexion.'
+  ?'Notification publique aux appareils inscrits aux annonces de l’Écurie, y compris les membres extérieurs. Le texte et la photo sont visibles sans connexion.'
   :horse?'Information réservée aux propriétaires du cheval, avec notification sur leurs appareils inscrits.'
   :'Chaque associé actif verra le message dans son espace privé. Les appareils ayant activé les alertes privées seront prévenus.';
 }
 $('audience').addEventListener('change',chooseAudience);
 chooseAudience();
+$('removeMedia').addEventListener('click',()=>{$('media').value='';clearPreview()});
 $('media').addEventListener('change',()=>{
  clearPreview();
  const file=$('media').files?.[0];
  if(!file)return;
  const type=types[file.type];
- if(!type||file.size>type.max){status('Format non autorisé ou fichier trop volumineux.',true);$('media').value='';return}
+ if(!type||file.size>type.max||($('audience').value==='public'&&type.kind!=='image')){status('Format non autorisé ou fichier trop volumineux.',true);$('media').value='';return}
  objectURL=URL.createObjectURL(file);
  const media=document.createElement(type.kind==='image'?'img':'video');
  media.src=objectURL;
  if(type.kind==='video'){media.controls=true;media.preload='metadata';media.playsInline=true}
  media.alt='Aperçu du fichier choisi';
- $('preview').append(media);
+ $('preview').append(media);$('removeMedia').hidden=false;status('');
 });
 const newsTables={public:'actualites_generales_publiques',general:'actualites_generales_privees',horse:'actualites_chevaux_privees'};
 async function loadNews(){
  const audience=$('manageAudience').value,table=newsTables[audience];
  const list=$('manageList');list.replaceChildren();$('manageStatus').textContent='Chargement…';
- const {data,error}=await db.from(table).select('id,titre,contenu,created_at').order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await db.from(table).select(audience==='public'?'id,titre,contenu,created_at,photo_path':'id,titre,contenu,created_at').order('created_at',{ascending:false}).limit(50);
  if(error){$('manageStatus').textContent='Impossible de charger les messages : '+error.message;return}
  $('manageStatus').textContent=data.length?'Les 50 publications les plus récentes sont affichées.':'Aucune publication.';
  for(const item of data){
@@ -118,8 +123,10 @@ async function loadNews(){
    del.disabled=true;
    const {data:deleted,error:deleteError}=await db.from(table).delete().eq('id',item.id).select('id');
    if(deleteError||!deleted?.length){$('manageStatus').textContent='Suppression impossible : '+(deleteError?.message||'aucune ligne supprimée');del.disabled=false;return}
+   let cleanupError=null;
+   if(audience==='public'&&item.photo_path){try{const result=await db.storage.from('ei-annonces-publiques').remove([item.photo_path]);cleanupError=result.error;}catch(e){cleanupError=e}}
    await loadNews();
-   $('manageStatus').textContent='Message supprimé. L’accueil affichera la dernière annonce publique restante.';
+   $('manageStatus').textContent=cleanupError?'Message supprimé, mais le nettoyage de la photo a échoué.':'Message supprimé. L’accueil affichera la dernière annonce publique restante.';
   });
   card.append(title,date,preview,del);list.append(card);
  }
@@ -156,19 +163,18 @@ $('form').addEventListener('submit',async e=>{
  let uploaded=null;
  const target=$('audience').value,everyone=target==='public',horse=target==='horse';
  const slug=$('horse').value;
- const bucket=horse?'ei-chevaux-prives':'ei-generales-privees';
+ const bucket=everyone?'ei-annonces-publiques':horse?'ei-chevaux-prives':'ei-generales-privees';
  try{
    if(horse&&!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))throw Error('Sélectionnez un cheval.');
    const body=$('body').value.trim();
    const file=$('media').files?.[0]||null;
    if(!body&&(!file||everyone))throw Error('Rédigez une information.');
-   if(everyone&&file)throw Error('Les annonces publiques sont actuellement au format texte.');
    const type=file?types[file.type]:null;
-   if(file&&(!type||file.size>type.max))throw Error('Le format ou la taille du fichier est incorrect.');
+   if(file&&(!type||file.size>type.max||(everyone&&type.kind!=='image')))throw Error('Le format ou la taille du fichier est incorrect.');
    const title=$('title').value.trim()||(type?.kind==='image'?'Nouvelle photo':type?.kind==='video'?'Nouvelle vidéo':'Informations de l’écurie');
    if(title.length>160)throw Error('Titre trop long.');
    if(file){
-     uploaded=(horse?slug:'general')+'/'+crypto.randomUUID()+'.'+type.ext;
+     uploaded=(everyone?'public':horse?slug:'general')+'/'+crypto.randomUUID()+'.'+type.ext;
      const {error:uploadError}=await db.storage.from(bucket)
        .upload(uploaded,file,{contentType:file.type,cacheControl:'3600',upsert:false});
      if(uploadError)throw uploadError;
@@ -176,7 +182,7 @@ $('form').addEventListener('submit',async e=>{
    let insertError;
    if(everyone){
      ({error:insertError}=await db.from('actualites_generales_publiques')
-       .insert({titre:title,contenu:body,notifier_tous:$('notify').checked}));
+       .insert({titre:title,contenu:body,photo_path:uploaded,notifier_tous:$('notify').checked}));
    }else{
      const item={titre:title,contenu:body,media_path:uploaded,media_type:type?.kind||null,notifier_associes:$('notify').checked};
      if(horse)item.cheval_slug=slug;

@@ -13,6 +13,7 @@ a{color:#af5012}h1{font-size:clamp(25px,5vw,32px);line-height:1.2;margin:14px 0 
 .annonce .date{font-size:12px;font-weight:700;color:#9c5a2e;text-transform:uppercase;letter-spacing:.3px}
 .annonce h2{font-size:20px;line-height:1.25;margin:7px 0 9px}
 .annonce p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.annonce .photo{display:block;max-width:100%;max-height:650px;width:auto;height:auto;margin:14px auto 0;border-radius:10px;object-fit:contain}
 .official{font-weight:800;color:#ba5b12;font-size:12px}
 .muted{color:#666;font-size:13px}
 button{background:#f47721;border:0;border-radius:10px;padding:12px 18px;font-weight:800;cursor:pointer}
@@ -45,6 +46,7 @@ function render(p){
  const title=document.createElement('h2');title.textContent=p.titre;
  const text=document.createElement('p');text.textContent=p.contenu;
  card.append(official,published,title,text);
+ if(p.photo_path){const img=document.createElement('img');img.className='photo';img.alt=p.titre||'Photo de l’annonce';img.loading='lazy';img.src=db.storage.from('ei-annonces-publiques').getPublicUrl(p.photo_path).data.publicUrl;img.addEventListener('error',()=>img.remove());card.append(img);}
  feed.append(card);
  if(p.id===focusId)requestAnimationFrame(()=>card.scrollIntoView({behavior:'smooth',block:'start'}));
 }
@@ -53,11 +55,11 @@ async function load(){
  try{
   if(focusId&&!shownIds.size){
    const {data:specific,error:e}=await db.from('actualites_generales_publiques')
-      .select('id,titre,contenu,created_at').eq('id',focusId).maybeSingle();
+      .select('id,titre,contenu,created_at,photo_path').eq('id',focusId).maybeSingle();
    if(!e&&specific)render(specific);
   }
   const {data,error}=await db.from('actualites_generales_publiques')
-    .select('id,titre,contenu,created_at').order('created_at',{ascending:false}).range(offset,offset+pageSize-1);
+    .select('id,titre,contenu,created_at,photo_path').order('created_at',{ascending:false}).range(offset,offset+pageSize-1);
   if(error)throw error;
   for(const item of data||[])render(item);
   offset+=(data||[]).length;

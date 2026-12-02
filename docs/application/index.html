@@ -285,6 +285,8 @@ body.ei-prelaunch{padding-bottom:0!important}
 #appContent .home-public-news>span:first-child{font-weight:800;color:#b4581a;font-size:11px;letter-spacing:.25px}
 #appContent .home-public-news strong{font-size:18px;line-height:1.25}
 #appContent .home-public-news small{font-size:13px;line-height:1.35;color:#57514c;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#appContent .home-public-news img{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;border-radius:8px;margin:6px 0}
+#appContent .home-public-news img[hidden]{display:none}
 #appContent .home-public-news .news-read{font-size:12px;font-weight:800;color:#ba5713}
 /* Bandeau d'accueil sur une seule ligne, sous le liseré orange. */
 #appContent .home-welcome{
@@ -622,7 +624,7 @@ body.ei-assoc-view #appContent{padding-top:10px}
 <a href="../engagements/" id="dashNextLink"><span class="dash-label" id="dashNextLabel">Prochain rendez-vous</span><span class="dash-next-identity"><strong id="dashNextHorse">À venir</strong><span id="dashNextJockey" class="dash-next-jockey" hidden><span class="dash-role-emoji" aria-hidden="true">🏇</span><span class="dash-next-jockey-name"></span></span></span><span class="dash-detail" id="dashNextDetail">Voir les engagements</span><img class="dash-next-silk" id="dashNextSilk" alt="" width="43" height="54" hidden></a>
 <a href="../chevaux/" id="dashResultLink"><span class="dash-label dash-result-heading">Dernière performance</span><span class="dash-result-copy"><strong id="dashResultHorse">À venir</strong><span class="dash-detail" id="dashResultDetail">Voir les performances</span></span><img class="dash-result-silk" id="dashResultSilk" alt="" width="43" height="57" hidden><span class="dash-result-people" aria-label="Jockey ou driver et entraîneur"><span id="dashResultRider" class="dash-result-person" hidden><span class="dash-role-emoji" aria-hidden="true">🏇</span><span class="dash-person-name"></span></span><span id="dashResultTrainer" class="dash-result-person" hidden><span class="dash-role-emoji" aria-hidden="true">🎩</span><span class="dash-person-name"></span></span></span><span class="dash-result-score" id="dashResultRank" aria-label="Classement" hidden>—</span></a>
 </div>
-<a id="homePublicAnnouncement" class="home-public-news" href="actualites/" hidden><span>📣 MESSAGE DE L’ÉCURIE</span><strong id="homePublicNewsTitle"></strong><small id="homePublicNewsPreview"></small><span class="news-read">Lire l’annonce</span></a>
+<a id="homePublicAnnouncement" class="home-public-news" href="actualites/" hidden><span>📣 MESSAGE DE L’ÉCURIE</span><strong id="homePublicNewsTitle"></strong><small id="homePublicNewsPreview"></small><img id="homePublicNewsPhoto" alt="" hidden loading="lazy"><span class="news-read">Lire l’annonce</span></a>
 <h2 class="home-title"><span class="orange-dot" aria-hidden="true"></span>À découvrir</h2>
 <div class="cards">
 <a class="card" href="../chevaux/"><strong>🐎 Effectif et résultats</strong><small>Découvrez nos chevaux, leurs fiches et leurs performances.</small></a>
@@ -1037,12 +1039,14 @@ window.loadHomeDashboard=async function(force=false){
 import {createClient as createNewsClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 try{
  const client=createNewsClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
- const {data,error}=await client.from('actualites_generales_publiques').select('id,titre,contenu')
+ const {data,error}=await client.from('actualites_generales_publiques').select('id,titre,contenu,photo_path')
    .order('created_at',{ascending:false}).limit(1).maybeSingle();
  if(!error&&data){
   document.getElementById('homePublicNewsTitle').textContent=data.titre;
   document.getElementById('homePublicNewsPreview').textContent=data.contenu;
   const card=document.getElementById('homePublicAnnouncement');
+  const photo=document.getElementById('homePublicNewsPhoto');
+  if(data.photo_path){photo.alt=data.titre;photo.onerror=()=>{photo.hidden=true};photo.src=client.storage.from('ei-annonces-publiques').getPublicUrl(data.photo_path).data.publicUrl;photo.hidden=false;}
   card.href='actualites/?id='+encodeURIComponent(data.id);
   card.hidden=false;
  }

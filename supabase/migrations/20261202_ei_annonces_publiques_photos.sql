@@ -1,0 +1,5 @@
+alter table public.actualites_generales_publiques add column photo_path text check (photo_path is null or photo_path ~ '^public/[0-9a-f-]{36}[.](jpg|png|webp)$');
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values ('ei-annonces-publiques','ei-annonces-publiques',true,12582912,array['image/jpeg','image/png','image/webp']);
+create policy "ei annonces photos ajout admin" on storage.objects for insert to authenticated with check (bucket_id='ei-annonces-publiques' and public.est_administrateur() and name ~ '^public/[0-9a-f-]{36}[.](jpg|png|webp)$');
+create policy "ei annonces photos gestion lecture admin" on storage.objects for select to authenticated using (bucket_id='ei-annonces-publiques' and public.est_administrateur());
+create policy "ei annonces photos suppression admin" on storage.objects for delete to authenticated using (bucket_id='ei-annonces-publiques' and public.est_administrateur());
