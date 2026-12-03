@@ -766,7 +766,7 @@
       }
     },
     "network": {
-      "observed_at": "2026-12-03T20:29:32.102155+00:00",
+      "observed_at": "2026-12-03T20:34:21.684721+00:00",
       "dns": {
         "fiches.ecurie-initial.com": {
           "http_status": 200,
@@ -795,21 +795,21 @@
       "source_matches": true
     },
     "versions": {
-      "observed_at": "2026-12-03T20:29:32.376Z",
+      "observed_at": "2026-12-03T20:34:21.714Z",
       "functions": [
-        {
-          "id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
-          "slug": "push-receipt",
-          "status": "ACTIVE",
-          "version": 6,
-          "updated_at": 1796206096946
-        },
         {
           "id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
           "slug": "push-dispatch",
           "status": "ACTIVE",
           "version": 81,
           "updated_at": 1796320185841
+        },
+        {
+          "id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
+          "slug": "push-receipt",
+          "status": "ACTIVE",
+          "version": 6,
+          "updated_at": 1796206096946
         },
         {
           "id": "ce78e388-f601-4b1d-b133-0b682972830b",
@@ -821,7 +821,7 @@
       ],
       "worker": "20261203-push-v23",
       "worker_source_sha": "c284748cfb5fadd29c17d2e3e89693da2d399390",
-      "covered_until": "2026-12-03T20:29:32.376Z"
+      "covered_until": "2026-12-03T20:34:21.714Z"
     },
     "edge_logs": {
       "observed_at": "2026-12-03T20:29:33.194Z",
@@ -871,8 +871,8 @@
       "covered_until": "2026-12-03T20:29:40.282Z"
     }
   },
-  "revision": 6,
-  "updated_at": "2026-12-03T20:34:20.055Z",
+  "revision": 7,
+  "updated_at": "2026-12-03T20:34:22.650Z",
   "source_errors": {
     "runtime": {
       "observed_at": "2026-12-03T20:34:19.751Z",
@@ -885,6 +885,22 @@
     "subscriptions": {
       "observed_at": "2026-12-03T20:34:19.804Z",
       "error": "Error: subscriptions: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
+    },
+    "function_logs": {
+      "observed_at": "2026-12-03T20:34:21.812Z",
+      "error": "Error: function_logs: Error: Monitoring API GET /v1/projects/yeecwaaizmvrhwobukfa/analytics/endpoints/logs HTTP 403"
+    },
+    "health": {
+      "observed_at": "2026-12-03T20:34:22.106Z",
+      "error": "Error: health: Error: Monitoring API GET /v1/projects/yeecwaaizmvrhwobukfa/health HTTP 400"
+    },
+    "edge_logs": {
+      "observed_at": "2026-12-03T20:34:22.288Z",
+      "error": "Error: edge_logs: Error: Monitoring API GET /v1/projects/yeecwaaizmvrhwobukfa/analytics/endpoints/logs HTTP 403"
+    },
+    "release_receipts": {
+      "observed_at": "2026-12-03T20:34:22.523Z",
+      "error": "Error: release_receipts: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
     }
   },
   "reported_keys": [
@@ -957,18 +973,29 @@
     "late_keys:f54158f97aae737844613b3c2ba718b2",
     "late_keys:f79753fcd7f6ec78ffa35c0279a4e6fe",
     "late_keys:f9f81a24e270021624db70fc155229d7",
+    "source-unavailable:edge_logs:2026-12-03T20:34:18.477Z",
+    "source-unavailable:function_logs:2026-12-03T20:34:18.477Z",
+    "source-unavailable:health:2026-12-03T20:34:18.477Z",
     "source-unavailable:receipts:2026-12-03T20:34:18.477Z",
+    "source-unavailable:release_receipts:2026-12-03T20:34:18.477Z",
     "source-unavailable:runtime:2026-12-03T20:34:18.477Z",
     "source-unavailable:subscriptions:2026-12-03T20:34:18.477Z"
   ],
   "last_run": {
     "id": "2026-12-03T20:34:18.477Z-uj46lkyf",
     "started_at": "2026-12-03T20:34:18.477Z",
-    "phase": "sql-checkpoint",
-    "completed_at": null,
-    "successful_components": [],
+    "phase": "complete",
+    "completed_at": "2026-12-03T20:34:22.650Z",
+    "successful_components": [
+      "network",
+      "versions"
+    ],
     "failed_components": [
+      "edge_logs",
+      "function_logs",
+      "health",
       "receipts",
+      "release_receipts",
       "runtime",
       "subscriptions"
     ],
@@ -984,6 +1011,22 @@
       {
         "key": "source-unavailable:subscriptions:2026-12-03T20:34:18.477Z",
         "message": "Source indisponible : subscriptions"
+      },
+      {
+        "key": "source-unavailable:function_logs:2026-12-03T20:34:18.477Z",
+        "message": "Source indisponible : function_logs"
+      },
+      {
+        "key": "source-unavailable:health:2026-12-03T20:34:18.477Z",
+        "message": "Source indisponible : health"
+      },
+      {
+        "key": "source-unavailable:edge_logs:2026-12-03T20:34:18.477Z",
+        "message": "Source indisponible : edge_logs"
+      },
+      {
+        "key": "source-unavailable:release_receipts:2026-12-03T20:34:18.477Z",
+        "message": "Source indisponible : release_receipts"
       }
     ]
   },
