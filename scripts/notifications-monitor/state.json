@@ -512,7 +512,8 @@
           "subscriptions": 2
         }
       ],
-      "query_sha": "597225b43a6113fa75852c2d9e108f22f48c795f"
+      "query_sha": "597225b43a6113fa75852c2d9e108f22f48c795f",
+      "covered_until": "2026-12-03T20:27:46.425546+00:00"
     },
     "subscriptions": {
       "rls": [
@@ -689,7 +690,8 @@
           "eligibility_now": "expired"
         }
       ],
-      "query_sha": "3a7f1cd9b7ba03727620c48c8f552dea7d6c963e"
+      "query_sha": "3a7f1cd9b7ba03727620c48c8f552dea7d6c963e",
+      "covered_until": "2026-12-03T20:27:45.57374+00:00"
     },
     "logs": {
       "observed_at": "2026-12-03T17:51:28.219301+00:00",
@@ -764,13 +766,15 @@
       }
     },
     "network": {
-      "observed_at": "2026-12-03T17:51:26.628574+00:00",
+      "observed_at": "2026-12-03T20:27:49.099514+00:00",
       "dns": {
         "fiches.ecurie-initial.com": {
+          "http_status": 200,
           "status": 0,
           "answers": 5
         },
         "yeecwaaizmvrhwobukfa.supabase.co": {
+          "http_status": 200,
           "status": 0,
           "answers": 2
         }
@@ -778,18 +782,113 @@
       "http": {
         "/application/": {
           "status": 200,
-          "sha256": "10ede9866900f8141e9438b50c935f3a0a85ea5a9d0e16ce3e09bc14557c4619"
+          "sha256": "10ede9866900f8141e9438b50c935f3a0a85ea5a9d0e16ce3e09bc14557c4619",
+          "git_blob_sha": "fc4d65b94e4560eeec83303d032a4a8ab984ca58"
         },
         "/application/sw.js": {
           "status": 200,
           "sha256": "de50f6de504d818777d5e81a2abb744bd50586d6597ddb6c4ae7bdd8ec6c73a0",
-          "source_matches": true
+          "git_blob_sha": "c284748cfb5fadd29c17d2e3e89693da2d399390"
         }
-      }
+      },
+      "errors": {},
+      "source_matches": true
+    },
+    "versions": {
+      "observed_at": "2026-12-03T20:27:49.262Z",
+      "functions": [
+        {
+          "id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
+          "slug": "push-receipt",
+          "status": "ACTIVE",
+          "version": 6,
+          "updated_at": 1796206096946
+        },
+        {
+          "id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
+          "slug": "push-dispatch",
+          "status": "ACTIVE",
+          "version": 81,
+          "updated_at": 1796320185841
+        },
+        {
+          "id": "ce78e388-f601-4b1d-b133-0b682972830b",
+          "slug": "tribune-dispatch",
+          "status": "ACTIVE",
+          "version": 4,
+          "updated_at": 1796320181010
+        }
+      ],
+      "worker": "20261203-push-v23",
+      "worker_source_sha": "c284748cfb5fadd29c17d2e3e89693da2d399390",
+      "covered_until": "2026-12-03T20:27:49.262Z"
+    },
+    "edge_logs": {
+      "observed_at": "2026-12-03T20:27:50.451Z",
+      "covered_from": "2026-12-03T17:49:28.219Z",
+      "covered_until": "2026-12-03T20:27:42.050Z",
+      "groups": [
+        {
+          "first_at": "2026-12-03T17:50:17.068000",
+          "function_id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
+          "last_at": "2026-12-03T20:27:12.761000",
+          "n": 158,
+          "status": "200",
+          "version": "81"
+        },
+        {
+          "first_at": "2026-12-03T18:32:30.731000",
+          "function_id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
+          "last_at": "2026-12-03T20:08:51.371000",
+          "n": 26,
+          "status": "200",
+          "version": "6"
+        },
+        {
+          "first_at": "2026-12-03T18:32:30.262000",
+          "function_id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
+          "last_at": "2026-12-03T20:08:47.556000",
+          "n": 21,
+          "status": "204",
+          "version": "6"
+        },
+        {
+          "first_at": "2026-12-03T17:50:05.531000",
+          "function_id": "ce78e388-f601-4b1d-b133-0b682972830b",
+          "last_at": "2026-12-03T20:27:02.571000",
+          "n": 157,
+          "status": "200",
+          "version": "4"
+        }
+      ]
+    },
+    "health": {
+      "issues": [],
+      "checks": [
+        {
+          "type": "health",
+          "status": "complete"
+        }
+      ],
+      "observed_at": "2026-12-03T20:27:52.813Z",
+      "covered_until": "2026-12-03T20:27:52.813Z"
+    },
+    "function_logs": {
+      "observed_at": "2026-12-03T20:27:53.320Z",
+      "covered_from": "2026-12-03T17:49:28.219Z",
+      "covered_until": "2026-12-03T20:27:42.050Z",
+      "groups": []
+    },
+    "release_receipts": {
+      "observed_at": "2026-12-03T20:27:53.656Z",
+      "release_at": "2026-12-03T17:49:45.841Z",
+      "worker": "20261203-push-v23",
+      "groups": [],
+      "covered_until": "2026-12-03T20:27:53.656Z"
     }
   },
-  "revision": 1,
-  "updated_at": "2026-12-03T20:27:46.930Z",
+  "revision": 2,
+  "updated_at": "2026-12-03T20:27:54.338Z",
   "source_errors": {},
   "reported_keys": [
     "ack_late_keys:2260fe23322468cfa67dc2770c91021e",
@@ -865,12 +964,18 @@
   "last_run": {
     "id": "2026-12-03T20:27:42.050Z-de9gp7wc",
     "started_at": "2026-12-03T20:27:42.050Z",
-    "phase": "sql-checkpoint",
-    "completed_at": null,
+    "phase": "complete",
+    "completed_at": "2026-12-03T20:27:54.338Z",
     "successful_components": [
+      "edge_logs",
+      "function_logs",
+      "health",
+      "network",
       "receipts",
+      "release_receipts",
       "runtime",
-      "subscriptions"
+      "subscriptions",
+      "versions"
     ],
     "failed_components": [],
     "notices": []
