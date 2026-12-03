@@ -1,18 +1,18 @@
 {
-  "request_id": "final-cycle-2026-12-03T20:40:33.060Z",
-  "completed_at": "2026-12-03T20:40:44.724Z",
-  "workflow_run_id": "47198469653",
+  "request_id": "20261204T003620-paris",
+  "completed_at": "2026-12-03T23:36:41.039Z",
+  "workflow_run_id": "47228890671",
   "components": [
     {
       "ok": true,
       "component": "network",
-      "observed_at": "2026-12-03T20:40:41.994Z",
+      "observed_at": "2026-12-03T23:36:38.383Z",
       "source_matches": true
     },
     {
       "ok": true,
       "component": "versions",
-      "observed_at": "2026-12-03T20:40:41.938Z",
+      "observed_at": "2026-12-03T23:36:38.093Z",
       "worker": "20261203-push-v23"
     }
   ]
