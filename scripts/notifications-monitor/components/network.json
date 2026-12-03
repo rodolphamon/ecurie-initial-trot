@@ -1,0 +1,34 @@
+{
+  "observed_at": "2026-12-03T20:37:35.594Z",
+  "covered_until": "2026-12-03T20:37:35.594Z",
+  "request_id": "network-final-2026-12-03T20:37:23.296Z",
+  "data": {
+    "observed_at": "2026-12-03T20:37:35.135410+00:00",
+    "dns": {
+      "fiches.ecurie-initial.com": {
+        "http_status": 200,
+        "status": 0,
+        "answers": 5
+      },
+      "yeecwaaizmvrhwobukfa.supabase.co": {
+        "http_status": 200,
+        "status": 0,
+        "answers": 2
+      }
+    },
+    "http": {
+      "/application/": {
+        "status": 200,
+        "sha256": "10ede9866900f8141e9438b50c935f3a0a85ea5a9d0e16ce3e09bc14557c4619",
+        "git_blob_sha": "fc4d65b94e4560eeec83303d032a4a8ab984ca58"
+      },
+      "/application/sw.js": {
+        "status": 200,
+        "sha256": "de50f6de504d818777d5e81a2abb744bd50586d6597ddb6c4ae7bdd8ec6c73a0",
+        "git_blob_sha": "c284748cfb5fadd29c17d2e3e89693da2d399390"
+      }
+    },
+    "errors": {},
+    "source_matches": true
+  }
+}
