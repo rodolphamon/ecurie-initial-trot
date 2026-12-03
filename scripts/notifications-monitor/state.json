@@ -871,20 +871,20 @@
       "covered_until": "2026-12-03T20:29:40.282Z"
     }
   },
-  "revision": 7,
-  "updated_at": "2026-12-03T20:34:22.650Z",
+  "revision": 8,
+  "updated_at": "2026-12-03T20:35:39.744Z",
   "source_errors": {
     "runtime": {
-      "observed_at": "2026-12-03T20:34:19.751Z",
-      "error": "Error: runtime: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
+      "observed_at": "2026-12-03T20:35:38.985Z",
+      "error": "Error: runtime: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query/read-only HTTP 403 Missing required permission(s): database_read"
     },
     "receipts": {
-      "observed_at": "2026-12-03T20:34:19.796Z",
-      "error": "Error: receipts: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
+      "observed_at": "2026-12-03T20:35:39.553Z",
+      "error": "Error: receipts: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query/read-only HTTP 403 Missing required permission(s): database_read"
     },
     "subscriptions": {
-      "observed_at": "2026-12-03T20:34:19.804Z",
-      "error": "Error: subscriptions: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
+      "observed_at": "2026-12-03T20:35:39.115Z",
+      "error": "Error: subscriptions: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query/read-only HTTP 403 Missing required permission(s): database_read"
     },
     "function_logs": {
       "observed_at": "2026-12-03T20:34:21.812Z",
@@ -982,53 +982,17 @@
     "source-unavailable:subscriptions:2026-12-03T20:34:18.477Z"
   ],
   "last_run": {
-    "id": "2026-12-03T20:34:18.477Z-uj46lkyf",
-    "started_at": "2026-12-03T20:34:18.477Z",
-    "phase": "complete",
-    "completed_at": "2026-12-03T20:34:22.650Z",
-    "successful_components": [
-      "network",
-      "versions"
-    ],
+    "id": "2026-12-03T20:35:38.062Z-c74p04p8",
+    "started_at": "2026-12-03T20:35:38.062Z",
+    "phase": "sql-checkpoint",
+    "completed_at": null,
+    "successful_components": [],
     "failed_components": [
-      "edge_logs",
-      "function_logs",
-      "health",
       "receipts",
-      "release_receipts",
       "runtime",
       "subscriptions"
     ],
-    "notices": [
-      {
-        "key": "source-unavailable:runtime:2026-12-03T20:34:18.477Z",
-        "message": "Source indisponible : runtime"
-      },
-      {
-        "key": "source-unavailable:receipts:2026-12-03T20:34:18.477Z",
-        "message": "Source indisponible : receipts"
-      },
-      {
-        "key": "source-unavailable:subscriptions:2026-12-03T20:34:18.477Z",
-        "message": "Source indisponible : subscriptions"
-      },
-      {
-        "key": "source-unavailable:function_logs:2026-12-03T20:34:18.477Z",
-        "message": "Source indisponible : function_logs"
-      },
-      {
-        "key": "source-unavailable:health:2026-12-03T20:34:18.477Z",
-        "message": "Source indisponible : health"
-      },
-      {
-        "key": "source-unavailable:edge_logs:2026-12-03T20:34:18.477Z",
-        "message": "Source indisponible : edge_logs"
-      },
-      {
-        "key": "source-unavailable:release_receipts:2026-12-03T20:34:18.477Z",
-        "message": "Source indisponible : release_receipts"
-      }
-    ]
+    "notices": []
   },
   "migration": {
     "from_automation_id": "Automation_2e79240bd7108191aacd7f2adcc3e80a",
