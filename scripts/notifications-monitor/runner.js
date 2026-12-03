@@ -43,21 +43,20 @@ return (async () => {
     throw Error(name + ': ' + String(last).slice(0, 600));
   }
   async function file(path, ref = BRANCH) {
-    return retry(path, async () => {
-      const result = unwrap(await tools.mcp__codex_apps__github_fetch_file({
-        repository_full_name: REPO, path, ref
-      }));
-      if (typeof result.content !== 'string' || !result.sha) throw Error('File content/SHA missing');
-      return result;
-    });
+    const result = unwrap(await tools.mcp__codex_apps__github_fetch_file({
+      repository_full_name: REPO, path, ref
+    }));
+    if (typeof result.content !== 'string' || !result.sha) throw Error('File content/SHA missing');
+    return result;
   }
   async function sql(query) {
     return rows(await tools.mcp__codex_apps__supabase_execute_sql({project_id: PROJECT, query}));
   }
-  const initialFile = await file(STATE);
+  const initialFile = await retry('initial-state', () => file(STATE));
   const old = JSON.parse(initialFile.content);
   if (old.schema_version !== 3 || !old.components) throw Error('Unknown monitor state schema');
   let state = JSON.parse(initialFile.content);
+  if (old.last_run?.phase !== 'complete') notices.push(...(old.last_run?.notices || []));
   const componentUpdates = {};
   const reported = new Set(old.reported_keys || []);
   const since = (name, fallback = started) => new Date(Date.parse(old.components[name]?.covered_until ||
@@ -134,6 +133,7 @@ return (async () => {
     return {...result, query_sha: queryFile.sha};
   })));
   // Persist the successful SQL components even if any later check is unavailable.
+  checkSqlComponents();
   await persist('sql-checkpoint');
 
   const inventoryPromise = retry('function-inventory', async () => {
@@ -175,8 +175,8 @@ return (async () => {
         "select if(event_message like '%push-provider-response%','provider','error_or_warning') kind,if(event_message like '%push-provider-response%',toString(JSONExtractInt(event_message,'status')),'redacted-warning') detail,count(*) n,min(timestamp) first_at,max(timestamp) last_at from logs where source='function_logs' and (event_message like '%push-provider-response%' or match(lower(event_message),'error|warn|erreur|indisponible')) group by 1,2 order by 1,2";
       while (Date.parse(from) < Date.parse(until)) {
         const end = new Date(Math.min(Date.parse(until), Date.parse(from) + 86400000)).toISOString();
-        groups.push(...rows(await retry(name + '-window', () => tools.mcp__codex_apps__supabase_query_logs({
-          project_id:PROJECT, iso_timestamp_start:from, iso_timestamp_end:end, sql:query}))));
+        groups.push(...rows(await tools.mcp__codex_apps__supabase_query_logs({
+          project_id:PROJECT, iso_timestamp_start:from, iso_timestamp_end:end, sql:query})));
         from = end;
       }
       return {observed_at:new Date().toISOString(), covered_from:since(name, old.components.logs?.covered_until || started),
@@ -197,6 +197,7 @@ return (async () => {
   ]);
 
   // Compare event identities, never alert repeatedly on an ageing historical stock.
+  function checkSqlComponents() {
   if (componentUpdates.runtime) {
     for (const key of state.components.runtime.http_error_keys || []) emit('http:' + key, 'Nouvelle réponse HTTP en erreur.');
     for (const job of state.components.runtime.cron || []) {
@@ -223,6 +224,7 @@ return (async () => {
     for (const key of current.eligible_missing_keys || []) if (!(old.components.receipts.missing_keys || []).includes(key)) emit('missing:' + key, 'Nouveau couple éligible sans accusé depuis plus de 10min ; réception à confirmer.');
     for (const table of current.rls || []) if (!table.enabled) emit('rls:' + table.table, 'RLS désactivée sur une table surveillée.');
     if (current.public_grants?.length) emit('public-grants:' + JSON.stringify(current.public_grants), 'Droits publics inattendus sur les tables push.');
+  }
   }
   if (componentUpdates.versions && componentUpdates.network) {
     const source = state.components.versions.worker_source_sha;
