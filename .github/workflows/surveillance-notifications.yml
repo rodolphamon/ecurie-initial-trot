@@ -18,8 +18,8 @@ jobs:
         with:
           ref: monitoring/notifications
           persist-credentials: false
-      - name: Contrôler et sauvegarder sans modifier la production
+      - name: Vérifier DNS HTTP et versions sans modifier la production
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: node scripts/notifications-monitor/github_worker.cjs
+        run: node scripts/notifications-monitor/network_worker.cjs
