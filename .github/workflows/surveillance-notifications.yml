@@ -1,0 +1,25 @@
+name: Surveillance notifications - lecture seule
+on:
+  push:
+    branches: ['monitoring/notifications']
+    paths: ['scripts/notifications-monitor/request.json']
+permissions:
+  contents: write
+concurrency:
+  group: surveillance-notifications-readonly
+  cancel-in-progress: false
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Lire le programme de surveillance
+        uses: actions/checkout@v4
+        with:
+          ref: monitoring/notifications
+          persist-credentials: false
+      - name: Contrôler et sauvegarder sans modifier la production
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/notifications-monitor/github_worker.cjs
