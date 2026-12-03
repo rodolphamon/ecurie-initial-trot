@@ -871,9 +871,22 @@
       "covered_until": "2026-12-03T20:29:40.282Z"
     }
   },
-  "revision": 5,
-  "updated_at": "2026-12-03T20:29:42.724Z",
-  "source_errors": {},
+  "revision": 6,
+  "updated_at": "2026-12-03T20:34:20.055Z",
+  "source_errors": {
+    "runtime": {
+      "observed_at": "2026-12-03T20:34:19.751Z",
+      "error": "Error: runtime: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
+    },
+    "receipts": {
+      "observed_at": "2026-12-03T20:34:19.796Z",
+      "error": "Error: receipts: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
+    },
+    "subscriptions": {
+      "observed_at": "2026-12-03T20:34:19.804Z",
+      "error": "Error: subscriptions: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
+    }
+  },
   "reported_keys": [
     "ack_late_keys:2260fe23322468cfa67dc2770c91021e",
     "ack_late_keys:359cfa14f1539d0597f30b1b65229a05",
@@ -943,26 +956,36 @@
     "late_keys:f45688d8dcf3a744371aaec1c208ebc5",
     "late_keys:f54158f97aae737844613b3c2ba718b2",
     "late_keys:f79753fcd7f6ec78ffa35c0279a4e6fe",
-    "late_keys:f9f81a24e270021624db70fc155229d7"
+    "late_keys:f9f81a24e270021624db70fc155229d7",
+    "source-unavailable:receipts:2026-12-03T20:34:18.477Z",
+    "source-unavailable:runtime:2026-12-03T20:34:18.477Z",
+    "source-unavailable:subscriptions:2026-12-03T20:34:18.477Z"
   ],
   "last_run": {
-    "id": "2026-12-03T20:29:25.040Z-sji95f43",
-    "started_at": "2026-12-03T20:29:25.040Z",
-    "phase": "complete",
-    "completed_at": "2026-12-03T20:29:42.724Z",
-    "successful_components": [
-      "edge_logs",
-      "function_logs",
-      "health",
-      "network",
+    "id": "2026-12-03T20:34:18.477Z-uj46lkyf",
+    "started_at": "2026-12-03T20:34:18.477Z",
+    "phase": "sql-checkpoint",
+    "completed_at": null,
+    "successful_components": [],
+    "failed_components": [
       "receipts",
-      "release_receipts",
       "runtime",
-      "subscriptions",
-      "versions"
+      "subscriptions"
     ],
-    "failed_components": [],
-    "notices": []
+    "notices": [
+      {
+        "key": "source-unavailable:runtime:2026-12-03T20:34:18.477Z",
+        "message": "Source indisponible : runtime"
+      },
+      {
+        "key": "source-unavailable:receipts:2026-12-03T20:34:18.477Z",
+        "message": "Source indisponible : receipts"
+      },
+      {
+        "key": "source-unavailable:subscriptions:2026-12-03T20:34:18.477Z",
+        "message": "Source indisponible : subscriptions"
+      }
+    ]
   },
   "migration": {
     "from_automation_id": "Automation_2e79240bd7108191aacd7f2adcc3e80a",
