@@ -512,7 +512,8 @@
           "subscriptions": 2
         }
       ],
-      "query_sha": "597225b43a6113fa75852c2d9e108f22f48c795f"
+      "query_sha": "597225b43a6113fa75852c2d9e108f22f48c795f",
+      "covered_until": "2026-12-03T20:38:02.712492+00:00"
     },
     "subscriptions": {
       "rls": [
@@ -689,7 +690,8 @@
           "eligibility_now": "expired"
         }
       ],
-      "query_sha": "3a7f1cd9b7ba03727620c48c8f552dea7d6c963e"
+      "query_sha": "3a7f1cd9b7ba03727620c48c8f552dea7d6c963e",
+      "covered_until": "2026-12-03T20:38:06.329143+00:00"
     },
     "logs": {
       "observed_at": "2026-12-03T17:51:28.219301+00:00",
@@ -764,7 +766,7 @@
       }
     },
     "network": {
-      "observed_at": "2026-12-03T20:35:41.322165+00:00",
+      "observed_at": "2026-12-03T20:38:09.336851+00:00",
       "dns": {
         "fiches.ecurie-initial.com": {
           "http_status": 200,
@@ -793,15 +795,8 @@
       "source_matches": true
     },
     "versions": {
-      "observed_at": "2026-12-03T20:35:41.339Z",
+      "observed_at": "2026-12-03T20:38:09.587Z",
       "functions": [
-        {
-          "id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
-          "slug": "push-receipt",
-          "status": "ACTIVE",
-          "version": 6,
-          "updated_at": 1796206096946
-        },
         {
           "id": "ce78e388-f601-4b1d-b133-0b682972830b",
           "slug": "tribune-dispatch",
@@ -815,30 +810,37 @@
           "status": "ACTIVE",
           "version": 81,
           "updated_at": 1796320185841
+        },
+        {
+          "id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
+          "slug": "push-receipt",
+          "status": "ACTIVE",
+          "version": 6,
+          "updated_at": 1796206096946
         }
       ],
       "worker": "20261203-push-v23",
       "worker_source_sha": "c284748cfb5fadd29c17d2e3e89693da2d399390",
-      "covered_until": "2026-12-03T20:35:41.339Z"
+      "covered_until": "2026-12-03T20:38:09.587Z"
     },
     "edge_logs": {
-      "observed_at": "2026-12-03T20:29:33.194Z",
-      "covered_from": "2026-12-03T20:25:42.050Z",
-      "covered_until": "2026-12-03T20:29:25.040Z",
+      "observed_at": "2026-12-03T20:38:10.162Z",
+      "covered_from": "2026-12-03T20:27:25.040Z",
+      "covered_until": "2026-12-03T20:38:01.310Z",
       "groups": [
         {
-          "first_at": "2026-12-03T20:26:13.226000",
+          "first_at": "2026-12-03T20:28:13.136000",
           "function_id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
-          "last_at": "2026-12-03T20:29:13.119000",
-          "n": 4,
+          "last_at": "2026-12-03T20:37:12.392000",
+          "n": 10,
           "status": "200",
           "version": "81"
         },
         {
-          "first_at": "2026-12-03T20:26:02.138000",
+          "first_at": "2026-12-03T20:28:02.019000",
           "function_id": "ce78e388-f601-4b1d-b133-0b682972830b",
-          "last_at": "2026-12-03T20:29:01.912000",
-          "n": 4,
+          "last_at": "2026-12-03T20:37:01.997000",
+          "n": 10,
           "status": "200",
           "version": "4"
         }
@@ -852,43 +854,26 @@
           "status": "complete"
         }
       ],
-      "observed_at": "2026-12-03T20:29:39.951Z",
-      "covered_until": "2026-12-03T20:29:39.951Z"
+      "observed_at": "2026-12-03T20:38:12.470Z",
+      "covered_until": "2026-12-03T20:38:12.470Z"
     },
     "function_logs": {
-      "observed_at": "2026-12-03T20:29:33.916Z",
-      "covered_from": "2026-12-03T20:25:42.050Z",
-      "covered_until": "2026-12-03T20:29:25.040Z",
+      "observed_at": "2026-12-03T20:38:11.573Z",
+      "covered_from": "2026-12-03T20:27:25.040Z",
+      "covered_until": "2026-12-03T20:38:01.310Z",
       "groups": []
     },
     "release_receipts": {
-      "observed_at": "2026-12-03T20:29:40.282Z",
+      "observed_at": "2026-12-03T20:38:13.333Z",
       "release_at": "2026-12-03T17:49:45.841Z",
       "worker": "20261203-push-v23",
       "groups": [],
-      "covered_until": "2026-12-03T20:29:40.282Z"
+      "covered_until": "2026-12-03T20:38:13.333Z"
     }
   },
-  "revision": 10,
-  "updated_at": "2026-12-03T20:38:06.780Z",
-  "source_errors": {
-    "function_logs": {
-      "observed_at": "2026-12-03T20:35:41.492Z",
-      "error": "Error: function_logs: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/analytics/endpoints/logs HTTP 403 Missing required permission(s): analytics_logs_read"
-    },
-    "health": {
-      "observed_at": "2026-12-03T20:35:41.442Z",
-      "error": "Error: health: Error: Monitoring API GET /v1/projects/yeecwaaizmvrhwobukfa/health HTTP 400 timeout_ms: Invalid input: expected number, received string"
-    },
-    "edge_logs": {
-      "observed_at": "2026-12-03T20:35:41.430Z",
-      "error": "Error: edge_logs: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/analytics/endpoints/logs HTTP 403 Missing required permission(s): analytics_logs_read"
-    },
-    "release_receipts": {
-      "observed_at": "2026-12-03T20:35:41.701Z",
-      "error": "Error: release_receipts: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query/read-only HTTP 403 Missing required permission(s): database_read"
-    }
-  },
+  "revision": 11,
+  "updated_at": "2026-12-03T20:38:13.736Z",
+  "source_errors": {},
   "reported_keys": [
     "ack_late_keys:2260fe23322468cfa67dc2770c91021e",
     "ack_late_keys:359cfa14f1539d0597f30b1b65229a05",
@@ -959,7 +944,11 @@
     "late_keys:f54158f97aae737844613b3c2ba718b2",
     "late_keys:f79753fcd7f6ec78ffa35c0279a4e6fe",
     "late_keys:f9f81a24e270021624db70fc155229d7",
+    "source-recovered:edge_logs:2026-12-03T20:35:41.430Z",
+    "source-recovered:function_logs:2026-12-03T20:35:41.492Z",
+    "source-recovered:health:2026-12-03T20:35:41.442Z",
     "source-recovered:receipts:2026-12-03T20:35:39.553Z",
+    "source-recovered:release_receipts:2026-12-03T20:35:41.701Z",
     "source-recovered:runtime:2026-12-03T20:35:38.985Z",
     "source-recovered:subscriptions:2026-12-03T20:35:39.115Z",
     "source-unavailable:edge_logs:2026-12-03T20:34:18.477Z",
@@ -973,12 +962,18 @@
   "last_run": {
     "id": "2026-12-03T20:38:01.310Z-wvbk3v79",
     "started_at": "2026-12-03T20:38:01.310Z",
-    "phase": "sql-checkpoint",
-    "completed_at": null,
+    "phase": "complete",
+    "completed_at": "2026-12-03T20:38:13.736Z",
     "successful_components": [
+      "edge_logs",
+      "function_logs",
+      "health",
+      "network",
       "receipts",
+      "release_receipts",
       "runtime",
-      "subscriptions"
+      "subscriptions",
+      "versions"
     ],
     "failed_components": [],
     "notices": [
@@ -993,6 +988,22 @@
       {
         "key": "source-recovered:subscriptions:2026-12-03T20:35:39.115Z",
         "message": "Source de contrôle rétablie : subscriptions"
+      },
+      {
+        "key": "source-recovered:edge_logs:2026-12-03T20:35:41.430Z",
+        "message": "Source de contrôle rétablie : edge_logs"
+      },
+      {
+        "key": "source-recovered:function_logs:2026-12-03T20:35:41.492Z",
+        "message": "Source de contrôle rétablie : function_logs"
+      },
+      {
+        "key": "source-recovered:health:2026-12-03T20:35:41.442Z",
+        "message": "Source de contrôle rétablie : health"
+      },
+      {
+        "key": "source-recovered:release_receipts:2026-12-03T20:35:41.701Z",
+        "message": "Source de contrôle rétablie : release_receipts"
       }
     ]
   },
