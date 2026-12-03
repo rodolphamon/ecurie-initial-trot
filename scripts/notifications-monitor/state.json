@@ -1,0 +1,818 @@
+{
+  "schema_version": 3,
+  "release": {
+    "commit": "7784488ed61f84c9e3c0b33ee4af8deff9aadfbb",
+    "push_dispatch": 81,
+    "push_receipt": 6,
+    "tribune_dispatch": 4,
+    "worker": "20261203-push-v23",
+    "verified_at": "2026-12-03T17:51:28.219301+00:00"
+  },
+  "components": {
+    "runtime": {
+      "cron": [
+        {
+          "id": 1,
+          "name": "ei_initial_push_dispatch",
+          "active": true,
+          "schedule": "* * * * *"
+        },
+        {
+          "id": 2,
+          "name": "ei_tribune_dispatch",
+          "active": true,
+          "schedule": "* * * * *"
+        }
+      ],
+      "http": [
+        {
+          "n": 1,
+          "timed_out": false,
+          "status_code": 503,
+          "covered_until": "2026-12-03T19:10:00.090503+00:00"
+        },
+        {
+          "n": 237,
+          "timed_out": false,
+          "status_code": 200,
+          "covered_until": "2026-12-03T20:19:00.229482+00:00"
+        }
+      ],
+      "runs": [
+        {
+          "n": 120,
+          "jobid": 1,
+          "status": "succeeded",
+          "covered_until": "2026-12-03T20:20:00.106967+00:00"
+        },
+        {
+          "n": 120,
+          "jobid": 2,
+          "status": "succeeded",
+          "covered_until": "2026-12-03T20:20:00.105382+00:00"
+        }
+      ],
+      "bodies": [
+        {
+          "n": 9,
+          "content": "{\"ok\":true,\"races\":29,\"alerts\":2,\"attempts\":0,\"sent\":0}",
+          "covered_until": "2026-12-03T20:19:00.229482+00:00"
+        },
+        {
+          "n": 9,
+          "content": "{\"ok\":true,\"claimed\":0,\"accepted\":0,\"failed\":0}",
+          "covered_until": "2026-12-03T20:19:00.229482+00:00"
+        }
+      ],
+      "observed_at": "2026-12-03T20:20:13.712348+00:00",
+      "tribune_states": [
+        {
+          "n": 5,
+          "state": "sent",
+          "last_at": "2026-12-01T16:44:02.264202+00:00",
+          "last_error": null
+        }
+      ],
+      "delivery_states": [
+        {
+          "n": 2,
+          "state": "gone",
+          "last_at": "2026-12-03T09:00:28.021+00:00"
+        },
+        {
+          "n": 780,
+          "state": "sent",
+          "last_at": "2026-12-03T14:22:36.109+00:00"
+        }
+      ],
+      "uncertain_delivery_keys": [],
+      "covered_from": "2026-12-03T17:53:41Z",
+      "covered_until": "2026-12-03T20:21:23.796253Z",
+      "bridge_verified": {
+        "runs": [
+          148,
+          148
+        ],
+        "http_200": 295,
+        "http_503": 1
+      }
+    },
+    "receipts": {
+      "errors": [
+        {
+          "n": 2,
+          "platform": "Android",
+          "also_shown": 0,
+          "display_error": "display-timeout"
+        },
+        {
+          "n": 4,
+          "platform": "Android",
+          "also_shown": 0,
+          "display_error": "expired"
+        },
+        {
+          "n": 1,
+          "platform": "iPhone",
+          "also_shown": 0,
+          "display_error": "quiet-hours"
+        }
+      ],
+      "last_ack": "2026-12-03T19:25:02.023+00:00",
+      "by_worker": [
+        {
+          "n": 18,
+          "shown": 18,
+          "late_ack": 0,
+          "platform": "iPhone",
+          "late_worker": 3,
+          "worker_version": "20261201-push-v21"
+        },
+        {
+          "n": 1,
+          "shown": 1,
+          "late_ack": 0,
+          "platform": "indetermine",
+          "late_worker": 0,
+          "worker_version": "20261201-push-v21"
+        },
+        {
+          "n": 8,
+          "shown": 8,
+          "late_ack": 0,
+          "platform": "iPhone",
+          "late_worker": 0,
+          "worker_version": null
+        },
+        {
+          "n": 1,
+          "shown": 1,
+          "late_ack": 0,
+          "platform": "indetermine",
+          "late_worker": 0,
+          "worker_version": "20261202-push-v22"
+        },
+        {
+          "n": 19,
+          "shown": 19,
+          "late_ack": 3,
+          "platform": "Android",
+          "late_worker": 4,
+          "worker_version": null
+        },
+        {
+          "n": 27,
+          "shown": 26,
+          "late_ack": 3,
+          "platform": "Android",
+          "late_worker": 12,
+          "worker_version": "20261201-push-v21"
+        },
+        {
+          "n": 2,
+          "shown": 2,
+          "late_ack": 0,
+          "platform": "ordinateur_autre",
+          "late_worker": 0,
+          "worker_version": "20261202-push-v22"
+        },
+        {
+          "n": 80,
+          "shown": 73,
+          "late_ack": 7,
+          "platform": "Android",
+          "late_worker": 29,
+          "worker_version": "20261202-push-v22"
+        },
+        {
+          "n": 8,
+          "shown": 8,
+          "late_ack": 0,
+          "platform": "ordinateur_autre",
+          "late_worker": 7,
+          "worker_version": "20261201-push-v21"
+        },
+        {
+          "n": 42,
+          "shown": 41,
+          "late_ack": 0,
+          "platform": "iPhone",
+          "late_worker": 0,
+          "worker_version": "20261202-push-v22"
+        }
+      ],
+      "late_keys": [
+        "5ad998a82ab8a9314e5db7031e0eda55",
+        "d3713e13225888c48e23c0764982cc21",
+        "5dc5235b4443cf88a0ec87aa6fd34ab8",
+        "ade8ede5f5ead0b654a7f53dba7818a3",
+        "e5876381ac08d6ea109acb74b49bbc37",
+        "34ab20d1f7de0f1c672efc7ac6fec011",
+        "d3d9947a21935e4ae95c38a782c437d1",
+        "216f1a755ca1cb93ef4a1afb98ce36f0",
+        "2b8297e10818988991241180398b5e37",
+        "3daf10e655d440eca4eae90a42bb22d1",
+        "f4240a62ac60dc65170672d40bb8c2cf",
+        "79c4abe9312544f4a19da4a69fb7ac92",
+        "f54158f97aae737844613b3c2ba718b2",
+        "41424710758b81890386b6f25c4c1bb8",
+        "51d76554e1aa6fc9070874c3793eb6f6",
+        "6fb577e2761dc37e1aca129c47b65482",
+        "6e40ca249771c142c0a1eb180128430f",
+        "91f4d5e1f1a6cc91bbb9fe804d18ee15",
+        "16cf667bd67878c44fb380da619217ac",
+        "f79753fcd7f6ec78ffa35c0279a4e6fe",
+        "818d376a5f135c41fc7fd3ce855543c8",
+        "400782393baf51c2eaaaeec0ad20e0bc",
+        "72d5d5b81c5d45d0e78c1ecd91e25c81",
+        "dfd0bf129dceb00ff7c3ec33a8622a6f",
+        "41ab1dca1897d00f47fe1619899d3ef4",
+        "92ebd8961dbeff986a9b2e7e7fa45045",
+        "a951fa255c696c85d7bf87b67c43a5ac",
+        "4dfcf3a128a16aa3f13b6fa790fea447",
+        "bd000cbc74c95a55fb10377f238430d2",
+        "31365b47b38e9f0ce1256105a1d55a3b",
+        "266b5805f3a7e383e720a5415061987e",
+        "f45688d8dcf3a744371aaec1c208ebc5",
+        "1ce64e6e67b81621f393fbed0a0858b3",
+        "43e013410d86c487c63b0f66b6f16659",
+        "0d86a819265394c9af9d97a5cdcb8fc6",
+        "9dbcf77ffbb76ad3128b819b7429a138",
+        "0f5f99f66b73557e7bb5f2cc8b9e0966",
+        "f34e05af6fc05bc48463b6d2e72ba515",
+        "0862c0d4a5f250ed52173135e986098f",
+        "bbc7a4c10027f6dfa7da7fd096bad463",
+        "3ae6e770bbb16c20b5d015a371240820",
+        "352aa33664451fc1a3d291a555c6ac38",
+        "7017a439255201033e2de38f02af14d1",
+        "1e17d6da9e43159e136977662beef1c2",
+        "8a3e683583299c333d759345714ad311",
+        "ef541ec17385a5272e66f1565c2040a2",
+        "43277c026e0af80a5a6571e0bb2c86ab",
+        "359cfa14f1539d0597f30b1b65229a05",
+        "cfa2f01f5af5f1243fe9e611064b8e10",
+        "e9d1c5d45a9783b34c327fc649078591",
+        "f9f81a24e270021624db70fc155229d7",
+        "4d6b992c50a91ea08a2e24bdadc60507",
+        "1b6fe6c377d636b4d188e5f1528867f6",
+        "b7667b411fc63a9b24e313ea212dce42",
+        "218545230d0d7c4d9ffd4ae3406df7b3"
+      ],
+      "by_category": [
+        {
+          "shown": 36,
+          "attempts": 36,
+          "category": "results",
+          "received": 36,
+          "worker_version": "20261202-push-v22"
+        },
+        {
+          "shown": 11,
+          "attempts": 12,
+          "category": "before15",
+          "received": 12,
+          "worker_version": "20261201-push-v21"
+        },
+        {
+          "shown": 23,
+          "attempts": 24,
+          "category": "public_news",
+          "received": 24,
+          "worker_version": "20261202-push-v22"
+        },
+        {
+          "shown": 7,
+          "attempts": 20,
+          "category": "public_news",
+          "received": 7,
+          "worker_version": null
+        },
+        {
+          "shown": 7,
+          "attempts": 27,
+          "category": "before15",
+          "received": 7,
+          "worker_version": null
+        },
+        {
+          "shown": 14,
+          "attempts": 14,
+          "category": "private_news",
+          "received": 14,
+          "worker_version": "20261201-push-v21"
+        },
+        {
+          "shown": 1,
+          "attempts": 1,
+          "category": "daily",
+          "received": 1,
+          "worker_version": "20261201-push-v21"
+        },
+        {
+          "shown": 2,
+          "attempts": 16,
+          "category": "daily",
+          "received": 2,
+          "worker_version": null
+        },
+        {
+          "shown": 7,
+          "attempts": 12,
+          "category": "private_news",
+          "received": 7,
+          "worker_version": null
+        },
+        {
+          "shown": 11,
+          "attempts": 12,
+          "category": "private_news",
+          "received": 12,
+          "worker_version": "20261202-push-v22"
+        },
+        {
+          "shown": 17,
+          "attempts": 17,
+          "category": "results",
+          "received": 17,
+          "worker_version": "20261201-push-v21"
+        },
+        {
+          "shown": 2,
+          "attempts": 2,
+          "category": "private_comment",
+          "received": 2,
+          "worker_version": "20261202-push-v22"
+        },
+        {
+          "shown": 28,
+          "attempts": 31,
+          "category": "before15",
+          "received": 31,
+          "worker_version": "20261202-push-v22"
+        },
+        {
+          "shown": 10,
+          "attempts": 10,
+          "category": "public_news",
+          "received": 10,
+          "worker_version": "20261201-push-v21"
+        },
+        {
+          "shown": 17,
+          "attempts": 20,
+          "category": "daily",
+          "received": 20,
+          "worker_version": "20261202-push-v22"
+        },
+        {
+          "shown": 4,
+          "attempts": 23,
+          "category": "results",
+          "received": 4,
+          "worker_version": null
+        }
+      ],
+      "by_platform": [
+        {
+          "shown": 67,
+          "accepted": 81,
+          "attempts": 81,
+          "late_ack": 0,
+          "platform": "iPhone",
+          "received": 68,
+          "duplicates": 0,
+          "late_worker": 3,
+          "missing_attempts": 13
+        },
+        {
+          "shown": 10,
+          "accepted": 14,
+          "attempts": 14,
+          "late_ack": 0,
+          "platform": "ordinateur_autre",
+          "received": 10,
+          "duplicates": 0,
+          "late_worker": 7,
+          "missing_attempts": 4
+        },
+        {
+          "shown": 118,
+          "accepted": 178,
+          "attempts": 180,
+          "late_ack": 13,
+          "platform": "Android",
+          "received": 126,
+          "duplicates": 0,
+          "late_worker": 45,
+          "missing_attempts": 52
+        },
+        {
+          "shown": 2,
+          "accepted": 2,
+          "attempts": 2,
+          "late_ack": 0,
+          "platform": "indetermine",
+          "received": 2,
+          "duplicates": 0,
+          "late_worker": 0,
+          "missing_attempts": 0
+        }
+      ],
+      "observed_at": "2026-12-03T20:20:13.407577+00:00",
+      "last_attempt": "2026-12-03T14:22:35.821277+00:00",
+      "missing_keys": [
+        "6fed7af0d3c67fb04c5065f72b7a51e5",
+        "4345f4eff3e473d5a0276bdefe6fc8bd",
+        "1e699ace234a847a8def0ba8207181a4",
+        "e459c94043c06e6b23fb6a0dc56bb53f",
+        "d3c169d11cb1d326557ee53633832085",
+        "61ff01a3e16d66112bf0648e56f4bfd0",
+        "b6a51083de0ff370f298d009716f87f8",
+        "17c620469e5841fc882fee9714a76fc5",
+        "80ac7cabf3d25b49d7c410d5f882e707",
+        "8044ccc7e6c483246655a154ac7a3816",
+        "71c2098999952321e15b3168279ae5f9",
+        "b4383bbd1399cb0bf408d8a6095715f1",
+        "ac39bf9147cd31f9987aecff49ec46b4",
+        "d516c38a559743e8bda55ddf5bf29db3",
+        "38c7270fed30e2b4745eb3401dccb103",
+        "455ed9d3d62eaf442dfdad2de52a0754",
+        "da43145ee2b07526f82cb0695eb4c356",
+        "d1ee9bb57f280f392a4b82778f00a790",
+        "82496a5008cf69e0a39f81f28f61ea39",
+        "ae595d4d56460adb7ad8e835d6f9f9c2",
+        "c0cfe1684aee6bc7cf3bc8fb94af87e3",
+        "8212b200d33d540be2a73b44fe8be924",
+        "32c2d49691aecc62685f5a1ff7924b49",
+        "91fd327026fb59bb675f55423c7029a6",
+        "d2de8937dd1481ce11c2368cc45179a1",
+        "e8002d2c91d962a5cdfe3fb6a6be06b7",
+        "ff06c786b0cdbe3568cde4f42cfa988c",
+        "c8cd219cd8bacb7f5251b49bb80549ee",
+        "1fb8d402448144ea60f2e22f14a711e9",
+        "ebda63dd87094f92bb11abc50760e487",
+        "1e3f5cb580d147887595e06322ff19a9",
+        "2b4ebb18917a8355dc4c068e0be643ac",
+        "3e7258fe96f6e7c0166d4f0fe58bea7e",
+        "b9c27b9289d5575541f5291fa3ef9f3b",
+        "71f807a90b5046f6590b47fb90073443",
+        "3a10db54338f5d50697633c3089a37fa",
+        "a89e9ad62a988d7d843a5fd0d73ef1e4",
+        "44eeca6e0940c72124a697164d68b42c",
+        "0e22435fd55caa4058ae8c31d32ff3bc",
+        "857eb9eb374b07cfcf91faacaadc87bd",
+        "182ec465fc1abb91ef5fe960f56f219a",
+        "e52450973da4326c6f217a044192b41b",
+        "bb2f0aa332370f62bd6478efe751626f",
+        "3adfc1e3e7bb56cb352bbe3084812b02",
+        "fd6cd53886e428ee30c05fa2b2234bc6",
+        "ccac0efb32c3d4d36346c89cc9c0b461",
+        "40b70b358625209f720b6f3f159f2261",
+        "7625a614313cfe27a7e14be3674ee6ab",
+        "b9e9daeca6b7d72e921f969d48d18c05",
+        "541378bde7c846a228e00226455252eb",
+        "0496232ad2d640989b6a7194a3178de3",
+        "70df1ae48657ef73dd55d73d5030d8a6",
+        "54dc8d3bc1aa0c94744b990ec99de39a",
+        "3852e8948ced698f6cffce02689dea27",
+        "cab6540e1cb60421ca9dc688f84e7cb8",
+        "102f640e6e3664090e2dddb27b7b6e0c",
+        "08af76b9beea307131814858d5e83b5f",
+        "7e030fcc11fba4181f27ef0d213b2905",
+        "355959c00016756e4f1d4839532798ac",
+        "9b680f851f5434a629ab3b935eb631d6",
+        "c38077eb3aa5920371d98d566368af41",
+        "4366a8059444c1ec23c91777b9e8fdf0",
+        "d4e4f108f1bdbc448d213b5059410ed5",
+        "8d2ba75e841818b5a54d61c2c1fa8a56",
+        "90dd853d46b74b19545b0cec157a0243",
+        "cac02df9f8c64a4f259f356262c703e8",
+        "9819d0067a58c2c86149948c72e2e160",
+        "7b10c96dda68de34a89cb7426080f7f4",
+        "aa2a15efb5a82a05c80b02bd510b6aa5"
+      ],
+      "ack_late_keys": [
+        "d3d9947a21935e4ae95c38a782c437d1",
+        "79c4abe9312544f4a19da4a69fb7ac92",
+        "f54158f97aae737844613b3c2ba718b2",
+        "91f4d5e1f1a6cc91bbb9fe804d18ee15",
+        "818d376a5f135c41fc7fd3ce855543c8",
+        "43e013410d86c487c63b0f66b6f16659",
+        "2260fe23322468cfa67dc2770c91021e",
+        "9dbcf77ffbb76ad3128b819b7429a138",
+        "bbc7a4c10027f6dfa7da7fd096bad463",
+        "359cfa14f1539d0597f30b1b65229a05",
+        "69a99b8430e0b7a6d1ea969e17870de9",
+        "674820e62cfb9afde14d7a805e71a752",
+        "f30fa8f597a4ee8c6cdc05667a96eb15"
+      ],
+      "missing_pairs": [
+        {
+          "pairs": 52,
+          "platform": "Android",
+          "subscriptions": 17
+        },
+        {
+          "pairs": 13,
+          "platform": "iPhone",
+          "subscriptions": 4
+        },
+        {
+          "pairs": 4,
+          "platform": "ordinateur_autre",
+          "subscriptions": 2
+        }
+      ]
+    },
+    "subscriptions": {
+      "rls": [
+        {
+          "table": "ei_push_alerts",
+          "enabled": true
+        },
+        {
+          "table": "ei_push_deliveries",
+          "enabled": true
+        },
+        {
+          "table": "ei_push_races",
+          "enabled": true
+        },
+        {
+          "table": "ei_push_receipts",
+          "enabled": true
+        },
+        {
+          "table": "ei_push_subscriptions",
+          "enabled": true
+        },
+        {
+          "table": "ei_tribune_notifications",
+          "enabled": true
+        }
+      ],
+      "keys": [
+        "259b521ca71143ace5d0c347500db40d",
+        "dd7e23525616a2701ead5fc133a48a37",
+        "7bf0bdfcb47d3eaede7c074bdc107635",
+        "e3d2fa33f7e2dbc60c23227c579771ef",
+        "c48f1a6b02f264d7bf9087bb2faf1373",
+        "1b275195df3b5196da5c6b7e567f360a",
+        "b7f64b0ece81316510fc47d13e15fe9a",
+        "9e6a9ce427435b7cff938b7b45b3b83a",
+        "94845fc542d04a052a2a930c38460750",
+        "9b146291777142216c3f998484bd7204",
+        "3b6400e9a1620b5dffff37c75e1e88f3",
+        "58cc116e1d7a11ef156eb105a1b74b28",
+        "780b0fdcd8bbbfa856131f3b1e78e934",
+        "086841c3773da7cc7221bdc16703f1bb",
+        "8e1c1fce219994318642a98c24039bc5",
+        "5fb65d8e04410d2318656c13b59fc6da",
+        "c3d3e5d46137ca2be4395ce292d7102d",
+        "ba442282f5b367c39c98a48d93c6c7c5",
+        "06609ebf7c00c7d47a09ae32b7ebde58",
+        "832c8145e71f1cfee63a2a514e8c0c88",
+        "9a62f419f370e1743329b6bdf04edb2e",
+        "22c9178f3cedbb534e0f6dbb9ef4b77e",
+        "d2c1e12a84ecb213b7525f61d9fd9d5f",
+        "04ca8d1116efe5a506f5e09df1741970",
+        "e0a8388f431e87fc7de1b51a09992a92",
+        "68ba7f993a3091fbe07333d30cdb2b09",
+        "956eedf57e7c03a6fbc79e576211ba96",
+        "5527e4360d1f55f95abd5f3b100b7a38",
+        "e0e3bf8c38e69f40fba98788498dca58",
+        "35bd9bdfbb520b57f6557b703ff47b64",
+        "fd4ad33e586b1e621214e8075ebfd828",
+        "478c1222daeb9c363c6f604f21c76e1e",
+        "7a8342946a2e194246f9b2e896206260",
+        "35faa214af20d000696bc17ad57fffc2",
+        "416af52cfe4d2373a1e2ac42716411e9",
+        "404a072bc10fd2039a90e8ead0098bbe",
+        "167f9f36d98333cd9659b9854caf03f7",
+        "5fa335fd1459ed7c3bc2e6e79126e84d",
+        "7f46b5a0e2a491446682a5e2e5da8073",
+        "efc6f610ee9c87aaaa9b901bdb45e690",
+        "e9bf7edc9eb902492a8d42393945a9bb",
+        "3a08970f36770e93f33d503af1af73d9",
+        "62fd3b238e301e7b63631a1099021350",
+        "257f318c24862a13a3758f5a611bdfed",
+        "b60d81b061ec60ac885a12d99599b7b7",
+        "458307d7c0ba88addd81a1730a93002b",
+        "81b35ae9dad53179c9f42e38726f7769",
+        "58edac57e79f346b018b58ec456bac19",
+        "e51903f4fb6761c5f452bfd836cabd7c",
+        "2d405abb57ccfddc4583c91bf58517e7",
+        "8a9d449b1af37aa215f0b2cc858c797c",
+        "5c697981771809568244da997cd7d069",
+        "8d8c6e651b4527ebfdbb907d0bfe6c8c",
+        "1c5531bb7f6a05131ce7dde2b12f7fad",
+        "fe488371c1c9309acc3c77677970155d",
+        "4ebdebca7b7be2c803a4e9feca21bbff",
+        "8cdca7415a15d03a472978a12b883a78",
+        "7460b1926130b902bb4cdc436dd4a1d1"
+      ],
+      "total": 58,
+      "expired": 2,
+      "observed_at": "2026-12-03T20:20:12.911505+00:00",
+      "expired_keys": [
+        "9b146291777142216c3f998484bd7204",
+        "7f46b5a0e2a491446682a5e2e5da8073"
+      ],
+      "public_grants": [],
+      "current_eligibility_missing": [
+        {
+          "pairs": 68,
+          "eligibility_now": "apparently_eligible_now"
+        },
+        {
+          "pairs": 1,
+          "eligibility_now": "expired"
+        }
+      ]
+    },
+    "logs": {
+      "observed_at": "2026-12-03T17:51:28.219301+00:00",
+      "covered_from": "2026-12-03T00:00:00Z",
+      "covered_until": "2026-12-03T17:51:28.219301+00:00",
+      "latest_window": [
+        {
+          "covered_until": "2026-12-03T17:50:17.068000",
+          "function_id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
+          "n": 1,
+          "status": "200",
+          "version": "81"
+        },
+        {
+          "covered_until": "2026-12-03T17:51:04.900000",
+          "function_id": "ce78e388-f601-4b1d-b133-0b682972830b",
+          "n": 2,
+          "status": "200",
+          "version": "4"
+        },
+        {
+          "covered_until": "2026-12-03T17:49:13.966000",
+          "function_id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
+          "n": 13,
+          "status": "200",
+          "version": "80"
+        },
+        {
+          "covered_until": "2026-12-03T17:49:02.033000",
+          "function_id": "ce78e388-f601-4b1d-b133-0b682972830b",
+          "n": 13,
+          "status": "200",
+          "version": "3"
+        },
+        {
+          "covered_until": "2026-12-03T17:37:53.989000",
+          "function_id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
+          "n": 1,
+          "status": "403",
+          "version": "6"
+        }
+      ],
+      "provider_status_today": {
+        "201": 174,
+        "410": 1
+      },
+      "note": "Le GET sans authentification de push-receipt à17:37 a retourné403 attendu; aucune notification de test. Aucune nouvelle tentative depuis14:22:35Z.",
+      "function_messages": {
+        "observed_at": "2026-12-03T17:53:40.593Z",
+        "covered_from": "2026-12-03T00:00:00Z",
+        "covered_until": "2026-12-03T17:53:40.593Z",
+        "groups": [
+          {
+            "detail": "[AVANT-COURSE] Source provisoirement indisponible nostalgie-dairpet erreur PMU\n",
+            "kind": "error_or_warning",
+            "last_at": "2026-12-03T14:15:04.798000",
+            "n": 58
+          },
+          {
+            "detail": "201",
+            "kind": "provider",
+            "last_at": "2026-12-03T14:22:36.060000",
+            "n": 174
+          },
+          {
+            "detail": "410",
+            "kind": "provider",
+            "last_at": "2026-12-03T09:00:27.991000",
+            "n": 1
+          }
+        ]
+      }
+    },
+    "network": {
+      "observed_at": "2026-12-03T17:51:26.628574+00:00",
+      "dns": {
+        "fiches.ecurie-initial.com": {
+          "status": 0,
+          "answers": 5
+        },
+        "yeecwaaizmvrhwobukfa.supabase.co": {
+          "status": 0,
+          "answers": 2
+        }
+      },
+      "http": {
+        "/application/": {
+          "status": 200,
+          "sha256": "10ede9866900f8141e9438b50c935f3a0a85ea5a9d0e16ce3e09bc14557c4619"
+        },
+        "/application/sw.js": {
+          "status": 200,
+          "sha256": "de50f6de504d818777d5e81a2abb744bd50586d6597ddb6c4ae7bdd8ec6c73a0",
+          "source_matches": true
+        }
+      }
+    }
+  },
+  "revision": 0,
+  "updated_at": "2026-12-03T20:25:34.843Z",
+  "source_errors": {},
+  "reported_keys": [
+    "late_keys:5ad998a82ab8a9314e5db7031e0eda55",
+    "late_keys:d3713e13225888c48e23c0764982cc21",
+    "late_keys:5dc5235b4443cf88a0ec87aa6fd34ab8",
+    "late_keys:ade8ede5f5ead0b654a7f53dba7818a3",
+    "late_keys:e5876381ac08d6ea109acb74b49bbc37",
+    "late_keys:34ab20d1f7de0f1c672efc7ac6fec011",
+    "late_keys:d3d9947a21935e4ae95c38a782c437d1",
+    "late_keys:216f1a755ca1cb93ef4a1afb98ce36f0",
+    "late_keys:2b8297e10818988991241180398b5e37",
+    "late_keys:3daf10e655d440eca4eae90a42bb22d1",
+    "late_keys:f4240a62ac60dc65170672d40bb8c2cf",
+    "late_keys:79c4abe9312544f4a19da4a69fb7ac92",
+    "late_keys:f54158f97aae737844613b3c2ba718b2",
+    "late_keys:41424710758b81890386b6f25c4c1bb8",
+    "late_keys:51d76554e1aa6fc9070874c3793eb6f6",
+    "late_keys:6fb577e2761dc37e1aca129c47b65482",
+    "late_keys:6e40ca249771c142c0a1eb180128430f",
+    "late_keys:91f4d5e1f1a6cc91bbb9fe804d18ee15",
+    "late_keys:16cf667bd67878c44fb380da619217ac",
+    "late_keys:f79753fcd7f6ec78ffa35c0279a4e6fe",
+    "late_keys:818d376a5f135c41fc7fd3ce855543c8",
+    "late_keys:400782393baf51c2eaaaeec0ad20e0bc",
+    "late_keys:72d5d5b81c5d45d0e78c1ecd91e25c81",
+    "late_keys:dfd0bf129dceb00ff7c3ec33a8622a6f",
+    "late_keys:41ab1dca1897d00f47fe1619899d3ef4",
+    "late_keys:92ebd8961dbeff986a9b2e7e7fa45045",
+    "late_keys:a951fa255c696c85d7bf87b67c43a5ac",
+    "late_keys:4dfcf3a128a16aa3f13b6fa790fea447",
+    "late_keys:bd000cbc74c95a55fb10377f238430d2",
+    "late_keys:31365b47b38e9f0ce1256105a1d55a3b",
+    "late_keys:266b5805f3a7e383e720a5415061987e",
+    "late_keys:f45688d8dcf3a744371aaec1c208ebc5",
+    "late_keys:1ce64e6e67b81621f393fbed0a0858b3",
+    "late_keys:43e013410d86c487c63b0f66b6f16659",
+    "late_keys:0d86a819265394c9af9d97a5cdcb8fc6",
+    "late_keys:9dbcf77ffbb76ad3128b819b7429a138",
+    "late_keys:0f5f99f66b73557e7bb5f2cc8b9e0966",
+    "late_keys:f34e05af6fc05bc48463b6d2e72ba515",
+    "late_keys:0862c0d4a5f250ed52173135e986098f",
+    "late_keys:bbc7a4c10027f6dfa7da7fd096bad463",
+    "late_keys:3ae6e770bbb16c20b5d015a371240820",
+    "late_keys:352aa33664451fc1a3d291a555c6ac38",
+    "late_keys:7017a439255201033e2de38f02af14d1",
+    "late_keys:1e17d6da9e43159e136977662beef1c2",
+    "late_keys:8a3e683583299c333d759345714ad311",
+    "late_keys:ef541ec17385a5272e66f1565c2040a2",
+    "late_keys:43277c026e0af80a5a6571e0bb2c86ab",
+    "late_keys:359cfa14f1539d0597f30b1b65229a05",
+    "late_keys:cfa2f01f5af5f1243fe9e611064b8e10",
+    "late_keys:e9d1c5d45a9783b34c327fc649078591",
+    "late_keys:f9f81a24e270021624db70fc155229d7",
+    "late_keys:4d6b992c50a91ea08a2e24bdadc60507",
+    "late_keys:1b6fe6c377d636b4d188e5f1528867f6",
+    "late_keys:b7667b411fc63a9b24e313ea212dce42",
+    "late_keys:218545230d0d7c4d9ffd4ae3406df7b3",
+    "ack_late_keys:d3d9947a21935e4ae95c38a782c437d1",
+    "ack_late_keys:79c4abe9312544f4a19da4a69fb7ac92",
+    "ack_late_keys:f54158f97aae737844613b3c2ba718b2",
+    "ack_late_keys:91f4d5e1f1a6cc91bbb9fe804d18ee15",
+    "ack_late_keys:818d376a5f135c41fc7fd3ce855543c8",
+    "ack_late_keys:43e013410d86c487c63b0f66b6f16659",
+    "ack_late_keys:2260fe23322468cfa67dc2770c91021e",
+    "ack_late_keys:9dbcf77ffbb76ad3128b819b7429a138",
+    "ack_late_keys:bbc7a4c10027f6dfa7da7fd096bad463",
+    "ack_late_keys:359cfa14f1539d0597f30b1b65229a05",
+    "ack_late_keys:69a99b8430e0b7a6d1ea969e17870de9",
+    "ack_late_keys:674820e62cfb9afde14d7a805e71a752",
+    "ack_late_keys:f30fa8f597a4ee8c6cdc05667a96eb15",
+    "http:0b071c1de69040ddc45603a7fbceac82"
+  ],
+  "last_run": {
+    "id": "migration-20261203",
+    "phase": "migration",
+    "completed_at": null
+  },
+  "migration": {
+    "from_automation_id": "Automation_2e79240bd7108191aacd7f2adcc3e80a",
+    "legacy_404": "Full Automation_ ID reads/updates successfully; stripped ID reproduces not-found/inaccessible. Scheduled workers no longer update task metadata.",
+    "known_reported_events": [
+      "HTTP 503 at 2026-12-03T19:10:00.090503Z; net response id 29557",
+      "Two historical desktop notifications acknowledged at 19:25Z"
+    ],
+    "legacy_log_coverage": "2026-12-03T17:51:28.219301+00:00"
+  }
+}
