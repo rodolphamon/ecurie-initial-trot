@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "run_id": "2026-12-03T20:38:01.310Z-wvbk3v79",
+  "completed_at": "2026-12-03T20:39:05.104Z",
+  "phase": "complete",
+  "source_errors": {},
+  "components": {
+    "runtime": {
+      "path": "scripts/notifications-monitor/components/runtime.json",
+      "observed_at": "2026-12-03T20:38:03.353859+00:00",
+      "covered_until": "2026-12-03T20:38:03.353859+00:00"
+    },
+    "receipts": {
+      "path": "scripts/notifications-monitor/components/receipts.json",
+      "observed_at": "2026-12-03T20:38:02.712492+00:00",
+      "covered_until": "2026-12-03T20:38:02.712492+00:00"
+    },
+    "subscriptions": {
+      "path": "scripts/notifications-monitor/components/subscriptions.json",
+      "observed_at": "2026-12-03T20:38:06.329143+00:00",
+      "covered_until": "2026-12-03T20:38:06.329143+00:00"
+    },
+    "edge_logs": {
+      "path": "scripts/notifications-monitor/components/edge_logs.json",
+      "observed_at": "2026-12-03T20:38:10.162Z",
+      "covered_until": "2026-12-03T20:38:01.310Z"
+    },
+    "function_logs": {
+      "path": "scripts/notifications-monitor/components/function_logs.json",
+      "observed_at": "2026-12-03T20:38:11.573Z",
+      "covered_until": "2026-12-03T20:38:01.310Z"
+    },
+    "health": {
+      "path": "scripts/notifications-monitor/components/health.json",
+      "observed_at": "2026-12-03T20:38:12.470Z",
+      "covered_until": "2026-12-03T20:38:12.470Z"
+    },
+    "release_receipts": {
+      "path": "scripts/notifications-monitor/components/release_receipts.json",
+      "observed_at": "2026-12-03T20:38:13.333Z",
+      "covered_until": "2026-12-03T20:38:13.333Z"
+    },
+    "network": {
+      "path": "scripts/notifications-monitor/components/network.json",
+      "observed_at": "2026-12-03T20:37:35.594Z",
+      "covered_until": "2026-12-03T20:37:35.594Z",
+      "request_id": "network-final-2026-12-03T20:37:23.296Z"
+    },
+    "versions": {
+      "path": "scripts/notifications-monitor/components/versions.json",
+      "observed_at": "2026-12-03T20:37:35.393Z",
+      "covered_until": "2026-12-03T20:37:35.460Z",
+      "request_id": "network-final-2026-12-03T20:37:23.296Z"
+    }
+  }
+}
