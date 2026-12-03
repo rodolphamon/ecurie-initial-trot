@@ -830,15 +830,17 @@ async function run() {
       // Aucune reprise historique ni diagnostic, aucune modification d'abonnement.
       let retryUnacknowledged=false;
       const staleSending=prev?.state==="sending"&&Date.now()-Date.parse(prev.updated_at)>=120000;
-      if((prev?.state==="sent"||staleSending) && !diagnostic){
+      if((prev?.state==="sent"||prev?.state==="failed"||staleSending) && !diagnostic){
         const {data:acks,error:ackError}=await sb.from("ei_push_receipts")
           .select("created_at,accepted_at,received_at,shown_at,duplicate_at,display_error,retry_safe").eq("alert_id",alert.id).eq("subscription_id",sub.id);
         if(ackError)throw ackError;
         retryUnacknowledged=shouldRetry(alert,sub,prev,acks||[],Date.now());
         // Une fonction interrompue après acceptation ne doit pas laisser une
         // réservation éternelle. Clôturer sans réémettre si l'accusé existe.
-        if(staleSending && acks?.some(x=>x.accepted_at||x.received_at||x.shown_at) && !retryUnacknowledged){
-          await sb.from("ei_push_deliveries").update({state:"sent"}).eq("alert_id",alert.id).eq("subscription_id",sub.id).eq("state","sending").eq("attempts",prev.attempts);
+        if((staleSending||prev?.state==="failed") && acks?.some(x=>x.accepted_at||x.received_at||x.shown_at) && !retryUnacknowledged){
+          const {error:closeError}=await sb.from("ei_push_deliveries").update({state:"sent"}).eq("alert_id",alert.id).eq("subscription_id",sub.id).eq("state",prev.state).eq("attempts",prev.attempts);
+          if(closeError)throw closeError;
+          continue;
         }
       }
       if(prev && !retryUnacknowledged && (prev.state!=="failed"||prev.attempts>=3||Date.parse(prev.updated_at)>now-180000))continue;
@@ -852,6 +854,7 @@ async function run() {
         if(e){if(e.code==="23505")continue;throw e}
       }
       counts.attempts++;
+      let providerStatus:number|null=null,providerAccepted=false,transportStarted=false;
       try{
         // Les notifications de courses et d'actualité doivent être prioritaires sur
         // les téléphones en veille : éviter les retards liés au mode économie d'énergie.
@@ -859,20 +862,22 @@ async function run() {
         const pushOptions={urgency:"high" as const,timeoutMs:8000,
           topic:await collapseTopic(alert.id),ttl:transportTTL(alert.expires_at,alert.categorie),
           // Ne conserver aucun endpoint, clé, corps ou URL fournisseur dans les logs.
-          logger:{debug:(_message:string,data?:Record<string,unknown>)=>console.info(JSON.stringify({
+          logger:{debug:(_message:string,data?:Record<string,unknown>)=>{
+            if(typeof data?.status==="number")providerStatus=data.status;
+            console.info(JSON.stringify({
             event:"push-provider-response",subscription_id:sub.id,alert_id:alert.id,
-            category:alert.categorie,status:data?.status,ttl:data?.ttl,
+            category:alert.categorie,status:data?.status,ttl:pushOptions.ttl,
             permission:sub.client_info?.permission||"unknown",audience:sub.audience,
             account_active:member||activeExteriorAccounts.has(sub.user_id),
-          }))}};
+          }));}}};
         // Un identifiant aléatoire distinct par appareil et par tentative permet
         // de mesurer la réception réelle sans divulguer l'abonnement Push.
         const {data:receipt,error:receiptError}=await sb.from("ei_push_receipts")
           .insert({subscription_id:sub.id,alert_id:alert.id,category:alert.categorie,retry_safe:mobileWithDedupe(sub)})
           .select("id").single();
-        if(receiptError)console.warn("Suivi Push indisponible",receiptError.code);
+        if(receiptError)throw receiptError;
         const measuredMessage={...message,tag:targetedPartant?String(alert.payload.diagnostic_tag||alert.id):alert.id,
-          expires_at:alert.expires_at,retry:retryUnacknowledged,...(receipt?.id?{receipt_id:receipt.id}:{})};
+          expires_at:alert.expires_at,retry:!!prev,...(receipt?.id?{receipt_id:receipt.id}:{})};
         // Contrôle final juste avant l'appel au fournisseur Push. Libérer la réservation
         // si l'heure de silence a commencé pendant les opérations en base.
         if(isSilentPeriodParis() || transportTTL(alert.expires_at,alert.categorie)<1){
@@ -888,10 +893,12 @@ async function run() {
         }
         // Recalcul après les accès base: aucune durée résiduelle ne franchit 22h30.
         pushOptions.ttl=transportTTL(alert.expires_at,alert.categorie);
+        transportStarted=true;
         const delivered=await sendPushNotification(
           {endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth_secret}},
           measuredMessage,vapid,pushOptions
         );
+        providerAccepted=delivered;
         if(receipt?.id && delivered){
           const {error:trackError}=await sb.from("ei_push_receipts")
             .update({accepted_at:new Date().toISOString()}).eq("id",receipt.id);
@@ -905,12 +912,20 @@ async function run() {
           if(goneError)throw goneError;
           console.info(JSON.stringify({event:"push-subscription-inactive",subscription_id:sub.id,reason:"provider-404-or-410"}));
         }else counts.sent++;
-        await sb.from("ei_push_deliveries").update({state:delivered?"sent":"gone",updated_at:iso(Date.now())}).eq("alert_id",alert.id).eq("subscription_id",sub.id);
+        const {error:deliveryError}=await sb.from("ei_push_deliveries").update({state:delivered?"sent":"gone",updated_at:iso(Date.now())}).eq("alert_id",alert.id).eq("subscription_id",sub.id);
+        if(deliveryError)throw deliveryError;
       }catch(e){
-        const err=e instanceof Error?e.message:"Erreur Web Push";
-        console.error("Push failed",sub.id,err);
-        await sb.from("ei_push_deliveries").update({state:"failed",updated_at:iso(Date.now())}).eq("alert_id",alert.id).eq("subscription_id",sub.id);
-        await sb.from("ei_push_subscriptions").update({last_error:err.slice(0,500)}).eq("id",sub.id);
+        // Une réponse perdue ne prouve pas un rejet. Garder la réservation
+        // incertaine sans renvoi ; un ACK ultérieur la clôturera normalement.
+        const accepted=providerAccepted||(providerStatus!==null&&providerStatus>=200&&providerStatus<300);
+        const gone=providerStatus===404||providerStatus===410;
+        const uncertain=transportStarted&&providerStatus===null&&!accepted;
+        const state=accepted?"sent":gone?"gone":uncertain?"sending":"failed";
+        const reason=accepted?"post-acceptance-write-failed":gone?"push-endpoint-gone":uncertain?"push-outcome-unknown":"push-rejected-or-not-started";
+        console.error(JSON.stringify({event:"push-delivery-error",subscription_id:sub.id,alert_id:alert.id,status:providerStatus,state,reason}));
+        const {error:stateError}=await sb.from("ei_push_deliveries").update({state,updated_at:iso(Date.now())}).eq("alert_id",alert.id).eq("subscription_id",sub.id);
+        if(stateError)throw stateError;
+        if(!accepted)await sb.from("ei_push_subscriptions").update({last_error:reason}).eq("id",sub.id);
       }
     }
   }

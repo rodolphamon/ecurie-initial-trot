@@ -56,7 +56,7 @@ function worker({storage=new FDBFactory(),fail=false,blocked=false,offline=false
  const handlers={},shown=[],reports=[];
  const context={Date:Clock,Intl,URL,AbortController,console,Promise,setTimeout,clearTimeout,
   indexedDB:blocked?{open(){return {};}}:storage,
-  setTimeout:(fn,ms)=>setTimeout(fn,fastTimeout&&ms===12000?10:ms),
+  setTimeout:(fn,ms)=>setTimeout(fn,fastTimeout&&ms===12000?10:fastTimeout&&ms===30000?20:ms),
   fetch:async(_url,options)=>{reports.push(JSON.parse(options.body));return {ok:!offline};},
   self:{location:{origin:'https://fiches.ecurie-initial.com'},addEventListener(n,h){const old=handlers[n];handlers[n]=old?e=>{old(e);h(e);}:h;},
    registration:{async showNotification(title,options){if(fail)throw Error('OS rejected');if(displayDelay)await new Promise(r=>setTimeout(r,displayDelay));shown.push({title,options});},async getNotifications(){return [...visible,...shown.map(n=>({data:n.options.data}))];}}}
@@ -68,7 +68,7 @@ const id=n=>`12345678-1234-4234-8234-${String(n).padStart(12,'0')}`;
 const payload={title:'Actualité',tag:'public_news:fixture',expires_at:alert.expires_at};
 {
  const a=worker();await a.push({...payload,receipt_id:id(1)});assert.equal(a.shown.length,1);
- assert.ok(a.reports.some(r=>r.status==='shown'&&r.workerVersion==='20261202-push-v22'));
+ assert.ok(a.reports.some(r=>r.status==='shown'&&r.workerVersion==='20261203-push-v23'));
  const restarted=worker({storage:a.storage});await restarted.push({...payload,retry:true,receipt_id:id(2)});
  assert.equal(restarted.shown.length,0,'Fermeture de la notification et redémarrage du worker: aucune répétition');
  assert.ok(restarted.reports.some(r=>r.status==='duplicate'&&r.originalShownAt));
@@ -104,6 +104,15 @@ const payload={title:'Actualité',tag:'public_news:fixture',expires_at:alert.exp
  assert.ok(old.reports.every(r=>r.workerVersion==='unknown'),'Une notification ancienne ne prend pas la version du nouveau worker');
 }
 console.log('[OK] Vrai worker avec IndexedDB: redémarrage, notification fermée, concurrence, erreur système, stockage bloqué, silence et péremption');
+
+{
+ const a=worker();let release,calls=0;
+ a.context.fetch=async()=>{calls++;await new Promise(r=>release=r);return {ok:true};};
+ const entry={key:id(50)+':received',id:id(50),status:'received',at:new Date(at).toISOString()};
+ const p=a.context.transmitReceipt(entry),q=a.context.transmitReceipt(entry);
+ assert.equal(p,q,'Deux reprises simultanées partagent leur requête');
+ assert.equal(calls,1);release();await Promise.all([p,q]);
+}
 
 // Vraie API d'accusé avec base simulée: les nouvelles mesures ne doivent
 // ni annoncer un second affichage ni écraser un premier accusé concurrent.

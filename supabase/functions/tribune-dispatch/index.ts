@@ -23,6 +23,7 @@ async function run(){
    const {error}=await db.from('ei_tribune_notifications').update({...values,updated_at:new Date().toISOString()})
     .eq('id',job.id).eq('state','sending').eq('lease_token',job.lease_token);if(error)throw error;
   };
+  let transportStarted=false,providerAccepted=false,providerStatus:number|null=null;
   try{
    // Recontrôle des droits au dernier moment, après la réservation.
    const [{data:account,error:ae},{data:sub,error:se},{data:post,error:pe}]=await Promise.all([
@@ -46,16 +47,33 @@ async function run(){
    if(isQuiet()){
     const next=nextAllowed();await save({state:'pending',not_before:next.toISOString(),next_attempt:next.toISOString()});continue;
    }
+   const ttl=pushTTL();
+   const payload={title,body,url,tag:job.event_id,receipt_id:receipt.id,retry:job.attempts>1,expires_at:new Date(Date.now()+ttl*1000).toISOString()};
+   transportStarted=true;
    const sent=await sendPushNotification({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth_secret}},
-    {title,body,url,tag:job.event_id,receipt_id:receipt.id,expires_at:new Date(Date.now()+pushTTL()*1000).toISOString()},vapid,{urgency:'high',ttl:pushTTL(),timeoutMs:8000});
-   if(!sent){await save({state:'gone',last_error:'Abonnement expiré'});continue;}
+    payload,vapid,{urgency:'high',ttl,timeoutMs:8000,
+     logger:{debug:(_message:string,data?:Record<string,unknown>)=>{
+      if(typeof data?.status==='number')providerStatus=data.status;
+      console.info(JSON.stringify({event:'push-provider-response',category:'tribune',alert_id:job.event_id,subscription_id:job.subscription_id,status:providerStatus,ttl}));
+     }}});
+   providerAccepted=sent;
+   if(!sent){
+    const {error:goneError}=await db.from('ei_push_subscriptions').update({last_error:'push-endpoint-gone'}).eq('id',job.subscription_id);if(goneError)throw goneError;
+    await save({state:'gone',last_error:'push-endpoint-gone'});continue;
+   }
    const {error:ack}=await db.from('ei_push_receipts').update({accepted_at:new Date().toISOString()}).eq('id',receipt.id);if(ack)console.warn('Tribune receipt pending');
-   // La réception affichée termine la livraison lors du prochain passage.
-   // Une coupure ou un téléphone hors ligne laisse l'événement dans la file.
-   const retry=nextAllowed(new Date(Date.now()+Math.min(6*3600,300*2**Math.min(job.attempts-1,7))*1000));
-   await save({state:'awaiting',next_attempt:retry.toISOString(),last_error:null});accepted++;
+   // L'acceptation fournisseur suffit pour interdire tout second envoi.
+   await save({state:'sent',last_error:null});accepted++;
   }catch(_){
    failed++;
+   const accepted=providerAccepted||(providerStatus!==null&&providerStatus>=200&&providerStatus<300);
+   const uncertain=transportStarted&&providerStatus===null&&!accepted;
+   const gone=providerStatus===404||providerStatus===410;
+   if(accepted){await save({state:'sent',last_error:'post-acceptance-write-failed'});continue;}
+   if(gone){await save({state:'gone',last_error:'push-endpoint-gone'});continue;}
+   if(uncertain||job.attempts>=3){
+    await save({state:'awaiting',next_attempt:'infinity',last_error:uncertain?'push-outcome-unknown':'push-retries-exhausted'});continue;
+   }
    const retry=nextAllowed(new Date(Date.now()+Math.min(3600,60*2**Math.min(job.attempts,6))*1000));
    await save({state:'pending',next_attempt:retry.toISOString(),last_error:'Envoi à reprendre'});
   }

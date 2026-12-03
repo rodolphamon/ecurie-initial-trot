@@ -1,7 +1,7 @@
 // Service Worker de l'application Écurie Initial.
 // Cache minimal ; aucun contenu privé conservé volontairement en cache.
-const CACHE='ei-app-shell-v22';
-const WORKER_VERSION='20261202-push-v22';
+const CACHE='ei-app-shell-v23';
+const WORKER_VERSION='20261203-push-v23';
 // Le cache facultatif ne doit pas laisser une mise à jour en installation
 // ou en activation indéfiniment si le stockage du navigateur se bloque.
 function optionalWork(work,ms=3000){
@@ -78,7 +78,17 @@ function receiptStore(mode, action){
   };
  });
 }
-async function transmitReceipt(entry){
+// Un flush et un nouvel événement peuvent reprendre le même ACK ensemble.
+// Partager leur requête évite de saturer le réseau mobile avec des doublons.
+const receiptFlights=new Map();
+function transmitReceipt(entry){
+ if(!receiptFlights.has(entry.key)){
+  const task=sendReceipt(entry).finally(()=>receiptFlights.delete(entry.key));
+  receiptFlights.set(entry.key,task);
+ }
+ return receiptFlights.get(entry.key);
+}
+async function sendReceipt(entry){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),5000);
  try{
@@ -88,7 +98,10 @@ async function transmitReceipt(entry){
     workerVersion:entry.workerVersion,originalShownAt:entry.originalShownAt}),
    cache:'no-store',signal:controller.signal
   });
-  if(response.ok){await optionalWork(()=>receiptStore('readwrite',s=>s.delete(entry.key)),1000);return true;}
+  if(response.ok||response.status===400||response.status===404){
+   await optionalWork(()=>receiptStore('readwrite',s=>s.delete(entry.key)),1000);
+   return response.ok;
+  }
   return false;
  }catch(_){return false;}finally{clearTimeout(timer)}
 }
@@ -212,8 +225,9 @@ self.addEventListener('push',event=>{
         await notificationDisplay(eventId,true,!!tribuneId);
       })():Promise.resolve(display());
     }catch(e){displayTask=Promise.reject(e)}
-    // Laisser remonter un éventuel succès tardif sans attente illimitée.
-    event.waitUntil(optionalWork(()=>displayTask,30000));
+    // Garder le vrai travail d'affichage attaché à l'événement. Le timeout
+    // de diagnostic ne doit pas terminer le worker avant le résultat système.
+    event.waitUntil(displayTask.catch(()=>{}));
     // Ne pas attendre la résolution de showNotification pour constater la
     // réception : l'affichage peut lui-même rester bloqué dans le système.
     const receivedReport=reportPushReceipt(receiptId,'received',receivedAt);

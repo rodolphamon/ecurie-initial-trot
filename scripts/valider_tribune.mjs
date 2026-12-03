@@ -52,11 +52,11 @@ async function engine({quiet=false,inactive=false,self=false,fail=false,gone=fal
 for(const opts of [{},{kind:'publication',reason:'admin'},{reason:'publication'}]){
  const r=await engine(opts);assert.equal(r.sent.length,1);assert.equal(r.result.accepted,1);
  assert.ok(r.sent[0].payload.url.includes('/application/tribune/?publication=post-1&commentaire=comment-1'));
- assert.ok(r.writes.some(w=>w.values.state==='awaiting'));
+ assert.ok(r.writes.some(w=>w.values.state==='sent'),'Une acceptation fournisseur clôture sans attendre un ACK');
  assert.ok(r.writes.filter(w=>w.table==='ei_tribune_notifications').every(w=>w.filters.some(([k,v])=>k==='lease_token'&&v==='lease-1')));
 }
 for(const opts of [{inactive:true},{self:true},{gone:true},{permission:'denied'},{permission:'default'}]){const r=await engine(opts);assert.equal(r.sent.length,0);assert.ok(r.writes.some(w=>w.values.state==='cancelled'));}
 {const r=await engine({quiet:true});assert.equal(r.claims,0);assert.equal(r.sent.length,0);}
-{const r=await engine({fail:true});assert.equal(r.sent.length,0);assert.ok(r.writes.some(w=>w.values.state==='pending'&&w.values.next_attempt));}
+{const r=await engine({fail:true});assert.equal(r.sent.length,0);assert.ok(r.writes.some(w=>w.values.state==='awaiting'&&w.values.next_attempt==='infinity'),'Une réponse réseau perdue ne permet pas de renvoi');}
 console.log('[OK] Moteur Tribune : destinataire actif, auteur exclu, lien direct, réservation unique, reprise réseau, silence et authentification du cron');
 console.log('[OK] Aucune lecture ou écriture des alertes/livraisons hippiques');
