@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "request_id": "repair-verification-2026-12-03T20:34:06.542Z",
-  "run_id": "2026-12-03T20:34:18.477Z-uj46lkyf",
-  "revision": 7,
+  "request_id": "repair-verification-readonly-2026-12-03T20:35:29.227Z",
+  "run_id": "2026-12-03T20:35:38.062Z-c74p04p8",
+  "revision": 9,
   "phase": "complete",
   "persisted_and_read_back": true,
   "successful_components": [
@@ -11,65 +11,36 @@
   ],
   "errors": {
     "runtime": {
-      "observed_at": "2026-12-03T20:34:19.751Z",
-      "error": "Error: runtime: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
-    },
-    "receipts": {
-      "observed_at": "2026-12-03T20:34:19.796Z",
-      "error": "Error: receipts: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
+      "observed_at": "2026-12-03T20:35:38.985Z",
+      "error": "Error: runtime: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query/read-only HTTP 403 Missing required permission(s): database_read"
     },
     "subscriptions": {
-      "observed_at": "2026-12-03T20:34:19.804Z",
-      "error": "Error: subscriptions: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
+      "observed_at": "2026-12-03T20:35:39.115Z",
+      "error": "Error: subscriptions: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query/read-only HTTP 403 Missing required permission(s): database_read"
     },
-    "function_logs": {
-      "observed_at": "2026-12-03T20:34:21.812Z",
-      "error": "Error: function_logs: Error: Monitoring API GET /v1/projects/yeecwaaizmvrhwobukfa/analytics/endpoints/logs HTTP 403"
-    },
-    "health": {
-      "observed_at": "2026-12-03T20:34:22.106Z",
-      "error": "Error: health: Error: Monitoring API GET /v1/projects/yeecwaaizmvrhwobukfa/health HTTP 400"
+    "receipts": {
+      "observed_at": "2026-12-03T20:35:39.553Z",
+      "error": "Error: receipts: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query/read-only HTTP 403 Missing required permission(s): database_read"
     },
     "edge_logs": {
-      "observed_at": "2026-12-03T20:34:22.288Z",
-      "error": "Error: edge_logs: Error: Monitoring API GET /v1/projects/yeecwaaizmvrhwobukfa/analytics/endpoints/logs HTTP 403"
+      "observed_at": "2026-12-03T20:35:41.430Z",
+      "error": "Error: edge_logs: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/analytics/endpoints/logs HTTP 403 Missing required permission(s): analytics_logs_read"
+    },
+    "health": {
+      "observed_at": "2026-12-03T20:35:41.442Z",
+      "error": "Error: health: Error: Monitoring API GET /v1/projects/yeecwaaizmvrhwobukfa/health HTTP 400 timeout_ms: Invalid input: expected number, received string"
+    },
+    "function_logs": {
+      "observed_at": "2026-12-03T20:35:41.492Z",
+      "error": "Error: function_logs: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/analytics/endpoints/logs HTTP 403 Missing required permission(s): analytics_logs_read"
     },
     "release_receipts": {
-      "observed_at": "2026-12-03T20:34:22.523Z",
-      "error": "Error: release_receipts: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
+      "observed_at": "2026-12-03T20:35:41.701Z",
+      "error": "Error: release_receipts: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query/read-only HTTP 403 Missing required permission(s): database_read"
     }
   },
-  "notices": [
-    {
-      "key": "source-unavailable:runtime:2026-12-03T20:34:18.477Z",
-      "message": "Source indisponible : runtime"
-    },
-    {
-      "key": "source-unavailable:receipts:2026-12-03T20:34:18.477Z",
-      "message": "Source indisponible : receipts"
-    },
-    {
-      "key": "source-unavailable:subscriptions:2026-12-03T20:34:18.477Z",
-      "message": "Source indisponible : subscriptions"
-    },
-    {
-      "key": "source-unavailable:function_logs:2026-12-03T20:34:18.477Z",
-      "message": "Source indisponible : function_logs"
-    },
-    {
-      "key": "source-unavailable:health:2026-12-03T20:34:18.477Z",
-      "message": "Source indisponible : health"
-    },
-    {
-      "key": "source-unavailable:edge_logs:2026-12-03T20:34:18.477Z",
-      "message": "Source indisponible : edge_logs"
-    },
-    {
-      "key": "source-unavailable:release_receipts:2026-12-03T20:34:18.477Z",
-      "message": "Source indisponible : release_receipts"
-    }
-  ],
-  "public_message": "Source indisponible : runtime\nSource indisponible : receipts\nSource indisponible : subscriptions\nSource indisponible : function_logs\nSource indisponible : health\nSource indisponible : edge_logs\nSource indisponible : release_receipts",
-  "completed_at": "2026-12-03T20:34:24.066Z",
-  "workflow_run_id": "47197337527"
+  "notices": [],
+  "public_message": null,
+  "completed_at": "2026-12-03T20:35:43.097Z",
+  "workflow_run_id": "47197575802"
 }
