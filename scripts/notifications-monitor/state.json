@@ -766,7 +766,7 @@
       }
     },
     "network": {
-      "observed_at": "2026-12-03T20:34:21.684721+00:00",
+      "observed_at": "2026-12-03T20:35:41.322165+00:00",
       "dns": {
         "fiches.ecurie-initial.com": {
           "http_status": 200,
@@ -795,15 +795,8 @@
       "source_matches": true
     },
     "versions": {
-      "observed_at": "2026-12-03T20:34:21.714Z",
+      "observed_at": "2026-12-03T20:35:41.339Z",
       "functions": [
-        {
-          "id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
-          "slug": "push-dispatch",
-          "status": "ACTIVE",
-          "version": 81,
-          "updated_at": 1796320185841
-        },
         {
           "id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
           "slug": "push-receipt",
@@ -817,11 +810,18 @@
           "status": "ACTIVE",
           "version": 4,
           "updated_at": 1796320181010
+        },
+        {
+          "id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
+          "slug": "push-dispatch",
+          "status": "ACTIVE",
+          "version": 81,
+          "updated_at": 1796320185841
         }
       ],
       "worker": "20261203-push-v23",
       "worker_source_sha": "c284748cfb5fadd29c17d2e3e89693da2d399390",
-      "covered_until": "2026-12-03T20:34:21.714Z"
+      "covered_until": "2026-12-03T20:35:41.339Z"
     },
     "edge_logs": {
       "observed_at": "2026-12-03T20:29:33.194Z",
@@ -871,8 +871,8 @@
       "covered_until": "2026-12-03T20:29:40.282Z"
     }
   },
-  "revision": 8,
-  "updated_at": "2026-12-03T20:35:39.744Z",
+  "revision": 9,
+  "updated_at": "2026-12-03T20:35:41.777Z",
   "source_errors": {
     "runtime": {
       "observed_at": "2026-12-03T20:35:38.985Z",
@@ -887,20 +887,20 @@
       "error": "Error: subscriptions: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query/read-only HTTP 403 Missing required permission(s): database_read"
     },
     "function_logs": {
-      "observed_at": "2026-12-03T20:34:21.812Z",
-      "error": "Error: function_logs: Error: Monitoring API GET /v1/projects/yeecwaaizmvrhwobukfa/analytics/endpoints/logs HTTP 403"
+      "observed_at": "2026-12-03T20:35:41.492Z",
+      "error": "Error: function_logs: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/analytics/endpoints/logs HTTP 403 Missing required permission(s): analytics_logs_read"
     },
     "health": {
-      "observed_at": "2026-12-03T20:34:22.106Z",
-      "error": "Error: health: Error: Monitoring API GET /v1/projects/yeecwaaizmvrhwobukfa/health HTTP 400"
+      "observed_at": "2026-12-03T20:35:41.442Z",
+      "error": "Error: health: Error: Monitoring API GET /v1/projects/yeecwaaizmvrhwobukfa/health HTTP 400 timeout_ms: Invalid input: expected number, received string"
     },
     "edge_logs": {
-      "observed_at": "2026-12-03T20:34:22.288Z",
-      "error": "Error: edge_logs: Error: Monitoring API GET /v1/projects/yeecwaaizmvrhwobukfa/analytics/endpoints/logs HTTP 403"
+      "observed_at": "2026-12-03T20:35:41.430Z",
+      "error": "Error: edge_logs: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/analytics/endpoints/logs HTTP 403 Missing required permission(s): analytics_logs_read"
     },
     "release_receipts": {
-      "observed_at": "2026-12-03T20:34:22.523Z",
-      "error": "Error: release_receipts: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query HTTP 403"
+      "observed_at": "2026-12-03T20:35:41.701Z",
+      "error": "Error: release_receipts: Error: Monitoring API POST /v1/projects/yeecwaaizmvrhwobukfa/database/query/read-only HTTP 403 Missing required permission(s): database_read"
     }
   },
   "reported_keys": [
@@ -984,11 +984,18 @@
   "last_run": {
     "id": "2026-12-03T20:35:38.062Z-c74p04p8",
     "started_at": "2026-12-03T20:35:38.062Z",
-    "phase": "sql-checkpoint",
-    "completed_at": null,
-    "successful_components": [],
+    "phase": "complete",
+    "completed_at": "2026-12-03T20:35:41.777Z",
+    "successful_components": [
+      "network",
+      "versions"
+    ],
     "failed_components": [
+      "edge_logs",
+      "function_logs",
+      "health",
       "receipts",
+      "release_receipts",
       "runtime",
       "subscriptions"
     ],
