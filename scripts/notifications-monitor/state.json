@@ -871,8 +871,8 @@
       "covered_until": "2026-12-03T20:29:40.282Z"
     }
   },
-  "revision": 4,
-  "updated_at": "2026-12-03T20:29:40.806Z",
+  "revision": 5,
+  "updated_at": "2026-12-03T20:29:42.724Z",
   "source_errors": {},
   "reported_keys": [
     "ack_late_keys:2260fe23322468cfa67dc2770c91021e",
@@ -949,7 +949,7 @@
     "id": "2026-12-03T20:29:25.040Z-sji95f43",
     "started_at": "2026-12-03T20:29:25.040Z",
     "phase": "complete",
-    "completed_at": "2026-12-03T20:29:40.806Z",
+    "completed_at": "2026-12-03T20:29:42.724Z",
     "successful_components": [
       "edge_logs",
       "function_logs",
