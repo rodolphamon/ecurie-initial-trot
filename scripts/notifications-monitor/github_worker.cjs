@@ -17,7 +17,11 @@ async function request(host, token, resource, method='GET', body) {
       'User-Agent':'ecurie-initial-readonly-monitor','Cache-Control':'no-cache'},
     body:body ? JSON.stringify(body) : undefined,signal:AbortSignal.timeout(45000)});
   const text = await response.text();
-  if (!response.ok) throw Error('Monitoring API '+method+' '+resource.split('?')[0]+' HTTP '+response.status);
+  if (!response.ok) {
+    let detail='';
+    try {const value=JSON.parse(text);detail=String(value.message||value.error_description||value.error||'').slice(0,350);} catch {}
+    throw Error('Monitoring API '+method+' '+resource.split('?')[0]+' HTTP '+response.status+' '+detail);
+  }
   const data = JSON.parse(text);
   if (data?.error) throw Error('Monitoring API query error: '+JSON.stringify(data.error).slice(0,500));
   return data;
@@ -46,15 +50,14 @@ const tools = {
   mcp__codex_apps__supabase_execute_sql:async ({project_id,query}) => {
     if (project_id!==PROJECT || !/^\s*(--[^\n]*\n\s*)*(select|with)\b/i.test(query)) throw Error('Only monitored SELECT queries are allowed');
     // Server-enforced read-only transaction, not merely a client-side convention.
-    return envelope(await sb('/database/query','POST',{query,read_only:true,disable_statement_timeout:false}));
+    return envelope(await sb('/database/query/read-only','POST',{query,disable_statement_timeout:false}));
   },
   mcp__codex_apps__supabase_list_edge_functions:async () => ({functions:await sb('/functions')}),
   mcp__codex_apps__supabase_query_logs:async ({sql,iso_timestamp_start,iso_timestamp_end}) => {
-    const query=new URLSearchParams({sql,iso_timestamp_start,iso_timestamp_end});
-    return envelope(await sb('/analytics/endpoints/logs?'+query));
+    return envelope(await sb('/analytics/endpoints/logs','POST',{sql,iso_timestamp_start,iso_timestamp_end}));
   },
   mcp__codex_apps__supabase_get_issues:async () => {
-    const services=await sb('/health?services=auth,db,rest,realtime,storage&timeout_ms=5000');
+    const services=await sb('/health?services=db&timeout_ms=5000');
     if(!Array.isArray(services)||!services.length) throw Error('Service health response missing');
     const unhealthy=services.filter(s=>s.status!=='ACTIVE_HEALTHY');
     return {checks:[{type:'health',status:'complete'}],issues:unhealthy,services};
