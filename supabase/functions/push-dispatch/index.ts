@@ -52,6 +52,14 @@ const displayRank=(value:unknown):string=>{
   const plain=raw.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   return m?(Number(m[1])>9?"0":String(Number(m[1]))):/^(?:np|non[\s-]*partante?)$/.test(plain)?"NP":/^(?:nc|non placee?|non classee?)$/.test(plain)?"0":/^(?:da|dai|disqualifiee?)$/.test(plain)?"DAI":/^(?:arr|arretee?)$/.test(plain)?"ARR":/^(?:t|tombee?)$/.test(plain)?"T":raw;
 };
+// Libellé de notification uniquement : le classement stocké reste inchangé.
+const notificationRank=(value:unknown,sex:unknown):{label:string,icon:string}=>{
+  const rank=displayRank(value), female=String(sex||"").toUpperCase()==="F";
+  if(rank==="1")return {label:female?"1re":"1er",icon:"🥇"};
+  if(/^[2-9]$/.test(rank))return {label:rank+"ème",icon:rank==="2"?"🥈":rank==="3"?"🥉":"🏇"};
+  const labels:Record<string,string>={"0":female?"Non placée":"Non placé","DAI":female?"Disqualifiée":"Disqualifié","NP":female?"Non partante":"Non partant","ARR":female?"Arrêtée":"Arrêté","T":female?"Tombée":"Tombé"};
+  return {label:labels[rank]||rank,icon:"🏇"};
+};
 // Annonce lisible, en reprenant exclusivement l'hippodrome et l'heure déclarés.
 function annonceCourse(nom:unknown, hippodrome:unknown, heure:unknown, jour:string):string {
   const horse=esc(nom).trim();
@@ -446,10 +454,12 @@ async function run() {
   const prelaunch = now < PILOT_LAUNCH_AT && launchState.data !== true;
   const [ed,horses]=await Promise.all([getJSON(editorialUrl),getJSON(horsesUrl)]);
   const horseNames:Record<string,string>={};
+  const horseSexes:Record<string,string>={};
   const src=horses.horses||horses;
-  if(Array.isArray(src))for(const h of src){const slug=h.slug||h.id; if(slug)horseNames[slug]=h.name||h.nom||slug}
-  else if(src&&typeof src==="object")for(const [slug,h] of Object.entries(src)){
-    if(h&&typeof h==="object")horseNames[slug]=(h as any).name||(h as any).nom||slug;
+  if(Array.isArray(src)){
+    for(const h of src){const slug=h.slug||h.id; if(slug){horseNames[slug]=h.name||h.nom||slug;horseSexes[slug]=String(h.sex||h.sexe||"");}}
+  }else if(src&&typeof src==="object")for(const [slug,h] of Object.entries(src)){
+    if(h&&typeof h==="object"){horseNames[slug]=(h as any).name||(h as any).nom||slug;horseSexes[slug]=String((h as any).sex||(h as any).sexe||"");}
   }
   // Les publications directes des contributeurs priment sur le relevé GitHub.
   // Un remplacement par [] retire les engagements de ce cheval du flux Push.
@@ -772,9 +782,10 @@ async function run() {
       }else if(alert.categorie==="before15"){
         message={title:"⏰ Départ imminent · "+esc(p.nom),body:esc(p.hippodrome)+" · environ "+esc(p.diff)+" min avant le départ.",url:APP+"/engagements/"};
       }else if(alert.categorie==="results"){
+        const rank=notificationRank(p.rang,horseSexes[alert.cheval_slug||""]);
         message=diagnostic
           ?{title:"🧪 Test automatique · Écurie Initial",body:"Vérification du circuit des résultats automatiques.",url:APP+"/application/"}
-          :{title:(p.official===true?"🏆 Résultat officiel · ":"🏆 Résultat de l’écurie · ")+esc(p.nom),body:displayRank(p.rang)+" à "+esc(p.hippodrome),url:APP+"/chevaux/"+alert.cheval_slug+"/"};
+          :{title:rank.icon+(p.official===true?" Résultat officiel · ":" Résultat de l’écurie · ")+esc(p.nom),body:rank.label+" à "+esc(p.hippodrome),url:APP+"/chevaux/"+alert.cheval_slug+"/"};
       }else if(alert.categorie==="public_news"){
         message={
           title:"📣 "+(esc(p.titre).slice(0,85)||"Message de l’Écurie"),
