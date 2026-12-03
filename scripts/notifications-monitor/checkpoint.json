@@ -1,56 +1,58 @@
 {
   "schema_version": 1,
-  "run_id": "2026-12-03T20:38:01.310Z-wvbk3v79",
-  "completed_at": "2026-12-03T20:39:05.104Z",
+  "run_id": "final-cycle-2026-12-03T20:40:33.060Z",
+  "completed_at": "2026-12-03T20:41:32.746Z",
   "phase": "complete",
   "source_errors": {},
+  "pending_notices": [],
   "components": {
     "runtime": {
       "path": "scripts/notifications-monitor/components/runtime.json",
-      "observed_at": "2026-12-03T20:38:03.353859+00:00",
-      "covered_until": "2026-12-03T20:38:03.353859+00:00"
+      "observed_at": "2026-12-03T20:40:36.163108+00:00",
+      "covered_until": "2026-12-03T20:40:36.163108+00:00"
     },
     "receipts": {
       "path": "scripts/notifications-monitor/components/receipts.json",
-      "observed_at": "2026-12-03T20:38:02.712492+00:00",
-      "covered_until": "2026-12-03T20:38:02.712492+00:00"
+      "observed_at": "2026-12-03T20:40:35.685627+00:00",
+      "covered_until": "2026-12-03T20:40:35.685627+00:00"
     },
     "subscriptions": {
       "path": "scripts/notifications-monitor/components/subscriptions.json",
-      "observed_at": "2026-12-03T20:38:06.329143+00:00",
-      "covered_until": "2026-12-03T20:38:06.329143+00:00"
+      "observed_at": "2026-12-03T20:40:35.314953+00:00",
+      "covered_until": "2026-12-03T20:40:35.314953+00:00"
     },
     "edge_logs": {
       "path": "scripts/notifications-monitor/components/edge_logs.json",
-      "observed_at": "2026-12-03T20:38:10.162Z",
-      "covered_until": "2026-12-03T20:38:01.310Z"
+      "observed_at": "2026-12-03T20:40:40.453Z",
+      "covered_until": "2026-12-03T20:40:38.235Z"
     },
     "function_logs": {
       "path": "scripts/notifications-monitor/components/function_logs.json",
-      "observed_at": "2026-12-03T20:38:11.573Z",
-      "covered_until": "2026-12-03T20:38:01.310Z"
+      "observed_at": "2026-12-03T20:40:41.669Z",
+      "covered_until": "2026-12-03T20:40:38.235Z"
     },
     "health": {
       "path": "scripts/notifications-monitor/components/health.json",
-      "observed_at": "2026-12-03T20:38:12.470Z",
-      "covered_until": "2026-12-03T20:38:12.470Z"
+      "observed_at": "2026-12-03T20:40:45.421Z",
+      "covered_until": "2026-12-03T20:40:45.421Z"
     },
     "release_receipts": {
       "path": "scripts/notifications-monitor/components/release_receipts.json",
-      "observed_at": "2026-12-03T20:38:13.333Z",
-      "covered_until": "2026-12-03T20:38:13.333Z"
+      "observed_at": "2026-12-03T20:40:45.845Z",
+      "covered_until": "2026-12-03T20:40:45.845Z"
     },
     "network": {
       "path": "scripts/notifications-monitor/components/network.json",
-      "observed_at": "2026-12-03T20:37:35.594Z",
-      "covered_until": "2026-12-03T20:37:35.594Z",
-      "request_id": "network-final-2026-12-03T20:37:23.296Z"
+      "observed_at": "2026-12-03T20:40:41.994Z",
+      "covered_until": "2026-12-03T20:40:41.994Z",
+      "request_id": "final-cycle-2026-12-03T20:40:33.060Z"
     },
     "versions": {
       "path": "scripts/notifications-monitor/components/versions.json",
-      "observed_at": "2026-12-03T20:37:35.393Z",
-      "covered_until": "2026-12-03T20:37:35.460Z",
-      "request_id": "network-final-2026-12-03T20:37:23.296Z"
+      "observed_at": "2026-12-03T20:40:41.938Z",
+      "covered_until": "2026-12-03T20:40:41.943Z",
+      "request_id": "final-cycle-2026-12-03T20:40:33.060Z"
     }
-  }
+  },
+  "network_workflow_run_id": "47198469653"
 }

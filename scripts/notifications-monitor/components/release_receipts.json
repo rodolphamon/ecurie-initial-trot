@@ -1,1 +1,1 @@
-{"observed_at":"2026-12-03T20:38:13.333Z","covered_until":"2026-12-03T20:38:13.333Z","source":"authorized-supabase-connector","data":{"observed_at":"2026-12-03T20:38:13.333Z","release_at":"2026-12-03T17:49:45.841Z","worker":"20261203-push-v23","groups":[],"covered_until":"2026-12-03T20:38:13.333Z"}}
+{"observed_at":"2026-12-03T20:40:45.845Z","covered_until":"2026-12-03T20:40:45.845Z","source":"authorized-supabase-connector","data":{"release_at":"2026-12-03T17:49:45.841Z","worker":"20261203-push-v23","groups":[]},"pending_notices":[]}
