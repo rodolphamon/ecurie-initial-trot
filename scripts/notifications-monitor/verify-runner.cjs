@@ -7,6 +7,7 @@ let state = {schema_version:3,revision:0,source_errors:{},reported_keys:[],compo
   runtime:{observed_at:before},receipts:{observed_at:before,missing_keys:[],late_keys:[],ack_late_keys:[]},
   subscriptions:{observed_at:before,keys:['kept']}}};
 let raw = JSON.stringify(state), sha = '0', receiptFails = true, conflict = true;
+let receiptLate = [], failFinal = false;
 const counts = {receipts:0,saves:0};
 const envelope = rows => ({result:'<untrusted-data-fixture>\n'+JSON.stringify(rows)+'\n</untrusted-data-fixture>'});
 const tools = {
@@ -20,14 +21,15 @@ const tools = {
     if(query.includes('receipts.sql')) {
       counts.receipts++;
       if(receiptFails) throw Error('temporary receipt source unavailable');
-      return envelope([{snapshot:{observed_at:new Date().toISOString(),missing_keys:[],late_keys:[],ack_late_keys:[]}}]);
+      return envelope([{snapshot:{observed_at:new Date().toISOString(),missing_keys:[],late_keys:receiptLate,ack_late_keys:[]}}]);
     }
     if(query.includes('runtime.sql')) return envelope([{snapshot:{observed_at:new Date().toISOString(),cron:[{id:1,active:true,schedule:'* * * * *'},{id:2,active:true,schedule:'* * * * *'}],runs:[{jobid:1,status:'succeeded',covered_until:new Date().toISOString()},{jobid:2,status:'succeeded',covered_until:new Date().toISOString()}]}}]);
     if(query.includes('subscriptions.sql')) return envelope([{snapshot:{observed_at:new Date().toISOString(),keys:['kept'],rls:[],public_grants:[],eligible_missing_keys:[]}}]);
     return envelope([]);
   },
-  mcp__codex_apps__github_update_file:async ({content,sha:expected}) => {
+  mcp__codex_apps__github_update_file:async ({content,sha:expected,message}) => {
     counts.saves++;
+    if (failFinal && message.startsWith('monitor: complete')) throw Error('persistence unavailable after checkpoint');
     if(conflict) {conflict=false;throw Error('409 concurrent update');}
     assert.equal(expected,sha);raw=content;sha=String(Number(sha)+1);return {commit_sha:sha};
   },
@@ -53,5 +55,15 @@ const tools = {
   const third=await execute(tools);
   assert.equal(third.notices.length,0,'unchanged state must remain silent');
   assert.equal(JSON.parse(raw).revision,6);
-  console.log('PASS: independent failure, three retries, preserved reference, write conflict, recovery, verified persistence and silent repeat');
+  receiptLate=['new-late-event'];failFinal=true;
+  await assert.rejects(execute(tools),/persist-complete/);
+  state=JSON.parse(raw);
+  assert.equal(state.last_run.phase,'sql-checkpoint');
+  assert.ok(state.last_run.notices.some(n=>n.key==='late_keys:new-late-event'),'checkpoint must retain an unreported new event');
+  failFinal=false;
+  const resumed=await execute(tools);
+  assert.ok(resumed.notices.some(n=>n.key==='late_keys:new-late-event'),'unfinished checkpoint must resume its pending alert');
+  const unchanged=await execute(tools);
+  assert.equal(unchanged.notices.length,0);
+  console.log('PASS: independent failure, three retries, preserved reference, write conflict, recovery, verified persistence, interrupted checkpoint recovery and silent repeat');
 })().catch(error=>{console.error(error);process.exitCode=1;});
