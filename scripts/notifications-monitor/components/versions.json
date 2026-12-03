@@ -1,0 +1,32 @@
+{
+  "observed_at": "2026-12-03T20:37:35.393Z",
+  "covered_until": "2026-12-03T20:37:35.460Z",
+  "request_id": "network-final-2026-12-03T20:37:23.296Z",
+  "data": {
+    "functions": [
+      {
+        "id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
+        "slug": "push-dispatch",
+        "status": "ACTIVE",
+        "version": 81,
+        "updated_at": 1796320185841
+      },
+      {
+        "id": "ce78e388-f601-4b1d-b133-0b682972830b",
+        "slug": "tribune-dispatch",
+        "status": "ACTIVE",
+        "version": 4,
+        "updated_at": 1796320181010
+      },
+      {
+        "id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
+        "slug": "push-receipt",
+        "status": "ACTIVE",
+        "version": 6,
+        "updated_at": 1796206096946
+      }
+    ],
+    "worker": "20261203-push-v23",
+    "worker_source_sha": "c284748cfb5fadd29c17d2e3e89693da2d399390"
+  }
+}
