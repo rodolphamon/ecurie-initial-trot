@@ -26,41 +26,41 @@
       ],
       "http": [
         {
-          "n": 16,
+          "n": 8,
           "timed_out": false,
           "status_code": 200,
-          "covered_until": "2026-12-03T20:27:00.252865+00:00"
+          "covered_until": "2026-12-03T20:29:00.231243+00:00"
         }
       ],
       "runs": [
         {
-          "n": 8,
+          "n": 4,
           "jobid": 1,
           "status": "succeeded",
-          "covered_until": "2026-12-03T20:27:00.255587+00:00"
+          "covered_until": "2026-12-03T20:29:00.23744+00:00"
         },
         {
-          "n": 8,
+          "n": 4,
           "jobid": 2,
           "status": "succeeded",
-          "covered_until": "2026-12-03T20:27:00.25364+00:00"
+          "covered_until": "2026-12-03T20:29:00.231137+00:00"
         }
       ],
       "bodies": [
         {
-          "n": 8,
+          "n": 4,
           "content": "{\"ok\":true,\"claimed\":0,\"accepted\":0,\"failed\":0}",
-          "covered_until": "2026-12-03T20:27:00.252865+00:00"
+          "covered_until": "2026-12-03T20:29:00.231243+00:00"
         },
         {
-          "n": 8,
+          "n": 4,
           "content": "{\"ok\":true,\"races\":29,\"alerts\":2,\"attempts\":0,\"sent\":0}",
-          "covered_until": "2026-12-03T20:27:00.252865+00:00"
+          "covered_until": "2026-12-03T20:29:00.231243+00:00"
         }
       ],
-      "observed_at": "2026-12-03T20:27:43.202811+00:00",
-      "covered_from": "2026-12-03T20:19:23.796Z",
-      "covered_until": "2026-12-03T20:27:43.202811+00:00",
+      "observed_at": "2026-12-03T20:29:26.491616+00:00",
+      "covered_from": "2026-12-03T20:25:43.202Z",
+      "covered_until": "2026-12-03T20:29:26.491616+00:00",
       "tribune_states": [
         {
           "n": 5,
@@ -407,7 +407,7 @@
           "missing_attempts": 0
         }
       ],
-      "observed_at": "2026-12-03T20:27:46.425546+00:00",
+      "observed_at": "2026-12-03T20:29:29.237538+00:00",
       "last_attempt": "2026-12-03T14:22:35.821277+00:00",
       "missing_keys": [
         "6fed7af0d3c67fb04c5065f72b7a51e5",
@@ -512,8 +512,7 @@
           "subscriptions": 2
         }
       ],
-      "query_sha": "597225b43a6113fa75852c2d9e108f22f48c795f",
-      "covered_until": "2026-12-03T20:27:46.425546+00:00"
+      "query_sha": "597225b43a6113fa75852c2d9e108f22f48c795f"
     },
     "subscriptions": {
       "rls": [
@@ -604,7 +603,7 @@
       ],
       "total": 58,
       "expired": 2,
-      "observed_at": "2026-12-03T20:27:45.57374+00:00",
+      "observed_at": "2026-12-03T20:29:28.806492+00:00",
       "expired_keys": [
         "9b146291777142216c3f998484bd7204",
         "7f46b5a0e2a491446682a5e2e5da8073"
@@ -690,8 +689,7 @@
           "eligibility_now": "expired"
         }
       ],
-      "query_sha": "3a7f1cd9b7ba03727620c48c8f552dea7d6c963e",
-      "covered_until": "2026-12-03T20:27:45.57374+00:00"
+      "query_sha": "3a7f1cd9b7ba03727620c48c8f552dea7d6c963e"
     },
     "logs": {
       "observed_at": "2026-12-03T17:51:28.219301+00:00",
@@ -887,8 +885,8 @@
       "covered_until": "2026-12-03T20:27:53.656Z"
     }
   },
-  "revision": 2,
-  "updated_at": "2026-12-03T20:27:54.338Z",
+  "revision": 3,
+  "updated_at": "2026-12-03T20:29:29.609Z",
   "source_errors": {},
   "reported_keys": [
     "ack_late_keys:2260fe23322468cfa67dc2770c91021e",
@@ -962,20 +960,14 @@
     "late_keys:f9f81a24e270021624db70fc155229d7"
   ],
   "last_run": {
-    "id": "2026-12-03T20:27:42.050Z-de9gp7wc",
-    "started_at": "2026-12-03T20:27:42.050Z",
-    "phase": "complete",
-    "completed_at": "2026-12-03T20:27:54.338Z",
+    "id": "2026-12-03T20:29:25.040Z-sji95f43",
+    "started_at": "2026-12-03T20:29:25.040Z",
+    "phase": "sql-checkpoint",
+    "completed_at": null,
     "successful_components": [
-      "edge_logs",
-      "function_logs",
-      "health",
-      "network",
       "receipts",
-      "release_receipts",
       "runtime",
-      "subscriptions",
-      "versions"
+      "subscriptions"
     ],
     "failed_components": [],
     "notices": []
