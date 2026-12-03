@@ -1,0 +1,19 @@
+{
+  "request_id": "network-final-2026-12-03T20:37:23.296Z",
+  "completed_at": "2026-12-03T20:37:38.216Z",
+  "workflow_run_id": "47197919284",
+  "components": [
+    {
+      "ok": true,
+      "component": "network",
+      "observed_at": "2026-12-03T20:37:35.594Z",
+      "source_matches": true
+    },
+    {
+      "ok": true,
+      "component": "versions",
+      "observed_at": "2026-12-03T20:37:35.393Z",
+      "worker": "20261203-push-v23"
+    }
+  ]
+}
