@@ -1,6 +1,6 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-04",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
@@ -11779,9 +11779,38 @@
         "entraineur": "Gilles PANNIER",
         "type_course": "Handicap",
         "source_description": "France Galop Espace Pro — capture des engagements valides du 24/11/2026 à 12h02 (état DP-P pour les partants, VA-P pour les engagements). Catégorie HAND. (C2) ; jockey et horaire non renseignés."
+      },
+      {
+        "date": "2026-12-12",
+        "hippodrome": "Deauville",
+        "type": "Plat",
+        "statut": "engage",
+        "prix": "Prix de la Plage",
+        "distance": "2500 m",
+        "allocation": 24000,
+        "code_programme": "1302",
+        "part": "A (20 %)",
+        "type_course": "Handicap",
+        "entraineur": "Gilles PANNIER",
+        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026."
       }
     ],
-    "on-lockdown": [],
+    "on-lockdown": [
+      {
+        "date": "2026-12-12",
+        "hippodrome": "Deauville",
+        "type": "Plat",
+        "statut": "engage",
+        "prix": "Prix de la Halle aux Poissons",
+        "distance": "1400 m",
+        "allocation": 17400,
+        "code_programme": "1304",
+        "part": "A (25 %)",
+        "type_course": "Classe 3",
+        "entraineur": "Gilles PANNIER",
+        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026."
+      }
+    ],
     "zartop": [],
     "master-pat": [
       {
@@ -11800,6 +11829,20 @@
         "source_url": "https://hippigold.fr/courses/2026-11-17/r1c7/",
         "code_programme": "1187",
         "part": "R (16 %)"
+      },
+      {
+        "date": "2026-12-12",
+        "hippodrome": "Deauville",
+        "type": "Plat",
+        "statut": "engage",
+        "prix": "Prix de la Halle aux Poissons",
+        "distance": "1400 m",
+        "allocation": 17400,
+        "code_programme": "1304",
+        "part": "R (16 %)",
+        "type_course": "Classe 3",
+        "entraineur": "Gilles PANNIER",
+        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026."
       }
     ],
     "nostalgie-dairpet": [
@@ -12012,6 +12055,20 @@
         "corde": 1,
         "surface": "Gazon",
         "type_course": "Classe 3"
+      },
+      {
+        "date": "2026-12-12",
+        "hippodrome": "Deauville",
+        "type": "Plat",
+        "statut": "engage",
+        "prix": "Prix du Mont Lion",
+        "distance": "1900 m",
+        "allocation": 17400,
+        "code_programme": "1305",
+        "part": "R (16 %)",
+        "type_course": "Classe 3",
+        "entraineur": "Gilles PANNIER",
+        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026."
       }
     ],
     "douriann": [
@@ -12475,6 +12532,20 @@
         ],
         "partants_source": "France Galop — fiche après partants définitifs, 30/11/2026",
         "poids": 60
+      },
+      {
+        "date": "2026-12-12",
+        "hippodrome": "Deauville",
+        "type": "Plat",
+        "statut": "engage",
+        "prix": "Prix du Mont Lion",
+        "distance": "1900 m",
+        "allocation": 17400,
+        "code_programme": "1305",
+        "part": "R (16 %)",
+        "type_course": "Classe 3",
+        "entraineur": "Gilles PANNIER",
+        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026."
       }
     ]
   }
