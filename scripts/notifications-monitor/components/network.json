@@ -1,9 +1,9 @@
 {
-  "observed_at": "2026-12-04T15:34:46.346Z",
-  "covered_until": "2026-12-04T15:34:46.346Z",
-  "request_id": "20261204T153429Z",
+  "observed_at": "2026-12-04T16:41:30.027Z",
+  "covered_until": "2026-12-04T16:41:30.027Z",
+  "request_id": "20261204T164106Z",
   "data": {
-    "observed_at": "2026-12-04T15:34:46.006905+00:00",
+    "observed_at": "2026-12-04T16:41:24.738872+00:00",
     "dns": {
       "fiches.ecurie-initial.com": {
         "http_status": 200,
@@ -12,8 +12,8 @@
       },
       "yeecwaaizmvrhwobukfa.supabase.co": {
         "http_status": 200,
-        "status": 0,
-        "answers": 2
+        "status": 2,
+        "answers": 0
       }
     },
     "http": {
