@@ -11768,7 +11768,106 @@
         "numero": "9",
         "entraineur": "Michel HANQUIER",
         "course": "C2",
-        "heure": "13:40"
+        "heure": "13:40",
+        "partants": [
+          {
+            "numero": 1,
+            "cheval": "MADAGASCAR YAMM",
+            "driver": "J. ASSELIE",
+            "ferrure": "D4"
+          },
+          {
+            "numero": 2,
+            "cheval": "MALVERN DE GUEZ",
+            "driver": "M. GRASSET",
+            "ferrure": "PADP"
+          },
+          {
+            "numero": 3,
+            "cheval": "MISSION IMPOSSIBLE",
+            "driver": "J.F. SENET",
+            "ferrure": "PADP"
+          },
+          {
+            "numero": 4,
+            "cheval": "MIKI DU POMMEREUX",
+            "driver": "S. ROGER",
+            "ferrure": "PA"
+          },
+          {
+            "numero": 5,
+            "cheval": "MISS DE TREMONT",
+            "driver": "E. ALLARD",
+            "ferrure": "D4"
+          },
+          {
+            "numero": 6,
+            "cheval": "MADRILENE",
+            "driver": "PH. MASSCHAELE",
+            "ferrure": "D4"
+          },
+          {
+            "numero": 7,
+            "cheval": "MANHATTAN GABINLEA",
+            "driver": "P. GERAY",
+            "ferrure": "D4"
+          },
+          {
+            "numero": 8,
+            "cheval": "MADGIK SAUTREUIL",
+            "driver": "M.X. CHARLOT",
+            "ferrure": "DAPP"
+          },
+          {
+            "numero": 9,
+            "cheval": "MONA LISA STARDUST",
+            "driver": "J. CHAVATTE",
+            "ferrure": "D4"
+          },
+          {
+            "numero": 10,
+            "cheval": "MITCHEA CHOISIE",
+            "driver": "E. AUDEBERT",
+            "ferrure": "D4"
+          },
+          {
+            "numero": 11,
+            "cheval": "MAYA DES BAUX",
+            "driver": "F. MARTY",
+            "ferrure": "DP"
+          },
+          {
+            "numero": 12,
+            "cheval": "MONTANA DE THABE",
+            "driver": "S. OLIVIER",
+            "ferrure": "D4"
+          },
+          {
+            "numero": 13,
+            "cheval": "MIDNIGHT AMAZING",
+            "driver": "V. MARQUEZ",
+            "ferrure": "D4"
+          },
+          {
+            "numero": 14,
+            "cheval": "MORANT DAIRPET",
+            "driver": "M. HERRAULT",
+            "ferrure": "PADP"
+          },
+          {
+            "numero": 15,
+            "cheval": "MAKE A WISH",
+            "driver": "TH. BRIAND",
+            "ferrure": "D4"
+          },
+          {
+            "numero": 16,
+            "cheval": "MILADY DU PADOUENG",
+            "driver": "F. CLOZIER",
+            "ferrure": "PADP"
+          }
+        ],
+        "partants_source": "Capture transmise par le gérant le 04/12/2026"
       }
     ],
     "victoria-secret": [
