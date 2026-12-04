@@ -11771,99 +11771,99 @@
         "heure": "13:40",
         "partants": [
           {
-            "numero": 1,
             "cheval": "MADAGASCAR YAMM",
             "driver": "J. ASSELIE",
+            "numero": 1,
             "ferrure": "D4"
           },
           {
-            "numero": 2,
             "cheval": "MALVERN DE GUEZ",
             "driver": "M. GRASSET",
+            "numero": 2,
             "ferrure": "PADP"
           },
           {
-            "numero": 3,
             "cheval": "MISSION IMPOSSIBLE",
             "driver": "J.F. SENET",
+            "numero": 3,
             "ferrure": "PADP"
           },
           {
-            "numero": 4,
             "cheval": "MIKI DU POMMEREUX",
             "driver": "S. ROGER",
+            "numero": 4,
             "ferrure": "PA"
           },
           {
-            "numero": 5,
             "cheval": "MISS DE TREMONT",
             "driver": "E. ALLARD",
+            "numero": 5,
             "ferrure": "D4"
           },
           {
-            "numero": 6,
             "cheval": "MADRILENE",
             "driver": "PH. MASSCHAELE",
+            "numero": 6,
             "ferrure": "D4"
           },
           {
-            "numero": 7,
             "cheval": "MANHATTAN GABINLEA",
             "driver": "P. GERAY",
+            "numero": 7,
             "ferrure": "D4"
           },
           {
-            "numero": 8,
             "cheval": "MADGIK SAUTREUIL",
             "driver": "M.X. CHARLOT",
+            "numero": 8,
             "ferrure": "DAPP"
           },
           {
-            "numero": 9,
             "cheval": "MONA LISA STARDUST",
             "driver": "J. CHAVATTE",
+            "numero": 9,
             "ferrure": "D4"
           },
           {
-            "numero": 10,
             "cheval": "MITCHEA CHOISIE",
             "driver": "E. AUDEBERT",
+            "numero": 10,
             "ferrure": "D4"
           },
           {
-            "numero": 11,
             "cheval": "MAYA DES BAUX",
             "driver": "F. MARTY",
+            "numero": 11,
             "ferrure": "DP"
           },
           {
-            "numero": 12,
             "cheval": "MONTANA DE THABE",
             "driver": "S. OLIVIER",
+            "numero": 12,
             "ferrure": "D4"
           },
           {
-            "numero": 13,
             "cheval": "MIDNIGHT AMAZING",
             "driver": "V. MARQUEZ",
+            "numero": 13,
             "ferrure": "D4"
           },
           {
-            "numero": 14,
             "cheval": "MORANT DAIRPET",
             "driver": "M. HERRAULT",
+            "numero": 14,
             "ferrure": "PADP"
           },
           {
-            "numero": 15,
             "cheval": "MAKE A WISH",
             "driver": "TH. BRIAND",
+            "numero": 15,
             "ferrure": "D4"
           },
           {
-            "numero": 16,
             "cheval": "MILADY DU PADOUENG",
             "driver": "F. CLOZIER",
+            "numero": 16,
             "ferrure": "PADP"
           }
         ],
@@ -12367,7 +12367,9 @@
         "type": "Attelé",
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
-        "prix": "Prix de Murat"
+        "prix": "Prix de Murat",
+        "distance": "2850m G.P.",
+        "type_course": "Course D"
       },
       {
         "date": "2026-12-24",
@@ -12375,7 +12377,9 @@
         "type": "Attelé",
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
-        "prix": "Prix d'Amboise"
+        "prix": "Prix d'Amboise",
+        "distance": "2700m G.P.",
+        "type_course": "Course D"
       },
       {
         "date": "2026-12-25",
