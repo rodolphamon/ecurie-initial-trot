@@ -11897,7 +11897,8 @@
         "part": "A (20 %)",
         "type_course": "Handicap",
         "entraineur": "Gilles PANNIER",
-        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026."
+        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
+        "surface": "PSF"
       }
     ],
     "on-lockdown": [
@@ -11913,7 +11914,8 @@
         "part": "A (25 %)",
         "type_course": "Classe 3",
         "entraineur": "Gilles PANNIER",
-        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026."
+        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
+        "surface": "PSF"
       }
     ],
     "zartop": [],
@@ -11947,7 +11949,8 @@
         "part": "R (16 %)",
         "type_course": "Classe 3",
         "entraineur": "Gilles PANNIER",
-        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026."
+        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
+        "surface": "PSF"
       }
     ],
     "nostalgie-dairpet": [
@@ -12062,7 +12065,8 @@
         "statut": "engage",
         "source_description": "Capture transmise par Écurie Initial le 26/11/2026",
         "prix": "Prix de Montfort",
-        "type_course": "Réclamer"
+        "type_course": "Réclamer",
+        "distance": "2100m G. et P.P Auto"
       },
       {
         "date": "2027-01-25",
@@ -12173,7 +12177,8 @@
         "part": "R (16 %)",
         "type_course": "Classe 3",
         "entraineur": "Gilles PANNIER",
-        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026."
+        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
+        "surface": "PSF"
       }
     ],
     "douriann": [
@@ -12387,7 +12392,9 @@
         "type": "Attelé",
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
-        "prix": "Prix du Gard"
+        "prix": "Prix du Gard",
+        "distance": "2100m auto G.P",
+        "type_course": "Course D"
       },
       {
         "date": "2027-01-02",
@@ -12395,7 +12402,9 @@
         "type": "Attelé",
         "statut": "engage",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
-        "prix": "Prix de Nozay"
+        "prix": "Prix de Nozay",
+        "distance": "2700m G.P.",
+        "type_course": "Course européenne"
       }
     ],
     "lord-on-way": [
@@ -12656,7 +12665,8 @@
         "part": "R (16 %)",
         "type_course": "Classe 3",
         "entraineur": "Gilles PANNIER",
-        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026."
+        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
+        "surface": "PSF"
       }
     ]
   }
