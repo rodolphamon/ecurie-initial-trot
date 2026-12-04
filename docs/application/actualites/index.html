@@ -13,6 +13,7 @@ a{color:#af5012}h1{font-size:clamp(25px,5vw,32px);line-height:1.2;margin:14px 0 
 .annonce .date{font-size:12px;font-weight:700;color:#9c5a2e;text-transform:uppercase;letter-spacing:.3px}
 .annonce h2{font-size:20px;line-height:1.25;margin:7px 0 9px}
 .annonce p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.annonce p a{color:#af5012;text-decoration:underline;font-weight:700;overflow-wrap:anywhere}
 .annonce .photo{display:block;max-width:100%;max-height:650px;width:auto;height:auto;margin:14px auto 0;border-radius:10px;object-fit:contain}
 .official{font-weight:800;color:#ba5b12;font-size:12px}
 .muted{color:#666;font-size:13px}
@@ -44,7 +45,21 @@ function render(p){
  const official=document.createElement('div');official.className='official';official.textContent='📣 COMMUNIQUÉ DE L’ÉCURIE';
  const published=document.createElement('div');published.className='date';published.textContent=date(p.created_at);
  const title=document.createElement('h2');title.textContent=p.titre;
- const text=document.createElement('p');text.textContent=p.contenu;
+ const text=document.createElement('p');
+ const body=String(p.contenu??'');
+ let cursor=0;
+ for(const match of body.matchAll(/https?:\/\/[^\s<>"']+/gi)){
+  const raw=match[0],url=raw.replace(/[.,;:!?]+$/,'');
+  text.append(document.createTextNode(body.slice(cursor,match.index)));
+  try{
+   const parsed=new URL(url);
+   if(!['http:','https:'].includes(parsed.protocol))throw new Error('protocol');
+   const link=document.createElement('a');link.href=parsed.href;link.textContent=url;
+   text.append(link,document.createTextNode(raw.slice(url.length)));
+  }catch{ text.append(document.createTextNode(raw)); }
+  cursor=match.index+raw.length;
+ }
+ text.append(document.createTextNode(body.slice(cursor)));
  card.append(official,published,title,text);
  if(p.photo_path){const img=document.createElement('img');img.className='photo';img.alt=p.titre||'Photo de l’annonce';img.loading='lazy';img.src=db.storage.from('ei-annonces-publiques').getPublicUrl(p.photo_path).data.publicUrl;img.addEventListener('error',()=>img.remove());card.append(img);}
  feed.append(card);
