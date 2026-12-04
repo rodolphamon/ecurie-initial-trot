@@ -11758,11 +11758,13 @@
         "hippodrome": "Bordeaux",
         "type": "Attelé",
         "prix": "Prix de Margaux",
-        "statut": "engage",
+        "statut": "declare",
         "source_description": "Capture engagements LeTROT transmise le 14/11/2026",
         "surface": "Sable",
         "distance": "2550m Autostart",
-        "type_course": "Réclamer"
+        "type_course": "Réclamer",
+        "driver": "Jérôme CHAVATTE",
+        "ferrure": "D4"
       }
     ],
     "victoria-secret": [
@@ -12123,12 +12125,14 @@
         "date": "2026-12-09",
         "hippodrome": "Lyon (La Soie)",
         "type": "Attelé",
-        "statut": "engage",
+        "statut": "declare",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix de Champagne-Ardenne",
         "distance": "2050m Autostart",
         "type_course": "Course E",
-        "surface": "Sable"
+        "surface": "Sable",
+        "driver": "Matthias LEGROS ",
+        "ferrure": "D4"
       },
       {
         "date": "2026-12-18",
@@ -12247,7 +12251,7 @@
         "date": "2026-12-07",
         "hippodrome": "Vincennes",
         "type": "Attelé",
-        "statut": "engage",
+        "statut": "forfait",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix des Alpes",
         "surface": "Sable",
