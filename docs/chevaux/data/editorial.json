@@ -11758,13 +11758,16 @@
         "hippodrome": "Bordeaux",
         "type": "Attelé",
         "prix": "Prix de Margaux",
-        "statut": "declare",
-        "source_description": "Capture engagements LeTROT transmise le 14/11/2026",
+        "statut": "partant",
+        "source_description": "Liste des partants transmise le 04/12/2026",
         "surface": "Sable",
         "distance": "2550m Autostart",
         "type_course": "Réclamer",
         "driver": "Jérôme CHAVATTE",
-        "ferrure": "D4"
+        "ferrure": "D4",
+        "numero": "9",
+        "entraineur": "Michel HANQUIER",
+        "course": "C2"
       }
     ],
     "victoria-secret": [
