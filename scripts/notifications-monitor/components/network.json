@@ -1,9 +1,9 @@
 {
-  "observed_at": "2026-12-04T13:28:25.992Z",
-  "covered_until": "2026-12-04T13:28:25.992Z",
-  "request_id": "20261204T132808Z",
+  "observed_at": "2026-12-04T15:34:46.346Z",
+  "covered_until": "2026-12-04T15:34:46.346Z",
+  "request_id": "20261204T153429Z",
   "data": {
-    "observed_at": "2026-12-04T13:28:25.438861+00:00",
+    "observed_at": "2026-12-04T15:34:46.006905+00:00",
     "dns": {
       "fiches.ecurie-initial.com": {
         "http_status": 200,
