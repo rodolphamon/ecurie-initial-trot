@@ -111,9 +111,9 @@ h1{font-size:clamp(23px,4vw,35px);line-height:1.12;letter-spacing:-.6px;margin:6
 <body>
 <div class="container">
 <nav class="filters" aria-label="Filtrer le calendrier">
-<button class="filter" type="button" data-filter="tous" aria-pressed="true">Tous <span id="n-tous"></span></button>
+<button class="filter" type="button" data-filter="tous" aria-pressed="false">Tous <span id="n-tous"></span></button>
 <button class="filter" type="button" data-filter="partants" aria-pressed="false">Partants <span id="n-partants"></span></button>
-<button class="filter" type="button" data-filter="engagements" aria-pressed="false">Engagements <span id="n-engagements"></span></button>
+<button class="filter" type="button" data-filter="engagements" aria-pressed="true">Engagements <span id="n-engagements"></span></button>
 </nav>
 <main id="calendar" aria-live="polite"><div class="empty">Chargement du calendrier…</div></main>
 </div>
@@ -135,9 +135,9 @@ const genderLabel=(status,horse,compact=false)=>{
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const paris=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).replace(" ","T");
 const day=s=>new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Paris"}).format(new Date(s+"T12:00:00Z"));
-let rows=[],filter="tous",courseFields=[];
+let rows=[],filter="engagements",courseFields=[];
 const isPartant=e=>e.statut==="partant"||e.statut==="declare";
-const isEngagement=e=>!isPartant(e)&&!["forfait","elimine"].includes(e.statut);
+const isEngagement=e=>!["forfait","elimine","non-partant"].includes(e.statut);
 const subset=x=>filter==="tous"||filter==="partants"&&isPartant(x.e)||filter==="engagements"&&isEngagement(x.e);
 function render(){
 document.getElementById("n-tous").textContent="("+rows.length+")";
