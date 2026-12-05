@@ -1,9 +1,16 @@
 {
-  "observed_at": "2026-12-05T00:48:07.388Z",
-  "covered_until": "2026-12-05T00:48:07.392Z",
-  "request_id": "20261205T004752Z-monitor",
+  "observed_at": "2026-12-05T08:10:43.908Z",
+  "covered_until": "2026-12-05T08:10:43.912Z",
+  "request_id": "20261205T081030Z",
   "data": {
     "functions": [
+      {
+        "id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
+        "slug": "push-dispatch",
+        "status": "ACTIVE",
+        "version": 81,
+        "updated_at": 1796320185841
+      },
       {
         "id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
         "slug": "push-receipt",
@@ -17,13 +24,6 @@
         "status": "ACTIVE",
         "version": 4,
         "updated_at": 1796320181010
-      },
-      {
-        "id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
-        "slug": "push-dispatch",
-        "status": "ACTIVE",
-        "version": 81,
-        "updated_at": 1796320185841
       }
     ],
     "worker": "20261203-push-v23",
