@@ -22,6 +22,12 @@ body.ei-unified-header-active[data-page] #app > header.top{display:none!importan
 #ei-unified-header a.ei-uh-motto:focus-visible{outline:2px solid #f47721;outline-offset:4px}
 #ei-unified-header .ei-uh-motto-line{display:block;color:#171717!important}
 #ei-unified-header .ei-uh-date{display:block;color:#f47721!important;font-size:1.13em!important;margin-top:6px!important;font-weight:900!important;white-space:nowrap!important}
+#ei-unified-header a.ei-uh-advent{background:#b94d00!important;color:#fff!important;border:2px solid #f47721!important;border-radius:12px!important;padding:9px 10px!important;animation:ei-uh-advent-pulse 2.4s ease-in-out infinite;text-decoration:none!important}
+#ei-unified-header .ei-uh-advent-title{display:block;color:#fff!important;font-weight:900!important;line-height:1.15!important}
+#ei-unified-header .ei-uh-advent-subtitle{display:block;color:#fff!important;font-size:.82em!important;font-weight:700!important;margin-top:4px!important;line-height:1.15!important}
+@keyframes ei-uh-advent-pulse{0%,100%{box-shadow:0 0 0 0 rgba(244,119,33,.2)}50%{box-shadow:0 0 0 4px rgba(244,119,33,.45)}}
+@media(prefers-reduced-motion:reduce){#ei-unified-header a.ei-uh-advent{animation:none}}
+@media(max-width:750px){#ei-unified-header a.ei-uh-advent{padding:7px 5px!important;border-radius:9px!important;font-size:clamp(10px,2.7vw,13px)!important}}
 @media(max-width:750px){
 #ei-unified-header{padding:11px 12px!important}
 #ei-unified-header .ei-uh-inner{gap:9px}
@@ -42,6 +48,25 @@ body.ei-unified-header-active[data-page] #app > header.top{display:none!importan
 document.head.appendChild(style);
 const header=document.createElement("header");header.id="ei-unified-header";header.setAttribute("role","banner");
 header.innerHTML='<div class="ei-uh-inner"><a class="ei-uh-brand" href="'+root.href+'" aria-label="Accueil de l’application Écurie Initial"><img class="ei-uh-logo" src="'+new URL("icon-ei-original-192.png?v=20261201logo",root).href+'" alt="Logo Écurie Initial" width="88" height="88"><span class="ei-uh-wordmark">ÉCURIE <span class="ei-uh-i">I<span class="ei-uh-star" aria-hidden="true">★</span></span>NITIAL</span></a><a class="ei-uh-motto" href="'+new URL("notre-histoire/",root).href+'" aria-label="Découvrir notre histoire depuis 2011"><span class="ei-uh-motto-line">PARTAGEONS NOTRE PASSION</span><span class="ei-uh-date">DEPUIS 2011 <span aria-hidden="true">›</span></span></a></div>';
+// Campagne temporaire : du 1er au 24 décembre 2026 inclus, heure de Paris.
+const motto=header.querySelector(".ei-uh-motto");
+const originalMotto={html:motto.innerHTML,href:motto.href,label:motto.getAttribute("aria-label")};
+const adventStart=Date.parse("2026-12-01T00:00:00+01:00");
+const adventEnd=Date.parse("2026-12-25T00:00:00+01:00");
+function refreshAdventHeader(){
+  const now=Date.now();
+  const active=now>=adventStart&&now<adventEnd;
+  if(active===motto.classList.contains("ei-uh-advent"))return;
+  motto.classList.toggle("ei-uh-advent",active);
+  motto.href=active?new URL("../calendrier/",root).href:originalMotto.href;
+  motto.setAttribute("aria-label",active?"Ouvrir le calendrier de l’Avent":originalMotto.label);
+  motto.innerHTML=active?'<span class="ei-uh-advent-title">🎄 CALENDRIER DE L’AVENT</span><span class="ei-uh-advent-subtitle">Découvrez la case du jour ›</span>':originalMotto.html;
+}
+refreshAdventHeader();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshAdventHeader();});
+window.addEventListener("pageshow",refreshAdventHeader);
+const nextBoundary=Date.now()<adventStart?adventStart:adventEnd;
+if(Date.now()<nextBoundary&&nextBoundary-Date.now()<2147483647)setTimeout(refreshAdventHeader,nextBoundary-Date.now()+100);
 document.body.insertBefore(header,document.body.firstChild);
 document.body.classList.add("ei-unified-header-active");
 })();
