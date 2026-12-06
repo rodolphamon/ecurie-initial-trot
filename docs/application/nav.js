@@ -8,6 +8,7 @@
   const script = document.currentScript;
   if (!script) return;
   const applicationBase = new URL("./", script.src);
+  const audienceScript=document.createElement("script");audienceScript.src=new URL("audience.js?v=20261206a",applicationBase).href;document.head.append(audienceScript);
   // Une notification ouvre souvent directement une fiche, hors du périmètre
   // du worker. Vérifier aussi sa mise à jour depuis ces rubriques et au retour
   // de veille, sans recharger la page ni redemander une autorisation Push.
