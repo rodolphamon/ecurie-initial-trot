@@ -1,7 +1,7 @@
 {
-  "observed_at": "2026-12-06T06:54:02.555Z",
-  "covered_until": "2026-12-06T06:54:02.560Z",
-  "request_id": "20261206T065344Z",
+  "observed_at": "2026-12-06T08:14:11.053Z",
+  "covered_until": "2026-12-06T08:14:11.126Z",
+  "request_id": "20261206T081353Z",
   "data": {
     "functions": [
       {
@@ -12,18 +12,18 @@
         "updated_at": 1796320181010
       },
       {
-        "id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
-        "slug": "push-receipt",
-        "status": "ACTIVE",
-        "version": 6,
-        "updated_at": 1796206096946
-      },
-      {
         "id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
         "slug": "push-dispatch",
         "status": "ACTIVE",
         "version": 81,
         "updated_at": 1796320185841
+      },
+      {
+        "id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
+        "slug": "push-receipt",
+        "status": "ACTIVE",
+        "version": 6,
+        "updated_at": 1796206096946
       }
     ],
     "worker": "20261203-push-v23",
