@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171717"><title>Nos BD · Écurie Initial</title><link rel="manifest" href="../manifest.webmanifest"><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4f1;color:#171717;font:16px/1.5 Arial,sans-serif}main{max-width:1060px;margin:auto;padding:20px 14px 100px}a{color:#98500e}h1{font-size:clamp(25px,5vw,36px);line-height:1.2;margin:16px 0 8px}p{margin:8px 0 16px}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.tome{display:flex;flex-direction:column;text-align:left;background:white;border:1px solid #e6d8ca;border-radius:12px;overflow:hidden;padding:0;color:inherit;font:inherit;cursor:pointer}.tome:disabled{cursor:default}.cover{width:100%;aspect-ratio:2/3;background:#e9e3dd;object-fit:contain;display:block}.placeholder{width:100%;aspect-ratio:2/3;display:grid;place-items:center;background:#eee7df;color:#87501f;font-size:32px}.info{padding:10px;display:grid;gap:4px}.info small{color:#a75311;font-weight:bold}.info strong{line-height:1.25}.info span{font-size:12px;color:#666}button.action{border:0;border-radius:8px;background:#f47721;color:#171717;font:bold 15px Arial;padding:12px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #f47721;outline-offset:3px}.reader{max-width:850px;margin:auto}.reader img{width:100%;height:auto;display:block;margin:10px auto 20px;background:#eee}.reader nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:16px 0}.admin{background:white;border:1px solid #d5c3b0;padding:16px;border-radius:12px;margin:20px 0}.admin input{max-width:100%;margin:12px 0}#status{color:#654a35} [hidden]{display:none!important}
+</style></head><body><main>
+<a href="../">← Accueil de l’application</a><h1>📚 Sacha &amp; l’Écurie Initial</h1><p>Nos 12 bandes dessinées : une couverture et six planches par tome. Sélectionnez une histoire pour la lire à votre rythme.</p>
+<section id="admin" class="admin" hidden><strong>Administration · Importer la collection</strong><p>Choisissez le ZIP optimisé des 84 planches. Les tomes deviennent disponibles après l’import de leurs sept images.</p><input id="archive" type="file" accept=".zip,application/zip"><button id="upload" class="action" disabled>Importer les 12 tomes</button><p id="uploadStatus" role="status"></p></section>
+<p id="status" role="status">Vérification des tomes disponibles…</p><div id="gallery" class="gallery"></div><section id="reader" class="reader" hidden></section>
+</main><script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
+const storage=db.storage.from('ei-bd-publiques');
+const titles=['Une longueur d’avance','Le secret du doublé','À l’école du trot','Les promesses du Pays d’Auge','Le déclic d’Olano','Le souffle de la Manche','Un indice à Grosbois','Le temps de grandir','Deux allures, une passion','Le goût du rebond','Les étoiles du Sud-Ouest','La passion continue !'];
+const $=id=>document.getElementById(id);
+const el=(tag,txt,cls)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;if(cls)x.className=cls;return x;};
+const name=(t,p)=>'Sacha-Tome-'+String(t).padStart(2,'0')+'-'+(p===0?'Couverture':'Planche-0'+p)+'.webp';
+const urls=(t,p)=>storage.getPublicUrl(name(t,p)).data.publicUrl;
+const ready=new Set();
+let version=Date.now();
+function imageURL(t,p){return urls(t,p)+'?v='+version}
+function open(t){if(!ready.has(t))return;location.hash='tome-'+t;show();}
+function show(){const t=Number(location.hash.replace('#tome-',''));if(!ready.has(t)){$('reader').hidden=true;$('gallery').hidden=false;return;}
+ const reader=$('reader');reader.replaceChildren();$('gallery').hidden=true;reader.hidden=false;
+ const nav=()=>{const n=el('nav');const back=el('button','← Tous les tomes','action');back.onclick=()=>{location.hash='';show();window.scrollTo(0,0)};n.append(back);if(ready.has(t-1)){const prev=el('button','Tome précédent','action');prev.onclick=()=>open(t-1);n.append(prev);}if(ready.has(t+1)){const next=el('button','Tome suivant →','action');next.onclick=()=>open(t+1);n.append(next);}return n;};
+ reader.append(nav(),el('h2','Tome '+t+' — '+titles[t-1]));
+ for(let p=0;p<7;p++){const img=el('img');img.src=imageURL(t,p);img.alt=p?'Tome '+t+' — Planche '+p:'Couverture du tome '+t;img.loading=p>1?'lazy':'eager';img.addEventListener('error',()=>{const msg=el('p','Image indisponible. Actualisez la page pour réessayer.');img.replaceWith(msg);},{once:true});reader.append(img);}
+ reader.append(nav());window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);
+async function gallery(){
+ version=Date.now();ready.clear();$('gallery').replaceChildren();$('status').textContent='Vérification des tomes disponibles…';
+ const jobs=titles.map((title,i)=>{const t=i+1,card=el('button',null,'tome');card.type='button';card.disabled=true;const cover=el('div','📖','placeholder');const info=el('div',null,'info');const note=el('span','Disponibilité en cours de vérification');info.append(el('small','TOME '+t),el('strong',title),note);card.append(cover,info);$('gallery').append(card);card.onclick=()=>open(t);
+ return new Promise(resolve=>{const img=el('img',null,'cover');img.alt='Couverture du tome '+t;img.onload=()=>{ready.add(t);cover.replaceWith(img);card.disabled=false;note.textContent='Lire la BD ›';resolve();};img.onerror=()=>{note.textContent='En attente de publication';resolve();};img.src=imageURL(t,0);});});
+ await Promise.all(jobs);$('status').textContent=ready.size===12?'Les 12 tomes sont disponibles.':ready.size?ready.size+' tome(s) disponible(s) sur 12.':'La collection est prête ; les planches doivent encore être importées.';show();
+}
+function parseZip(buffer){
+ const view=new DataView(buffer),bytes=new Uint8Array(buffer),decoder=new TextDecoder(),files=new Map();let i=0;
+ while(i+30<=bytes.length&&view.getUint32(i,true)===0x04034b50){const flags=view.getUint16(i+6,true),method=view.getUint16(i+8,true),size=view.getUint32(i+18,true),raw=view.getUint32(i+22,true),nl=view.getUint16(i+26,true),extra=view.getUint16(i+28,true),start=i+30+nl+extra;if(method!==0||(flags&8)||size!==raw||start+size>bytes.length)throw Error('Choisissez le ZIP optimisé fourni pour l’application.');
+ const n=decoder.decode(bytes.subarray(i+30,i+30+nl));if(!/^Sacha-Tome-(0[1-9]|1[0-2])-(Couverture|Planche-0[1-6])[.]webp$/.test(n)||files.has(n)||size>2097152||size<12||decoder.decode(bytes.subarray(start,start+4))!=='RIFF'||decoder.decode(bytes.subarray(start+8,start+12))!=='WEBP')throw Error('Archive invalide : '+n);
+ files.set(n,new Blob([bytes.subarray(start,start+size)],{type:'image/webp'}));i=start+size;}
+ if(files.size!==84)throw Error('Le ZIP doit contenir exactement 84 images.');return files;
+}
+async function admin(){try{const {data:{user}}=await db.auth.getUser();if(!user)return;const {data}=await db.from('associes').select('actif,administrateur').eq('user_id',user.id).maybeSingle();if(!data?.actif||!data?.administrateur)return;$('admin').hidden=false;$('archive').onchange=()=>{$('upload').disabled=!$('archive').files.length;};$('upload').onclick=async()=>{const f=$('archive').files[0];if(!f)return;$('upload').disabled=true;$('archive').disabled=true;try{if(f.size>100*1024*1024)throw Error('Choisissez le ZIP optimisé (moins de 100 Mo).');const images=parseZip(await f.arrayBuffer());let count=0;for(let t=1;t<=12;t++){for(const p of [1,2,3,4,5,6,0]){const n=name(t,p);const {error}=await storage.upload(n,images.get(n),{upsert:true,contentType:'image/webp',cacheControl:'3600'});if(error)throw Error(n+' : '+error.message);$('uploadStatus').textContent='Import : '+(++count)+' / 84 images';}}$('uploadStatus').textContent='84 images importées. Les 12 tomes sont publiés.';await gallery();}catch(e){$('uploadStatus').textContent=e.message+' — Réessayez avec le même fichier.';}finally{$('archive').disabled=false;$('upload').disabled=false;}};}catch{}}
+gallery();admin();
+</script><script defer src="../nav.js?v=20261206bd1"></script></body></html>
