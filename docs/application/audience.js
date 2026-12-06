@@ -59,7 +59,7 @@ const mount=()=>{
  for(const [label,value] of [['Autoriser','yes'],['Refuser','no']]){
  const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='background:#fff;color:#25211e;border:1px solid #9a806a;border-radius:8px;padding:8px 16px;cursor:pointer;font:inherit';
  b.onclick=()=>{if(!save(pref,value)){status.textContent='Choix non enregistré sur cet appareil.';return;}if(value==='no'){erase(identity);erase(session)}else if(sent)record(false);else onVisible();draw();details.open=false;};actions.append(b);}
- details.append(actions);draw();
+ details.append(actions);draw();details.open=read(pref)===null;
  const main=document.querySelector('main')||document.body;main.append(details);
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
