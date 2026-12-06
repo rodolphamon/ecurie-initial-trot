@@ -79,6 +79,7 @@ main{max-width:770px;padding:13px 14px 105px}
 </section>
 <section class="card"><h2>Autorisation sur cet appareil</h2>
 <p id="serviceState" class="muted">Vérification du service de notifications…</p>
+<button type="button" id="deviceTest" hidden>Tester sur ce téléphone</button>
 <button type="button" class="secondary" id="disable" hidden>Arrêter sur cet appareil</button>
 <button type="button" class="secondary" id="repair" hidden>Réparer la réception sur ce téléphone</button>
 <p id="status" role="status" aria-live="polite"></p>
@@ -227,6 +228,7 @@ async function init(){
   $('serviceState').textContent=preferencesActive?'Les notifications sont activées sur cet appareil.':'Cochez une alerte pour activer les notifications sur cet appareil.';
   $('disable').hidden=!subscription;
   $('repair').hidden=!preferencesActive;
+  $('deviceTest').hidden=!preferencesActive;
  }catch(e){$('notificationOptions').hidden=false;$('serviceState').textContent='Impossible de vérifier les notifications. Fermez puis rouvrez l’application.';message(e.message||'Service indisponible.',true);}
 }
 async function savePreferences(preferences){
@@ -271,6 +273,7 @@ async function activateFromChoice(){
    await savePreferences(prefs());
    try{localStorage.removeItem('ei-push-onboarding-choice-v1')}catch(_){}
    preferencesActive=true;$('disable').hidden=false;$('repair').hidden=false;
+   $('deviceTest').hidden=false;
    $('serviceState').textContent='Les notifications sont activées sur cet appareil.';
    message('✓ Notifications activées et préférences enregistrées.');
    window.dispatchEvent(new Event('ei-push-device-changed'));
@@ -289,10 +292,21 @@ $('disable').onclick=async()=>{
    localStorage.removeItem(tokenKey);
    try{localStorage.setItem('ei-push-onboarding-choice-v1','off')}catch(_){}
    clearAlertChoices();
-   $('disable').hidden=true;$('repair').hidden=true;
+   $('disable').hidden=true;$('repair').hidden=true;$('deviceTest').hidden=true;
    $('serviceState').textContent='Cochez une alerte pour réactiver les notifications sur cet appareil.';
    message('Notifications désactivées sur cet appareil.');
  }catch(e){preferencesActive=wasActive;message(e.message||'Désactivation impossible.',true)}finally{$('disable').disabled=false}
+};
+$('deviceTest').onclick=async()=>{
+ if(activating||repairState||!preferencesActive||!subscription)return;
+ activating=true;$('deviceTest').disabled=true;$('disable').disabled=true;$('repair').disabled=true;
+ message('Envoi du test à ce téléphone…');
+ try{
+   await preferenceWrites;
+   await callServer({action:'device_test',confirm:true,deviceToken:deviceToken(),endpoint:subscription.endpoint});
+   message('Test accepté par le service d’envoi. Vérifiez qu’une notification « Test Écurie Initial » apparaît sur ce téléphone.');
+ }catch(error){message(error.message||'Test impossible pour le moment.',true)}
+ finally{activating=false;$('deviceTest').disabled=false;$('disable').disabled=false;$('repair').disabled=false}
 };
 $('repair').onclick=async()=>{
  if(activating||!registration||!publicKey||!subscription)return;
@@ -309,6 +323,7 @@ $('repair').onclick=async()=>{
    const repaired=await repairPushConnection({registration,subscription,
      applicationServerKey:base64ToBytes(publicKey),deviceToken:deviceToken(),callServer,state:repairState});
    subscription=repaired.subscription;repairState=null;preferencesActive=true;
+   $('deviceTest').hidden=false;
    if(isMember)accountScope=repaired.scope||repaired.preferences.scope;
    $('serviceState').textContent='La connexion de notification de ce téléphone a été renouvelée.';
    message('Connexion renouvelée. Vos choix sont conservés. La réception reste à vérifier.');
@@ -329,3 +344,4 @@ init();
 </script>
 <script defer src="../nav.js?v=20261126push-repair1"></script>
 </body></html>
+

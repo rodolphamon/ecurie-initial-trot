@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node reliability.test.mjs && node dispatch.test.mjs && node tribune.test.mjs"
+    "test": "node device-test.test.mjs && node reliability.test.mjs && node dispatch.test.mjs && node tribune.test.mjs"
   },
   "devDependencies": {
     "@mmmike/web-push": "1.5.0",

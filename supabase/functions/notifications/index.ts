@@ -348,6 +348,57 @@ Deno.serve(async (request) => {
       if (error) throw error;
       return respond({ ok: true, active: !!data, preferences: data }, 200, origin);
     }
+    if (action === "device_test") {
+      // Le jeton secret et l'endpoint désignent un seul appareil, même sans compte.
+      // Le client ne choisit ni destinataire différent, ni texte, ni lien.
+      if (body.confirm !== true) return respond({ error: "Appuyez sur le bouton de test pour confirmer." }, 400, origin);
+      if (!validEndpoint(body.endpoint)) return respond({ error: "Abonnement invalide." }, 400, origin);
+      const { data: sub, error: subError } = await db.from("ei_push_subscriptions")
+        .select("id,endpoint,p256dh,auth_secret")
+        .eq("endpoint", body.endpoint).eq("token_hash", tokenHash).maybeSingle();
+      if (subError) throw subError;
+      if (!sub) return respond({ error: "Activez d'abord les notifications sur ce téléphone." }, 404, origin);
+      if (isSilentPeriodParis()) return respond({ error: silentPeriodError }, 409, origin);
+      const now = Date.now();
+      const cutoff = new Date(now - 120000).toISOString();
+      const { data: recent, error: recentError } = await db.from("ei_push_receipts")
+        .select("id").eq("subscription_id", sub.id).eq("category", "device_test")
+        .gte("created_at", cutoff).limit(1);
+      if (recentError) throw recentError;
+      if (recent?.length) return respond({ error: "Attendez deux minutes entre deux tests sur ce téléphone." }, 429, origin);
+      if (!(await vapidPairMatches())) return respond({ error: "Le service de test est temporairement indisponible." }, 503, origin);
+      // Même réservation pour les requêtes simultanées sur plusieurs instances.
+      const digest = await hash("device-test:" + sub.id + ":" + tokenHash + ":" + Math.floor(now / 120000));
+      const receiptId = digest.slice(0, 8) + "-" + digest.slice(8, 12) + "-4" + digest.slice(13, 16)
+        + "-" + ((parseInt(digest[16], 16) & 3) | 8).toString(16) + digest.slice(17, 20) + "-" + digest.slice(20, 32);
+      const { error: claimError } = await db.from("ei_push_receipts").insert({
+        id: receiptId, subscription_id: sub.id, alert_id: "device-test:" + receiptId,
+        category: "device_test", created_at: new Date(now).toISOString(),
+      });
+      if (claimError?.code === "23505") return respond({ error: "Un test vient déjà d'être demandé sur ce téléphone." }, 429, origin);
+      if (claimError) throw claimError;
+      try {
+        if (isSilentPeriodParis()) return respond({ error: silentPeriodError }, 409, origin);
+        const accepted = await sendPushNotification(
+          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_secret } },
+          { title: "🔔 Test Écurie Initial", body: "Le test est bien arrivé sur ce téléphone.",
+            url: "https://fiches.ecurie-initial.com/application/notifications/",
+            tag: "device-test:" + receiptId, receipt_id: receiptId,
+            expires_at: new Date(now + 300000).toISOString() },
+          { publicKey: env("PUSH_VAPID_PUBLIC_KEY"), privateKey: env("PUSH_VAPID_PRIVATE_KEY"),
+            subject: "mailto:contact@ecurie-initial.com" },
+          { urgency: "high", ttl: 300 },
+        );
+        if (!accepted) return respond({ error: "Cette connexion de notification a expiré. Utilisez le bouton Réparer la réception." }, 410, origin);
+        const { error: acceptedError } = await db.from("ei_push_receipts")
+          .update({ accepted_at: new Date().toISOString() }).eq("id", receiptId);
+        if (acceptedError) console.error("Device test acceptance record failed", acceptedError.code);
+        return respond({ ok: true, accepted: true }, 200, origin);
+      } catch (error) {
+        console.error("Device test failed", error instanceof Error ? error.name : "unknown");
+        return respond({ error: "Le service de notifications n'a pas accepté ce test. Réessayez dans deux minutes." }, 502, origin);
+      }
+    }
     if (action === "test") {
       // Test individuel : JWT actif + abonnement appartenant au compte et à l'appareil.
       // N'insère aucune alerte globale en base : aucun autre appareil n'est contacté.
@@ -518,3 +569,4 @@ Deno.serve(async (request) => {
     return respond({ error: "Enregistrement indisponible." }, 500, origin);
   }
 });
+
