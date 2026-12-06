@@ -34,7 +34,7 @@ button[hidden]{display:none}
 </main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import {interactionAccount,attachPublicNewsInteractions} from './interactions.js?v=20261206a';
+import {interactionAccount,attachPublicNewsInteractions} from './interactions.js?v=20261206likes2';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const accountPromise=interactionAccount(db);
 const feed=document.getElementById('feed'),status=document.getElementById('status'),more=document.getElementById('more');
