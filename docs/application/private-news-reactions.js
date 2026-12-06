@@ -1,3 +1,4 @@
+import {showLikePeople} from './like-people.js?v=20261206likes2';
 // Interactions privées : les droits sont contrôlés par Supabase, jamais par le navigateur seul.
 export function attachPrivateNewsReactions(host,db,{column,postId,userId,admin=false}){
  const table='ei_private_news_reactions';
@@ -5,6 +6,7 @@ export function attachPrivateNewsReactions(host,db,{column,postId,userId,admin=f
  const wrap=make('section',undefined,'ei-news-reactions');
  const actions=make('div',undefined,'ei-news-reaction-actions');
  const heart=make('button','♡ J’aime');heart.type='button';heart.disabled=true;heart.setAttribute('aria-pressed','false');
+ const counter=make('button','(…)');counter.type='button';counter.disabled=true;counter.setAttribute('aria-label','Voir les personnes qui aiment');
  const toggle=make('button','💬 Commenter');toggle.type='button';toggle.setAttribute('aria-expanded','false');
  const status=make('p','','ei-news-reaction-status');status.setAttribute('role','status');
  const panel=make('div');panel.hidden=true;
@@ -12,11 +14,11 @@ export function attachPrivateNewsReactions(host,db,{column,postId,userId,admin=f
  const form=make('form',undefined,'ei-news-comment-form');
  const field=make('textarea');field.rows=2;field.maxLength=1500;field.required=true;field.placeholder='Écrire un petit mot…';field.setAttribute('aria-label','Écrire un commentaire');
  const send=make('button','Envoyer');send.type='submit';send.disabled=true;
- form.append(field,send);panel.append(list,form);actions.append(heart,toggle);wrap.append(actions,status,panel);host.append(wrap);
+ form.append(field,send);panel.append(list,form);actions.append(heart,counter,toggle);wrap.append(actions,status,panel);host.append(wrap);
  let rows=[],ready=false,busy=false;
  function draw(){
   const likes=rows.filter(r=>r.type==='heart'),comments=rows.filter(r=>r.type==='comment'),mine=likes.some(r=>r.auteur_id===userId);
-  heart.textContent=(mine?'❤️':'♡')+' J’aime'+(likes.length?' ('+likes.length+')':'');
+  heart.textContent=(mine?'❤️':'♡')+' J’aime';counter.textContent='('+likes.length+')';counter.disabled=false;
   heart.setAttribute('aria-pressed',String(mine));
   toggle.textContent='💬 Commenter'+(comments.length?' ('+comments.length+')':'');
   list.replaceChildren();
@@ -48,6 +50,14 @@ export function attachPrivateNewsReactions(host,db,{column,postId,userId,admin=f
   try{const {error}=await action();if(error)throw error;if(onSuccess)onSuccess();try{await load();}catch(e){status.textContent='Action enregistrée. Actualisez pour voir les échanges.';}}
   catch(e){status.textContent='Action impossible. Réessayez.';}finally{lock(false);}
  }
+ counter.onclick=()=>showLikePeople(counter,async()=>{
+  const names=[];
+  for(let start=0;;start+=500){
+   const {data,error}=await db.from(table).select('id,auteur_nom').eq(column,postId).eq('type','heart').order('id').range(start,start+499);
+   if(error)throw error;
+   names.push(...data.map(r=>r.auteur_nom));if(data.length<500)return names.sort((a,b)=>(a||'').localeCompare(b||'','fr'));
+  }
+ });
  heart.onclick=()=>{const own=rows.find(r=>r.type==='heart'&&r.auteur_id===userId);return change(()=>own?db.from(table).delete().eq('id',own.id).eq(column,postId):db.from(table).insert({[column]:postId,type:'heart'}));};
  toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)refresh();};
  form.onsubmit=e=>{e.preventDefault();const content=field.value.trim();if(!content)return;change(()=>db.from(table).insert({[column]:postId,type:'comment',contenu:content}),()=>{field.value='';});};
