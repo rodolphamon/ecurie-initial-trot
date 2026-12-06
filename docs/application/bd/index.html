@@ -1,8 +1,31 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171717"><title>Nos BD · Écurie Initial</title><link rel="manifest" href="../manifest.webmanifest"><style>
 *{box-sizing:border-box}body{margin:0;background:#f6f4f1;color:#171717;font:16px/1.5 Arial,sans-serif}main{max-width:1060px;margin:auto;padding:20px 14px 100px}a{color:#98500e}h1{font-size:clamp(25px,5vw,36px);line-height:1.2;margin:16px 0 8px}p{margin:8px 0 16px}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.tome{display:flex;flex-direction:column;text-align:left;background:white;border:1px solid #e6d8ca;border-radius:12px;overflow:hidden;padding:0;color:inherit;font:inherit;cursor:pointer}.tome:disabled{cursor:default}.cover{width:100%;aspect-ratio:2/3;background:#e9e3dd;object-fit:contain;display:block}.placeholder{width:100%;aspect-ratio:2/3;display:grid;place-items:center;background:#eee7df;color:#87501f;font-size:32px}.info{padding:10px;display:grid;gap:4px}.info small{color:#a75311;font-weight:bold}.info strong{line-height:1.25}.info span{font-size:12px;color:#666}button.action{border:0;border-radius:8px;background:#f47721;color:#171717;font:bold 15px Arial;padding:12px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #f47721;outline-offset:3px}.reader{max-width:850px;margin:auto}.reader img{width:100%;height:auto;display:block;margin:10px auto 20px;background:#eee}.reader nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:16px 0}.admin{background:white;border:1px solid #d5c3b0;padding:16px;border-radius:12px;margin:20px 0}.admin input{max-width:100%;margin:12px 0}#status{color:#654a35} [hidden]{display:none!important}
+
+.reader h2{font-size:clamp(17px,4.2vw,25px);line-height:1.2;margin:8px 0}
+.reader .reader-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.reader .reader-top .action{padding:9px 11px;font-size:13px}
+.reader .page-position{font-size:13px;font-weight:bold;color:#654a35;white-space:nowrap}
+.reader .page-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y pinch-zoom;border-radius:8px;background:#e9e3dd}
+.reader .page-track::-webkit-scrollbar{display:none}
+.reader .page-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;aspect-ratio:2/3}
+.reader .page-slide img{display:block;width:100%;height:auto;max-height:100%;object-fit:contain;margin:0;background:transparent;user-select:none;-webkit-user-drag:none}
+.reader .page-slide p{padding:16px;text-align:center}
+.reader .page-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 4px;flex-wrap:nowrap}
+.reader .page-controls .action{font-size:13px;padding:10px 12px;min-height:44px}
+.reader .page-controls button:disabled{opacity:.35;cursor:default}
+.reader .page-dots{display:flex;align-items:center;justify-content:center;gap:4px;flex:1}
+.reader .page-dot{border:0;background:transparent;border-radius:50%;width:23px;height:30px;display:grid;place-items:center;cursor:pointer;padding:0}
+.reader .page-dot::after{content:'';width:7px;height:7px;border-radius:50%;background:#c9b9ab}
+.reader .page-dot[aria-current="true"]::after{background:#b94d00;width:10px;height:10px}
+.reader .swipe-hint{margin:4px 0;text-align:center;color:#654a35;font-size:12px}
+.reader .next-tome{display:block;margin:10px auto}
+main.reading{padding-top:10px}
+main.reading #collectionIntro,main.reading #status,main.reading #admin{display:none!important}
+@media(min-width:751px){.reader .page-track{max-width:min(100%,520px,calc((100dvh - 180px)*.6667));margin:auto}.reader .page-controls{max-width:520px;margin-left:auto;margin-right:auto}}
+@media(max-width:750px){main.reading{padding-left:6px;padding-right:6px}.reader .page-dot{width:18px}.reader .page-controls .action{padding:9px 8px}.reader .page-controls{gap:4px}}
 </style></head><body><main>
-<a href="../">← Accueil de l’application</a><h1>📚 Sacha &amp; l’Écurie Initial</h1><p>Nos 12 bandes dessinées : une couverture et six planches par tome. Sélectionnez une histoire pour la lire à votre rythme.</p>
+<div id="collectionIntro"><a href="../">← Accueil de l’application</a><h1>📚 Sacha &amp; l’Écurie Initial</h1><p>Nos 12 bandes dessinées : une couverture et six planches par tome. Sélectionnez une histoire pour la lire à votre rythme.</p></div>
 <section id="admin" class="admin" hidden><strong>Administration · Importer la collection</strong><p>Choisissez le ZIP optimisé des 84 planches. Les tomes deviennent disponibles après l’import de leurs sept images.</p><input id="archive" type="file" accept=".zip,application/zip"><button id="upload" class="action" disabled>Importer les 12 tomes</button><p id="uploadStatus" role="status"></p></section>
 <p id="status" role="status">Vérification des tomes disponibles…</p><div id="gallery" class="gallery"></div><section id="reader" class="reader" hidden></section>
 </main><script type="module">
@@ -17,13 +40,58 @@ const urls=(t,p)=>storage.getPublicUrl(name(t,p)).data.publicUrl;
 const ready=new Set();
 let version=Date.now();
 function imageURL(t,p){return urls(t,p)+'?v='+version}
+let currentTome=0,disposeReader=()=>{};
 function open(t){if(!ready.has(t))return;location.hash='tome-'+t;show();}
-function show(){const t=Number(location.hash.replace('#tome-',''));if(!ready.has(t)){$('reader').hidden=true;$('gallery').hidden=false;return;}
- const reader=$('reader');reader.replaceChildren();$('gallery').hidden=true;reader.hidden=false;
- const nav=()=>{const n=el('nav');const back=el('button','← Tous les tomes','action');back.onclick=()=>{location.hash='';show();window.scrollTo(0,0)};n.append(back);if(ready.has(t-1)){const prev=el('button','Tome précédent','action');prev.onclick=()=>open(t-1);n.append(prev);}if(ready.has(t+1)){const next=el('button','Tome suivant →','action');next.onclick=()=>open(t+1);n.append(next);}return n;};
- reader.append(nav(),el('h2','Tome '+t+' — '+titles[t-1]));
- for(let p=0;p<7;p++){const img=el('img');img.src=imageURL(t,p);img.alt=p?'Tome '+t+' — Planche '+p:'Couverture du tome '+t;img.loading=p>1?'lazy':'eager';img.addEventListener('error',()=>{const msg=el('p','Image indisponible. Actualisez la page pour réessayer.');img.replaceWith(msg);},{once:true});reader.append(img);}
- reader.append(nav());window.scrollTo(0,0);
+function show(){
+ const t=Number(location.hash.replace('#tome-',''));
+ const reader=$('reader'),main=reader.closest('main');
+ if(!ready.has(t)){
+  disposeReader();disposeReader=()=>{};currentTome=0;
+  reader.replaceChildren();reader.hidden=true;main.classList.remove('reading');$('gallery').hidden=false;return;
+ }
+ if(currentTome===t&&!reader.hidden)return;
+ disposeReader();currentTome=t;
+ reader.replaceChildren();$('gallery').hidden=true;reader.hidden=false;main.classList.add('reading');
+ const top=el('div',null,'reader-top');
+ const back=el('button','← Tous les tomes','action');back.type='button';back.onclick=()=>{location.hash='';show();window.scrollTo(0,0)};
+ const position=el('span','Couverture · 1/7','page-position');position.setAttribute('aria-live','polite');position.setAttribute('aria-atomic','true');
+ top.append(back,position);
+ const track=el('div',null,'page-track');track.tabIndex=0;track.setAttribute('role','region');track.setAttribute('aria-label','Pages de la bande dessinée, glissez vers la gauche ou la droite');
+ const controls=el('div',null,'page-controls');
+ const prev=el('button','‹ Préc.','action');prev.type='button';prev.setAttribute('aria-label','Page précédente');
+ const next=el('button','Suiv. ›','action');next.type='button';next.setAttribute('aria-label','Page suivante');
+ const dots=el('div',null,'page-dots'),dotButtons=[];
+ let index=0,frame=0;
+ const slides=[];
+ for(let p=0;p<7;p++){
+  const slide=el('div',null,'page-slide');slide.setAttribute('role','group');slide.setAttribute('aria-label',p?'Planche '+p:'Couverture');
+  const img=el('img');img.src=imageURL(t,p);img.alt=p?'Tome '+t+' — Planche '+p:'Couverture du tome '+t;img.draggable=false;img.loading='eager';
+  img.addEventListener('error',()=>{img.replaceWith(el('p','Image indisponible. Actualisez la page pour réessayer.'));},{once:true});
+  slide.append(img);track.append(slide);slides.push(slide);
+  const dot=el('button',null,'page-dot');dot.type='button';dot.setAttribute('aria-label',p?'Aller à la planche '+p:'Aller à la couverture');dot.onclick=()=>go(p);dots.append(dot);dotButtons.push(dot);
+ }
+ const following=el('button','Lire le tome suivant →','action next-tome');following.type='button';following.hidden=true;following.onclick=()=>open(t+1);
+ function draw(p){
+  index=Math.max(0,Math.min(6,p));position.textContent=(index?'Planche '+index+'/6':'Couverture')+' · '+(index+1)+'/7';
+  prev.disabled=index===0;next.disabled=index===6;
+  dotButtons.forEach((b,i)=>{if(i===index)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+  following.hidden=index!==6||!ready.has(t+1);
+ }
+ function go(p,instant=false){
+  p=Math.max(0,Math.min(6,p));const behavior=instant||window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+  track.scrollTo({left:slides[p].offsetLeft-track.offsetLeft,behavior});draw(p);
+ }
+ function sync(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;const w=track.clientWidth;if(w)draw(Math.round(track.scrollLeft/w));});}
+ track.addEventListener('scroll',sync,{passive:true});
+ track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1));}});
+ prev.onclick=()=>go(index-1);next.onclick=()=>go(index+1);
+ controls.append(prev,dots,next);
+ reader.append(top,el('h2','Tome '+t+' — '+titles[t-1]),track,controls,el('p','← Glissez vers la gauche pour tourner la page','swipe-hint'),following);
+ draw(0);window.scrollTo(0,0);
+ let width=track.clientWidth;
+ const resized=()=>{if(track.clientWidth&&track.clientWidth!==width){width=track.clientWidth;go(index,true);}};
+ window.addEventListener('resize',resized);
+ disposeReader=()=>{window.removeEventListener('resize',resized);if(frame)cancelAnimationFrame(frame);};
 }
 window.addEventListener('hashchange',show);
 async function gallery(){
