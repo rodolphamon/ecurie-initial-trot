@@ -44,12 +44,27 @@ body.ei-unified-header-active[data-page] #app > header.top{display:none!importan
 #ei-unified-header .ei-uh-logo{width:38px!important;height:38px!important}
 #ei-unified-header .ei-uh-wordmark{font-size:15px!important}
 #ei-unified-header .ei-uh-motto{font-size:9px!important}
-}`;
+}
+#ei-unified-header .ei-uh-links{display:flex;align-items:stretch;justify-content:flex-end;gap:8px;min-width:0}
+#ei-unified-header a.ei-uh-bd{display:flex;flex-direction:column;justify-content:center;text-align:center;background:#171717!important;color:#fff!important;border:2px solid #f47721!important;border-radius:12px;padding:8px 13px;font-size:clamp(12px,1.3vw,19px);font-weight:900;line-height:1.15;text-decoration:none!important;min-height:44px}
+#ei-unified-header a.ei-uh-bd small{color:#fff!important;font-size:.78em;font-weight:700;margin-top:4px}
+#ei-unified-header a.ei-uh-bd:focus-visible{outline:2px solid #f47721;outline-offset:3px}
+#ei-unified-header .ei-uh-links .ei-uh-motto{max-width:none;flex:none}
+@media(max-width:750px){
+#ei-unified-header .ei-uh-inner{flex-wrap:wrap;justify-content:center;gap:8px}
+#ei-unified-header .ei-uh-brand{justify-content:center}
+#ei-unified-header .ei-uh-links{flex:1 1 100%;justify-content:center;gap:6px}
+#ei-unified-header .ei-uh-links .ei-uh-motto,#ei-unified-header a.ei-uh-bd{flex:1 1 0;min-width:0;max-width:50%;font-size:clamp(10px,2.7vw,13px)!important;padding:6px 5px!important;border-radius:9px!important}
+}
+@media(min-width:751px) and (max-width:950px){#ei-unified-header .ei-uh-brand{flex-shrink:1}#ei-unified-header .ei-uh-wordmark{font-size:clamp(20px,2.5vw,26px)!important}}
+`;
 document.head.appendChild(style);
 const header=document.createElement("header");header.id="ei-unified-header";header.setAttribute("role","banner");
 header.innerHTML='<div class="ei-uh-inner"><a class="ei-uh-brand" href="'+root.href+'" aria-label="Accueil de l’application Écurie Initial"><img class="ei-uh-logo" src="'+new URL("icon-ei-original-192.png?v=20261201logo",root).href+'" alt="Logo Écurie Initial" width="88" height="88"><span class="ei-uh-wordmark">ÉCURIE <span class="ei-uh-i">I<span class="ei-uh-star" aria-hidden="true">★</span></span>NITIAL</span></a><a class="ei-uh-motto" href="'+new URL("notre-histoire/",root).href+'" aria-label="Découvrir notre histoire depuis 2011"><span class="ei-uh-motto-line">PARTAGEONS NOTRE PASSION</span><span class="ei-uh-date">DEPUIS 2011 <span aria-hidden="true">›</span></span></a></div>';
 // Campagne temporaire : du 1er au 24 décembre 2026 inclus, heure de Paris.
 const motto=header.querySelector(".ei-uh-motto");
+const links=document.createElement("div");links.className="ei-uh-links";motto.before(links);links.append(motto);
+const bd=document.createElement("a");bd.className="ei-uh-bd";bd.href=new URL("bd/",root).href;bd.setAttribute("aria-label","Lire nos douze bandes dessinées");bd.innerHTML='<span>📚 NOS BD</span><small>Les 12 tomes ›</small>';links.append(bd);
 const originalMotto={html:motto.innerHTML,href:motto.href,label:motto.getAttribute("aria-label")};
 const adventStart=Date.parse("2026-12-01T00:00:00+01:00");
 const adventEnd=Date.parse("2026-12-25T00:00:00+01:00");
