@@ -51,10 +51,25 @@ body.ei-unified-header-active[data-page] #app > header.top{display:none!importan
 #ei-unified-header a.ei-uh-bd:focus-visible{outline:2px solid #f47721;outline-offset:3px}
 #ei-unified-header .ei-uh-links .ei-uh-motto{max-width:none;flex:none}
 @media(max-width:750px){
-#ei-unified-header .ei-uh-inner{flex-wrap:wrap;justify-content:center;gap:8px}
-#ei-unified-header .ei-uh-brand{justify-content:center}
-#ei-unified-header .ei-uh-links{flex:1 1 100%;justify-content:center;gap:6px}
-#ei-unified-header .ei-uh-links .ei-uh-motto,#ei-unified-header a.ei-uh-bd{flex:1 1 0;min-width:0;max-width:50%;font-size:clamp(10px,2.7vw,13px)!important;padding:6px 5px!important;border-radius:9px!important}
+#ei-unified-header{padding:9px 8px!important}
+#ei-unified-header .ei-uh-inner{flex-wrap:nowrap;justify-content:space-between;gap:6px}
+#ei-unified-header .ei-uh-brand{flex:0 0 auto;justify-content:flex-start;gap:5px}
+#ei-unified-header .ei-uh-logo{width:clamp(30px,9vw,43px)!important;height:clamp(30px,9vw,43px)!important;border-radius:8px!important}
+#ei-unified-header .ei-uh-wordmark{font-size:clamp(11px,3.55vw,19px)!important;padding:6px 0 5px!important;letter-spacing:-.05em!important}
+#ei-unified-header .ei-uh-links{flex:1 1 auto;justify-content:flex-end;gap:5px;min-width:0}
+#ei-unified-header .ei-uh-links .ei-uh-motto,#ei-unified-header a.ei-uh-bd{display:flex;flex-direction:column;justify-content:center;flex:0 1 auto;min-width:0;max-width:none;font-size:clamp(9px,2.7vw,13px)!important;padding:5px 6px!important;border-radius:8px!important;min-height:44px;text-align:center}
+#ei-unified-header .ei-uh-advent-title{font-size:inherit!important}
+#ei-unified-header .ei-uh-advent-full{display:none!important}
+#ei-unified-header .ei-uh-advent-short{display:inline!important;white-space:nowrap}
+#ei-unified-header .ei-uh-advent-subtitle,#ei-unified-header a.ei-uh-bd small{font-size:.82em!important;margin-top:3px!important;white-space:nowrap}
+#ei-unified-header a.ei-uh-bd>span{white-space:nowrap}
+}
+@media(min-width:751px){#ei-unified-header .ei-uh-advent-short{display:none!important}}
+@media(max-width:340px){
+#ei-unified-header .ei-uh-inner{gap:4px}
+#ei-unified-header .ei-uh-links{gap:4px}
+#ei-unified-header .ei-uh-brand{gap:3px}
+#ei-unified-header .ei-uh-links .ei-uh-motto,#ei-unified-header a.ei-uh-bd{padding:4px!important}
 }
 @media(min-width:751px) and (max-width:950px){#ei-unified-header .ei-uh-brand{flex-shrink:1}#ei-unified-header .ei-uh-wordmark{font-size:clamp(20px,2.5vw,26px)!important}}
 `;
@@ -75,7 +90,7 @@ function refreshAdventHeader(){
   motto.classList.toggle("ei-uh-advent",active);
   motto.href=active?new URL("../calendrier/",root).href:originalMotto.href;
   motto.setAttribute("aria-label",active?"Ouvrir le calendrier de l’Avent":originalMotto.label);
-  motto.innerHTML=active?'<span class="ei-uh-advent-title">🎄 CALENDRIER DE L’AVENT</span><span class="ei-uh-advent-subtitle">Découvrez la case du jour ›</span>':originalMotto.html;
+  motto.innerHTML=active?'<span class="ei-uh-advent-title"><span class="ei-uh-advent-full">🎄 CALENDRIER DE L’AVENT</span><span class="ei-uh-advent-short">🎄 AVENT</span></span><span class="ei-uh-advent-subtitle"><span class="ei-uh-advent-full">Découvrez la case du jour ›</span><span class="ei-uh-advent-short">Case du jour ›</span></span>':originalMotto.html;
 }
 refreshAdventHeader();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshAdventHeader();});
