@@ -1,15 +1,15 @@
 {
-  "observed_at": "2026-12-06T09:27:18.221Z",
-  "covered_until": "2026-12-06T09:27:18.228Z",
-  "request_id": "20261206T092652Z",
+  "observed_at": "2026-12-06T11:35:35.688Z",
+  "covered_until": "2026-12-06T11:35:35.693Z",
+  "request_id": "20261206T113518Z",
   "data": {
     "functions": [
       {
         "id": "ce78e388-f601-4b1d-b133-0b682972830b",
         "slug": "tribune-dispatch",
         "status": "ACTIVE",
-        "version": 5,
-        "updated_at": 1796548317251
+        "version": 6,
+        "updated_at": 1796550216039
       },
       {
         "id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
