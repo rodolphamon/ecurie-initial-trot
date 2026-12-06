@@ -1,22 +1,15 @@
 {
-  "observed_at": "2026-12-06T08:14:11.053Z",
-  "covered_until": "2026-12-06T08:14:11.126Z",
-  "request_id": "20261206T081353Z",
+  "observed_at": "2026-12-06T09:27:18.221Z",
+  "covered_until": "2026-12-06T09:27:18.228Z",
+  "request_id": "20261206T092652Z",
   "data": {
     "functions": [
       {
         "id": "ce78e388-f601-4b1d-b133-0b682972830b",
         "slug": "tribune-dispatch",
         "status": "ACTIVE",
-        "version": 4,
-        "updated_at": 1796320181010
-      },
-      {
-        "id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
-        "slug": "push-dispatch",
-        "status": "ACTIVE",
-        "version": 81,
-        "updated_at": 1796320185841
+        "version": 5,
+        "updated_at": 1796548317251
       },
       {
         "id": "9d70d45a-d409-46a1-b0b6-dec507c996b3",
@@ -24,6 +17,13 @@
         "status": "ACTIVE",
         "version": 6,
         "updated_at": 1796206096946
+      },
+      {
+        "id": "1a856e4e-5efb-476a-9bbd-f0c6db509dee",
+        "slug": "push-dispatch",
+        "status": "ACTIVE",
+        "version": 81,
+        "updated_at": 1796320185841
       }
     ],
     "worker": "20261203-push-v23",
