@@ -90,7 +90,7 @@
   }
   // En-tête Écurie Initial partagé par toutes les rubriques et fiches.
   const headerScript = document.createElement("script");
-  headerScript.src = new URL("header.js?v=20261206bd1", applicationBase).href;
+  headerScript.src = new URL("header.js?v=20261206bd2", applicationBase).href;
   document.body.appendChild(headerScript);
   const siteBase = new URL("../", applicationBase);
   const currentPath = window.location.pathname;
