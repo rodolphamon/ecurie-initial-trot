@@ -1,3 +1,4 @@
+import {showLikePeople} from '../like-people.js?v=20261206likes2';
 const commentFields='id,annonce_id,nom_affiche,contenu,created_at';
 const node=(tag,text,className)=>{
  const el=document.createElement(tag);if(text!=null)el.textContent=text;if(className)el.className=className;return el;
@@ -16,7 +17,8 @@ export async function interactionAccount(db){
 export function attachPublicNewsInteractions(host,db,news,accountPromise){
  const root=node('section',null,'news-interactions');root.setAttribute('aria-label','Réactions à cette annonce');
  const actions=node('div',null,'news-actions');
- const like=node('button','👍 J’aime (…)','news-action');like.type='button';like.disabled=true;like.setAttribute('aria-pressed','false');
+ const like=node('button','👍 J’aime','news-action');like.type='button';like.disabled=true;like.setAttribute('aria-pressed','false');
+ const likeTotal=node('button','(…)','news-action');likeTotal.type='button';likeTotal.disabled=true;likeTotal.setAttribute('aria-label','Voir les personnes qui aiment cette annonce');
  const toggle=node('button','💬 Commentaires (…)','news-action');toggle.type='button';toggle.setAttribute('aria-expanded','false');
  const discussion=node('div',null,'news-discussion');discussion.id='discussion-'+news.id;discussion.hidden=true;toggle.setAttribute('aria-controls',discussion.id);
  const status=node('p','Chargement des réactions…','news-feedback');status.setAttribute('role','status');
@@ -31,13 +33,13 @@ export function attachPublicNewsInteractions(host,db,news,accountPromise){
  const access=node('p',null,'news-access');
  form.append(label,field,submit,formStatus,privacy);
  discussion.append(older,list,form,access);
- actions.append(like,toggle);root.append(actions,status,discussion);host.append(root);
+ actions.append(like,likeTotal,toggle);root.append(actions,status,discussion);host.append(root);
  const target=new URLSearchParams(location.search).get('commentaire');
  const focus=Number(new URLSearchParams(location.search).get('id'))===news.id;
  const fields=()=>commentFields+(account?.user?',auteur_id':'');
  let account,liked=false,likeCount=0,likeBusy=false,loaded=false,loading=false,offset=0;
  const comments=new Map();const pageSize=20;
- const drawLike=()=>{like.textContent='👍 J’aime ('+likeCount+')';like.setAttribute('aria-pressed',String(liked));like.disabled=likeBusy||!!account?.user&&!account.canWrite;};
+ const drawLike=()=>{likeTotal.textContent='('+likeCount+')';likeTotal.disabled=false;like.setAttribute('aria-pressed',String(liked));like.disabled=likeBusy||!!account?.user&&!account.canWrite;};
  function signIn(){location.href='../connexion/?retour='+encodeURIComponent('/application/actualites/?id='+news.id+'&discussion=1');}
  function renderComments(){
   list.replaceChildren();
@@ -100,6 +102,15 @@ export function attachPublicNewsInteractions(host,db,news,accountPromise){
   if(!discussion.hidden&&!loaded){await ready;await loadComments();}
  };
  older.onclick=()=>loadComments();
+ likeTotal.onclick=()=>showLikePeople(likeTotal,async()=>{
+  if(!account?.user||(!account.canWrite&&!account.admin))throw Error('login-required');
+  const names=[];
+  for(let start=0;;start+=500){
+   const {data,error}=await db.rpc('ei_public_like_names',{p_annonce_id:news.id}).range(start,start+499);
+   if(error)throw error;
+   names.push(...data.map(row=>row.nom_affiche));if(data.length<500)return names;
+  }
+ });
  like.onclick=async()=>{
   if(!account?.user){signIn();return;}
   if(likeBusy||!account.canWrite)return;
