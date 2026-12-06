@@ -72,6 +72,8 @@ body.ei-unified-header-active[data-page] #app > header.top{display:none!importan
 #ei-unified-header .ei-uh-links .ei-uh-motto,#ei-unified-header a.ei-uh-bd{padding:4px!important}
 }
 @media(min-width:751px) and (max-width:950px){#ei-unified-header .ei-uh-brand{flex-shrink:1}#ei-unified-header .ei-uh-wordmark{font-size:clamp(20px,2.5vw,26px)!important}}
+
+#ei-unified-header .ei-uh-links a.ei-uh-advent,#ei-unified-header .ei-uh-links a.ei-uh-bd,#ei-unified-header .ei-uh-links a.ei-uh-advent *,#ei-unified-header .ei-uh-links a.ei-uh-bd *{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:none!important}
 `;
 document.head.appendChild(style);
 const header=document.createElement("header");header.id="ei-unified-header";header.setAttribute("role","banner");
