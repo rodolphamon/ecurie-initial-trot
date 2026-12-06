@@ -1,0 +1,4 @@
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values ('ei-bd-publiques','ei-bd-publiques',true,2097152,array['image/webp']) on conflict (id) do nothing;
+create policy "ei bd lecture admin" on storage.objects for select to authenticated using (bucket_id='ei-bd-publiques' and public.est_administrateur());
+create policy "ei bd ajout admin" on storage.objects for insert to authenticated with check (bucket_id='ei-bd-publiques' and public.est_administrateur() and name ~ '^Sacha-Tome-(0[1-9]|1[0-2])-(Couverture|Planche-0[1-6])[.]webp$');
+create policy "ei bd modification admin" on storage.objects for update to authenticated using (bucket_id='ei-bd-publiques' and public.est_administrateur()) with check (bucket_id='ei-bd-publiques' and public.est_administrateur() and name ~ '^Sacha-Tome-(0[1-9]|1[0-2])-(Couverture|Planche-0[1-6])[.]webp$');
