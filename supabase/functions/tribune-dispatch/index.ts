@@ -28,22 +28,27 @@ async function run(){
    // Recontrôle des droits au dernier moment, après la réservation.
    const [{data:account,error:ae},{data:sub,error:se},{data:post,error:pe}]=await Promise.all([
     db.from('associes').select('actif,type_compte').eq('user_id',job.target_user_id).maybeSingle(),
-    db.from('ei_push_subscriptions').select('user_id,endpoint,p256dh,auth_secret,last_error,client_info').eq('id',job.subscription_id).maybeSingle(),
-    db.from('publications').select('id').eq('id',job.post_id).maybeSingle()
+    db.from('ei_push_subscriptions').select('user_id,endpoint,p256dh,auth_secret,last_error,client_info,public_news').eq('id',job.subscription_id).maybeSingle(),
+    job.annonce_id!=null
+     ?db.rpc('ei_public_news_notification_allowed',{news_id:job.annonce_id,news_comment_id:job.annonce_comment_id,target_id:job.target_user_id})
+     :db.from('publications').select('id').eq('id',job.post_id).maybeSingle()
    ]);
    if(ae||se||pe)throw Error('Contrôle des droits indisponible');
    if(sub?.last_error==='push-endpoint-gone'||['denied','default'].includes(sub?.client_info?.permission)){
     await save({state:'cancelled'});continue;
    }
-   if(!post||!account?.actif||!['associe','exterieur','observateur'].includes(account.type_compte)||!sub||sub.user_id!==job.target_user_id||job.actor_id===job.target_user_id){await save({state:'cancelled'});continue;}
+   if(!post||!account?.actif||!['associe','exterieur','observateur'].includes(account.type_compte)||!sub||sub.user_id!==job.target_user_id||job.actor_id===job.target_user_id||(job.annonce_id!=null&&!sub.public_news)){await save({state:'cancelled'});continue;}
    const next=nextAllowed();
    if(isQuiet()||Date.parse(job.not_before)>Date.now()){
     await save({state:'pending',not_before:next.toISOString(),next_attempt:next.toISOString()});continue;
    }
    const {data:receipt,error:re}=await db.from('ei_push_receipts').insert({subscription_id:job.subscription_id,alert_id:job.event_id,category:'tribune'}).select('id').single();if(re)throw re;
-   const title=job.kind==='publication'?'💬 Nouvelle publication · Tribune':'💬 Nouveau commentaire · Tribune';
-   const body=job.reason==='commentaire'?'Une personne a répondu à votre commentaire.':job.reason==='publication'?'Une personne a répondu à votre publication.':job.kind==='publication'?'Une nouvelle publication est disponible dans la Tribune.':'Un nouveau commentaire est disponible dans la Tribune.';
-   const url='https://fiches.ecurie-initial.com/application/tribune/?publication='+encodeURIComponent(job.post_id)+(job.comment_id?'&commentaire='+encodeURIComponent(job.comment_id):'');
+   const publicNews=job.annonce_id!=null;
+   const title=publicNews?'💬 Nouveau commentaire · Messages de l’Écurie':job.kind==='publication'?'💬 Nouvelle publication · Tribune':'💬 Nouveau commentaire · Tribune';
+   const body=publicNews?(job.reason==='admin'?'Une personne a commenté une annonce de l’Écurie.':'Un nouveau commentaire dans la discussion à laquelle vous participez.'):job.reason==='commentaire'?'Une personne a répondu à votre commentaire.':job.reason==='publication'?'Une personne a répondu à votre publication.':job.kind==='publication'?'Une nouvelle publication est disponible dans la Tribune.':'Un nouveau commentaire est disponible dans la Tribune.';
+   const url=publicNews
+    ?'https://fiches.ecurie-initial.com/application/actualites/?id='+encodeURIComponent(job.annonce_id)+'&commentaire='+encodeURIComponent(job.annonce_comment_id)
+    :'https://fiches.ecurie-initial.com/application/tribune/?publication='+encodeURIComponent(job.post_id)+(job.comment_id?'&commentaire='+encodeURIComponent(job.comment_id):'');
    if(isQuiet()){
     const next=nextAllowed();await save({state:'pending',not_before:next.toISOString(),next_attempt:next.toISOString()});continue;
    }

@@ -1,0 +1,18 @@
+.news-interactions{border-top:1px solid #eee0d5;margin-top:20px;padding-top:14px}
+.news-actions{display:flex;flex-wrap:wrap;gap:8px}
+.news-action{font:inherit;font-weight:700;background:#fff7f0;color:#6b3512;border:1px solid #e6c6ae;padding:10px 12px;min-height:44px}
+.news-action[aria-pressed=true]{background:#f47721;color:#171717;border-color:#f47721}
+.news-interactions button:disabled{opacity:.55;cursor:default}
+.news-interactions button:focus-visible,.news-interactions textarea:focus-visible{outline:3px solid #a95013;outline-offset:3px}
+.news-interactions .news-feedback{font-size:13px;color:#66564c;white-space:normal;margin-top:8px}
+.news-discussion{margin-top:14px}
+.news-comment{padding:12px 0;border-bottom:1px solid #eee6df;scroll-margin-top:24px}
+.news-comment.is-target{background:#fff5e9;outline:2px solid #f47721;border-radius:8px;padding:12px}
+.news-comment-meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.news-comment-meta small{color:#746b65}
+.news-comment .news-delete{background:transparent;color:#86502b;font-size:12px;padding:8px 0;min-height:36px}
+.news-comment-form{margin-top:16px}
+.news-comment-form label{display:block;font-weight:700;margin-bottom:6px}
+.news-comment-form textarea{display:block;width:100%;font:inherit;border:1px solid #c9b9ac;border-radius:9px;padding:11px;resize:vertical;margin-bottom:9px}
+.news-interactions .news-comment-form .muted,.news-interactions .news-access{white-space:normal;margin-top:10px;font-size:12px;line-height:1.5}
+[hidden]{display:none!important}

@@ -2,6 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171717"><title>Messages de l'Écurie · Écurie Initial</title>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-ei-original-192.png?v=20261201logo">
+<link rel="stylesheet" href="./interactions.css?v=20261206a">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f4f1;color:#25211e;font:15px/1.5 Arial,Helvetica,sans-serif}
 header{background:#171717;color:#fff;padding:18px 16px}header strong{font-size:22px;letter-spacing:.4px}header span{color:#f47721}
@@ -33,7 +34,9 @@ button[hidden]{display:none}
 </main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {interactionAccount,attachPublicNewsInteractions} from './interactions.js?v=20261206a';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
+const accountPromise=interactionAccount(db);
 const feed=document.getElementById('feed'),status=document.getElementById('status'),more=document.getElementById('more');
 const date=s=>new Date(s).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'});
 const focusId=Number(new URLSearchParams(location.search).get('id'))||0;
@@ -63,6 +66,7 @@ function render(p){
  card.append(official,published,title,text);
  if(p.photo_path){const img=document.createElement('img');img.className='photo';img.alt=p.titre||'Photo de l’annonce';img.loading='lazy';img.src=db.storage.from('ei-annonces-publiques').getPublicUrl(p.photo_path).data.publicUrl;img.addEventListener('error',()=>img.remove());card.append(img);}
  feed.append(card);
+ attachPublicNewsInteractions(card,db,p,accountPromise);
  if(p.id===focusId)requestAnimationFrame(()=>card.scrollIntoView({behavior:'smooth',block:'start'}));
 }
 async function load(){

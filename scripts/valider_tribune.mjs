@@ -24,18 +24,20 @@ assert.equal(time.pushTTL(new Date('2026-11-30T14:00:00Z')),3600);
 console.log('[OK] Tribune : 22h30, minuit, 8h, report 9h Paris, été/hiver et expiration avant silence');
 
 const source=stripTypeScriptTypes(read('supabase/functions/tribune-dispatch/index.ts')).replace(/^import .*;\n/gm,'');
-async function engine({quiet=false,inactive=false,self=false,fail=false,gone=false,permission='granted',kind='commentaire',reason='commentaire'}={}){
+async function engine({quiet=false,inactive=false,self=false,fail=false,gone=false,permission='granted',kind='commentaire',reason='commentaire',news=false,eligible=true,publicNews=true}={}){
  const jobs=[{id:'queue-1',event_id:'tribune:commentaire:12345678-1234-4234-8234-123456789abc',kind,reason,
   actor_id:self?'member-1':'member-2',target_user_id:'member-1',subscription_id:'sub-1',post_id:'post-1',comment_id:'comment-1',
-  lease_token:'lease-1',attempts:1,not_before:'2026-11-30T08:00:00Z'}];
+  lease_token:'lease-1',attempts:1,not_before:'2026-11-30T08:00:00Z',...(news?{annonce_id:42,annonce_comment_id:'news-comment-1',post_id:null,comment_id:null,event_id:'public-news:commentaire:12345678-1234-4234-8234-123456789abc'}:{})}];
  const writes=[],sent=[],reads=[];let handler,claims=0;
- const db={async rpc(name){assert.equal(name,'ei_claim_tribune_notifications');claims++;return {data:claims===1?jobs:[],error:null};},from(table){
+ const db={async rpc(name,args){
+  if(name==='ei_public_news_notification_allowed'){assert.equal(args.news_id,42);assert.equal(args.news_comment_id,'news-comment-1');assert.equal(args.target_id,'member-1');return {data:eligible,error:null};}
+  assert.equal(name,'ei_claim_tribune_notifications');claims++;return {data:claims===1?jobs:[],error:null};},from(table){
   reads.push(table);assert.notEqual(table,'ei_push_alerts');assert.notEqual(table,'ei_push_deliveries');
   let operation='read',values,filters=[];
   const q={select(){return q;},eq(k,v){filters.push([k,v]);return q;},update(v){operation='update';values=v;return q;},insert(v){operation='insert';values=v;return q;},
    maybeSingle(){return q;},single(){return q;},then(resolve,reject){
     if(operation!=='read'){writes.push({table,operation,values,filters});return Promise.resolve({data:{id:'receipt-1'},error:null}).then(resolve,reject);}
-    const data=table==='associes'?{actif:!inactive,type_compte:'associe'}:table==='publications'?{id:'post-1'}:{user_id:'member-1',endpoint:'https://fcm.googleapis.com/test',p256dh:'test',auth_secret:'test',last_error:gone?'push-endpoint-gone':null,client_info:{permission}};
+    const data=table==='associes'?{actif:!inactive,type_compte:'associe'}:table==='publications'?{id:'post-1'}:{user_id:'member-1',endpoint:'https://fcm.googleapis.com/test',p256dh:'test',auth_secret:'test',last_error:gone?'push-endpoint-gone':null,client_info:{permission},public_news:publicNews};
     return Promise.resolve({data,error:null}).then(resolve,reject);
    }};return q;
  }};
@@ -60,3 +62,13 @@ for(const opts of [{inactive:true},{self:true},{gone:true},{permission:'denied'}
 {const r=await engine({fail:true});assert.equal(r.sent.length,0);assert.ok(r.writes.some(w=>w.values.state==='awaiting'&&w.values.next_attempt==='infinity'),'Une réponse réseau perdue ne permet pas de renvoi');}
 console.log('[OK] Moteur Tribune : destinataire actif, auteur exclu, lien direct, réservation unique, reprise réseau, silence et authentification du cron');
 console.log('[OK] Aucune lecture ou écriture des alertes/livraisons hippiques');
+for(const opts of [{news:true},{news:true,reason:'admin'}]){
+ const r=await engine(opts);assert.equal(r.sent.length,1);
+ assert.equal(r.sent[0].payload.url,'https://fiches.ecurie-initial.com/application/actualites/?id=42&commentaire=news-comment-1');
+ assert.match(r.sent[0].payload.title,/Messages de l’Écurie/);
+ assert.ok(!r.reads.includes('publications'),'Une annonce publique ne doit pas dépendre de la Tribune privée');
+}
+for(const opts of [{news:true,eligible:false},{news:true,publicNews:false},{news:true,self:true}]){
+ const r=await engine(opts);assert.equal(r.sent.length,0);assert.ok(r.writes.some(w=>w.values.state==='cancelled'));
+}
+console.log('[OK] Annonces : lien vers le commentaire, revalidation des participants, préférences et auteur exclu');
