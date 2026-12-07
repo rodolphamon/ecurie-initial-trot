@@ -613,9 +613,10 @@ async function run() {
   const pilots=new Set<string>();
   const admins=new Set<string>();
   const holdings=new Map<string,Set<string>>();
+  const nativeAccountScopes=new Map<string,string>();
   if(userIds.length){
     const {data:members,error:memErr}=await sb.from("associes")
-      .select("user_id,nom_affiche,administrateur,type_compte").eq("actif",true).in("user_id",userIds);
+      .select("user_id,nom_affiche,administrateur,type_compte,notification_scope").eq("actif",true).in("user_id",userIds);
     if(memErr)throw memErr;
     if((alerts||[]).some(a=>a.categorie==="private_comment")){
       const {data:trainers,error:trainerError}=await sb.from("ei_entraineurs").select("user_id").eq("actif",true).in("user_id",userIds);
@@ -646,6 +647,7 @@ async function run() {
       for(const c of contributors||[])earlyContributors.add(c.user_id);
     }
     for(const m of members||[]){
+      nativeAccountScopes.set(m.user_id,m.notification_scope==="all"?"all":"mine");
       if(m.type_compte==="exterieur"){activeExteriorAccounts.add(m.user_id);if(pilots.has(m.user_id))exteriorPilots.add(m.user_id);}
       if(m.type_compte==="associe")associates.add(m.user_id);
       if(m.type_compte!=="exterieur")activeAccounts.add(m.user_id);
@@ -702,7 +704,10 @@ async function run() {
          currentRaceStates.get(alertKey)!==expectedStatus)continue;
     }
     for(const sub of subs||[]){
-      if(sub.transport==="native" && (!admins.has(sub.user_id)||!eligibleNativeAlert(alert.categorie,diagnostic)))continue;
+      if(sub.transport==="native"){
+        if(!admins.has(sub.user_id)||!eligibleNativeAlert(alert.categorie,diagnostic))continue;
+        sub.scope=nativeAccountScopes.get(sub.user_id)||"mine";
+      }
       // Garder les preuves d'un endpoint expiré sans le contacter à nouveau.
       if(sub.last_error==='push-endpoint-gone')continue;
       if(['denied','default'].includes(sub.client_info?.permission))continue;

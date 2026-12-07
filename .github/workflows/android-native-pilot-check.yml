@@ -1,0 +1,23 @@
+name: Android native pilot – isolated backend checks
+on:
+  push:
+    branches: [android-fcm-test]
+    paths:
+      - 'supabase/native-pilot/**'
+      - 'supabase/functions/fcm-native-register/**'
+      - 'supabase/functions/push-dispatch/**'
+      - '.github/workflows/android-native-pilot-check.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Test alert allowlist and quiet hours
+        run: deno test supabase/functions/push-dispatch/native-fcm.test.ts
+      - name: Check isolated registration and Firebase transport
+        run: deno check supabase/functions/fcm-native-register/index.ts supabase/functions/push-dispatch/native-fcm.ts

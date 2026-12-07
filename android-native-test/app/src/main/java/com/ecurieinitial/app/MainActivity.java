@@ -22,6 +22,7 @@ import android.widget.LinearLayout;
 import android.widget.Toast;
 import com.google.firebase.messaging.FirebaseMessaging;
 import androidx.webkit.WebViewCompat;
+import androidx.webkit.JavaScriptReplyProxy;
 import androidx.webkit.WebViewFeature;
 import java.util.Collections;
 import org.json.JSONObject;
@@ -29,6 +30,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final String HOME = "https://fiches.ecurie-initial.com/application/";
     private WebView web;
+    private JavaScriptReplyProxy pendingActivation;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -90,6 +92,11 @@ public class MainActivity extends Activity {
                     && (Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED);
                 if ("status".equals(action)) {
                     reply.postMessage("{\"type\":\"status\",\"enabled\":"+enabled+"}");
+                } else if ("activate".equals(action)) {
+                    if (pendingActivation!=null) { reply.postMessage("{\"type\":\"error\",\"code\":\"BUSY\"}"); return; }
+                    pendingActivation=reply;
+                    if (Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},8);
+                    else finishActivation();
                 } else if ("token".equals(action) && enabled && FirebaseMessaging.getInstance().isAutoInitEnabled()) {
                     FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
                         if (!task.isSuccessful() || task.getResult()==null) {
@@ -101,6 +108,19 @@ public class MainActivity extends Activity {
                     reply.postMessage("{\"type\":\"error\",\"code\":\"NOT_ACTIVATED\"}");
                 }
             });
+    }
+    private void finishActivation(){
+        JavaScriptReplyProxy reply=pendingActivation;
+        pendingActivation=null;
+        if(reply==null)return;
+        if(!getSystemService(NotificationManager.class).areNotificationsEnabled()){
+            reply.postMessage("{\"type\":\"error\",\"code\":\"PERMISSION_DENIED\"}");return;
+        }
+        FirebaseMessaging.getInstance().setAutoInitEnabled(true);
+        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task->{
+            if(!task.isSuccessful()||task.getResult()==null) reply.postMessage("{\"type\":\"error\",\"code\":\"TOKEN_UNAVAILABLE\"}");
+            else reply.postMessage("{\"type\":\"token\",\"token\":"+JSONObject.quote(task.getResult())+"}");
+        });
     }
     private boolean isInternal(Uri uri) {
         return "https".equals(uri.getScheme()) && "fiches.ecurie-initial.com".equals(uri.getHost())
@@ -115,6 +135,7 @@ public class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
+        if(code==8){finishActivation();return;}
         if(code == 7 && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) getTestToken();
         else if(code == 7) Toast.makeText(this,"Notifications non autorisées",Toast.LENGTH_LONG).show();
     }
