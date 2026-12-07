@@ -110,7 +110,7 @@ try{const q=await pageFetch(base+'data/qualifications.json',{cache:'no-store'});
   return [h.id,h];
 }));const replayIndex=Object.create(null);
 try{
- const {createClient}=await bounded(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),4000);
+ const {createClient}=await bounded(import('/application/supabase-client.js'),4000);
  const client=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
  const [en,ga,va,re,st,ef,ph]=await bounded(Promise.all([
    client.from('ei_contributions_engagements').select('cheval_slug,engagements'),
@@ -584,7 +584,7 @@ async function trainersPage(s){
  const historyVersion=Math.floor(Date.now()/60000);
  const historyUrl=file=>base+'../palmares/'+file+'?v='+historyVersion;
  const historyJobs=['index.html','victoires-a-ajouter.json','podiums.json'].map(file=>pageFetch(historyUrl(file),{cache:'no-store'}).then(response=>({response}),error=>({error})));
- let published=[];const publishedJob=(async()=>{let published=[];try{const {createClient}=await bounded(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),4000);const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');const {data}=await bounded(db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom,contenu'),5000);published=data||[];}catch(e){console.warn(e)}return published;})();
+ let published=[];const publishedJob=(async()=>{let published=[];try{const {createClient}=await bounded(import('/application/supabase-client.js'),4000);const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');const {data}=await bounded(db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom,contenu'),5000);published=data||[];}catch(e){console.warn(e)}return published;})();
  let wins=null;
  try{const [a,b]=await Promise.all(historyJobs.slice(0,2)).then(items=>items.map(item=>{if(item.error)throw item.error;return item.response;}));if(!a.ok||!b.ok)throw Error('Palmarès indisponible');const html=await a.text(),extra=await b.json();const match=html.match(/const results\s*=\s*(\[.*?\]);/s);if(!match)throw Error('Historique indisponible');const all=[...JSON.parse(match[1]),...(extra.victoires||[])];const unique=new Map();for(const v of all){if(v.classement&&v.classement!==1)continue;if(!v.date||!v.cheval||!v.hippodrome)continue;unique.set(normalizeSearch([v.date,v.cheval,v.hippodrome].join('|')),v)}wins=[...unique.values()];}catch(e){console.warn(e)}
  const trainerAliases=Object.freeze({bmarie:'brunomarie',gpannier:'gillespannier',chheslouin:'charleyheslouin',mdaougabel:'mathieudaougabel',vhebert:'vincenthebert',lbarassin:'laurentbarassin',mhanquier:'michelhanquier',aripollrigo:'antonioripollrigo',pldesaunette:'pierrelouisdesaunette'});
@@ -778,7 +778,7 @@ function watchFreshResults(state){
       const latest=await freshPerformances(fresh);
       if(JSON.stringify(latest)!==initialResults){location.reload();return;}
       if(document.body.dataset.page==='fiche'&&horseId){
-        const {createClient}=await bounded(import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),4000);
+        const {createClient}=await bounded(import('/application/supabase-client.js'),4000);
         const client=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
         const {data,error}=await client.from('ei_contributions_engagements').select('engagements').eq('cheval_slug',horseId).maybeSingle();
         if(!error&&JSON.stringify(data?.engagements||fresh.engagements?.[horseId]||[])!==initialEngagements){location.reload();return;}

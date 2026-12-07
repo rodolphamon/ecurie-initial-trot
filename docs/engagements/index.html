@@ -180,7 +180,7 @@ try{
  if(response.ok)courseFields=(await response.json()).courses||[];
 }catch(error){console.info('Listes des partants en attente',error)}
 try{
- const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+ const {createClient}=await import('/application/supabase-client.js');
  const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
  const {data:published,error}=await db.from('ei_contributions_engagements').select('cheval_slug,engagements');
  if(error)throw error;

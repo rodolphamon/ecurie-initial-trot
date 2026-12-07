@@ -23,7 +23,7 @@
 <section id="install-panel" class="install-panel" aria-label="Installation de l'application"><h2>📲 Installez l'application sur votre téléphone</h2><p>Étape suivante : installez gratuitement l'application pour retrouver notre logo sur votre écran d'accueil. Ouvrez-la ensuite pour activer vos notifications.</p><a href="../installation/">📲 Installer l'application sur mon téléphone</a></section>
 </div></main>
 <script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from '/application/supabase-client.js';
 import {TURNSTILE_SITE_KEY} from './captcha-config.js';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const $=id=>document.getElementById(id);let token='',widgetId=null;

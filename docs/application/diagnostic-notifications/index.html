@@ -48,7 +48,7 @@ a{color:#a84f13}button{background:#f47721;color:#171717;border:0;border-radius:9
 <section class="card"><h2>📊 Délais des notifications (7 derniers jours)</h2><p>Comparaison entre l’acceptation par le service Push, la réception et la demande d’affichage. Une demande d’affichage ne garantit pas que l’utilisateur a vu la notification.</p><button type="button" id="pushLatencyReport">Actualiser les délais</button><div id="pushLatencyResult" role="status" aria-live="polite" style="white-space:pre-line;margin-top:12px;overflow-wrap:anywhere;font-size:13px"></div></section>
 </div></main>
 <script type="module">
-import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import {createClient} from "/application/supabase-client.js";
 const db=createClient("https://yeecwaaizmvrhwobukfa.supabase.co","sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3");
 const {data:{user}}=await db.auth.getUser();
 const {data:account}=user ? await db.from("associes").select("actif,administrateur").eq("user_id",user.id).maybeSingle() : {data:null};

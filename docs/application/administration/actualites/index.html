@@ -66,7 +66,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <p class="muted">Une notification n’est envoyée qu’aux appareils ayant activé les alertes correspondantes. Les alertes privées restent limitées aux associés autorisés.</p>
 </section></main>
 <script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from '/application/supabase-client.js';
 import {normalizePublicationMedia} from '../../media-file.js';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const $=id=>document.getElementById(id);

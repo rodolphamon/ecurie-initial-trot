@@ -40,7 +40,7 @@ Promise.all([
   fetch('chevaux/data/chevaux.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()})
 ]).then(async ([v,p])=>{
  try{
-  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  const {createClient}=await import('/application/supabase-client.js');
   const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
   const [gainResult,recordResult,effectifResult,statusResult]=await Promise.all([
     db.from('ei_contributions_gains').select('cheval_slug,gains'),

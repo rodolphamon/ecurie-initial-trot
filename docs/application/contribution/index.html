@@ -44,7 +44,7 @@ label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}input,sele
 </section>
 </main>
 <script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from '/application/supabase-client.js';
 import {normalizeEngagement,supportsShoeing} from './engagement-rules.js';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const $=s=>document.getElementById(s);

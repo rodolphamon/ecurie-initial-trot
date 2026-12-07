@@ -17,7 +17,7 @@ a{color:#a44907}.panel{background:white;border:1px solid #e8dfd8;border-radius:1
 <div id="teamManagement" class="panel" hidden><h2>🤝 Communication et contributeurs sportifs</h2><p>Gérer les membres de la Team Initial, leurs missions et leurs accès.</p><a class="action" href="../administration/contributeurs/">Gérer la communication et les contributeurs</a></div>
 </section>
 </main><script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from '/application/supabase-client.js';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 async function boot(){
  const status=document.getElementById('status');
