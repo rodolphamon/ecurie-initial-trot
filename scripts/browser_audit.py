@@ -17,7 +17,7 @@ MOCK = r"""
 const member={user_id:'00000000-0000-4000-8000-000000000002',nom_affiche:'Compte Audit',actif:true,administrateur:false,type_compte:'associe'};
 const user={id:'00000000-0000-4000-8000-000000000001'};
 const session={access_token:'audit-token',expires_at:Math.floor(Date.now()/1000)+3600,user};
-window.__audit={calls:[],copied:null,refreshes:0};
+window.__audit={calls:[],copied:null,refreshes:0,uploads:[]};
 window.EINativeActions={postMessage(raw){const d=JSON.parse(raw);window.__audit.copied=d.text;setTimeout(()=>this.onmessage?.({data:JSON.stringify({id:d.id,ok:true})}),0)}};
 Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true});
 let captcha;
@@ -25,12 +25,13 @@ window.turnstile={render(node,opts){captcha=opts;setTimeout(()=>opts.callback('a
 function chain(table){let single=false;
  const q=new Proxy({},{get(target,key){
   if(key==='then')return resolve=>resolve({data:single?{actif:true,administrateur:true,type_compte:'associe'}:table==='associes'?[member]:[],error:null,count:0});
-  return (...args)=>{if(key==='maybeSingle'||key==='single')single=true;return q};
+  return (...args)=>{if(key==='maybeSingle'||key==='single')single=true;if(key==='insert')window.__audit.calls.push({table,insert:args[0]});return q};
  }});return q;
 }
 export function createClient(){return {
  auth:{getUser:async()=>({data:{user},error:null}),getSession:async()=>({data:{session},error:null}),refreshSession:async()=>{window.__audit.refreshes++;return {data:{session},error:null}},onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}},
  from:chain,rpc:async(name)=>({data:name==='ei_lancement_ouvert'?true:[],error:null})
+ ,storage:{from:bucket=>({upload:async(path,file,options)=>{window.__audit.uploads.push({bucket,path,mime:file.type,contentType:options.contentType});return {error:null}},remove:async()=>({error:null})})}
 };}
 """
 
@@ -98,6 +99,26 @@ def run_case(engine, viewport):
     assert page.evaluate("window.__audit.calls.filter(x=>x.action==='send_access_email').every(x=>x.user_id==='" + MEMBER + "'&&x.captcha_token==='audit-captcha')")
     assert not errors, errors
     print(f"[OK] {engine.name} {viewport['width']}px: E-mail panel, clipboard bridge, individual access link, CAPTCHA fixture and 401 refresh; no production request")
+    page.goto(ORIGIN + "/application/administration/actualites/?general=1")
+    page.locator("#publisher").wait_for(state="visible")
+    # Real file handler and storage call, using a synthetic MP4 header without a MIME.
+    mp4 = b'\x00\x00\x00\x18ftypisom\x00\x00\x00\x00isommp42'
+    page.locator("#media").set_input_files({"name": "audit.mp4", "mimeType": "application/octet-stream", "buffer": mp4})
+    page.locator("#removeMedia").wait_for(state="visible")
+    page.locator("#body").fill("Publication synthétique audit")
+    page.locator("#notify").uncheck()
+    page.locator("#send").click()
+    page.wait_for_function("window.__audit.uploads.length===1")
+    page.wait_for_function("document.getElementById('status').textContent.includes('Message privé publié')")
+    upload = page.evaluate("window.__audit.uploads[0]")
+    assert upload["bucket"] == "ei-generales-privees" and upload["mime"] == upload["contentType"] == "video/mp4"
+    assert page.evaluate("window.__audit.calls.some(x=>x.table==='actualites_generales_privees'&&x.insert.media_type==='video'&&x.insert.notifier_associes===false)")
+    page.locator("#audience").select_option("public")
+    page.locator("#media").set_input_files({"name": "audit.mp4", "mimeType": "application/octet-stream", "buffer": mp4})
+    page.wait_for_function("document.getElementById('media').files.length===0")
+    assert page.evaluate("window.__audit.uploads.length") == 1, "Public video must remain forbidden"
+    assert not errors, errors
+    print(f"[OK] {engine.name} {viewport['width']}px: generic Android MIME becomes verified MP4; private upload metadata preserved; public video refused; all writes intercepted")
     context.close()
     browser.close()
 
