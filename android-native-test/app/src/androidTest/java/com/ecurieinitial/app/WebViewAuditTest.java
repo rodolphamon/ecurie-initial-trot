@@ -1,0 +1,104 @@
+package com.ecurieinitial.app;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.Uri;
+import android.os.SystemClock;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.webkit.WebView;
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import static org.junit.Assert.*;
+
+@RunWith(AndroidJUnit4.class)
+public class WebViewAuditTest {
+    private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+    private ActivityScenario<MainActivity> scenario;
+    private WebView web;
+    private static final String ORIGIN="https://fiches.ecurie-initial.com/application/audit-fixture/";
+    @Before public void start() { scenario=ActivityScenario.launch(MainActivity.class); scenario.onActivity(a -> web=findWeb(a.getWindow().getDecorView())); }
+    @After public void close() { scenario.close(); }
+    private WebView findWeb(View view) {
+        if(view instanceof WebView)return (WebView)view;
+        if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++){WebView found=findWeb(((ViewGroup)view).getChildAt(i));if(found!=null)return found;}
+        return null;
+    }
+    private String evaluate(String code) throws Exception {
+        CountDownLatch latch=new CountDownLatch(1);AtomicReference<String> result=new AtomicReference<>();
+        instrumentation.runOnMainSync(() -> web.evaluateJavascript(code,v->{result.set(v);latch.countDown();}));
+        assertTrue("JavaScript callback timed out",latch.await(10,TimeUnit.SECONDS));return result.get();
+    }
+    private void waitFor(String expression,String expected) throws Exception {
+        long end=SystemClock.elapsedRealtime()+10000;
+        while(SystemClock.elapsedRealtime()<end){if(expected.equals(evaluate(expression)))return;SystemClock.sleep(100);}
+        assertEquals(expression,expected,evaluate(expression));
+    }
+    private void fixture(String origin,String html) throws Exception {
+        instrumentation.runOnMainSync(()->web.loadDataWithBaseURL(origin,"<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><body>"+html+"<div id='ready'>fixture</div>","text/html","UTF-8",null));
+        waitFor("document.getElementById('ready')?.textContent","\"fixture\"");
+    }
+    private void clickText(String text) throws Exception {
+        long end=SystemClock.elapsedRealtime()+10000;
+        while(SystemClock.elapsedRealtime()<end){
+            AccessibilityNodeInfo root=instrumentation.getUiAutomation().getRootInActiveWindow();
+            if(root!=null)for(AccessibilityNodeInfo node:root.findAccessibilityNodeInfosByText(text))if(node.isClickable()&&node.performAction(AccessibilityNodeInfo.ACTION_CLICK))return;
+            SystemClock.sleep(100);
+        }
+        fail("Visible action missing: "+text);
+    }
+    @Test public void confirmationsAcceptAndCancel() throws Exception {
+        fixture(ORIGIN,"");
+        evaluate("setTimeout(()=>window.answer=confirm('Invitation audit'),0);true");clickText("Confirmer");waitFor("window.answer","true");
+        evaluate("setTimeout(()=>window.answer=confirm('Suspendre audit'),0);true");clickText("Annuler");waitFor("window.answer","false");
+        evaluate("setTimeout(()=>{alert('Information audit');window.alertDone=true},0);true");clickText("OK");waitFor("window.alertDone","true");
+    }
+    @Test public void clipboardAndOriginIsolation() throws Exception {
+        fixture(ORIGIN,"");
+        waitFor("typeof EINativeActions","\"object\"");
+        evaluate("EINativeActions.onmessage=e=>window.copied=JSON.parse(e.data).ok;EINativeActions.postMessage(JSON.stringify({id:'audit-copy',action:'copy',text:'EI audit clipboard'}));true");
+        waitFor("window.copied","true");
+        scenario.onActivity(a->assertEquals("EI audit clipboard",a.getSystemService(ClipboardManager.class).getPrimaryClip().getItemAt(0).getText().toString()));
+        fixture("https://example.org/","");waitFor("typeof EINativeActions","\"undefined\"");waitFor("typeof EINativePush","\"undefined\"");
+    }
+    @Test public void chooserCancellationThenReadableDocument() throws Exception {
+        fixture(ORIGIN,"<form id='upload'><input id='file' name='media' type='file' accept='application/pdf'></form><script>file.onchange=async()=>window.fileText=await new FormData(upload).get('media').text()</script>");
+        IntentFilter filter=new IntentFilter(Intent.ACTION_OPEN_DOCUMENT);filter.addDataType("application/pdf");
+        Instrumentation.ActivityMonitor cancel=instrumentation.addMonitor(filter,new Instrumentation.ActivityResult(Activity.RESULT_CANCELED,null),true);
+        evaluate("file.click();true");
+        long end=SystemClock.elapsedRealtime()+10000;while(cancel.getHits()==0&&SystemClock.elapsedRealtime()<end)SystemClock.sleep(100);
+        assertEquals(1,cancel.getHits());instrumentation.removeMonitor(cancel);waitFor("file.files.length","0");
+        Intent result=new Intent().setData(Uri.parse("content://com.ecurieinitial.app.test.files/fixture.pdf")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Instrumentation.ActivityMonitor success=instrumentation.addMonitor(filter,new Instrumentation.ActivityResult(Activity.RESULT_OK,result),true);
+        evaluate("file.click();true");waitFor("window.fileText","\"EI audit upload\"");assertEquals(1,success.getHits());instrumentation.removeMonitor(success);
+    }
+    @Test public void mailIntentAndCacheSettings() throws Exception {
+        fixture(ORIGIN,"<a href='mailto:audit@example.org' id='mail'>E-mail audit</a>");
+        IntentFilter filter=new IntentFilter(Intent.ACTION_VIEW);filter.addDataScheme("mailto");
+        Instrumentation.ActivityMonitor monitor=instrumentation.addMonitor(filter,new Instrumentation.ActivityResult(0,null),true);
+        evaluate("mail.click();true");long end=SystemClock.elapsedRealtime()+10000;while(monitor.getHits()==0&&SystemClock.elapsedRealtime()<end)SystemClock.sleep(100);
+        assertEquals(1,monitor.getHits());instrumentation.removeMonitor(monitor);
+        scenario.onActivity(a->{assertFalse(web.getSettings().getAllowFileAccess());assertTrue(web.getSettings().getDomStorageEnabled());assertEquals(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW,web.getSettings().getMixedContentMode());});
+    }
+    @Test public void mimeTypesFollowEachInput() {
+        scenario.onActivity(a->{
+            assertArrayEquals(new String[]{"application/pdf"},MainActivity.acceptedTypes(new String[]{".pdf"}));
+            assertArrayEquals(new String[]{"image/*","video/mp4","audio/*"},MainActivity.acceptedTypes(new String[]{"image/*,video/mp4","audio/*"}));
+            assertArrayEquals(new String[]{"*/*"},MainActivity.acceptedTypes(new String[]{"image/jpeg","*/*"}));
+            assertArrayEquals(new String[0],MainActivity.acceptedTypes(new String[]{"bad type","javascript:foo"}));
+        });
+    }
+}

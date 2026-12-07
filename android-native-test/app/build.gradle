@@ -9,8 +9,9 @@ android {
         applicationId 'com.ecurieinitial.app'
         minSdk 24
         targetSdk 36
-        versionCode 8
-        versionName '1.0.7-test'
+        versionCode 9
+        versionName '1.0.8-test'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
@@ -18,4 +19,6 @@ dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation platform('com.google.firebase:firebase-bom:34.17.0')
     implementation 'com.google.firebase:firebase-messaging'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
 }

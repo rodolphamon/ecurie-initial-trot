@@ -7,11 +7,13 @@ import android.app.NotificationManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.ActivityNotFoundException;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Message;
 import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
@@ -19,6 +21,10 @@ import android.webkit.WebView;
 import android.webkit.WebChromeClient;
 import android.webkit.ValueCallback;
 import android.webkit.WebViewClient;
+import android.webkit.JsResult;
+import android.webkit.JsPromptResult;
+import android.webkit.MimeTypeMap;
+import android.widget.EditText;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.Toast;
@@ -27,6 +33,8 @@ import androidx.webkit.WebViewCompat;
 import androidx.webkit.JavaScriptReplyProxy;
 import androidx.webkit.WebViewFeature;
 import java.util.Collections;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
@@ -35,6 +43,7 @@ public class MainActivity extends Activity {
     private static final int PICK_FILE = 42;
     private ValueCallback<Uri[]> pendingFile;
     private JavaScriptReplyProxy pendingActivation;
+    private String chooserUrl;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -48,30 +57,75 @@ public class MainActivity extends Activity {
             return insets;
         });
         Button test = new Button(this);
+        test.setVisibility(View.GONE);
         test.setText("Tester les notifications Android");
         test.setOnClickListener(v -> requestNativePush());
         layout.addView(test);
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
-        web.getSettings().setUserAgentString(web.getSettings().getUserAgentString()+" EcurieInitialNative/2 EcurieInitialNative/3");
+        web.getSettings().setUserAgentString(web.getSettings().getUserAgentString()+" EcurieInitialNative/2 EcurieInitialNative/3 EcurieInitialNative/4");
         installNativeBridge();
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(true);
+        web.getSettings().setSupportMultipleWindows(true);
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+                if (!trustedPage(view, url)) { result.cancel(); return true; }
+                new AlertDialog.Builder(MainActivity.this).setTitle("Écurie Initial").setMessage(message)
+                    .setPositiveButton("OK", (d,w) -> result.confirm()).setOnCancelListener(d -> result.cancel()).show();
+                return true;
+            }
+            @Override public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+                if (!trustedPage(view, url)) { result.cancel(); return true; }
+                new AlertDialog.Builder(MainActivity.this).setTitle("Écurie Initial").setMessage(message)
+                    .setPositiveButton("Confirmer", (d,w) -> result.confirm())
+                    .setNegativeButton("Annuler", (d,w) -> result.cancel()).setOnCancelListener(d -> result.cancel()).show();
+                return true;
+            }
+            @Override public boolean onJsPrompt(WebView view, String url, String message, String value, JsPromptResult result) {
+                if (!trustedPage(view, url)) { result.cancel(); return true; }
+                EditText input = new EditText(MainActivity.this); input.setText(value);
+                new AlertDialog.Builder(MainActivity.this).setTitle("Écurie Initial").setMessage(message).setView(input)
+                    .setPositiveButton("Valider", (d,w) -> result.confirm(input.getText().toString()))
+                    .setNegativeButton("Annuler", (d,w) -> result.cancel()).setOnCancelListener(d -> result.cancel()).show();
+                return true;
+            }
+            @Override public boolean onCreateWindow(WebView view, boolean dialog, boolean userGesture, Message result) {
+                if (!userGesture || !trustedPage(view, view.getUrl())) return false;
+                // A temporary view resolves the target URL only. It has no JavaScript or native bridge.
+                WebView popup = new WebView(MainActivity.this);
+                popup.setWebViewClient(new WebViewClient() {
+                    private boolean handled;
+                    private boolean route(WebView child, String url) {
+                        if (handled || "about:blank".equals(url)) return true;
+                        handled = true;
+                        Uri uri = Uri.parse(url);
+                        if (isInternal(uri)) web.loadUrl(url); else openExternal(uri);
+                        child.post(child::destroy); return true;
+                    }
+                    @Override public boolean shouldOverrideUrlLoading(WebView child, WebResourceRequest request) { return route(child, request.getUrl().toString()); }
+                    @Override public void onPageStarted(WebView child, String url, android.graphics.Bitmap icon) { route(child, url); }
+                });
+                ((WebView.WebViewTransport)result.obj).setWebView(popup); result.sendToTarget(); return true;
+            }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (pendingFile != null) { pendingFile.onReceiveValue(null); pendingFile = null; }
                 if (view.getUrl() == null || !isInternal(Uri.parse(view.getUrl()))) { callback.onReceiveValue(null); return true; }
                 pendingFile = callback;
+                chooserUrl = view.getUrl();
                 try {
                     Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                     picker.addCategory(Intent.CATEGORY_OPENABLE);
                     picker.setType("*/*");
-                    picker.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm", "video/quicktime"});
+                    String[] types = acceptedTypes(params.getAcceptTypes());
+                    if (types.length == 1) picker.setType(types[0]);
+                    else if (types.length > 1) picker.putExtra(Intent.EXTRA_MIME_TYPES, types);
+                    picker.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                     picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     startActivityForResult(picker, PICK_FILE);
                 } catch (Exception e) {
-                    pendingFile = null; callback.onReceiveValue(null);
+                    pendingFile = null; chooserUrl = null; callback.onReceiveValue(null);
                     Toast.makeText(MainActivity.this, "Sélecteur de fichiers indisponible", Toast.LENGTH_LONG).show();
                 }
                 return true;
@@ -79,21 +133,22 @@ public class MainActivity extends Activity {
         });
         web.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         CookieManager.getInstance().setAcceptCookie(true);
+        web.setDownloadListener((url, agent, disposition, mime, size) -> openExternal(Uri.parse(url)));
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                if (!request.isForMainFrame()) return false;
+                if (!request.isForMainFrame()) return !"https".equals(request.getUrl().getScheme());
                 Uri uri = request.getUrl();
                 if (isInternal(uri)) return false;
-                if ("https".equals(uri.getScheme()) || "mailto".equals(uri.getScheme()) || "tel".equals(uri.getScheme())) {
-                    try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
-                    catch (Exception e) { Toast.makeText(MainActivity.this,"Lien non disponible",Toast.LENGTH_SHORT).show(); }
-                }
+                openExternal(uri);
                 return true;
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                test.setVisibility(url.startsWith(HOME+"administration/test-android/") ? View.VISIBLE : View.GONE);
             }
         });
         layout.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(layout);
-        openIntent(getIntent());
+        if (state == null || web.restoreState(state) == null) openIntent(getIntent());
     }
     @Override protected void onNewIntent(Intent intent){
         super.onNewIntent(intent);setIntent(intent);openIntent(intent);
@@ -106,6 +161,18 @@ public class MainActivity extends Activity {
     // exposed to third-party origins, logs, or a global JavaScript interface.
     private void installNativeBridge() {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
+        WebViewCompat.addWebMessageListener(web, "EINativeActions",
+            Collections.singleton("https://fiches.ecurie-initial.com"),
+            (view,message,sourceOrigin,isMainFrame,reply) -> {
+                if (!isMainFrame || !isInternal(sourceOrigin) || !trustedPage(view,view.getUrl())) return;
+                try {
+                    JSONObject request = new JSONObject(message.getData());
+                    String id = request.optString("id"), text = request.optString("text");
+                    if (!"copy".equals(request.optString("action")) || id.length() > 80 || text.length() > 200000) return;
+                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Écurie Initial",text));
+                    reply.postMessage(new JSONObject().put("id",id).put("ok",true).toString());
+                } catch (Exception ignored) { /* No content or tokens in logs. */ }
+            });
         WebViewCompat.addWebMessageListener(web, "EINativePush",
             Collections.singleton("https://fiches.ecurie-initial.com"),
             (view,message,sourceOrigin,isMainFrame,reply) -> {
@@ -162,6 +229,30 @@ public class MainActivity extends Activity {
         return "https".equals(uri.getScheme()) && "fiches.ecurie-initial.com".equals(uri.getHost())
                && (uri.getPort() == -1 || uri.getPort() == 443);
     }
+    private boolean trustedPage(WebView view, String url) {
+        return url != null && isInternal(Uri.parse(url)) && view.getUrl() != null && isInternal(Uri.parse(view.getUrl()));
+    }
+    static String[] acceptedTypes(String[] raw) {
+        LinkedHashSet<String> types = new LinkedHashSet<>();
+        if (raw != null) for (String item : raw) if (item != null) for (String value : item.split(",")) {
+            String type = value.trim().toLowerCase(java.util.Locale.ROOT);
+            if (type.startsWith(".")) type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(type.substring(1));
+            if (type != null && type.matches("(?:[a-z0-9!#$&^_.+-]+|\\*)/(?:[a-z0-9!#$&^_.+-]+|\\*)")) types.add(type);
+        }
+        if (types.contains("*/*")) return new String[]{"*/*"};
+        return types.toArray(new String[0]);
+    }
+    private void openExternal(Uri uri) {
+        String scheme = uri.getScheme();
+        if (scheme == null || !(scheme.equals("https") || scheme.equals("http") || scheme.equals("mailto")
+                || scheme.equals("tel") || scheme.equals("sms") || scheme.equals("smsto") || scheme.equals("whatsapp"))) {
+            Toast.makeText(this,"Ce lien ne peut pas être ouvert sur cet appareil.",Toast.LENGTH_LONG).show(); return;
+        }
+        try { startActivity(new Intent(Intent.ACTION_VIEW,uri).addCategory(Intent.CATEGORY_BROWSABLE)); }
+        catch (ActivityNotFoundException | SecurityException e) {
+            Toast.makeText(this,"Aucune application disponible pour ouvrir ce lien.",Toast.LENGTH_LONG).show();
+        }
+    }
     private void requestNativePush() {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
@@ -197,9 +288,17 @@ public class MainActivity extends Activity {
         if (requestCode != PICK_FILE || pendingFile == null) return;
         ValueCallback<Uri[]> callback = pendingFile;
         pendingFile = null;
-        Uri uri = resultCode == RESULT_OK && data != null ? data.getData() : null;
-        callback.onReceiveValue(uri != null && "content".equals(uri.getScheme()) && web.getUrl() != null && isInternal(Uri.parse(web.getUrl())) ? new Uri[]{uri} : null);
+        String original = chooserUrl; chooserUrl = null;
+        ArrayList<Uri> files = new ArrayList<>();
+        if (resultCode == RESULT_OK && data != null && original != null && original.equals(web.getUrl()) && trustedPage(web,original)) {
+            if (data.getClipData() != null) for (int i=0; i<data.getClipData().getItemCount() && i<20; i++) files.add(data.getClipData().getItemAt(i).getUri());
+            else if (data.getData() != null) files.add(data.getData());
+        }
+        for (Uri uri : files) if (uri == null || !"content".equals(uri.getScheme())) { files.clear(); break; }
+        callback.onReceiveValue(files.isEmpty() ? null : files.toArray(new Uri[0]));
     }
+    @Override protected void onPause() { CookieManager.getInstance().flush(); super.onPause(); }
+    @Override protected void onSaveInstanceState(Bundle state) { web.saveState(state); super.onSaveInstanceState(state); }
     @Override protected void onDestroy() {
         if (pendingFile != null) { pendingFile.onReceiveValue(null); pendingFile = null; }
         super.onDestroy();

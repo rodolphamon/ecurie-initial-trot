@@ -43,7 +43,29 @@ jobs:
           mkdir -p android-native-test/app/src/main/res/drawable-nodpi
           cp docs/application/icon-ei-original-512.png android-native-test/app/src/main/res/drawable-nodpi/ei_icon.png
       - name: Compiler l'APK de test (signature debug)
-        run: gradle -p android-native-test --no-daemon :app:assembleDebug :app:lintDebug
+        run: gradle -p android-native-test --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+      - name: Autoriser KVM pour les tests Android
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Tester la vraie WebView sur un émulateur Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: gradle -p android-native-test --no-daemon :app:connectedDebugAndroidTest
+      - name: Conserver les preuves des tests et du lint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-audit-test-results
+          path: |
+            android-native-test/app/build/reports/androidTests/
+            android-native-test/app/build/outputs/androidTest-results/
+            android-native-test/app/build/reports/lint-results-debug.html
       - name: Vérifier la compilation du futur bundle Play (non signé)
         run: |
           gradle -p android-native-test --no-daemon :app:bundleRelease

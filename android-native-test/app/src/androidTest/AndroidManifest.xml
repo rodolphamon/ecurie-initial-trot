@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider android:name="com.ecurieinitial.app.AuditFileProvider" android:authorities="com.ecurieinitial.app.test.files" android:exported="true" android:grantUriPermissions="true" />
+    </application>
+</manifest>
