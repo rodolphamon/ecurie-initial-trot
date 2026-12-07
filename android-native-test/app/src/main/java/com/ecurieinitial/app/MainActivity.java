@@ -149,6 +149,14 @@ public class MainActivity extends Activity {
         layout.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(layout);
         if (state == null || web.restoreState(state) == null) openIntent(getIntent());
+        android.content.pm.PackageInfo engine = WebViewCompat.getCurrentWebViewPackage(this);
+        if (engine != null) try {
+            if (Integer.parseInt(engine.versionName.split("\\.")[0]) < 110)
+                new AlertDialog.Builder(this).setTitle("Mettre à jour Android System WebView")
+                    .setMessage("Le navigateur intégré de ce téléphone est trop ancien pour faire fonctionner tous les boutons. Mettez à jour Android System WebView dans Google Play.")
+                    .setPositiveButton("Ouvrir Google Play",(d,w)->openExternal(Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.webview")))
+                    .setNegativeButton("Plus tard",null).show();
+        } catch (NumberFormatException ignored) {}
     }
     @Override protected void onNewIntent(Intent intent){
         super.onNewIntent(intent);setIntent(intent);openIntent(intent);

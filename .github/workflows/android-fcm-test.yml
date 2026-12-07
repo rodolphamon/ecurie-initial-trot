@@ -52,7 +52,7 @@ jobs:
       - name: Tester la vraie WebView sur un émulateur Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 29
+          api-level: 35
           arch: x86_64
           target: google_apis
           disable-animations: true

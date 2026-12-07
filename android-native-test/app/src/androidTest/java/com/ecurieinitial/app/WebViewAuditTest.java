@@ -49,7 +49,7 @@ public class WebViewAuditTest {
     }
     private void fixture(String origin,String html) throws Exception {
         instrumentation.runOnMainSync(()->web.loadDataWithBaseURL(origin,"<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><body>"+html+"<div id='ready'>fixture</div>","text/html","UTF-8",null));
-        waitFor("document.getElementById('ready')?.textContent","\"fixture\"");
+        waitFor("document.getElementById('ready') && document.getElementById('ready').textContent","\"fixture\"");
     }
     private void clickText(String text) throws Exception {
         long end=SystemClock.elapsedRealtime()+10000;
