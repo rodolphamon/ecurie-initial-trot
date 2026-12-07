@@ -54,6 +54,10 @@ main{max-width:770px;padding:13px 14px 105px}
 </style></head><body>
 <header><strong>ÉCURIE <span>INITIAL</span></strong><div>🔔 Notifications de l'écurie</div></header>
 <main><div class="page-heading"><h1>🔔 Mes notifications</h1><p>Choisissez les alertes à recevoir sur votre téléphone. Elles ne seront activées qu'avec votre accord.</p></div>
+<section class="card" id="eiNativePilotEntry" hidden><h2>Notifications Android natives</h2><p>Activez les alertes de courses sur ce téléphone sans utiliser Chrome. Accès pilote réservé aux administrateurs : l'envoi automatique sera activé après validation de l'inscription.</p><a href="android/" style="display:inline-block;background:#f47721;color:#171717;font-weight:bold;text-decoration:none;padding:12px;border-radius:8px">Configurer les notifications Android</a></section>
+<script>
+if(window.EINativePush && /EcurieInitialNative\/2/.test(navigator.userAgent)) document.getElementById('eiNativePilotEntry').hidden=false;
+</script>
 <div id="notificationOptions" hidden><section class="card"><h2 id="profile">Visiteurs et passionnés</h2><p class="muted" id="profileText">Sans compte, suivez les partants du jour et les résultats officiels de tous les chevaux de l'écurie.</p>
 <div id="scopeBox" hidden><h2>Quels chevaux suivre ?</h2>
 <label class="radio"><input type="radio" name="scope" value="mine" checked> Uniquement mes chevaux</label>
