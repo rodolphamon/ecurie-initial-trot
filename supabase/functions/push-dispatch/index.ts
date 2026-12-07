@@ -6,6 +6,7 @@ import { pmuPerformance } from "./pmu-performance.ts";
 import { sendPushNotification } from "npm:@mmmike/web-push@1.5.0/send";
 import {shouldRetry,transportTTL,collapseTopic,mobileWithDedupe,RELIABILITY_START} from "./delivery-policy.ts";
 import {nativeSend,eligibleNativeAlert} from "./native-fcm.ts";
+import {orneCourseCandidates,ornePublishedPerformance} from "./complementary-results.ts";
 
 const env = (k: string) => Deno.env.get(k) || "";
 const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
@@ -221,6 +222,46 @@ async function pmuOfficialAlerts(
     }
   }
   return added;
+}
+
+// Source complémentaire pour les PMH absents du PMU. Une page de pronostics,
+// une ligne "Arr" ou une arrivée sans identité complète ne suffit jamais.
+async function complementaryOfficialAlerts(editorial:Record<string,any>,horseNames:Record<string,string>,now:number):Promise<number>{
+ const targets:{slug:string,event:Record<string,any>,depart:number,id:string}[]=[];
+ for(const [slug,events] of Object.entries(editorial.engagements||{})){
+  if(!horseNames[slug]||!Array.isArray(events))continue;
+  for(const e of events){
+   if(!e||cancelledRace(slug,e)||!CONFIRMED.has(String(e.statut||'').toLowerCase())||!pmuNumber(e.numero)||!e.prix)continue;
+   const date=parisDeparture(e.date,e.heure),depart=date?Date.parse(date):NaN,age=now-depart;
+   if(!Number.isFinite(depart)||age<12*60000||age>12*3600000)continue;
+   if(age>3600000&&new Date(now).getUTCMinutes()%5!==0)continue;
+   targets.push({slug,event:e,depart,id:'results:'+slug+'|'+e.date+'|'+esc(e.hippodrome).toLowerCase()});
+  }
+ }
+ targets.sort((a,b)=>b.depart-a.depart);let added=0;
+ const offset=targets.length>2?(Math.floor(now/60000)*2)%targets.length:0;
+ const programmes=new Map<string,string>();
+ async function html(url:string){
+  const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(3500),headers:{'User-Agent':'EcurieInitial-ResultCheck/1.0 (contact@ecurie-initial.com)'}});
+  if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))throw Error('Complementary source unavailable');
+  const value=await response.text();if(value.length>1500000)throw Error('Complementary response too large');return value;
+ }
+ for(const item of targets.slice(offset).concat(targets.slice(0,offset)).slice(0,2)){
+  try{
+   const {data:existing,error}=await sb.from('ei_push_alerts').select('id,payload').eq('id',item.id).maybeSingle();if(error)throw error;
+   if(existing?.payload?.official===true)continue;
+   let programme=programmes.get(item.event.date);
+   if(!programme){programme=await html('https://www.ornecourses.com/?date='+encodeURIComponent(item.event.date));programmes.set(item.event.date,programme);}
+   const candidates=orneCourseCandidates(programme,item.event);if(candidates.length!==1)continue;
+   const performance=ornePublishedPerformance(await html(candidates[0]),candidates[0],item.event,horseNames[item.slug],now);
+   if(!performance)continue;
+   const alert:Alert={id:item.id,categorie:'results',cheval_slug:item.slug,payload:{nom:horseNames[item.slug],hippodrome:item.event.hippodrome,
+    date:item.event.date,rang:displayRank(performance.rang),official:true,pilotTest:false,source:'OrneCourses — résultats officiels publiés',performance},expires_at:iso(now+36*3600_000)};
+   await saveAlert(alert);added++;
+   console.info(JSON.stringify({event:'complementary-result-verified',horse:item.slug,date:item.event.date,rank:performance.rang}));
+  }catch(error){console.warn('[PMH] Vérification différée : '+item.slug+' '+(error instanceof Error?error.name:'source indisponible'));}
+ }
+ return added;
 }
 
 // Précontrôle avant les départs. Une fois toutes les 15 min : retrouver
@@ -555,6 +596,7 @@ async function run() {
   // Ce contrôle ne modifie pas editorial.json et n'envoie que des classements
   // dont le PMU a confirmé l'arrivée définitive et l'identité du cheval.
   counts.alerts += await pmuOfficialAlerts(ed,horseNames,now);
+  counts.alerts += await complementaryOfficialAlerts(ed,horseNames,now);
   // Résultats : déclencher uniquement après vérification explicite et dans les 48 h.
   for(const [slug,rows] of Object.entries(ed.performances||{})){
     if(!Array.isArray(rows))continue;
