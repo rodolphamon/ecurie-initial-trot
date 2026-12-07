@@ -16,6 +16,8 @@ import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
+import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -30,6 +32,8 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final String HOME = "https://fiches.ecurie-initial.com/application/";
     private WebView web;
+    private static final int PICK_FILE = 42;
+    private ValueCallback<Uri[]> pendingFile;
     private JavaScriptReplyProxy pendingActivation;
 
     @Override public void onCreate(Bundle state) {
@@ -53,7 +57,26 @@ public class MainActivity extends Activity {
         installNativeBridge();
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
-        web.getSettings().setAllowContentAccess(false);
+        web.getSettings().setAllowContentAccess(true);
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (pendingFile != null) { pendingFile.onReceiveValue(null); pendingFile = null; }
+                if (view.getUrl() == null || !isInternal(Uri.parse(view.getUrl()))) { callback.onReceiveValue(null); return true; }
+                pendingFile = callback;
+                try {
+                    Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    picker.addCategory(Intent.CATEGORY_OPENABLE);
+                    picker.setType("*/*");
+                    picker.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm", "video/quicktime"});
+                    picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivityForResult(picker, PICK_FILE);
+                } catch (Exception e) {
+                    pendingFile = null; callback.onReceiveValue(null);
+                    Toast.makeText(MainActivity.this, "Sélecteur de fichiers indisponible", Toast.LENGTH_LONG).show();
+                }
+                return true;
+            }
+        });
         web.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         CookieManager.getInstance().setAcceptCookie(true);
         web.setWebViewClient(new WebViewClient() {
@@ -168,6 +191,18 @@ public class MainActivity extends Activity {
                     getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Identifiant Firebase de test",token));
                 }).setNegativeButton("Fermer",null).show();
         });
+    }
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != PICK_FILE || pendingFile == null) return;
+        ValueCallback<Uri[]> callback = pendingFile;
+        pendingFile = null;
+        Uri uri = resultCode == RESULT_OK && data != null ? data.getData() : null;
+        callback.onReceiveValue(uri != null && "content".equals(uri.getScheme()) && web.getUrl() != null && isInternal(Uri.parse(web.getUrl())) ? new Uri[]{uri} : null);
+    }
+    @Override protected void onDestroy() {
+        if (pendingFile != null) { pendingFile.onReceiveValue(null); pendingFile = null; }
+        super.onDestroy();
     }
     @Override public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
