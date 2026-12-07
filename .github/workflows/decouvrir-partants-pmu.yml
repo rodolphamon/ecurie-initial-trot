@@ -1,0 +1,56 @@
+name: Rechercher les partants PMU de tout l'effectif
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/decouvrir_partants_pmu.py', '.github/workflows/decouvrir-partants-pmu.yml']
+  pull_request:
+    branches: [main]
+    paths: ['scripts/decouvrir_partants_pmu.py', '.github/workflows/decouvrir-partants-pmu.yml']
+permissions:
+  contents: read
+concurrency:
+  group: pmu-roster-discovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tester les identités et les pannes sans réseau
+        run: python scripts/decouvrir_partants_pmu.py --self-test
+      - name: Rechercher indépendamment des engagements déjà saisis
+        if: github.event_name != 'pull_request'
+        id: scan
+        continue-on-error: true
+        run: python -u scripts/decouvrir_partants_pmu.py
+      - name: Rendre visibles les trous de couverture et les nouveaux candidats
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          path=pathlib.Path('test-results/partants-discovery.json')
+          if not path.exists():
+              raise SystemExit('Le contrôle n’a produit aucune preuve exploitable')
+          report=json.loads(path.read_text())
+          if not report['checked_races']:
+              raise SystemExit('Aucune liste de partants n’a pu être vérifiée')
+          if not report['complete']:
+              print('::warning::Couverture PMU partielle. Consulter les sources manquantes dans le rapport ; ne pas conclure à une absence d’engagement.')
+          missing=[x for x in report['matches'] if not x['known']]
+          print(f"Effectif : {report['roster_count']} ; courses lues : {report['checked_races']}/{report['programmed_races']} ; candidats absents du fichier : {len(missing)}")
+          print('Ce contrôle est en lecture seule et ne garantit pas la couverture LeTROT, France Galop ou PMH.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name != 'pull_request'
+        with:
+          name: PMU-entire-roster-discovery
+          path: test-results/partants-discovery.json
+          if-no-files-found: error
+          retention-days: 30
