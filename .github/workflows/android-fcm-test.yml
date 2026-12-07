@@ -44,8 +44,18 @@ jobs:
           cp docs/application/icon-ei-original-512.png android-native-test/app/src/main/res/drawable-nodpi/ei_icon.png
       - name: Compiler l'APK de test (signature debug)
         run: gradle -p android-native-test --no-daemon :app:assembleDebug :app:lintDebug
+      - name: Vérifier la compilation du futur bundle Play (non signé)
+        run: |
+          gradle -p android-native-test --no-daemon :app:bundleRelease
+          test -s android-native-test/app/build/outputs/bundle/release/app-release.aab
+          unzip -tq android-native-test/app/build/outputs/bundle/release/app-release.aab
       - uses: actions/upload-artifact@v4
         with:
           name: Ecurie-Initial-Android-FCM-test
           path: android-native-test/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ecurie-Initial-Play-preview-UNSIGNED-DO-NOT-PUBLISH
+          path: android-native-test/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
