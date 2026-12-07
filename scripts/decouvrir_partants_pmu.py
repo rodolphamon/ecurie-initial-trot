@@ -92,7 +92,7 @@ def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_program
     return {'checked_at': datetime.now(ZoneInfo('Europe/Paris')).isoformat(), 'source': 'PMU',
             'roster_count': len(profiles), 'from': start.isoformat(), 'days': days,
             'programmed_races': len(races), 'checked_races': completed, 'complete': not errors,
-            'coverage': 'Listes PMU publiées seulement ; engagements LeTROT/France Galop et PMH non couverts',
+            'coverage': 'Listes PMU publiées seulement ; engagements LeTROT/France Galop et couverture exhaustive PMH non garantis',
             'matches': sorted(matches, key=lambda m: (m['date'], m['course'], m['slug'])), 'errors': errors}
 
 

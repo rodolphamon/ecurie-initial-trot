@@ -45,7 +45,7 @@ jobs:
               print('::warning::Couverture PMU partielle. Consulter les sources manquantes dans le rapport ; ne pas conclure à une absence d’engagement.')
           missing=[x for x in report['matches'] if not x['known']]
           print(f"Effectif : {report['roster_count']} ; courses lues : {report['checked_races']}/{report['programmed_races']} ; candidats absents du fichier : {len(missing)}")
-          print('Ce contrôle est en lecture seule et ne garantit pas la couverture LeTROT, France Galop ou PMH.')
+          print('Ce contrôle est en lecture seule et ne garantit pas les engagements LeTROT/France Galop ni tous les PMH.')
           PY
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name != 'pull_request'
