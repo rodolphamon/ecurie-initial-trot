@@ -32,6 +32,15 @@ assert.equal(projected.ferrure,'F4');
 assert.equal(projected.course_url,'https://www.equidia.fr/courses/2026-11-26/R4/C4');
 assert.equal(projected.private_email,undefined);
 assert.equal(projected.user_id,undefined);
+const pmhPerformance={...performance,rang:'0',classement_reel:12,
+ source_url:'https://www.ornecourses.com/course.php?id=1234',
+ source_description:'OrneCourses — tableau des résultats officiels'};
+const pmhPublic=publicPerformance({...payload,rang:'0',performance:pmhPerformance});
+assert.equal(pmhPublic.course_url,pmhPerformance.source_url);
+assert.equal(pmhPublic.video_url,undefined,'Aucun replay Equidia inventé pour une course PMH');
+assert.equal(pmhPublic.video_source,'result_page');
+assert.equal(pmhPublic.classement_reel,12);
+assert.equal(publicPerformance({...payload,rang:'0',performance:{...pmhPerformance,source_url:'https://evil.example/course'}}).source_url,undefined,'Source publique limitée');
 assert.equal(publicPerformance({...payload,performance:{...performance,date:'2026-11-25'}}).arrivee,undefined);
 assert.equal(publicPerformance({...payload,rang:'2'}).arrivee,undefined,'Pas de détail attaché à un autre classement');
 assert.equal(pmuPerformance(event,{...race,arriveeDefinitive:false},runners,12,'MOONDANCE OKINA'),null);

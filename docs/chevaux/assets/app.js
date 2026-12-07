@@ -267,7 +267,7 @@ function resultDetails(s,slug,row){
     else if(e.monte)out.driver=e.monte;
   }
   const code=String(out.course||e.course||'').toUpperCase();
-  if(!out.video_url&&/^R\d+C\d+$/.test(code)){
+  if(!out.video_url&&out.video_source!=='result_page'&&/^R\d+C\d+$/.test(code)){
     out.course_url=out.course_url||'https://www.equidia.fr/courses/'+out.date+'/'+code.replace('C','/C');
     out.video_url=out.course_url;
     out.video_source='equidia_course';
@@ -484,6 +484,8 @@ function horse(s){
       const replayAvailable=Boolean(link||course&&!isNonPartant);
       const video=link
         ?'<a class="ei-video-link" href="'+esc(link.url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc('Replay de '+p.name+' du '+dateFR(x.date)+' — ouvre la page de course, vidéo selon disponibilité')+'">▶ Replay</a>'
+        :course&&!isNonPartant&&x.video_source==='result_page'
+          ?'<a class="ei-video-link" href="'+esc(course)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc('Résultat de '+p.name+' du '+dateFR(x.date))+'">Résultat</a>'
         :course&&!isNonPartant
           ?'<a class="ei-video-link" href="'+esc(course)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc('Replay de '+p.name+' du '+dateFR(x.date)+' — page de course')+'">▶ Replay</a>'
           :'<span class="ei-no-video" aria-label="Aucun lien de course disponible">—</span>';

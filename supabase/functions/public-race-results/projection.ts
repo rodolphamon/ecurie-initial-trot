@@ -16,15 +16,26 @@ export function publicPerformance(p: Record<string, any>): Record<string, any> |
     && normal(details.hippodrome) === normal(p.hippodrome) && rankKey(details.rang) === rankKey(p.rang)
     && (!p.course || String(p.course).toUpperCase() === String(details.course).toUpperCase());
   const source = sameRace ? {...p, ...details} : p;
+  const complementaryPage = sameRace && typeof source.source_url === "string"
+    && /^https:\/\/www\.ornecourses\.com\/course\.php\?id=\d+$/.test(source.source_url)
+    && source.source_description === "OrneCourses — tableau des résultats officiels";
   if (typeof source.course === "string" && /^R\d+C\d+$/i.test(source.course)) {
     result.course = source.course.toUpperCase();
-    result.course_url = "https://www.equidia.fr/courses/" + p.date + "/" + result.course.replace("C", "/C");
-    result.video_url = result.course_url;
-    result.video_source = "equidia_course";
+    if (!complementaryPage) {
+      result.course_url = "https://www.equidia.fr/courses/" + p.date + "/" + result.course.replace("C", "/C");
+      result.video_url = result.course_url;
+      result.video_source = "equidia_course";
+    }
+  }
+  if (complementaryPage) {
+    result.source_url = source.source_url;
+    result.course_url = source.source_url;
+    result.video_source = "result_page";
+    result.source_description = source.source_description;
   }
   for (const key of ["driver", "jockey", "entraineur", "type", "prix", "type_course", "surface", "ferrure", "reduction_km"])
     if (typeof source[key] === "string" && source[key].length < 240) result[key] = source[key];
-  for (const key of ["numero", "distance", "partants", "allocation", "allocation_place"])
+  for (const key of ["numero", "distance", "partants", "allocation", "allocation_place", "classement_reel"])
     if (typeof source[key] === "number" && Number.isFinite(source[key]) && source[key] >= 0) result[key] = source[key];
   if (sameRace && Array.isArray(details.arrivee) && details.arrivee.length > 0 && details.arrivee.length <= 100) {
     const seen = new Set<number>();
