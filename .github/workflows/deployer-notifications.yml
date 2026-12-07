@@ -9,6 +9,7 @@ on:
       - "supabase/functions/push-receipt/**"
       - "supabase/functions/public-race-results/**"
       - ".github/workflows/deployer-notifications.yml"
+      - "scripts/push-tests/**"
 permissions:
   contents: read
 jobs:
@@ -35,7 +36,7 @@ jobs:
             if ! git diff --quiet HEAD^ HEAD -- supabase/functions/notifications; then
               notifications=true
             fi
-            if ! git diff --quiet HEAD^ HEAD -- supabase/functions/push-dispatch; then
+            if ! git diff --quiet HEAD^ HEAD -- supabase/functions/push-dispatch scripts/push-tests .github/workflows/deployer-notifications.yml; then
               push_dispatch=true
             fi
             if ! git diff --quiet HEAD^ HEAD -- supabase/functions/push-receipt; then
