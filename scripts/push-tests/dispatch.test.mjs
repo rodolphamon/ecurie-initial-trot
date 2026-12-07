@@ -35,7 +35,7 @@ async function scenario({active=true,exterior=false,visitor=false,anonymous=fals
  const context={Date:Clock,Intl,URL,Map,Set,Uint8Array,TextEncoder,AbortSignal,crypto:globalThis.crypto,btoa,
   console:{info:s=>logs.push(JSON.parse(s)),log(){},warn(){},error:s=>logs.push(JSON.parse(s))},Deno:{env:{get:k=>k==='FCM_NATIVE_PILOT_ENABLED'?(native?'true':'false'):'fixture'},serve(){}},createClient:()=>db,
   async fetch(url){assert.ok(url.includes('editorial.json')||url.includes('chevaux.json'),'Source inattendue');return {ok:true,json:async()=>url.includes('editorial.json')?{engagements:{},performances:{}}:{horses:[]}};},
-  async nativeSend(token,message,tag){nativeSent.push({token,message,tag});return 'sent';},
+  async nativeSend(token,message,tag,expiry,ttl,receiptId){nativeSent.push({token,message,tag,receiptId});return 'sent';},
   async sendPushNotification(sub,payload,vapid,options){sent.push({sub,payload,options});if(transport==='unknown')throw Error('response lost');options.logger?.debug('fixture',{status:transport==='rejected'?503:accepted?201:410,ttl:3600,endpoint:'do-not-log',body:'do-not-log'});if(transport==='rejected')throw Error('provider rejected');return accepted;}
  };
  vm.runInNewContext(code+'\nthis.execute=run;',context);await context.execute();return {writes,sent,logs,nativeSent};
@@ -65,6 +65,9 @@ assert.ok((await scenario()).logs.some(l=>l.ttl>3600),'Le journal conserve le TT
 const nativeOK=await scenario({native:true,category:'results'});
 assert.equal(nativeOK.nativeSent.length,1,'Appareil pilote explicitement autorisé');
 assert.equal(nativeOK.sent.length,0,'Aucun envoi Web Push artificiel');
+assert.equal(nativeOK.nativeSent[0].receiptId,'12345678-1234-4234-8234-123456789abc','Accusé natif aléatoire transmis au téléphone');
+assert.ok(nativeOK.writes.some(w=>w.table==='ei_push_receipts'&&w.values?.category==='native_results'&&w.values.subscription_id===null),'Mesure native distincte sans faux abonnement web');
+assert.equal((await scenario({native:true,category:'results',receiptFails:true})).nativeSent.length,0,'Aucun envoi natif non mesurable');
 for(const options of [{nativeApproved:false},{nativeAdmin:false},{nativeBeforeApproval:true},{nativeConsent:false},{active:false},{exterior:true},{category:'private_news'}]){
  const result=await scenario({native:true,category:'results',...options});assert.equal(result.nativeSent.length,0,JSON.stringify(options));
 }

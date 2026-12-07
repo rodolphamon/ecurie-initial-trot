@@ -32,3 +32,7 @@ verify_jwt = false
 # Lecture des seuls résultats publics déjà officialisés ; aucune donnée de compte.
 [functions.public-race-results]
 verify_jwt = false
+
+# Inscription native : session contrôlée par auth.getUser dans la fonction.
+[functions.fcm-native-register]
+verify_jwt = false

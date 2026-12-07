@@ -1,7 +1,7 @@
 // Service Worker de l'application Écurie Initial.
 // Cache minimal ; aucun contenu privé conservé volontairement en cache.
-const CACHE='ei-app-shell-v23';
-const WORKER_VERSION='20261203-push-v23';
+const CACHE='ei-app-shell-v24';
+const WORKER_VERSION='20261207-push-v24';
 // Le cache facultatif ne doit pas laisser une mise à jour en installation
 // ou en activation indéfiniment si le stockage du navigateur se bloque.
 function optionalWork(work,ms=3000){
@@ -18,7 +18,7 @@ self.addEventListener('install',event=>{
   // l'installation du correctif de réception Push.
   event.waitUntil(Promise.all([self.skipWaiting(),optionalWork(async()=>{
       const cache=await caches.open(CACHE);
-      await Promise.allSettled(['./','manifest.webmanifest','icon-ei-192.png','notification-ei-badge.png','notification-transparent-192.png'].map(url=>cache.add(url)));
+      await Promise.allSettled(['./','manifest.webmanifest','icon-ei-original-192.png?v=20261201logo','notification-ei-badge.png'].map(url=>cache.add(url)));
   })]));
 });
 self.addEventListener('activate',event=>{
@@ -202,7 +202,7 @@ self.addEventListener('push',event=>{
     try{
       const display=()=>self.registration.showNotification(title,{
         body,
-        icon:'/application/notification-transparent-192.png', // L'icône système officielle reste à gauche, pas de second logo à droite.
+        icon:'/application/icon-ei-original-192.png?v=20261201logo',
         badge:'/application/notification-ei-badge.png',
         tag:typeof payload.tag==='string'?payload.tag:undefined,
         data:{url,receiptId,receivedAt,workerVersion:WORKER_VERSION},renotify:false

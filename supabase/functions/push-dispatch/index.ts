@@ -845,7 +845,20 @@ async function run() {
           const {data:account,error:accountError}=await sb.from("associes").select("actif,administrateur,type_compte,notification_scope").eq("user_id",sub.user_id).maybeSingle();
           const ttl=transportTTL(alert.expires_at,alert.categorie);
           if(currentError||accountError||!current?.enabled||current.last_error||current.user_id!==sub.user_id||current.updated_at!==sub.updated_at||!current.pilot_authorized_at||current.pilot_authorized_at!==sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(current.pilot_authorized_at)||Date.parse(current.expires_at)<=Date.now()||account?.actif!==true||account?.administrateur!==true||account?.type_compte==="exterieur"||(account?.notification_scope==="all"?"all":"mine")!==sub.scope||ttl<1||isSilentPeriodParis()){state="failed";}
-          else {counts.attempts++;state=await nativeSend(current.token,message,alert.id,alert.expires_at,ttl);if(state==="sent")counts.sent++;}
+          else {
+            const {data:receipt,error:receiptError}=await sb.from("ei_push_receipts")
+              .insert({subscription_id:null,alert_id:alert.id,category:"native_"+alert.categorie}).select("id").single();
+            if(receiptError||!receipt?.id)throw Error("Native receipt unavailable");
+            const {error:linkError}=await sb.from("ei_native_push_deliveries").update({receipt_id:receipt.id})
+              .eq("alert_id",alert.id).eq("device_id",sub.id).eq("state","sending");
+            if(linkError)throw Error("Native receipt link unavailable");
+            counts.attempts++;state=await nativeSend(current.token,message,alert.id,alert.expires_at,ttl,receipt.id);
+            if(state==="sent"){
+              counts.sent++;
+              const {error:acceptedError}=await sb.from("ei_push_receipts").update({accepted_at:iso(Date.now())}).eq("id",receipt.id);
+              if(acceptedError)console.warn("Native acceptance receipt not stored",acceptedError.code);
+            }
+          }
         }catch{state="uncertain";}
         const {error:nativeWriteError}=await sb.from("ei_native_push_deliveries").update({state,updated_at:iso(Date.now())}).eq("alert_id",alert.id).eq("device_id",sub.id);
         if(nativeWriteError)console.warn("Native delivery state not stored",nativeWriteError.code);

@@ -82,7 +82,7 @@ def run_case(engine, viewport):
     page.goto(ORIGIN + "/application/administration/#associesPanel")
     row = page.locator("#members tr.member-row").filter(has_text="Compte Audit")
     row.wait_for()
-    toggle = row.get_by_role("button", name=re.compile("Détails"))
+    toggle = row.locator(".member-toggle")
     if toggle.is_visible():
         toggle.click()
     row.get_by_role("button", name="✉️ E-mail", exact=True).click()
