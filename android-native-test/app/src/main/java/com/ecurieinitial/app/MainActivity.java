@@ -21,6 +21,10 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 import com.google.firebase.messaging.FirebaseMessaging;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+import java.util.Collections;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://fiches.ecurie-initial.com/application/";
@@ -43,6 +47,8 @@ public class MainActivity extends Activity {
         layout.addView(test);
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setUserAgentString(web.getSettings().getUserAgentString()+" EcurieInitialNative/2");
+        installNativeBridge();
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
@@ -63,6 +69,31 @@ public class MainActivity extends Activity {
         layout.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(layout);
         web.loadUrl(HOME);
+    }
+    // Only the first-party main frame may query native state. The token is not
+    // exposed to third-party origins, logs, or a global JavaScript interface.
+    private void installNativeBridge() {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
+        WebViewCompat.addWebMessageListener(web, "EINativePush",
+            Collections.singleton("https://fiches.ecurie-initial.com"),
+            (view,message,sourceOrigin,isMainFrame,reply) -> {
+                if (!isMainFrame || !isInternal(sourceOrigin)) return;
+                String action=message.getData();
+                boolean enabled=getSystemService(NotificationManager.class).areNotificationsEnabled()
+                    && (Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED);
+                if ("status".equals(action)) {
+                    reply.postMessage("{\"type\":\"status\",\"enabled\":"+enabled+"}");
+                } else if ("token".equals(action) && enabled && FirebaseMessaging.getInstance().isAutoInitEnabled()) {
+                    FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                        if (!task.isSuccessful() || task.getResult()==null) {
+                            reply.postMessage("{\"type\":\"error\",\"code\":\"TOKEN_UNAVAILABLE\"}"); return;
+                        }
+                        reply.postMessage("{\"type\":\"token\",\"token\":"+JSONObject.quote(task.getResult())+"}");
+                    });
+                } else if ("token".equals(action)) {
+                    reply.postMessage("{\"type\":\"error\",\"code\":\"NOT_ACTIVATED\"}");
+                }
+            });
     }
     private boolean isInternal(Uri uri) {
         return "https".equals(uri.getScheme()) && "fiches.ecurie-initial.com".equals(uri.getHost())
