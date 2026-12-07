@@ -52,7 +52,10 @@ public class MessagingService extends FirebaseMessagingService {
         if(race)intent.putExtra("ei_url",data.get("url"));
         PendingIntent open=PendingIntent.getActivity(this,race?tag.hashCode():0,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder builder=Build.VERSION.SDK_INT>=26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
-        builder.setSmallIcon(R.drawable.ic_notification).setContentTitle(title).setContentText(body)
+        builder.setSmallIcon(R.drawable.ei_notification_small)
+            .setLargeIcon(android.graphics.drawable.Icon.createWithResource(this,R.drawable.ei_icon))
+            .setColor(android.graphics.Color.rgb(244,119,33))
+            .setContentTitle(title).setContentText(body)
             .setStyle(new Notification.BigTextStyle().bigText(body)).setAutoCancel(true).setContentIntent(open);
         if(Build.VERSION.SDK_INT<26) builder.setPriority(Notification.PRIORITY_HIGH);
         if(race){

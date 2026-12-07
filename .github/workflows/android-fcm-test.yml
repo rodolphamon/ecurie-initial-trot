@@ -42,6 +42,7 @@ jobs:
         run: |
           mkdir -p android-native-test/app/src/main/res/drawable-nodpi
           cp docs/application/icon-ei-original-512.png android-native-test/app/src/main/res/drawable-nodpi/ei_icon.png
+          cp docs/application/notification-badge-ei-v2.png android-native-test/app/src/main/res/drawable-nodpi/ei_notification_small.png
       - name: Compiler l'APK de test (signature debug)
         run: gradle -p android-native-test --no-daemon :app:assembleDebug :app:lintDebug
       - uses: actions/upload-artifact@v4
