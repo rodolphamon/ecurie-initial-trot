@@ -32,19 +32,20 @@ import com.google.firebase.messaging.FirebaseMessaging;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.JavaScriptReplyProxy;
 import androidx.webkit.WebViewFeature;
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import java.util.Collections;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import org.json.JSONObject;
 
-public class MainActivity extends Activity {
+public class MainActivity extends ComponentActivity {
     private static final String HOME = "https://fiches.ecurie-initial.com/application/";
     private WebView web;
     private static final int PICK_FILE = 42;
     private ValueCallback<Uri[]> pendingFile;
     private JavaScriptReplyProxy pendingActivation;
     private String chooserUrl;
-    private android.window.OnBackInvokedCallback backCallback;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -149,10 +150,9 @@ public class MainActivity extends Activity {
         });
         layout.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(layout);
-        if (Build.VERSION.SDK_INT >= 33) {
-            backCallback = this::navigateBack;
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,backCallback);
-        }
+        getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { navigateBack(); }
+        });
         if (state == null || web.restoreState(state) == null) openIntent(getIntent());
         android.content.pm.PackageInfo engine = WebViewCompat.getCurrentWebViewPackage(this);
         if (engine != null) try {
@@ -163,7 +163,7 @@ public class MainActivity extends Activity {
                     .setNegativeButton("Plus tard",null).show();
         } catch (NumberFormatException ignored) {}
     }
-    @Override protected void onNewIntent(Intent intent){
+    @Override public void onNewIntent(Intent intent){
         super.onNewIntent(intent);setIntent(intent);openIntent(intent);
     }
     private void openIntent(Intent intent){
@@ -296,7 +296,7 @@ public class MainActivity extends Activity {
                 }).setNegativeButton("Fermer",null).show();
         });
     }
-    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    @Override public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != PICK_FILE || pendingFile == null) return;
         ValueCallback<Uri[]> callback = pendingFile;
@@ -310,15 +310,11 @@ public class MainActivity extends Activity {
         for (Uri uri : files) if (uri == null || !"content".equals(uri.getScheme())) { files.clear(); break; }
         callback.onReceiveValue(files.isEmpty() ? null : files.toArray(new Uri[0]));
     }
-    @Override protected void onPause() { CookieManager.getInstance().flush(); super.onPause(); }
-    @Override protected void onSaveInstanceState(Bundle state) { web.saveState(state); super.onSaveInstanceState(state); }
-    @Override protected void onDestroy() {
+    @Override public void onPause() { CookieManager.getInstance().flush(); super.onPause(); }
+    @Override public void onSaveInstanceState(Bundle state) { web.saveState(state); super.onSaveInstanceState(state); }
+    @Override public void onDestroy() {
         if (pendingFile != null) { pendingFile.onReceiveValue(null); pendingFile = null; }
-        if (Build.VERSION.SDK_INT >= 33 && backCallback != null) getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
         super.onDestroy();
     }
     private void navigateBack() { if (web != null && web.canGoBack()) web.goBack(); else finish(); }
-    @Override public void onBackPressed() {
-        navigateBack();
-    }
 }
