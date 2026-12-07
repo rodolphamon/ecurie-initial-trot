@@ -32,9 +32,10 @@ $('activate').onclick=async()=>{if(busy)return;setBusy(true);try{
  if(!choices.some(k=>preferences[k]))throw Error('Choisissez au moins une alerte.');
  token=(await native('activate')).token;
  await call('register',{consent:true,preferences});
+ if(/EcurieInitialNative\/3/.test(navigator.userAgent)) await native('resume');
  $('state').textContent='Inscription Android active. Réception des courses à vérifier pendant le pilote.';
  }catch(e){$('state').textContent=e.message;}finally{setBusy(false);}};
-$('disable').onclick=async()=>{if(busy)return;setBusy(true);try{if(!token)token=(await native('token')).token;await call('disable');choices.forEach(k=>$(k).checked=false);$('state').textContent='Inscription aux courses Android désactivée.';}catch(e){$('state').textContent=e.message;}finally{setBusy(false);}};
+$('disable').onclick=async()=>{if(busy)return;setBusy(true);try{if(!token)token=(await native('token')).token;try{await call('disable');}finally{if(/EcurieInitialNative\/3/.test(navigator.userAgent))await native('suspend');}choices.forEach(k=>$(k).checked=false);$('state').textContent='Inscription aux courses Android désactivée.';}catch(e){$('state').textContent=e.message;}finally{setBusy(false);}};
 async function init(){
  if(!bridge){$('state').textContent='Ouvrez la nouvelle application Android.';return;}
  const {data:{session}}=await db.auth.getSession();if(!session?.user){$('state').textContent='Connectez-vous avec votre compte administrateur.';return;}

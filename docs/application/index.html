@@ -797,12 +797,23 @@ async function refreshAssocAccess(){
   }
  }catch(error){console.info('État de connexion indisponible',error?.message||error)}
 }
+async function suspendNativeBeforeAccountChange(){
+ if(!/EcurieInitialNative\/3/.test(navigator.userAgent))return;
+ const bridge=window.EINativePush;
+ if(!bridge)throw Error('Protection Android indisponible.');
+ await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{bridge.onmessage=null;reject(Error('Android ne répond pas.'));},5000);
+  bridge.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return;}if(m.type!=='suspended')return;clearTimeout(timer);bridge.onmessage=null;resolve();};
+  bridge.postMessage('suspend');
+ });
+}
 document.getElementById('assocLogout')?.addEventListener('click',async()=>{
  const button=document.getElementById('assocLogout');
  if(button.disabled)return;
  button.disabled=true;
  button.textContent='Déconnexion…';
  try{
+  await suspendNativeBeforeAccountChange();
   const {error}=await assocAuth.auth.signOut();
   if(error)throw error;
   // Recalculer les autorisations de préouverture après la déconnexion.

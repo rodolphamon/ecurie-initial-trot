@@ -32,6 +32,8 @@ public class MessagingService extends FirebaseMessagingService {
         if (!manager.areNotificationsEnabled()) return;
         Map<String,String> data=message.getData();
         boolean race="race".equals(data.get("mode"));
+        // Fail closed after logout, including delayed messages already accepted by FCM.
+        if(race && NativePushLock.isSuspended(this))return;
         String tag=data.get("tag");
         long now=System.currentTimeMillis();
         if(race){
@@ -58,8 +60,8 @@ public class MessagingService extends FirebaseMessagingService {
             .setStyle(new Notification.BigTextStyle().bigText(body)).setAutoCancel(true).setContentIntent(open);
         if(Build.VERSION.SDK_INT<26) builder.setPriority(Notification.PRIORITY_HIGH);
         if(race){
-            manager.notify(tag,0,builder.build());
-            getSharedPreferences("ei_native_seen",MODE_PRIVATE).edit().putLong(tag,now).commit();
+            if(NativePushLock.notifyIfActive(this,manager,tag,builder.build()))
+                getSharedPreferences("ei_native_seen",MODE_PRIVATE).edit().putLong(tag,now).commit();
         }else manager.notify((int)(now & 0x7fffffff),builder.build());
     }
 }

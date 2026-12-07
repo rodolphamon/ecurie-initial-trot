@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
         layout.addView(test);
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
-        web.getSettings().setUserAgentString(web.getSettings().getUserAgentString()+" EcurieInitialNative/2");
+        web.getSettings().setUserAgentString(web.getSettings().getUserAgentString()+" EcurieInitialNative/2 EcurieInitialNative/3");
         installNativeBridge();
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
@@ -90,7 +90,20 @@ public class MainActivity extends Activity {
                 String action=message.getData();
                 boolean enabled=getSystemService(NotificationManager.class).areNotificationsEnabled()
                     && (Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED);
-                if ("status".equals(action)) {
+                if ("suspend".equals(action)) {
+                    NativePushLock.suspend(this);
+                    // The local lock is durable even if the device has no internet.
+                    FirebaseMessaging.getInstance().setAutoInitEnabled(false);
+                    reply.postMessage("{\"type\":\"suspended\"}");
+                } else if ("resume".equals(action)) {
+                    // Called by the first-party registration page only after successful server registration.
+                    if (!view.getUrl().startsWith(HOME+"notifications/android/") || !enabled
+                            || !FirebaseMessaging.getInstance().isAutoInitEnabled()) {
+                        reply.postMessage("{\"type\":\"error\",\"code\":\"NOT_ACTIVATED\"}");return;
+                    }
+                    NativePushLock.resume(this);
+                    reply.postMessage("{\"type\":\"resumed\"}");
+                } else if ("status".equals(action)) {
                     reply.postMessage("{\"type\":\"status\",\"enabled\":"+enabled+"}");
                 } else if ("activate".equals(action)) {
                     if (pendingActivation!=null) { reply.postMessage("{\"type\":\"error\",\"code\":\"BUSY\"}"); return; }
