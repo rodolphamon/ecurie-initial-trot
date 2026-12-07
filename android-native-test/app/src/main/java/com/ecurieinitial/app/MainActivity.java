@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> pendingFile;
     private JavaScriptReplyProxy pendingActivation;
     private String chooserUrl;
+    private android.window.OnBackInvokedCallback backCallback;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -148,6 +149,10 @@ public class MainActivity extends Activity {
         });
         layout.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(layout);
+        if (Build.VERSION.SDK_INT >= 33) {
+            backCallback = this::navigateBack;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,backCallback);
+        }
         if (state == null || web.restoreState(state) == null) openIntent(getIntent());
         android.content.pm.PackageInfo engine = WebViewCompat.getCurrentWebViewPackage(this);
         if (engine != null) try {
@@ -309,9 +314,11 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle state) { web.saveState(state); super.onSaveInstanceState(state); }
     @Override protected void onDestroy() {
         if (pendingFile != null) { pendingFile.onReceiveValue(null); pendingFile = null; }
+        if (Build.VERSION.SDK_INT >= 33 && backCallback != null) getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
         super.onDestroy();
     }
+    private void navigateBack() { if (web != null && web.canGoBack()) web.goBack(); else finish(); }
     @Override public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
+        navigateBack();
     }
 }

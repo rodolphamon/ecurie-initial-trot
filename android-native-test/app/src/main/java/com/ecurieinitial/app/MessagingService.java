@@ -29,18 +29,21 @@ public class MessagingService extends FirebaseMessagingService {
     @Override public void onMessageReceived(RemoteMessage message) {
         ensureChannel(this);
         NotificationManager manager = getSystemService(NotificationManager.class);
-        if (!manager.areNotificationsEnabled()) return;
         Map<String,String> data=message.getData();
+        if(data.containsKey("mode") && !"race".equals(data.get("mode")))return;
         boolean race="race".equals(data.get("mode"));
+        String receipt=data.get("receipt_id");
+        NativeReceiptWorker.report(this,receipt,"received",null,null);
+        if (!manager.areNotificationsEnabled()) {NativeReceiptWorker.report(this,receipt,"error","permission-disabled",null);return;}
         // Fail closed after logout, including delayed messages already accepted by FCM.
-        if(race && NativePushLock.isSuspended(this))return;
+        if(race && NativePushLock.isSuspended(this)){NativeReceiptWorker.report(this,receipt,"error","locally-suspended",null);return;}
         String tag=data.get("tag");
         long now=System.currentTimeMillis();
         if(race){
-            try { if(Long.parseLong(data.get("expires_ms"))<=now||quietNow()||tag==null||tag.length()>512) return; }
+            try { if(Long.parseLong(data.get("expires_ms"))<=now||quietNow()||tag==null||tag.length()>512) {NativeReceiptWorker.report(this,receipt,"error","expired-or-quiet",null);return;} }
             catch(Exception e){return;}
             SharedPreferences seen=getSharedPreferences("ei_native_seen",MODE_PRIVATE);
-            if(seen.contains(tag))return;
+            if(seen.contains(tag)){NativeReceiptWorker.report(this,receipt,"duplicate",null,seen.getLong(tag,now));return;}
             SharedPreferences.Editor cleanup=seen.edit();
             for(Map.Entry<String,?> entry:seen.getAll().entrySet()) if(entry.getValue() instanceof Long && (Long)entry.getValue()<now-3*86400000L)cleanup.remove(entry.getKey());
             cleanup.apply();
@@ -60,8 +63,10 @@ public class MessagingService extends FirebaseMessagingService {
             .setStyle(new Notification.BigTextStyle().bigText(body)).setAutoCancel(true).setContentIntent(open);
         if(Build.VERSION.SDK_INT<26) builder.setPriority(Notification.PRIORITY_HIGH);
         if(race){
-            if(NativePushLock.notifyIfActive(this,manager,tag,builder.build()))
+            if(NativePushLock.notifyIfActive(this,manager,tag,builder.build())) {
                 getSharedPreferences("ei_native_seen",MODE_PRIVATE).edit().putLong(tag,now).commit();
+                NativeReceiptWorker.report(this,receipt,"shown",null,null);
+            }
         }else manager.notify((int)(now & 0x7fffffff),builder.build());
     }
 }

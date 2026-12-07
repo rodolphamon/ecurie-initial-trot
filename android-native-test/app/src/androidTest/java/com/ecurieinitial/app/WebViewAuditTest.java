@@ -10,6 +10,9 @@ import android.net.Uri;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.MotionEvent;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -86,6 +89,15 @@ public class WebViewAuditTest {
         }
         fail("Visible action missing: "+text);
     }
+    private void tapFile() throws Exception {
+        String encoded=evaluate("JSON.stringify((()=>{const r=document.getElementById('file').getBoundingClientRect();return [(r.left+Math.min(30,r.width/2))*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio]})())");
+        JSONArray point=new JSONArray(new JSONArray("["+encoded+"]").getString(0));
+        int[] location=new int[2];instrumentation.runOnMainSync(()->web.getLocationOnScreen(location));
+        float x=location[0]+(float)point.getDouble(0), y=location[1]+(float)point.getDouble(1);
+        long now=SystemClock.uptimeMillis();
+        instrumentation.sendPointerSync(MotionEvent.obtain(now,now,MotionEvent.ACTION_DOWN,x,y,0));
+        instrumentation.sendPointerSync(MotionEvent.obtain(now,now+80,MotionEvent.ACTION_UP,x,y,0));
+    }
     @Test public void confirmationsAcceptAndCancel() throws Exception {
         fixture(ORIGIN,"");
         evaluate("setTimeout(()=>window.answer=confirm('Invitation audit'),0);true");clickText("Confirmer");waitFor("window.answer","true");
@@ -105,12 +117,12 @@ public class WebViewAuditTest {
         IntentFilter filter=new IntentFilter(Intent.ACTION_OPEN_DOCUMENT);filter.addDataType("application/pdf");
         filter.addCategory(Intent.CATEGORY_OPENABLE);
         Instrumentation.ActivityMonitor cancel=instrumentation.addMonitor(filter,new Instrumentation.ActivityResult(Activity.RESULT_CANCELED,null),true);
-        evaluate("file.click();true");
+        tapFile();
         long end=SystemClock.elapsedRealtime()+10000;while(cancel.getHits()==0&&SystemClock.elapsedRealtime()<end)SystemClock.sleep(100);
         assertEquals(1,cancel.getHits());instrumentation.removeMonitor(cancel);waitFor("file.files.length","0");
         Intent result=new Intent().setData(Uri.parse("content://com.ecurieinitial.app.test.files/fixture.pdf")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         Instrumentation.ActivityMonitor success=instrumentation.addMonitor(filter,new Instrumentation.ActivityResult(Activity.RESULT_OK,result),true);
-        evaluate("file.click();true");waitFor("window.fileText","\"EI audit upload\"");assertEquals(1,success.getHits());instrumentation.removeMonitor(success);
+        tapFile();waitFor("window.fileText","\"EI audit upload\"");assertEquals(1,success.getHits());instrumentation.removeMonitor(success);
     }
     @Test public void mailIntentAndCacheSettings() throws Exception {
         fixture(ORIGIN,"<a href='mailto:audit@example.org' id='mail'>E-mail audit</a>");
@@ -128,5 +140,15 @@ public class WebViewAuditTest {
             assertArrayEquals(new String[]{"*/*"},MainActivity.acceptedTypes(new String[]{"image/jpeg","*/*"}));
             assertArrayEquals(new String[0],MainActivity.acceptedTypes(new String[]{"bad type","javascript:foo"}));
         });
+    }
+    @Test public void backNavigatesInsideWebView() throws Exception {
+        fixture(ORIGIN,"");fixture(ORIGIN+"?second","");
+        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
+        waitFor("location.href","\""+ORIGIN+"\"");
+    }
+    @Test public void localLogoutLockSurvivesRecreation() {
+        scenario.onActivity(a->{NativePushLock.resume(a);assertFalse(NativePushLock.isSuspended(a));NativePushLock.suspend(a);assertTrue(NativePushLock.isSuspended(a));});
+        scenario.recreate();
+        scenario.onActivity(a->assertTrue(NativePushLock.isSuspended(a)));
     }
 }
