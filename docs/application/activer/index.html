@@ -49,7 +49,7 @@ a{color:#a34b10}
 <p class="note"><a href="../connexion/">Retour à la connexion</a></p>
 </section></main>
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { createClient } from '/application/supabase-client.js';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3',{auth:{detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(window.location.search);

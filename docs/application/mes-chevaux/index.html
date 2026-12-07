@@ -68,7 +68,7 @@
 <p id="status" role="status" aria-live="polite"></p></main>
 <script type="module">
 import {attachPrivateNewsReactions} from "../private-news-reactions.js?v=20261206likes2";
-import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import{createClient}from'/application/supabase-client.js';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const $=id=>document.getElementById(id);
 function el(t,text,cl){const n=document.createElement(t);if(text!==undefined)n.textContent=text;if(cl)n.className=cl;return n}

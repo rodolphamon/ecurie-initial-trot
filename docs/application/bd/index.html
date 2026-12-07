@@ -29,7 +29,7 @@ main.reading #collectionIntro,main.reading #status,main.reading #admin{display:n
 <section id="admin" class="admin" hidden><strong>Administration · Importer la collection</strong><p>Choisissez le ZIP optimisé des 84 planches. Les tomes deviennent disponibles après l’import de leurs sept images.</p><input id="archive" type="file" accept=".zip,application/zip"><button id="upload" class="action" disabled>Importer les 12 tomes</button><p id="uploadStatus" role="status"></p></section>
 <p id="status" role="status">Vérification des tomes disponibles…</p><div id="gallery" class="gallery"></div><section id="reader" class="reader" hidden></section>
 </main><script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from '/application/supabase-client.js';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const storage=db.storage.from('ei-bd-publiques');
 const titles=['Une longueur d’avance','Le secret du doublé','À l’école du trot','Les promesses du Pays d’Auge','Le déclic d’Olano','Le souffle de la Manche','Un indice à Grosbois','Le temps de grandir','Deux allures, une passion','Le goût du rebond','Les étoiles du Sud-Ouest','La passion continue !'];

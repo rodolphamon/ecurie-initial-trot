@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const source=readFileSync(new URL('../../docs/application/supabase-client.js',import.meta.url),'utf8').replace(/^import .*\n/m,'').replace(/^export /gm,'');
+let calls=0;const context={Map,createSdkClient:(url,key,options)=>({id:++calls,url,key,options,session:'current',signOut(){this.session=null;}})};
+vm.runInNewContext(source+'\nthis.client=createClient;',context);
+const first=context.client('https://project.invalid','publishable');
+const second=context.client('https://project.invalid/','publishable');
+assert.equal(first,second,'Navigation, page, catalogue et notifications partagent un client');assert.equal(calls,1);
+first.signOut();assert.equal(second.session,null,'La déconnexion est immédiatement commune');
+assert.notEqual(context.client('https://other.invalid','publishable'),first);
+assert.notEqual(context.client('https://project.invalid','other-key'),first,'Pas de partage entre projets ou clés');
+const options={auth:{persistSession:false}};
+const custom=context.client('https://project.invalid','publishable',options);
+assert.notEqual(custom,first);assert.equal(custom.options,options,'Les options explicites restent intactes');
+console.log('[OK] Auth : client SDK unique partagé, déconnexion commune, isolation projet/clé et options explicites préservées');

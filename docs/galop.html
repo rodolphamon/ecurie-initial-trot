@@ -87,7 +87,7 @@ async function init(){
   h.value_obstacle=h.value_obstacle??null;
  }
  try{
-  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  const {createClient}=await import('/application/supabase-client.js');
   const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
   const [effectif,gains,valeurs,statuts]=await Promise.all([
     db.from('ei_effectif_gestion').select('cheval_slug,nom,discipline,entraineur,actif,nouveau,pere,mere'),

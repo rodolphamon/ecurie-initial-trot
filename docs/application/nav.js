@@ -131,7 +131,7 @@
       if (document.hidden || deepOpeningInFlight) return;
       deepOpeningInFlight = true;
       try {
-        const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+        const { createClient } = await import("/application/supabase-client.js");
         const db = createClient(
           "https://yeecwaaizmvrhwobukfa.supabase.co",
           "sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3"
@@ -174,7 +174,7 @@
   // Mesure facultative du temps visible, sans historique de navigation.
   if ((isAppHome || isDeepAppPage) && !currentPath.startsWith(new URL("administration/", applicationBase).pathname)) {
     (async () => {
-      const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+      const { createClient } = await import("/application/supabase-client.js");
       const api = "https://yeecwaaizmvrhwobukfa.supabase.co", key = "sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3";
       const db = createClient(api,key);
       let userId=null,token=null,consentKey=null,sessionKey=null,segment=null,sessionId=null,lastTick=0,elapsed=0,timer=null,ui=null,consentDialog=null,promptShown=false,generation=0;
@@ -304,7 +304,7 @@
   // La fermeture s'applique à la PWA installée, pas aux pages du site public.
   async function canAccessInstalledApp() {
     try {
-      const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+      const { createClient } = await import("/application/supabase-client.js");
       const db = createClient(
         "https://yeecwaaizmvrhwobukfa.supabase.co",
         "sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3"

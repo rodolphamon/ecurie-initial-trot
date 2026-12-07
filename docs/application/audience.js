@@ -28,7 +28,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}cat
 const erase=k=>{try{localStorage.removeItem(k)}catch{}};
 let connected=false;
 try{
- const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+ const {createClient}=await import('/application/supabase-client.js');
  const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co',key);
  const {data}=await db.auth.getSession();connected=!!data?.session?.user;
 }catch{}

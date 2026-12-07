@@ -92,7 +92,7 @@ if(window.EINativePush && /EcurieInitialNative\/2/.test(navigator.userAgent)) do
 </div><section class="card" id="prelaunchHold" hidden><h2>🔒 Ouverture le 1er décembre 2026</h2><p>Vous pouvez confirmer votre inscription dès aujourd’hui, mais les notifications de l’application sont réservées jusqu’au 1er décembre aux personnes bénéficiant d’un accès anticipé.</p><a href="../connexion/">Confirmer mon invitation ou me connecter</a></section>
 </main>
 <script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from '/application/supabase-client.js';
 import {repairPushConnection} from '../push-repair.js?v=20261126repair1';
 const API='https://yeecwaaizmvrhwobukfa.supabase.co/functions/v1/notifications';
 const KEY='sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3';

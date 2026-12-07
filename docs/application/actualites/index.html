@@ -33,7 +33,7 @@ button[hidden]{display:none}
 <p class="muted">🔔 Pour recevoir les prochains messages sur votre téléphone, activez les « Annonces publiques de l'Écurie » dans <a href="../notifications/">Notifications</a>.</p>
 </main>
 <script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from '/application/supabase-client.js';
 import {interactionAccount,attachPublicNewsInteractions} from './interactions.js?v=20261206likes2';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const accountPromise=interactionAccount(db);

@@ -11,7 +11,7 @@ button{border:0;border-radius:9px;background:#f47721;color:#171717;cursor:pointe
 <section id="workspace" class="card" hidden><button id="refresh" class="secondary">↻ Actualiser</button><div id="posts"></div><button id="more" class="secondary" hidden>Afficher la suite</button></section>
 </main>
 <script type="module">
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {createClient} from '/application/supabase-client.js';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const $=id=>document.getElementById(id), el=(tag,txt,cl)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cl)n.className=cl;return n};
 let names=new Map(),offset=0;
