@@ -190,7 +190,7 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
   }
   const context={Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
-    Deno:{env:{get:key=>key.includes('VAPID')?'test-only':''},serve(){}},
+    Deno:{env:{get:key=>key==='FCM_NATIVE_PILOT_ENABLED'?'false':key.includes('VAPID')?'test-only':''},serve(){}},
     createClient:()=>({from,rpc:async(name)=>{assert.equal(name,'ei_lancement_ouvert');return {data:true,error:null};}}),
     sendPushNotification:async(sub,message,_vapid,options)=>{sent.push({sub,message,options});return true;},
     fetch:async(url)=>{
@@ -330,7 +330,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
   }
   const context={Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
-    Deno:{env:{get:key=>key.includes('VAPID')?'test-only':''},serve(){}},
+    Deno:{env:{get:key=>key==='FCM_NATIVE_PILOT_ENABLED'?'false':key.includes('VAPID')?'test-only':''},serve(){}},
     createClient:()=>({from,rpc:async(name)=>{assert.equal(name,'ei_lancement_ouvert');return {data:launchOpen,error:null};}}),
     sendPushNotification:async(sub,message)=>{sent.push({sub,message});return true;},
     fetch:async(url)=>{
