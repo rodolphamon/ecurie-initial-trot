@@ -67,6 +67,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </section></main>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import {normalizePublicationMedia} from '../../media-file.js';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const $=id=>document.getElementById(id);
 const types={'image/jpeg':{kind:'image',ext:'jpg',max:12*1024*1024},'image/png':{kind:'image',ext:'png',max:12*1024*1024},'image/webp':{kind:'image',ext:'webp',max:12*1024*1024},'video/mp4':{kind:'video',ext:'mp4',max:45*1024*1024},'video/webm':{kind:'video',ext:'webm',max:45*1024*1024},'video/quicktime':{kind:'video',ext:'mov',max:45*1024*1024}};
@@ -92,18 +93,22 @@ function chooseAudience(){
 $('audience').addEventListener('change',chooseAudience);
 chooseAudience();
 $('removeMedia').addEventListener('click',()=>{$('media').value='';clearPreview()});
-$('media').addEventListener('change',()=>{
+$('media').addEventListener('change',async()=>{
  clearPreview();
  const file=$('media').files?.[0];
  if(!file)return;
- const type=types[file.type];
- if(!type||file.size>type.max||($('audience').value==='public'&&type.kind!=='image')){status('Format non autorisé ou fichier trop volumineux.',true);$('media').value='';return}
- objectURL=URL.createObjectURL(file);
+ try{
+ const normalized=await normalizePublicationMedia(file);
+ if($('media').files?.[0]!==file)return;
+ const type=types[normalized.type];
+ if(!type||file.size>type.max||($('audience').value==='public'&&type.kind!=='image'))throw Error('Format non autorisé ou fichier trop volumineux.');
+ objectURL=URL.createObjectURL(normalized);
  const media=document.createElement(type.kind==='image'?'img':'video');
  media.src=objectURL;
  if(type.kind==='video'){media.controls=true;media.preload='metadata';media.playsInline=true}
  media.alt='Aperçu du fichier choisi';
  $('preview').append(media);$('removeMedia').hidden=false;status('');
+ }catch(error){if($('media').files?.[0]===file){status(error?.message||'Fichier inaccessible.',true);$('media').value='';}}
 });
 const newsTables={public:'actualites_generales_publiques',general:'actualites_generales_privees',horse:'actualites_chevaux_privees'};
 async function loadNews(){
@@ -167,7 +172,8 @@ $('form').addEventListener('submit',async e=>{
  try{
    if(horse&&!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))throw Error('Sélectionnez un cheval.');
    const body=$('body').value.trim();
-   const file=$('media').files?.[0]||null;
+   const selected=$('media').files?.[0]||null;
+   const file=selected?await normalizePublicationMedia(selected):null;
    if(!body&&(!file||everyone))throw Error('Rédigez une information.');
    const type=file?types[file.type]:null;
    if(file&&(!type||file.size>type.max||(everyone&&type.kind!=='image')))throw Error('Le format ou la taille du fichier est incorrect.');
