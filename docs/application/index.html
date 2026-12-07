@@ -666,7 +666,7 @@ body.ei-assoc-view #appContent{padding-top:10px}
 function tab(priv){document.getElementById('publicArea').hidden=priv;document.getElementById('privateArea').hidden=!priv;document.body.classList.toggle('ei-assoc-view',priv);if(priv)window.scrollTo({top:0,behavior:'smooth'})}
 if(new URLSearchParams(location.search).get('espace')==='associes')tab(true);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-const eiHomeInstalled=()=>window.matchMedia?.('(display-mode: standalone)')?.matches||navigator.standalone===true;
+const eiHomeInstalled=()=>/EcurieInitialNative\/2/.test(navigator.userAgent)||window.matchMedia?.('(display-mode: standalone)')?.matches||navigator.standalone===true;
 const eiHomeInstall=document.getElementById('homeInstallLink');
 eiHomeInstall.hidden=!!eiHomeInstalled();
 window.addEventListener('appinstalled',()=>{eiHomeInstall.hidden=true});
