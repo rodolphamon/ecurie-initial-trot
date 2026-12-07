@@ -1,0 +1,48 @@
+name: Android natif – APK de test
+on:
+  push:
+    branches: [android-fcm-test]
+    paths:
+      - 'android-native-test/**'
+      - '.github/workflows/android-fcm-test.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configuration Firebase
+        env:
+          EI_FIREBASE_CONFIG: ${{ secrets.EI_FIREBASE_CONFIG }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          raw = os.environ.get("EI_FIREBASE_CONFIG", "")
+          if not raw:
+              raise SystemExit("Configurer le secret EI_FIREBASE_CONFIG avant de relancer ce job.")
+          d = json.loads(raw)
+          assert d["project_info"]["project_id"] == "ecurie-initial"
+          assert any(c["client_info"]["android_client_info"]["package_name"] == "com.ecurieinitial.app" for c in d["client"])
+          pathlib.Path("android-native-test/app/google-services.json").write_text(raw)
+          PY
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Installer SDK et copier le logo
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          mkdir -p android-native-test/app/src/main/res/drawable-nodpi
+          cp docs/application/icon-ei-original-512.png android-native-test/app/src/main/res/drawable-nodpi/ei_icon.png
+      - name: Compiler l'APK de test (signature debug)
+        run: gradle -p android-native-test --no-daemon :app:assembleDebug :app:lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ecurie-Initial-Android-FCM-test
+          path: android-native-test/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
