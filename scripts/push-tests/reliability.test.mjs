@@ -68,7 +68,8 @@ const id=n=>`12345678-1234-4234-8234-${String(n).padStart(12,'0')}`;
 const payload={title:'Actualité',tag:'public_news:fixture',expires_at:alert.expires_at};
 {
  const a=worker();await a.push({...payload,receipt_id:id(1)});assert.equal(a.shown.length,1);
- assert.ok(a.reports.some(r=>r.status==='shown'&&r.workerVersion==='20261203-push-v23'));
+ assert.equal(a.shown[0].options.icon,'/application/icon-ei-original-192.png?v=20261201logo','Le logo officiel visible remplace l’image transparente');
+ assert.ok(a.reports.some(r=>r.status==='shown'&&r.workerVersion==='20261207-push-v24'));
  const restarted=worker({storage:a.storage});await restarted.push({...payload,retry:true,receipt_id:id(2)});
  assert.equal(restarted.shown.length,0,'Fermeture de la notification et redémarrage du worker: aucune répétition');
  assert.ok(restarted.reports.some(r=>r.status==='duplicate'&&r.originalShownAt));

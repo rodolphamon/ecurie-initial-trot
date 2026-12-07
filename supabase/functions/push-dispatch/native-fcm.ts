@@ -23,13 +23,13 @@ async function googleToken():Promise<string>{
 }
 
 let cachedToken:{value:string;expires:number}|null=null;
-export async function nativeSend(token:string,message:{title:string;body:string;url:string},tag:string,expiresAt:string,ttl:number){
+export async function nativeSend(token:string,message:{title:string;body:string;url:string},tag:string,expiresAt:string,ttl:number,receiptId?:string){
  if(!cachedToken||cachedToken.expires<Date.now())cachedToken={value:await googleToken(),expires:Date.now()+45*60000};
  ttl=Math.min(ttl,transportTTL(expiresAt,"",Date.now()));
  if(ttl<1)return "failed" as const;
  const res=await fetch("https://fcm.googleapis.com/v1/projects/"+project+"/messages:send",{
   method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+cachedToken.value},
-  body:JSON.stringify({message:{token,data:{mode:"race",title:message.title,body:message.body,url:message.url,tag,expires_ms:String(Date.parse(expiresAt))},android:{priority:"HIGH",ttl:ttl+"s"}}}),
+  body:JSON.stringify({message:{token,data:{mode:"race",title:message.title,body:message.body,url:message.url,tag,expires_ms:String(Date.parse(expiresAt)),...(receiptId?{receipt_id:receiptId}:{})},android:{priority:"HIGH",ttl:ttl+"s"}}}),
   signal:AbortSignal.timeout(8000)
  });
  if(res.ok)return "sent" as const;

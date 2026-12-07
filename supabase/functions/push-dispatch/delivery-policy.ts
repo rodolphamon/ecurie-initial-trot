@@ -4,7 +4,7 @@ export const RELIABILITY_START = Date.parse('2026-12-02T10:00:00Z');
 export function mobileWithDedupe(sub: any): boolean {
   const info=sub.client_info||{},ua=String(info.user_agent||'');
   return /Android|iPhone|iPad|iPod/.test(ua) && !/Windows NT|Macintosh|X11|CrOS/.test(ua)
-    && /^(20261201-push-v21|20261202-push-v22|20261203-push-v23)$/.test(String(info.worker_version||''));
+    && /^(20261201-push-v21|20261202-push-v22|20261203-push-v23|20261207-push-v24)$/.test(String(info.worker_version||''));
 }
 export function transportTTL(expiresAt: string, category: string, now=Date.now()): number {
   const p=Object.fromEntries(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(now)).map(p=>[p.type,p.value]));
