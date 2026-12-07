@@ -9,8 +9,8 @@ android {
         applicationId 'com.ecurieinitial.app'
         minSdk 24
         targetSdk 36
-        versionCode 5
-        versionName '1.0.4-test'
+        versionCode 6
+        versionName '1.0.5-test'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
