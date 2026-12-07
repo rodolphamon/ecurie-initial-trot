@@ -68,7 +68,14 @@ public class MainActivity extends Activity {
         });
         layout.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(layout);
-        web.loadUrl(HOME);
+        openIntent(getIntent());
+    }
+    @Override protected void onNewIntent(Intent intent){
+        super.onNewIntent(intent);setIntent(intent);openIntent(intent);
+    }
+    private void openIntent(Intent intent){
+        String url=intent==null?null:intent.getStringExtra("ei_url");
+        web.loadUrl(url!=null&&isInternal(Uri.parse(url))?url:HOME);
     }
     // Only the first-party main frame may query native state. The token is not
     // exposed to third-party origins, logs, or a global JavaScript interface.

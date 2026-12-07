@@ -5,6 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { pmuPerformance } from "./pmu-performance.ts";
 import { sendPushNotification } from "npm:@mmmike/web-push@1.5.0/send";
 import {shouldRetry,transportTTL,collapseTopic,mobileWithDedupe,RELIABILITY_START} from "./delivery-policy.ts";
+import {nativeSend,eligibleNativeAlert} from "./native-fcm.ts";
 
 const env = (k: string) => Deno.env.get(k) || "";
 const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
@@ -593,8 +594,15 @@ async function run() {
   const {data:alerts,error:alertsErr}=await sb.from("ei_push_alerts").select("*")
     .gt("expires_at",iso(now)).order("created_at",{ascending:true}).limit(100);
   if(alertsErr)throw alertsErr;
-  const {data:subs,error:subsErr}=await sb.from("ei_push_subscriptions").select("*").limit(1000);
+  const {data:webSubs,error:subsErr}=await sb.from("ei_push_subscriptions").select("*").limit(1000);
   if(subsErr)throw subsErr;
+  const subs=(webSubs||[]).map(s=>({...s,transport:"web"}));
+  // Off by default. Database migration + administrator opt-in + explicit pilot flag required.
+  if(env("FCM_NATIVE_PILOT_ENABLED")==="true"){
+    const {data:native,error:nativeError}=await sb.from("ei_native_push_devices").select("*").eq("enabled",true).is("last_error",null).gt("expires_at",iso(now)).limit(50);
+    if(nativeError)console.warn("Native pilot subscriptions unavailable",nativeError.code);
+    else for(const n of native||[])subs.push({...n,transport:"native",audience:"associate",client_info:{permission:"granted"}});
+  }
   const userIds=[...new Set((subs||[]).map(s=>s.user_id).filter(Boolean))];
   const active=new Set<string>();
   const associates=new Set<string>();
@@ -694,6 +702,7 @@ async function run() {
          currentRaceStates.get(alertKey)!==expectedStatus)continue;
     }
     for(const sub of subs||[]){
+      if(sub.transport==="native" && (!admins.has(sub.user_id)||!eligibleNativeAlert(alert.categorie,diagnostic)))continue;
       // Garder les preuves d'un endpoint expiré sans le contacter à nouveau.
       if(sub.last_error==='push-endpoint-gone')continue;
       if(['denied','default'].includes(sub.client_info?.permission))continue;
@@ -820,6 +829,24 @@ async function run() {
       if(Date.now()-now>40000)return {...counts,deferredBudget:true};
       // Le traitement peut chevaucher 22h30 : vérifier à nouveau avant chaque appareil.
       if(isSilentPeriodParis())return {...counts,quietHours:true};
+      if(sub.transport==="native"){
+        // Independent, atomic reservation: no retry on uncertain delivery and no interaction with Web Push rows.
+        const {error:claimError}=await sb.from("ei_native_push_deliveries").insert({alert_id:alert.id,device_id:sub.id,state:"sending"});
+        if(claimError){if(claimError.code!=="23505")console.warn("Native claim failed",claimError.code);continue;}
+        let state:"sent"|"gone"|"failed"|"uncertain"="uncertain";
+        try{
+          // Recheck current consent, account and time immediately before transport.
+          const {data:current,error:currentError}=await sb.from("ei_native_push_devices").select("token,enabled,expires_at,user_id,updated_at,last_error").eq("id",sub.id).maybeSingle();
+          const {data:account,error:accountError}=await sb.from("associes").select("actif,administrateur").eq("user_id",sub.user_id).maybeSingle();
+          const ttl=transportTTL(alert.expires_at,alert.categorie);
+          if(currentError||accountError||!current?.enabled||current.last_error||current.user_id!==sub.user_id||current.updated_at!==sub.updated_at||Date.parse(current.expires_at)<=Date.now()||account?.actif!==true||account?.administrateur!==true||ttl<1){state="failed";}
+          else {counts.attempts++;state=await nativeSend(current.token,message,alert.id,alert.expires_at,ttl);if(state==="sent")counts.sent++;}
+        }catch{state="uncertain";}
+        const {error:nativeWriteError}=await sb.from("ei_native_push_deliveries").update({state,updated_at:iso(Date.now())}).eq("alert_id",alert.id).eq("device_id",sub.id);
+        if(nativeWriteError)console.warn("Native delivery state not stored",nativeWriteError.code);
+        if(state==="gone")await sb.from("ei_native_push_devices").update({enabled:false,last_error:"fcm-unregistered"}).eq("id",sub.id).eq("updated_at",sub.updated_at);
+        continue;
+      }
       const {data:prev,error:prevErr}=await sb.from("ei_push_deliveries")
         .select("state,attempts,updated_at").eq("alert_id",alert.id).eq("subscription_id",sub.id).maybeSingle();
       if(prevErr)throw prevErr;
