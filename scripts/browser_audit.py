@@ -89,7 +89,7 @@ def run_case(engine, viewport):
     assert page.locator("#emailPanel").is_visible(), "E-mail panel failed to open"
     assert page.locator("#emailMemberName").inner_text() == "Compte Audit"
     page.evaluate("location.hash='associesPanel'")
-    row.get_by_role("button", name="Copier", exact=True).click()
+    row.locator(".member-email-copy").click()
     page.wait_for_function("window.__audit.copied==='audit@example.invalid'")
     row.get_by_role("button", name="✉️ Lien d’accès", exact=True).click()
     page.wait_for_function("window.__audit.calls.filter(x=>x.action==='send_access_email').length===2")
