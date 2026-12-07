@@ -1,0 +1,29 @@
+name: Tester les actions web sur Chrome et WebKit
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/application/**'
+      - 'scripts/browser_audit.py'
+      - '.github/workflows/browser-audit.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: browser-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium webkit
+      - name: Tester les vrais boutons avec des comptes fictifs isolés
+        run: python scripts/browser_audit.py
