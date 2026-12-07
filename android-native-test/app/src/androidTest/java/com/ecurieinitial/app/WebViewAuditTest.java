@@ -12,6 +12,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import java.io.ByteArrayInputStream;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -29,8 +33,25 @@ public class WebViewAuditTest {
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
     private ActivityScenario<MainActivity> scenario;
     private WebView web;
+    private volatile String fixtureHtml;
+    private volatile String fixtureUrl;
     private static final String ORIGIN="https://fiches.ecurie-initial.com/application/audit-fixture/";
-    @Before public void start() { scenario=ActivityScenario.launch(MainActivity.class); scenario.onActivity(a -> web=findWeb(a.getWindow().getDecorView())); }
+    @Before public void start() {
+        scenario=ActivityScenario.launch(MainActivity.class);
+        scenario.onActivity(a -> {
+            web=findWeb(a.getWindow().getDecorView());
+            WebViewClient production=web.getWebViewClient();
+            web.setWebViewClient(new WebViewClient(){
+                @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
+                    if(request.isForMainFrame() && request.getUrl().toString().equals(fixtureUrl))
+                        return new WebResourceResponse("text/html","UTF-8",new ByteArrayInputStream(fixtureHtml.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+                    return production.shouldInterceptRequest(view,request);
+                }
+                @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){return production.shouldOverrideUrlLoading(view,request);}
+                @Override public void onPageFinished(WebView view,String url){production.onPageFinished(view,url);}
+            });
+        });
+    }
     @After public void close() { scenario.close(); }
     private WebView findWeb(View view) {
         if(view instanceof WebView)return (WebView)view;
@@ -48,7 +69,12 @@ public class WebViewAuditTest {
         assertEquals(expression,expected,evaluate(expression));
     }
     private void fixture(String origin,String html) throws Exception {
-        instrumentation.runOnMainSync(()->web.loadDataWithBaseURL(origin,"<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><body>"+html+"<div id='ready'>fixture</div>","text/html","UTF-8",null));
+        fixtureUrl=origin;fixtureHtml="<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><body>"+html+"<div id='ready'>fixture</div>";
+        instrumentation.runOnMainSync(()->{
+            web.stopLoading();
+            if(origin.startsWith("https://fiches.ecurie-initial.com/"))web.loadUrl(origin);
+            else web.loadDataWithBaseURL(origin,fixtureHtml,"text/html","UTF-8",null);
+        });
         waitFor("document.getElementById('ready') && document.getElementById('ready').textContent","\"fixture\"");
     }
     private void clickText(String text) throws Exception {
@@ -77,6 +103,7 @@ public class WebViewAuditTest {
     @Test public void chooserCancellationThenReadableDocument() throws Exception {
         fixture(ORIGIN,"<form id='upload'><input id='file' name='media' type='file' accept='application/pdf'></form><script>file.onchange=async()=>window.fileText=await new FormData(upload).get('media').text()</script>");
         IntentFilter filter=new IntentFilter(Intent.ACTION_OPEN_DOCUMENT);filter.addDataType("application/pdf");
+        filter.addCategory(Intent.CATEGORY_OPENABLE);
         Instrumentation.ActivityMonitor cancel=instrumentation.addMonitor(filter,new Instrumentation.ActivityResult(Activity.RESULT_CANCELED,null),true);
         evaluate("file.click();true");
         long end=SystemClock.elapsedRealtime()+10000;while(cancel.getHits()==0&&SystemClock.elapsedRealtime()<end)SystemClock.sleep(100);
@@ -88,6 +115,7 @@ public class WebViewAuditTest {
     @Test public void mailIntentAndCacheSettings() throws Exception {
         fixture(ORIGIN,"<a href='mailto:audit@example.org' id='mail'>E-mail audit</a>");
         IntentFilter filter=new IntentFilter(Intent.ACTION_VIEW);filter.addDataScheme("mailto");
+        filter.addCategory(Intent.CATEGORY_BROWSABLE);
         Instrumentation.ActivityMonitor monitor=instrumentation.addMonitor(filter,new Instrumentation.ActivityResult(0,null),true);
         evaluate("mail.click();true");long end=SystemClock.elapsedRealtime()+10000;while(monitor.getHits()==0&&SystemClock.elapsedRealtime()<end)SystemClock.sleep(100);
         assertEquals(1,monitor.getHits());instrumentation.removeMonitor(monitor);
