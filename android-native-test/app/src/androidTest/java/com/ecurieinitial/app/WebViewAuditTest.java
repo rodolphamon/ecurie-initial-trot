@@ -36,18 +36,19 @@ public class WebViewAuditTest {
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
     private ActivityScenario<MainActivity> scenario;
     private WebView web;
-    private volatile String fixtureHtml;
-    private volatile String fixtureUrl;
+    private final java.util.Map<String,String> fixturePages=new java.util.concurrent.ConcurrentHashMap<>();
     private static final String ORIGIN="https://fiches.ecurie-initial.com/application/audit-fixture/";
     @Before public void start() {
-        scenario=ActivityScenario.launch(MainActivity.class);
+        Intent start=new Intent(instrumentation.getTargetContext(),MainActivity.class).putExtra("ei_url",ORIGIN+"?startup=1");
+        scenario=ActivityScenario.launch(start);
         scenario.onActivity(a -> {
             web=findWeb(a.getWindow().getDecorView());
             WebViewClient production=web.getWebViewClient();
             web.setWebViewClient(new WebViewClient(){
                 @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
-                    if(request.isForMainFrame() && request.getUrl().toString().equals(fixtureUrl))
-                        return new WebResourceResponse("text/html","UTF-8",new ByteArrayInputStream(fixtureHtml.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+                    String html=fixturePages.get(request.getUrl().toString());
+                    if(request.isForMainFrame() && html!=null)
+                        return new WebResourceResponse("text/html","UTF-8",new ByteArrayInputStream(html.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
                     return production.shouldInterceptRequest(view,request);
                 }
                 @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){return production.shouldOverrideUrlLoading(view,request);}
@@ -71,14 +72,19 @@ public class WebViewAuditTest {
         while(SystemClock.elapsedRealtime()<end){if(expected.equals(evaluate(expression)))return;SystemClock.sleep(100);}
         assertEquals(expression,expected,evaluate(expression));
     }
-    private void fixture(String origin,String html) throws Exception {
-        fixtureUrl=origin;fixtureHtml="<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><body>"+html+"<div id='ready'>fixture</div>";
+    private String fixture(String origin,String html) throws Exception {
+        String marker=Long.toString(System.nanoTime());
+        String url=origin+(origin.contains("?")?"&":"?")+"audit_fixture="+marker;
+        String document="<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'><body>"+html+"<div id='ready'>fixture</div><script>window.auditFixture='"+marker+"';</script>";
+        fixturePages.put(url,document);
         instrumentation.runOnMainSync(()->{
             web.stopLoading();
-            if(origin.startsWith("https://fiches.ecurie-initial.com/"))web.loadUrl(origin);
-            else web.loadDataWithBaseURL(origin,fixtureHtml,"text/html","UTF-8",null);
+            if(origin.startsWith("https://fiches.ecurie-initial.com/"))web.loadUrl(url);
+            else web.loadDataWithBaseURL(url,document,"text/html","UTF-8",null);
         });
-        waitFor("document.getElementById('ready') && document.getElementById('ready').textContent","\"fixture\"");
+        waitFor("window.auditFixture","\""+marker+"\"");
+        waitFor("document.readyState","\"complete\"");
+        return url;
     }
     private void clickText(String text) throws Exception {
         long end=SystemClock.elapsedRealtime()+10000;
@@ -142,9 +148,9 @@ public class WebViewAuditTest {
         });
     }
     @Test public void backNavigatesInsideWebView() throws Exception {
-        fixture(ORIGIN,"");fixture(ORIGIN+"?second","");
+        String first=fixture(ORIGIN,"");fixture(ORIGIN+"?second","");
         instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
-        waitFor("location.href","\""+ORIGIN+"\"");
+        waitFor("location.href","\""+first+"\"");
     }
     @Test public void localLogoutLockSurvivesRecreation() {
         scenario.onActivity(a->{NativePushLock.resume(a);assertFalse(NativePushLock.isSuspended(a));NativePushLock.suspend(a);assertTrue(NativePushLock.isSuspended(a));});

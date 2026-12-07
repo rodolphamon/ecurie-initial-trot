@@ -46,6 +46,7 @@ public class MainActivity extends ComponentActivity {
     private ValueCallback<Uri[]> pendingFile;
     private JavaScriptReplyProxy pendingActivation;
     private String chooserUrl;
+    private AlertDialog activeJsDialog;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -74,23 +75,23 @@ public class MainActivity extends ComponentActivity {
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
                 if (!trustedPage(view, url)) { result.cancel(); return true; }
-                new AlertDialog.Builder(MainActivity.this).setTitle("Écurie Initial").setMessage(message)
-                    .setPositiveButton("OK", (d,w) -> result.confirm()).setOnCancelListener(d -> result.cancel()).show();
+                showJsDialog(new AlertDialog.Builder(MainActivity.this).setTitle("Écurie Initial").setMessage(message)
+                    .setPositiveButton("OK", (d,w) -> result.confirm()).setOnCancelListener(d -> result.cancel()).create());
                 return true;
             }
             @Override public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
                 if (!trustedPage(view, url)) { result.cancel(); return true; }
-                new AlertDialog.Builder(MainActivity.this).setTitle("Écurie Initial").setMessage(message)
+                showJsDialog(new AlertDialog.Builder(MainActivity.this).setTitle("Écurie Initial").setMessage(message)
                     .setPositiveButton("Confirmer", (d,w) -> result.confirm())
-                    .setNegativeButton("Annuler", (d,w) -> result.cancel()).setOnCancelListener(d -> result.cancel()).show();
+                    .setNegativeButton("Annuler", (d,w) -> result.cancel()).setOnCancelListener(d -> result.cancel()).create());
                 return true;
             }
             @Override public boolean onJsPrompt(WebView view, String url, String message, String value, JsPromptResult result) {
                 if (!trustedPage(view, url)) { result.cancel(); return true; }
                 EditText input = new EditText(MainActivity.this); input.setText(value);
-                new AlertDialog.Builder(MainActivity.this).setTitle("Écurie Initial").setMessage(message).setView(input)
+                showJsDialog(new AlertDialog.Builder(MainActivity.this).setTitle("Écurie Initial").setMessage(message).setView(input)
                     .setPositiveButton("Valider", (d,w) -> result.confirm(input.getText().toString()))
-                    .setNegativeButton("Annuler", (d,w) -> result.cancel()).setOnCancelListener(d -> result.cancel()).show();
+                    .setNegativeButton("Annuler", (d,w) -> result.cancel()).setOnCancelListener(d -> result.cancel()).create());
                 return true;
             }
             @Override public boolean onCreateWindow(WebView view, boolean dialog, boolean userGesture, Message result) {
@@ -215,6 +216,7 @@ public class MainActivity extends ComponentActivity {
                     else finishActivation();
                 } else if ("token".equals(action) && enabled && FirebaseMessaging.getInstance().isAutoInitEnabled()) {
                     FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                        if(isFinishing()||isDestroyed())return;
                         if (!task.isSuccessful() || task.getResult()==null) {
                             reply.postMessage("{\"type\":\"error\",\"code\":\"TOKEN_UNAVAILABLE\"}"); return;
                         }
@@ -234,6 +236,7 @@ public class MainActivity extends ComponentActivity {
         }
         FirebaseMessaging.getInstance().setAutoInitEnabled(true);
         FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task->{
+            if(isFinishing()||isDestroyed())return;
             if(!task.isSuccessful()||task.getResult()==null) reply.postMessage("{\"type\":\"error\",\"code\":\"TOKEN_UNAVAILABLE\"}");
             else reply.postMessage("{\"type\":\"token\",\"token\":"+JSONObject.quote(task.getResult())+"}");
         });
@@ -244,6 +247,12 @@ public class MainActivity extends ComponentActivity {
     }
     private boolean trustedPage(WebView view, String url) {
         return url != null && isInternal(Uri.parse(url)) && view.getUrl() != null && isInternal(Uri.parse(view.getUrl()));
+    }
+    private void showJsDialog(AlertDialog dialog) {
+        if(activeJsDialog!=null)activeJsDialog.cancel();
+        activeJsDialog=dialog;
+        dialog.setOnDismissListener(d->{if(activeJsDialog==dialog)activeJsDialog=null;});
+        dialog.show();
     }
     static String[] acceptedTypes(String[] raw) {
         LinkedHashSet<String> types = new LinkedHashSet<>();
@@ -285,6 +294,7 @@ public class MainActivity extends ComponentActivity {
         }
         FirebaseMessaging.getInstance().setAutoInitEnabled(true);
         FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                        if(isFinishing()||isDestroyed())return;
             if (!task.isSuccessful() || task.getResult() == null) {
                 new AlertDialog.Builder(this).setTitle("Firebase non connecté").setMessage("Vérifie Internet et les services Google Play.").setPositiveButton("OK",null).show(); return;
             }
@@ -314,6 +324,12 @@ public class MainActivity extends ComponentActivity {
     @Override public void onSaveInstanceState(Bundle state) { web.saveState(state); super.onSaveInstanceState(state); }
     @Override public void onDestroy() {
         if (pendingFile != null) { pendingFile.onReceiveValue(null); pendingFile = null; }
+        if(activeJsDialog!=null)activeJsDialog.cancel();
+        pendingActivation=null;
+        if(web!=null){
+            if(web.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)web.getParent()).removeView(web);
+            web.destroy();web=null;
+        }
         super.onDestroy();
     }
     private void navigateBack() { if (web != null && web.canGoBack()) web.goBack(); else finish(); }
