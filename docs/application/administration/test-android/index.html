@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Test Android · Écurie Initial</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4f1;color:#171717;font:16px/1.5 Arial,sans-serif}header{background:#171717;color:white;padding:18px;font-weight:800}header span{color:#f47721}main{max-width:620px;margin:20px auto;padding:0 14px}.panel{background:white;border:1px solid #e8dfd7;border-radius:14px;padding:20px}h1{font-size:24px;line-height:1.2}label{display:block;font-weight:bold;margin:16px 0 6px}input,button{width:100%;font:inherit;padding:13px;border-radius:9px}input{border:1px solid #aaa}button{background:#f47721;color:#171717;font-weight:bold;border:0;margin-top:12px;cursor:pointer}button:disabled{opacity:.5}#status{white-space:pre-line}a{color:#333}[hidden]{display:none!important}.note{font-size:14px;color:#555}
+</style></head><body><header>ÉCURIE <span>INITIAL</span> · Administration</header><main><p><a href="../test-notifications/">← Retour aux tests habituels</a></p><section class="panel"><h1>🔔 Test Android natif</h1><p>Envoi individuel vers l'APK Android de test. Aucune notification de course ou notification collective ne sera envoyée.</p><p id="status" role="status" aria-live="polite">Vérification de la connexion…</p><p id="login" hidden><a href="../../connexion/">Se connecter avec le compte administrateur</a></p><div id="controls" hidden><p>Dans l'APK de test, appuyez sur « Tester les notifications Android », puis « Copier l'identifiant ». Revenez sur cette page et collez-le ci-dessous.</p><label for="token">Identifiant copié depuis le téléphone</label><input id="token" type="password" placeholder="Coller l'identifiant ici" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="send">Envoyer une notification de test</button><p class="note">L'identifiant n'est pas enregistré sur le serveur. Le message est valable deux minutes. L'acceptation par Firebase ne prouve pas sa réception. Test autorisé entre 8 h et 22 h 30.</p></div></section></main>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const url='https://yeecwaaizmvrhwobukfa.supabase.co',key='sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3';
+const db=createClient(url,key),$=id=>document.getElementById(id);
+async function call(body){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session?.access_token){$('login').hidden=false;throw Error('Connectez-vous avec votre compte administrateur, puis revenez ici.');}
+ const res=await fetch(url+'/functions/v1/fcm-android-test',{method:'POST',headers:{'Content-Type':'application/json',apikey:key,Authorization:'Bearer '+session.access_token},body:JSON.stringify(body)});
+ const result=await res.json().catch(()=>({}));if(!res.ok)throw Error(result.error||'Service indisponible ('+res.status+').');return result;
+}
+async function init(){try{const r=await call({action:'check'});$('status').textContent=r.message;$('controls').hidden=false;}catch(e){$('status').textContent=e.message;}}
+$('send').onclick=async()=>{const token=$('token').value.trim();if(!token){$('status').textContent='Collez d’abord l’identifiant du téléphone.';return;}if(!confirm('Envoyer uniquement au téléphone correspondant à cet identifiant ?'))return;$('send').disabled=true;$('status').textContent='Envoi du test…';try{const r=await call({action:'send',token,confirm:true});$('status').textContent=r.message;$('token').value='';}catch(e){$('status').textContent=e.message;}finally{$('send').disabled=false;}};
+init();
+</script></body></html>
