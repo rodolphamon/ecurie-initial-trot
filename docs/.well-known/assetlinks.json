@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ecurieinitial.app",
+      "sha256_cert_fingerprints": [
+        "D3:19:D6:63:6D:DE:6F:48:4D:FA:90:30:FA:29:4D:19:47:20:53:6E:54:CD:B2:4E:EB:BD:B0:17:8D:15:F7:CE"
+      ]
+    }
+  }
+]
