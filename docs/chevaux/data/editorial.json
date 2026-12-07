@@ -1,6 +1,6 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-07",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
@@ -12233,14 +12233,17 @@
         "date": "2026-12-09",
         "hippodrome": "Lyon (La Soie)",
         "type": "Attelé",
-        "statut": "declare",
-        "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
+        "statut": "partant",
+        "source_description": "Partante officielle et horaire PMU confirmés par Écurie Initial le 07/12/2026",
         "prix": "Prix de Champagne-Ardenne",
         "distance": "2050m Autostart",
         "type_course": "Course E",
         "surface": "Sable",
         "driver": "Matthias LEGROS ",
-        "ferrure": "D4"
+        "ferrure": "D4",
+        "heure": "16:32",
+        "course": "R4C1",
+        "numero": 14
       },
       {
         "date": "2026-12-18",
