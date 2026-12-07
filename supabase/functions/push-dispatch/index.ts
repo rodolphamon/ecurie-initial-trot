@@ -5,6 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { pmuPerformance } from "./pmu-performance.ts";
 import { sendPushNotification } from "npm:@mmmike/web-push@1.5.0/send";
 import {shouldRetry,transportTTL,collapseTopic,mobileWithDedupe,RELIABILITY_START} from "./delivery-policy.ts";
+import {nativeSend,eligibleNativeAlert} from "./native-fcm.ts";
 
 const env = (k: string) => Deno.env.get(k) || "";
 const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
@@ -593,8 +594,15 @@ async function run() {
   const {data:alerts,error:alertsErr}=await sb.from("ei_push_alerts").select("*")
     .gt("expires_at",iso(now)).order("created_at",{ascending:true}).limit(100);
   if(alertsErr)throw alertsErr;
-  const {data:subs,error:subsErr}=await sb.from("ei_push_subscriptions").select("*").limit(1000);
+  const {data:webSubs,error:subsErr}=await sb.from("ei_push_subscriptions").select("*").limit(1000);
   if(subsErr)throw subsErr;
+  const subs=(webSubs||[]).map(s=>({...s,transport:"web"}));
+  // Native pilot requires explicit server-side authorization per opted-in device. Environment flag false is an emergency stop.
+  if(env("FCM_NATIVE_PILOT_ENABLED")!=="false"){
+    const {data:native,error:nativeError}=await sb.from("ei_native_push_devices").select("*").eq("enabled",true).is("last_error",null).not("pilot_authorized_at","is",null).gt("expires_at",iso(now)).limit(50);
+    if(nativeError)console.warn("Native pilot subscriptions unavailable",nativeError.code);
+    else for(const n of native||[])subs.push({...n,transport:"native",audience:"associate",client_info:{permission:"granted"}});
+  }
   const userIds=[...new Set((subs||[]).map(s=>s.user_id).filter(Boolean))];
   const active=new Set<string>();
   const associates=new Set<string>();
@@ -605,9 +613,10 @@ async function run() {
   const pilots=new Set<string>();
   const admins=new Set<string>();
   const holdings=new Map<string,Set<string>>();
+  const nativeAccountScopes=new Map<string,string>();
   if(userIds.length){
     const {data:members,error:memErr}=await sb.from("associes")
-      .select("user_id,nom_affiche,administrateur,type_compte").eq("actif",true).in("user_id",userIds);
+      .select("user_id,nom_affiche,administrateur,type_compte,notification_scope").eq("actif",true).in("user_id",userIds);
     if(memErr)throw memErr;
     if((alerts||[]).some(a=>a.categorie==="private_comment")){
       const {data:trainers,error:trainerError}=await sb.from("ei_entraineurs").select("user_id").eq("actif",true).in("user_id",userIds);
@@ -638,6 +647,7 @@ async function run() {
       for(const c of contributors||[])earlyContributors.add(c.user_id);
     }
     for(const m of members||[]){
+      nativeAccountScopes.set(m.user_id,m.notification_scope==="all"?"all":"mine");
       if(m.type_compte==="exterieur"){activeExteriorAccounts.add(m.user_id);if(pilots.has(m.user_id))exteriorPilots.add(m.user_id);}
       if(m.type_compte==="associe")associates.add(m.user_id);
       if(m.type_compte!=="exterieur")activeAccounts.add(m.user_id);
@@ -694,6 +704,10 @@ async function run() {
          currentRaceStates.get(alertKey)!==expectedStatus)continue;
     }
     for(const sub of subs||[]){
+      if(sub.transport==="native"){
+        if(!admins.has(sub.user_id)||!eligibleNativeAlert(alert.categorie,diagnostic)||!sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(sub.pilot_authorized_at))continue;
+        sub.scope=nativeAccountScopes.get(sub.user_id)||"mine";
+      }
       // Garder les preuves d'un endpoint expiré sans le contacter à nouveau.
       if(sub.last_error==='push-endpoint-gone')continue;
       if(['denied','default'].includes(sub.client_info?.permission))continue;
@@ -820,6 +834,24 @@ async function run() {
       if(Date.now()-now>40000)return {...counts,deferredBudget:true};
       // Le traitement peut chevaucher 22h30 : vérifier à nouveau avant chaque appareil.
       if(isSilentPeriodParis())return {...counts,quietHours:true};
+      if(sub.transport==="native"){
+        // Independent, atomic reservation: no retry on uncertain delivery and no interaction with Web Push rows.
+        const {error:claimError}=await sb.from("ei_native_push_deliveries").insert({alert_id:alert.id,device_id:sub.id,state:"sending"});
+        if(claimError){if(claimError.code!=="23505")console.warn("Native claim failed",claimError.code);continue;}
+        let state:"sent"|"gone"|"failed"|"uncertain"="uncertain";
+        try{
+          // Recheck current consent, account and time immediately before transport.
+          const {data:current,error:currentError}=await sb.from("ei_native_push_devices").select("token,enabled,expires_at,user_id,updated_at,last_error,pilot_authorized_at").eq("id",sub.id).maybeSingle();
+          const {data:account,error:accountError}=await sb.from("associes").select("actif,administrateur,type_compte,notification_scope").eq("user_id",sub.user_id).maybeSingle();
+          const ttl=transportTTL(alert.expires_at,alert.categorie);
+          if(currentError||accountError||!current?.enabled||current.last_error||current.user_id!==sub.user_id||current.updated_at!==sub.updated_at||!current.pilot_authorized_at||current.pilot_authorized_at!==sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(current.pilot_authorized_at)||Date.parse(current.expires_at)<=Date.now()||account?.actif!==true||account?.administrateur!==true||account?.type_compte==="exterieur"||(account?.notification_scope==="all"?"all":"mine")!==sub.scope||ttl<1||isSilentPeriodParis()){state="failed";}
+          else {counts.attempts++;state=await nativeSend(current.token,message,alert.id,alert.expires_at,ttl);if(state==="sent")counts.sent++;}
+        }catch{state="uncertain";}
+        const {error:nativeWriteError}=await sb.from("ei_native_push_deliveries").update({state,updated_at:iso(Date.now())}).eq("alert_id",alert.id).eq("device_id",sub.id);
+        if(nativeWriteError)console.warn("Native delivery state not stored",nativeWriteError.code);
+        if(state==="gone")await sb.from("ei_native_push_devices").update({enabled:false,last_error:"fcm-unregistered"}).eq("id",sub.id).eq("updated_at",sub.updated_at);
+        continue;
+      }
       const {data:prev,error:prevErr}=await sb.from("ei_push_deliveries")
         .select("state,attempts,updated_at").eq("alert_id",alert.id).eq("subscription_id",sub.id).maybeSingle();
       if(prevErr)throw prevErr;

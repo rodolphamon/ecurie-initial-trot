@@ -66,6 +66,15 @@ jobs:
           node scripts/valider_reception_push.mjs
           node scripts/valider_details_resultats.mjs
           node scripts/valider_engagements.mjs
+      - uses: denoland/setup-deno@v2
+        if: steps.changed.outputs.push_dispatch == 'true'
+        with:
+          deno-version: v2.x
+      - name: Vérifier le pilote Android
+        if: steps.changed.outputs.push_dispatch == 'true'
+        run: |
+          deno test supabase/functions/push-dispatch/native-fcm.test.ts
+          deno check supabase/functions/push-dispatch/native-fcm.ts
       - name: Installer Supabase CLI
         uses: supabase/setup-cli@v1
         with:
