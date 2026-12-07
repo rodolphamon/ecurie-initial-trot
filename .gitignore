@@ -1,0 +1,4 @@
+supabase/.temp/
+scripts/__pycache__/
+*.pyc
+test-results/
