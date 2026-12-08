@@ -11,7 +11,7 @@ URL = "https://yeecwaaizmvrhwobukfa.supabase.co/rest/v1/ei_contributions_engagem
 KEY = "sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3"
 
 def identity(e):
-    return (e.get("date"), str(e.get("hippodrome", "")).strip().casefold(), str(e.get("prix", "")).strip().casefold())
+    return (e.get("date"), str(e.get("hippodrome") or "").strip().casefold(), str(e.get("prix") or "").strip().casefold())
 
 def merge(data, rows, today):
     for row in rows:
@@ -21,7 +21,8 @@ def merge(data, rows, today):
         current = data["engagements"].setdefault(slug, [])
         for event in events:
             if not isinstance(event, dict) or not all(identity(event)):
-                raise ValueError("Incomplete engagement identity")
+                print(f"::warning title=Contribution conservée sans fusion::{slug}: identité de course incomplète ; aucune modification de cette entrée")
+                continue
             if event["date"] < today:
                 continue
             matches = [i for i, old in enumerate(current) if identity(old) == identity(event)]
@@ -57,6 +58,23 @@ def self_test():
     merge(d,rows,"2026-11-30")
     assert json.dumps(d)==before
 
+def test_incomplete_contributions():
+    # A future engagement can legitimately have no published prize yet.
+    # Preserve it in Supabase, leave editorial rows intact, and process other rows.
+    existing = dict(date="2026-12-14", hippodrome="Chantilly", prix="Prix A", statut="engage", corde=4)
+    d = {"engagements": {"master-pat": [dict(existing)]}}
+    incomplete = [None, {}, dict(existing, prix=None), dict(existing, prix="  "), dict(existing, hippodrome=None)]
+    valid = dict(existing, date="2026-12-15", statut="declare")
+    rows = [{"cheval_slug": "master-pat", "engagements": incomplete + [valid]}]
+    before = json.dumps(rows)
+    merge(d, rows, "2026-12-08")
+    assert d["engagements"]["master-pat"] == [existing, valid]
+    assert json.dumps(rows) == before
+    once = json.dumps(d)
+    merge(d, rows, "2026-12-08")
+    assert json.dumps(d) == once
+    print("[OK] Contribution incomplète préservée, suivantes synchronisées, fusion idempotente")
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--self-test",action="store_true")
@@ -64,6 +82,7 @@ def main():
     args=p.parse_args()
     if args.self_test:
         self_test()
+        test_incomplete_contributions()
         return
     req=urllib.request.Request(URL,headers={"apikey":KEY})
     with urllib.request.urlopen(req,timeout=30) as response:
