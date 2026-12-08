@@ -1,7 +1,7 @@
 name: Android natif – APK de test
 on:
   push:
-    branches: [android-fcm-test]
+    branches: [android-fcm-test, play/release-signing]
     paths:
       - 'android-native-test/**'
       - '.github/workflows/android-fcm-test.yml'
