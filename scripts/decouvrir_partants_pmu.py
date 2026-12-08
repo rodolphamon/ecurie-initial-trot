@@ -8,6 +8,8 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
 import json
+import time
+import urllib.error
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import monitor_pmu_results as pmu
@@ -52,12 +54,34 @@ def is_known(events, match):
                for e in events)
 
 
+def retry_fetch(fetch, *args):
+    for attempt in range(3):
+        try:
+            return fetch(*args)
+        except urllib.error.HTTPError as error:
+            if error.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
+                raise
+            delay = error.headers.get('Retry-After', '') if error.headers else ''
+            if delay.isdigit() and int(delay) > 60:
+                raise
+            time.sleep(max(2 ** attempt, int(delay) if delay.isdigit() else 0))
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+
+
+def error_details(error):
+    return {'kind': type(error).__name__, 'message': str(error),
+            'http_status': getattr(error, 'code', None)}
+
+
 def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_programme, fetch_participants=pmu.fetch_participants):
     races, errors, matches = [], [], []
     for offset in range(days):
         day = (start + timedelta(days=offset)).isoformat()
         try:
-            programme, _ = fetch_programme(day)
+            programme, _ = retry_fetch(fetch_programme, day)
             meetings = pmu.meetings(programme)
             if not meetings:
                 raise ValueError('Programme vide ou non publié')
@@ -71,10 +95,10 @@ def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_program
                     if count and pmu.normalize(race.get('discipline')) in TROT | GALOP:
                         races.append((day, f'R{number}C{count}', venue, race))
         except (ValueError, OSError) as error:
-            errors.append({'date': day, 'kind': type(error).__name__, 'stage': 'programme'})
+            errors.append({'date': day, **error_details(error), 'stage': 'programme'})
     completed = 0
     with ThreadPoolExecutor(max_workers=3) as pool:
-        futures = {pool.submit(fetch_participants, day, code): (day, code, venue, race) for day, code, venue, race in races}
+        futures = {pool.submit(retry_fetch, fetch_participants, day, code): (day, code, venue, race) for day, code, venue, race in races}
         for future in as_completed(futures):
             day, code, venue, race = futures[future]
             try:
@@ -88,7 +112,7 @@ def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_program
                     match['known'] = is_known(editorial.get('engagements', {}).get(match['slug'], []), match)
                     matches.append(match)
             except (ValueError, OSError) as error:
-                errors.append({'date': day, 'course': code, 'kind': type(error).__name__, 'stage': 'participants'})
+                errors.append({'date': day, 'course': code, **error_details(error), 'stage': 'participants'})
     return {'checked_at': datetime.now(ZoneInfo('Europe/Paris')).isoformat(), 'source': 'PMU',
             'roster_count': len(profiles), 'from': start.isoformat(), 'days': days,
             'programmed_races': len(races), 'checked_races': completed, 'complete': not errors,
