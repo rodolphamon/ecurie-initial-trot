@@ -1,6 +1,6 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-08",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
@@ -4958,6 +4958,29 @@
     ],
     "mona-lisa-stardust": [
       {
+        "date": "2026-12-07",
+        "hippodrome": "Bordeaux-Le Bouscat",
+        "rang": "0",
+        "rang_exact": 12,
+        "type": "Trot attelé",
+        "driver": "Jérôme CHAVATTE",
+        "entraineur": "Michel HANQUIER",
+        "prix": "Prix de Margaux",
+        "distance": 2550,
+        "partants": 16,
+        "allocation": 10000,
+        "allocation_place": 0,
+        "ferrure": "D4",
+        "reduction_km": "1'17\"3",
+        "course": "R8C2",
+        "numero": 9,
+        "type_course": "À réclamer",
+        "officiel": true,
+        "statut": "officiel",
+        "source_url": "https://www.geny.com/course/1703036-2026-12-07-bordeaux-le-bouscat-prix-de-margaux/arrivee-rapports",
+        "source_description": "Arrivée définitive Geny consultée le 08/12/2026 ; ferrure et entraîneur recoupés dans Supabase."
+      },
+      {
         "date": "2026-11-13",
         "hippodrome": "Toulouse",
         "rang": "7e",
@@ -5157,20 +5180,6 @@
         "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18092026/R5/C8/participants",
         "course_url": "https://www.equidia.fr/courses/2026-09-18/R5/C8",
         "allocation_place": 0,
-        "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22182526H",
-        "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
-      },
-      {
-        "date": "2026-09-05",
-        "hippodrome": "Valence-sur-Baïse",
-        "rang": "4e",
-        "type": "Trot attelé",
-        "driver": "M. GRASSET",
-        "source_description": "Infonet LeTROT, consultation directe du 21/11/2026",
-        "source_url": "https://infonet.letrot.com/",
-        "entraineur": "Michel HANQUIER",
-        "entraineur_source_url": "https://www.turf-pronostics.com/cheval/mona-lisa-stardust/",
-        "allocation_place": 1200,
         "allocation_place_source_url": "https://www.province-courses.fr/fiche_cheval.php?id=22182526H",
         "allocation_place_verification": "Gain individuel publié dans la fiche Province Courses"
       }
