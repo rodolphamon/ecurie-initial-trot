@@ -5,11 +5,13 @@ on:
     paths:
       - 'android-native-test/**'
       - '.github/workflows/android-fcm-test.yml'
+      - 'scripts/android-emulator-check.sh'
   pull_request:
     branches: [android-fcm-test]
     paths:
       - 'android-native-test/**'
       - '.github/workflows/android-fcm-test.yml'
+      - 'scripts/android-emulator-check.sh'
 permissions:
   contents: read
 jobs:
