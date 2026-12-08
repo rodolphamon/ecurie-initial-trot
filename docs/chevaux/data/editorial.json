@@ -11898,7 +11898,7 @@
         "date": "2026-12-12",
         "hippodrome": "Deauville",
         "type": "Plat",
-        "statut": "engage",
+        "statut": "declare",
         "prix": "Prix de la Plage",
         "distance": "2500 m",
         "allocation": 24000,
@@ -11907,7 +11907,8 @@
         "type_course": "Handicap",
         "entraineur": "Gilles PANNIER",
         "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
-        "surface": "PSF"
+        "surface": "PSF",
+        "jockey": "Antoine HAMELIN"
       }
     ],
     "on-lockdown": [
@@ -11915,7 +11916,7 @@
         "date": "2026-12-12",
         "hippodrome": "Deauville",
         "type": "Plat",
-        "statut": "engage",
+        "statut": "declare",
         "prix": "Prix de la Halle aux Poissons",
         "distance": "1400 m",
         "allocation": 17400,
@@ -11924,7 +11925,8 @@
         "type_course": "Classe 3",
         "entraineur": "Gilles PANNIER",
         "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
-        "surface": "PSF"
+        "surface": "PSF",
+        "jockey": "Ludovic BOISSEAU "
       }
     ],
     "zartop": [],
@@ -11950,7 +11952,7 @@
         "date": "2026-12-12",
         "hippodrome": "Deauville",
         "type": "Plat",
-        "statut": "engage",
+        "statut": "forfait",
         "prix": "Prix de la Halle aux Poissons",
         "distance": "1400 m",
         "allocation": 17400,
@@ -12178,7 +12180,7 @@
         "date": "2026-12-12",
         "hippodrome": "Deauville",
         "type": "Plat",
-        "statut": "engage",
+        "statut": "declare",
         "prix": "Prix du Mont Lion",
         "distance": "1900 m",
         "allocation": 17400,
@@ -12187,7 +12189,8 @@
         "type_course": "Classe 3",
         "entraineur": "Gilles PANNIER",
         "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
-        "surface": "PSF"
+        "surface": "PSF",
+        "jockey": "Antoine HAMELIN"
       }
     ],
     "douriann": [
@@ -12382,7 +12385,7 @@
         "date": "2026-12-10",
         "hippodrome": "Vincennes",
         "type": "Attelé",
-        "statut": "engage",
+        "statut": "forfait",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix de Murat",
         "distance": "2850m G.P.",
@@ -12669,7 +12672,7 @@
         "date": "2026-12-12",
         "hippodrome": "Deauville",
         "type": "Plat",
-        "statut": "engage",
+        "statut": "declare",
         "prix": "Prix du Mont Lion",
         "distance": "1900 m",
         "allocation": 17400,
