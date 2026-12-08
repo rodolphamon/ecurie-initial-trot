@@ -122,17 +122,12 @@ public class WebViewAuditTest {
         }
         assertEquals("Public application page failed to load: " + name, "true", evaluate(expression));
         instrumentation.waitForIdleSync();
-        android.graphics.Bitmap screenshot = instrumentation.getUiAutomation().takeScreenshot();
-        assertNotNull(screenshot);
-        android.os.ParcelFileDescriptor[] pipes = instrumentation.getUiAutomation()
-            .executeShellCommandRw("sh -c 'cat > /data/local/tmp/store-" + name + ".png'");
-        try (java.io.InputStream result = new android.os.ParcelFileDescriptor.AutoCloseInputStream(pipes[0])) {
-            try (java.io.OutputStream file = new android.os.ParcelFileDescriptor.AutoCloseOutputStream(pipes[1])) {
-                assertTrue(screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, file));
-            }
-            assertEquals("Unexpected output copying capture", -1, result.read());
-        } finally {
-            screenshot.recycle();
+        String file = "/data/local/tmp/store-" + name + ".png";
+        try (java.io.InputStream result = new android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                instrumentation.getUiAutomation().executeShellCommand(
+                    "sh -c 'screencap -p " + file + " && test -s " + file + " && echo OK'"))) {
+            assertEquals("Android did not save the capture", "OK",
+                new String(result.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim());
         }
     }
 
