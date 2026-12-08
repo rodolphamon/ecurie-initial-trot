@@ -124,19 +124,15 @@ public class WebViewAuditTest {
         instrumentation.waitForIdleSync();
         android.graphics.Bitmap screenshot = instrumentation.getUiAutomation().takeScreenshot();
         assertNotNull(screenshot);
-        try (java.io.FileOutputStream file = instrumentation.getTargetContext()
-                .openFileOutput("store-" + name + ".png", Context.MODE_PRIVATE)) {
-            assertTrue(screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, file));
+        android.os.ParcelFileDescriptor[] pipes = instrumentation.getUiAutomation()
+            .executeShellCommandRw("sh -c 'cat > /data/local/tmp/store-" + name + ".png'");
+        try (java.io.InputStream result = new android.os.ParcelFileDescriptor.AutoCloseInputStream(pipes[0])) {
+            try (java.io.OutputStream file = new android.os.ParcelFileDescriptor.AutoCloseOutputStream(pipes[1])) {
+                assertTrue(screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, file));
+            }
+            assertEquals("Unexpected output copying capture", -1, result.read());
         } finally {
             screenshot.recycle();
-        }
-        // Copy before Gradle removes the test APK and its private files.
-        String fileName = "store-" + name + ".png";
-        try (java.io.InputStream result = new android.os.ParcelFileDescriptor.AutoCloseInputStream(
-                instrumentation.getUiAutomation().executeShellCommand(
-                    "sh -c 'run-as com.ecurieinitial.app cat files/" + fileName
-                    + " > /data/local/tmp/" + fileName + "'"))) {
-            assertEquals("Unexpected output copying capture", -1, result.read());
         }
     }
 
