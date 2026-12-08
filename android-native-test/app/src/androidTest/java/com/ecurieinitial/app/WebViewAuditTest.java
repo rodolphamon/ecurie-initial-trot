@@ -104,6 +104,34 @@ public class WebViewAuditTest {
         instrumentation.sendPointerSync(MotionEvent.obtain(now,now,MotionEvent.ACTION_DOWN,x,y,0));
         instrumentation.sendPointerSync(MotionEvent.obtain(now,now+80,MotionEvent.ACTION_UP,x,y,0));
     }
+    @Test public void capturePublicStoreScreens() throws Exception {
+        org.junit.Assume.assumeTrue("Run only in the store screenshot job",
+            "true".equals(InstrumentationRegistry.getArguments().getString("eiStoreScreens")));
+        capturePublicScreen("https://fiches.ecurie-initial.com/application/", "En ce moment", "accueil");
+        capturePublicScreen("https://fiches.ecurie-initial.com/engagements/", "Engagements", "engagements");
+    }
+
+    private void capturePublicScreen(String url, String visibleText, String name) throws Exception {
+        instrumentation.runOnMainSync(() -> web.loadUrl(url));
+        long end = SystemClock.elapsedRealtime() + 30000;
+        String expression = "location.href === " + JSONObject.quote(url)
+            + " && document.readyState === 'complete' && document.body.innerText.includes("
+            + JSONObject.quote(visibleText) + ")";
+        while (SystemClock.elapsedRealtime() < end && !"true".equals(evaluate(expression))) {
+            SystemClock.sleep(200);
+        }
+        assertEquals("Public application page failed to load: " + name, "true", evaluate(expression));
+        instrumentation.waitForIdleSync();
+        android.graphics.Bitmap screenshot = instrumentation.getUiAutomation().takeScreenshot();
+        assertNotNull(screenshot);
+        try (java.io.FileOutputStream file = instrumentation.getTargetContext()
+                .openFileOutput("store-" + name + ".png", Context.MODE_PRIVATE)) {
+            assertTrue(screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, file));
+        } finally {
+            screenshot.recycle();
+        }
+    }
+
     @Test public void confirmationsAcceptAndCancel() throws Exception {
         fixture(ORIGIN,"");
         evaluate("setTimeout(()=>window.answer=confirm('Invitation audit'),0);true");clickText("Confirmer");waitFor("window.answer","true");
