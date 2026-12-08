@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démonstration · Écurie INITIAL</title>
+<style>body{margin:0;background:#faf7f2;color:#191919;font:17px system-ui}main{max-width:26rem;margin:3rem auto;padding:1.4rem;background:white;border-top:5px solid #ef791b}label,input,button{display:block;margin:.8rem 0}input,button{box-sizing:border-box;width:100%;padding:.8rem;font:inherit}button{background:#191919;color:white;border:0;border-radius:.4rem}</style>
+</head><body><main><h1>Espace de démonstration</h1><p>Découvrez l’espace associé avec des chevaux et des membres fictifs.</p>
+<form id="login"><label for="email">Adresse e-mail de démonstration</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required>
+<button>Se connecter</button></form><p role="status" id="status"></p></main>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://qbccfthueeueisvlmjpr.supabase.co','sb_publishable_92ZaapYBeavZtvcPMZPOPg_9pxf_hR4');
+const form=document.querySelector('form');
+form.addEventListener('submit', async event=>{
+  event.preventDefault();
+  const status=document.getElementById('status'), button=form.querySelector('button');
+  if(form.email.value.trim().toLowerCase()!=='google-play-review@example.invalid'){
+    status.textContent='Utilisez l’adresse de démonstration fournie.';return;
+  }
+  button.disabled=true;
+  try{
+    const {error}=await db.auth.signInWithPassword({email:form.email.value.trim(),password:form.password.value});
+    if(error)throw error;
+    location.replace('../mes-chevaux/');
+  }catch{
+    status.textContent='Connexion impossible. Vérifiez vos identifiants et votre connexion.';
+  }finally{button.disabled=false;}
+});
+</script></body></html>

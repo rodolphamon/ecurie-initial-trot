@@ -21,6 +21,8 @@ import android.webkit.WebView;
 import android.webkit.WebChromeClient;
 import android.webkit.ValueCallback;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceResponse;
+import androidx.webkit.WebViewAssetLoader;
 import android.webkit.JsResult;
 import android.webkit.JsPromptResult;
 import android.webkit.MimeTypeMap;
@@ -41,7 +43,16 @@ import org.json.JSONObject;
 
 public class MainActivity extends ComponentActivity {
     private static final String HOME = "https://fiches.ecurie-initial.com/application/";
+    private static final String REVIEW_HOST = WebViewAssetLoader.DEFAULT_DOMAIN;
+    private static final String REVIEW_LOGIN = "https://" + REVIEW_HOST + "/application/demo-login/";
     private WebView web;
+    private final boolean reviewMode = this instanceof ReviewActivity;
+    private boolean isReview(Uri uri) {
+        return "https".equals(uri.getScheme()) && REVIEW_HOST.equals(uri.getHost()) && uri.getPort() == -1;
+    }
+    private WebResourceResponse blocked() {
+        return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden", Collections.emptyMap(), null);
+    }
     private static final int PICK_FILE = 42;
     private ValueCallback<Uri[]> pendingFile;
     private JavaScriptReplyProxy pendingActivation;
@@ -64,10 +75,24 @@ public class MainActivity extends ComponentActivity {
         test.setText("Tester les notifications Android");
         test.setOnClickListener(v -> requestNativePush());
         layout.addView(test);
+        Button review = new Button(this);
+        review.setText("Accès de démonstration");
+        review.setVisibility(View.GONE);
+        layout.addView(review);
+        review.setOnClickListener(v -> {
+            if (reviewMode) {
+                finish();
+            } else {
+                startActivity(new Intent(this, ReviewActivity.class));
+            }
+        });
+        WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(this);
+        WebViewAssetLoader loader = new WebViewAssetLoader.Builder().addPathHandler("/", path ->
+            assets.handle("review/" + path + (path.isEmpty() || path.endsWith("/") ? "index.html" : ""))).build();
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setUserAgentString(web.getSettings().getUserAgentString()+" EcurieInitialNative/2 EcurieInitialNative/3 EcurieInitialNative/4");
-        installNativeBridge();
+        if (!reviewMode) installNativeBridge();
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(true);
@@ -95,7 +120,7 @@ public class MainActivity extends ComponentActivity {
                 return true;
             }
             @Override public boolean onCreateWindow(WebView view, boolean dialog, boolean userGesture, Message result) {
-                if (!userGesture || !trustedPage(view, view.getUrl())) return false;
+                if (reviewMode || !userGesture || !trustedPage(view, view.getUrl())) return false;
                 // A temporary view resolves the target URL only. It has no JavaScript or native bridge.
                 WebView popup = new WebView(MainActivity.this);
                 popup.setWebViewClient(new WebViewClient() {
@@ -114,7 +139,7 @@ public class MainActivity extends ComponentActivity {
             }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (pendingFile != null) { pendingFile.onReceiveValue(null); pendingFile = null; }
-                if (view.getUrl() == null || !isInternal(Uri.parse(view.getUrl()))) { callback.onReceiveValue(null); return true; }
+                if (view.getUrl() == null || !(reviewMode ? isReview(Uri.parse(view.getUrl())) : isInternal(Uri.parse(view.getUrl())))) { callback.onReceiveValue(null); return true; }
                 pendingFile = callback;
                 chooserUrl = view.getUrl();
                 try {
@@ -136,9 +161,22 @@ public class MainActivity extends ComponentActivity {
         });
         web.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         CookieManager.getInstance().setAcceptCookie(true);
-        web.setDownloadListener((url, agent, disposition, mime, size) -> openExternal(Uri.parse(url)));
+        web.setDownloadListener((url, agent, disposition, mime, size) -> { if (!reviewMode) openExternal(Uri.parse(url)); });
         web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if (isReview(uri)) {
+                    if (!reviewMode) return blocked();
+                    WebResourceResponse result = loader.shouldInterceptRequest(uri);
+                    return result != null ? result : blocked();
+                }
+                if (reviewMode && (!"https".equals(uri.getScheme()) ||
+                    !("qbccfthueeueisvlmjpr.supabase.co".equals(uri.getHost()) || "cdn.jsdelivr.net".equals(uri.getHost())))) return blocked();
+                return null;
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (reviewMode) return !isReview(request.getUrl());
+                if (isReview(request.getUrl())) return true;
                 if (!request.isForMainFrame()) return !"https".equals(request.getUrl().getScheme());
                 Uri uri = request.getUrl();
                 if (isInternal(uri)) return false;
@@ -146,6 +184,9 @@ public class MainActivity extends ComponentActivity {
                 return true;
             }
             @Override public void onPageFinished(WebView view, String url) {
+                boolean login = isInternal(Uri.parse(url)) && "/application/connexion/".equals(Uri.parse(url).getPath());
+                review.setVisibility(login || reviewMode ? View.VISIBLE : View.GONE);
+                review.setText(reviewMode ? "Quitter la démonstration" : "Accès de démonstration");
                 test.setVisibility(url.startsWith(HOME+"administration/test-android/") ? View.VISIBLE : View.GONE);
             }
         });
@@ -168,6 +209,7 @@ public class MainActivity extends ComponentActivity {
         super.onNewIntent(intent);setIntent(intent);openIntent(intent);
     }
     private void openIntent(Intent intent){
+        if (reviewMode) { web.loadUrl(REVIEW_LOGIN); return; }
         String url=intent==null?null:intent.getStringExtra("ei_url");
         web.loadUrl(url!=null&&isInternal(Uri.parse(url))?url:HOME);
     }
@@ -246,7 +288,7 @@ public class MainActivity extends ComponentActivity {
                && (uri.getPort() == -1 || uri.getPort() == 443);
     }
     private boolean trustedPage(WebView view, String url) {
-        return url != null && isInternal(Uri.parse(url)) && view.getUrl() != null && isInternal(Uri.parse(view.getUrl()));
+        return url != null && view.getUrl() != null && (reviewMode ? isReview(Uri.parse(url)) && isReview(Uri.parse(view.getUrl())) : isInternal(Uri.parse(url)) && isInternal(Uri.parse(view.getUrl())));
     }
     private void showJsDialog(AlertDialog dialog) {
         if(activeJsDialog!=null)activeJsDialog.cancel();
