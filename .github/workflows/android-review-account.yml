@@ -14,10 +14,12 @@ jobs:
         run: |
           umask 077
           openssl rand -hex 32 | tr -d '\n' > "$RUNNER_TEMP/review-password"
-          /usr/bin/python3 - <<'PYHASH' > "$RUNNER_TEMP/review-hash"
-          import crypt, os, pathlib
+          python3 -m venv "$RUNNER_TEMP/review-venv"
+          "$RUNNER_TEMP/review-venv/bin/pip" -q install bcrypt==4.3.0
+          "$RUNNER_TEMP/review-venv/bin/python" - <<'PYHASH' > "$RUNNER_TEMP/review-hash"
+          import bcrypt, os, pathlib
           password = (pathlib.Path(os.environ["RUNNER_TEMP"]) / "review-password").read_text()
-          print(crypt.crypt(password, crypt.mksalt(crypt.METHOD_BLOWFISH, rounds=4096)))
+          print(bcrypt.hashpw(password.encode(), bcrypt.gensalt(rounds=12)).decode())
           PYHASH
       - uses: actions/upload-artifact@v4
         with:
