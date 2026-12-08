@@ -14,7 +14,11 @@ jobs:
         run: |
           umask 077
           openssl rand -hex 32 | tr -d '\n' > "$RUNNER_TEMP/review-password"
-          htpasswd -BinC 12 reviewer < "$RUNNER_TEMP/review-password" | cut -d: -f2 > "$RUNNER_TEMP/review-hash"
+          /usr/bin/python3 - <<'PYHASH' > "$RUNNER_TEMP/review-hash"
+          import crypt, os, pathlib
+          password = (pathlib.Path(os.environ["RUNNER_TEMP"]) / "review-password").read_text()
+          print(crypt.crypt(password, crypt.mksalt(crypt.METHOD_BLOWFISH, rounds=4096)))
+          PYHASH
       - uses: actions/upload-artifact@v4
         with:
           name: review-hash
