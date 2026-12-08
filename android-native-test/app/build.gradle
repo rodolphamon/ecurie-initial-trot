@@ -2,7 +2,37 @@ plugins {
     id 'com.android.application'
     id 'com.google.gms.google-services'
 }
+// Signing is configured only in the environment that holds the upload key.
+def uploadSigning = [
+    storeFile: System.getenv('EI_PLAY_UPLOAD_KEYSTORE'),
+    storePassword: System.getenv('EI_PLAY_UPLOAD_STORE_PASSWORD'),
+    keyAlias: System.getenv('EI_PLAY_UPLOAD_KEY_ALIAS'),
+    keyPassword: System.getenv('EI_PLAY_UPLOAD_KEY_PASSWORD')
+]
+def hasUploadSigning = uploadSigning.values().every { it }
+if (uploadSigning.values().any { it } && !hasUploadSigning) {
+    throw new GradleException('Incomplete Google Play upload signing configuration.')
+}
+if (hasUploadSigning && !file(uploadSigning.storeFile).isFile()) {
+    throw new GradleException('The Google Play upload keystore file was not found.')
+}
+
 android {
+    if (hasUploadSigning) {
+        signingConfigs {
+            playUpload {
+                storeFile = file(uploadSigning.storeFile)
+                storePassword = uploadSigning.storePassword
+                keyAlias = uploadSigning.keyAlias
+                keyPassword = uploadSigning.keyPassword
+            }
+        }
+        buildTypes {
+            release {
+                signingConfig = signingConfigs.playUpload
+            }
+        }
+    }
     namespace 'com.ecurieinitial.app'
     compileSdk 36
     defaultConfig {
