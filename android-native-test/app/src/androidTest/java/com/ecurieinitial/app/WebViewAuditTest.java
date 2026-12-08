@@ -130,6 +130,14 @@ public class WebViewAuditTest {
         } finally {
             screenshot.recycle();
         }
+        // Copy before Gradle removes the test APK and its private files.
+        String fileName = "store-" + name + ".png";
+        try (java.io.InputStream result = new android.os.ParcelFileDescriptor.AutoCloseInputStream(
+                instrumentation.getUiAutomation().executeShellCommand(
+                    "sh -c 'run-as com.ecurieinitial.app cat files/" + fileName
+                    + " > /data/local/tmp/" + fileName + "'"))) {
+            assertEquals("Unexpected output copying capture", -1, result.read());
+        }
     }
 
     @Test public void confirmationsAcceptAndCancel() throws Exception {
