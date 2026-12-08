@@ -54,3 +54,19 @@ dependencies {
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
 }
+
+// Package the same web screens as the public site, on a separate WebView origin.
+def reviewAssets = layout.buildDirectory.dir('generated/reviewAssets')
+def prepareReviewAssets = tasks.register('prepareReviewAssets', Sync) {
+    from('../../docs') {
+        include '**/*.html', '**/*.js', '**/*.json', '**/*.css', '**/*.svg', '**/*.webmanifest'
+        exclude 'application/sw.js'
+        filteringCharset = 'UTF-8'
+        filter { line -> line.replace('yeecwaaizmvrhwobukfa', 'qbccfthueeueisvlmjpr')
+                             .replace('sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3', 'sb_publishable_92ZaapYBeavZtvcPMZPOPg_9pxf_hR4') }
+    }
+    from('../../docs') { include '**/*.png', '**/*.jpg', '**/*.webp' }
+    into(reviewAssets.map { it.dir('review') })
+}
+android.sourceSets.main.assets.srcDir(reviewAssets)
+tasks.named('preBuild').configure { dependsOn(prepareReviewAssets) }
