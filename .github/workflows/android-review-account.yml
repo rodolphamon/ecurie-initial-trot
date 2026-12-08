@@ -1,7 +1,7 @@
 name: Android – vérifier le compte de démonstration
 on:
   push:
-    branches: [play/android-review-access]
+    branches: [play/android-review-spaces]
 permissions:
   contents: read
 jobs:

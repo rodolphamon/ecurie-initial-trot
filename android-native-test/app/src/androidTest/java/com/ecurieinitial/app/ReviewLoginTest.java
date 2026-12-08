@@ -77,6 +77,14 @@ public class ReviewLoginTest {
             assertEquals("false",js("document.body.innerText.includes('Autre cheval fictif')"));
             js("document.querySelector('a[href=\"../tribune/\"]').click(); void 0");
             expect("location.pathname==='/application/tribune/' && document.body.innerText.includes('Bienvenue dans la Tribune de démonstration.')","Isolated Tribune");
+            js("history.back(); void 0");
+            expect("!!document.querySelector('#review-links:not([hidden])')","Review navigation");
+            js("document.querySelector('#review-links a').click(); void 0");
+            expect("document.body.innerText.includes('Votre accès professionnel est actif') && document.querySelector('#horse')?.textContent.includes('Cheval de démonstration')","Trainer workspace");
+            js("history.back(); void 0");
+            expect("!!document.querySelector('#review-links:not([hidden])')","Return to review navigation");
+            js("document.querySelector('#review-links a:last-child').click(); void 0");
+            expect("document.querySelector('#teamInboxDialog')?.open && document.body.innerText.includes('Bienvenue dans votre messagerie de démonstration.')","Private inbox");
             device.runOnMainSync(review::finish);
         }
     }
