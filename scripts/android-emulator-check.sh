@@ -12,6 +12,6 @@ gradle -p android-native-test --no-daemon :app:connectedDebugAndroidTest \
     -Pandroid.testInstrumentationRunnerArguments.eiStoreScreens=true
 mkdir -p store-screens
 for screen in accueil engagements; do
-    adb exec-out run-as com.ecurieinitial.app cat "files/store-$screen.png" > "store-screens/$screen.png"
+    adb pull "/data/local/tmp/store-$screen.png" "store-screens/$screen.png"
     test -s "store-screens/$screen.png"
 done
