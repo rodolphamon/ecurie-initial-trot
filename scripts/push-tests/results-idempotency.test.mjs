@@ -24,7 +24,7 @@ async function alert(id,{date='2026-12-09',venue='Bordeaux',rank='0',slug='fixtu
 }
 await alert('old');
 await db.query(`insert into public.ei_push_deliveries(alert_id,subscription_id,state) values('old',$1,'sent')`,[user]);
-const migration=readFileSync(new URL('../../supabase/migrations/20261209074127_ei_result_delivery_identity.sql',import.meta.url),'utf8');
+const migration=readFileSync(new URL('../../supabase/migrations/20261209075107_ei_result_delivery_identity.sql',import.meta.url),'utf8');
 // Horloge déterministe dans cette base locale uniquement.
 await db.exec(migration.replace(/\bnow\(\)/g,"timestamptz '2026-12-09T08:00:00Z'"));
 const claim=async(id,channel='web',recipient=user)=>(await db.query('select public.ei_claim_result_delivery($1,$2,$3) as claimed',[id,channel,recipient])).rows[0].claimed;

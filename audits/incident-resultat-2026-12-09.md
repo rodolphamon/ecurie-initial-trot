@@ -33,3 +33,7 @@ La migration doit être appliquée avant le dispatcher qui l'appelle. La PR et s
 Ne pas renvoyer Mona Lisa pour vérifier. Un message déjà accepté chez Apple/Google ne peut pas être rappelé par ce correctif. Le worker v25 doit être installé par le navigateur ; aucun affichage sur téléphone physique ni suppression rétroactive d'une notification présente n'est revendiqué.
 
 Retour arrière : restaurer uniquement les fichiers concernés depuis la sauvegarde, après analyse de l'erreur. Conserver le registre privé et toutes les preuves. Revenir au moteur v85 réintroduirait la cause du doublon : éviter une restauration aveugle.
+
+## Installation SQL vérifiée
+
+Migration distante `20261209075107` appliquée le 9 décembre à 07h51 UTC. Le nom du fichier du dépôt est aligné sur cet identifiant distant. Les preuves Mona Lisa sont regroupées sous `mona-lisa-stardust|2026-12-07|bordeaux` : 43 réservations web distinctes et une native. Droits EXECUTE refusés aux rôles anon/authenticated et accordés au seul service_role. À 07h51:31 UTC, l’alerte rediffusée a été expirée ; ancienne expiration conservée ci-dessus. Aucun nouveau résultat ni test envoyé.
