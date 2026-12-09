@@ -12347,7 +12347,8 @@
         "type_course": "Course G",
         "numero": 3,
         "driver": "R. MARTY",
-        "ferrure": "D4"
+        "ferrure": "D4",
+        "course": "C3"
       }
     ],
     "isolee-du-bouillon": [
