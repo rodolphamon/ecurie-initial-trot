@@ -4,7 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { pmuPerformance } from "./pmu-performance.ts";
 import { sendPushNotification } from "npm:@mmmike/web-push@1.5.0/send";
-import {shouldRetry,transportTTL,collapseTopic,mobileWithDedupe,RELIABILITY_START} from "./delivery-policy.ts";
+import {shouldRetry,transportTTL,collapseTopic,mobileWithDedupe,RELIABILITY_START,resultVenue,resultDeadline} from "./delivery-policy.ts";
 import {nativeSend,eligibleNativeAlert} from "./native-fcm.ts";
 import {orneCourseCandidates,ornePublishedPerformance} from "./complementary-results.ts";
 
@@ -98,6 +98,24 @@ const withdrawalAlertId=(eventKey:string)=>"withdrawn:non-partant:"+eventKey;
 const withdrawalOwner=(member:boolean,associate:boolean,owned:ReadonlySet<string>,slug:string|null)=>
   member&&associate&&!!slug&&owned.has(slug);
 async function saveAlert(row: Alert) {
+  if(row.categorie==="results"&&!row.id.startsWith("admin-test:")){
+    const deadline=Math.min(Date.parse(row.expires_at),resultDeadline(row.payload));
+    // Conserver les performances publiques même périmées ; seule la livraison
+    // expire. Une correction ne recrée ni created_at ni une nouvelle durée de vie.
+    row.expires_at=new Date(Number.isFinite(deadline)?deadline:Date.now()-1).toISOString();
+    const {data:existing,error:readError}=await sb.from("ei_push_alerts").select("id,payload,expires_at").eq("id",row.id).maybeSingle();
+    if(readError)throw readError;
+    if(existing?.id){
+      const payload={...existing.payload,...row.payload,
+        ...(row.payload.performance?{performance:{...existing.payload?.performance as any,...row.payload.performance as any}}:{})};
+      const expires_at=new Date(Math.min(Date.parse(existing.expires_at),Date.parse(row.expires_at))).toISOString();
+      if(JSON.stringify(payload)!==JSON.stringify(existing.payload)||Date.parse(expires_at)!==Date.parse(existing.expires_at)){
+        const {error}=await sb.from("ei_push_alerts").update({payload,expires_at}).eq("id",row.id);
+        if(error)throw error;
+      }
+      return;
+    }
+  }
   const {error}=await sb.from("ei_push_alerts").upsert(row,{onConflict:"id",ignoreDuplicates:true});
   if(error)throw error;
 }
@@ -205,7 +223,7 @@ async function pmuOfficialAlerts(
       if(!performance)continue;
       const alert:Alert={id:item.id,categorie:"results",cheval_slug:item.slug,payload:{
         nom:horseNames[item.slug],hippodrome:item.event.hippodrome,
-        date:day,rang:displayRank(performance.rang),official:true,pilotTest:false,
+        date:day,race_departure:iso(item.depart),rang:displayRank(performance.rang),official:true,pilotTest:false,
         source:"PMU - arrivée définitive",performance,
       },expires_at:iso(now+36*3600_000)};
       if(exists){
@@ -256,7 +274,7 @@ async function complementaryOfficialAlerts(editorial:Record<string,any>,horseNam
    const performance=ornePublishedPerformance(await html(candidates[0]),candidates[0],item.event,horseNames[item.slug],now);
    if(!performance)continue;
    const alert:Alert={id:item.id,categorie:'results',cheval_slug:item.slug,payload:{nom:horseNames[item.slug],hippodrome:item.event.hippodrome,
-    date:item.event.date,rang:displayRank(performance.rang),official:true,pilotTest:false,source:'OrneCourses — résultats officiels publiés',performance},expires_at:iso(now+36*3600_000)};
+    date:item.event.date,race_departure:iso(item.depart),rang:displayRank(performance.rang),official:true,pilotTest:false,source:'OrneCourses — résultats officiels publiés',performance},expires_at:iso(now+36*3600_000)};
    await saveAlert(alert);added++;
    console.info(JSON.stringify({event:'complementary-result-verified',horse:item.slug,date:item.event.date,rank:performance.rang}));
   }catch(error){console.warn('[PMH] Vérification différée : '+item.slug+' '+(error instanceof Error?error.name:'source indisponible'));}
@@ -613,7 +631,8 @@ async function run() {
       await saveAlert({id:"results:"+pKey,categorie:"results",cheval_slug:slug,payload:{
         nom:horseNames[slug]||slug.replace(/-/g," ").toUpperCase(),
         hippodrome:esc(p.hippodrome),rang:displayRank(p.rang||p.classement||"Résultat disponible"),date,
-        official,pilotTest:pilotValidated,performance:official?p:undefined
+        official,pilotTest:pilotValidated,performance:official?p:undefined,
+        race_departure:(ed.engagements?.[slug]||[]).filter((e:Event)=>e.date===date&&resultVenue(e.hippodrome)===resultVenue(p.hippodrome)).map((e:Event)=>parisDeparture(e.date,e.heure)).find(Boolean)
       },expires_at:iso(now+36*3600_000)});counts.alerts++;
     }
   }
@@ -717,6 +736,15 @@ async function run() {
     // compte destinataire. Un test incomplet ou mal formé ne doit jamais diffuser.
     const diagnostic=alert.id.startsWith("admin-test:");
     if(!diagnostic && alert.categorie==="results" && displayRank(alert.payload?.rang)==="NP")continue;
+    const actualResult=!diagnostic&&alert.categorie==="results";
+    if(actualResult){
+      const departure=races.find(r=>r.cheval_slug===alert.cheval_slug&&r.date_course===alert.payload.date&&resultVenue(r.hippodrome)===resultVenue(alert.payload.hippodrome))?.depart;
+      if(departure)alert.payload.race_departure=departure;
+      const deadline=Math.min(Date.parse(alert.expires_at),resultDeadline(alert.payload));
+      if(!Number.isFinite(deadline)||deadline<=Date.now())continue;
+      alert.expires_at=iso(deadline);
+    }
+    const resultTag=actualResult?"results:"+alert.cheval_slug+"|"+alert.payload.date+"|"+resultVenue(alert.payload.hippodrome)+"|rank:"+displayRank(alert.payload.rang):alert.id;
     const diagnosticTarget=alert.payload?.diagnostic_target_user_id;
     const targetedPartant=diagnostic && alert.payload?.diagnostic_partant===true;
     const targetSub=alert.payload?.diagnostic_subscription_id;
@@ -876,10 +904,19 @@ async function run() {
       if(Date.now()-now>40000)return {...counts,deferredBudget:true};
       // Le traitement peut chevaucher 22h30 : vérifier à nouveau avant chaque appareil.
       if(isSilentPeriodParis())return {...counts,quietHours:true};
+      // SQL réserve atomiquement l'événement et son classement par canal/appareil,
+      // en reprenant les preuves historiques même si le libellé/ID a changé.
+      if(actualResult){
+        const {data:claimed,error:claimError}=await sb.rpc("ei_claim_result_delivery",{p_alert_id:alert.id,p_channel:sub.transport==="native"?"native":"web",p_recipient_id:sub.id});
+        if(claimError)throw claimError;
+        if(claimed!==true)continue;
+      }
       if(sub.transport==="native"){
         // Independent, atomic reservation: no retry on uncertain delivery and no interaction with Web Push rows.
-        const {error:claimError}=await sb.from("ei_native_push_deliveries").insert({alert_id:alert.id,device_id:sub.id,state:"sending"});
-        if(claimError){if(claimError.code!=="23505")console.warn("Native claim failed",claimError.code);continue;}
+        if(!actualResult){
+          const {error:claimError}=await sb.from("ei_native_push_deliveries").insert({alert_id:alert.id,device_id:sub.id,state:"sending"});
+          if(claimError){if(claimError.code!=="23505")console.warn("Native claim failed",claimError.code);continue;}
+        }
         let state:"sent"|"gone"|"failed"|"uncertain"="uncertain";
         try{
           // Recheck current consent, account and time immediately before transport.
@@ -894,7 +931,7 @@ async function run() {
             const {error:linkError}=await sb.from("ei_native_push_deliveries").update({receipt_id:receipt.id})
               .eq("alert_id",alert.id).eq("device_id",sub.id).eq("state","sending");
             if(linkError)throw Error("Native receipt link unavailable");
-            counts.attempts++;state=await nativeSend(current.token,message,alert.id,alert.expires_at,ttl,receipt.id);
+            counts.attempts++;state=await nativeSend(current.token,message,resultTag,alert.expires_at,ttl,receipt.id);
             if(state==="sent"){
               counts.sent++;
               const {error:acceptedError}=await sb.from("ei_push_receipts").update({accepted_at:iso(Date.now())}).eq("id",receipt.id);
@@ -907,9 +944,12 @@ async function run() {
         if(state==="gone")await sb.from("ei_native_push_devices").update({enabled:false,last_error:"fcm-unregistered"}).eq("id",sub.id).eq("updated_at",sub.updated_at);
         continue;
       }
-      const {data:prev,error:prevErr}=await sb.from("ei_push_deliveries")
+      let prev:any=null;
+      if(!actualResult){
+      const {data:previous,error:prevErr}=await sb.from("ei_push_deliveries")
         .select("state,attempts,updated_at").eq("alert_id",alert.id).eq("subscription_id",sub.id).maybeSingle();
       if(prevErr)throw prevErr;
+      prev=previous;
       // Ce correctif n'est pas une campagne de rattrapage des anciennes alertes,
       // y compris celles dont le transport avait échoué avant son déploiement.
       if(prev && Date.parse(prev.updated_at)<RELIABILITY_START)continue;
@@ -940,6 +980,7 @@ async function run() {
         const {error:e}=await sb.from("ei_push_deliveries").insert({alert_id:alert.id,subscription_id:sub.id,state:"sending"});
         if(e){if(e.code==="23505")continue;throw e}
       }
+      }
       counts.attempts++;
       let providerStatus:number|null=null,providerAccepted=false,transportStarted=false;
       try{
@@ -947,7 +988,7 @@ async function run() {
         // les téléphones en veille : éviter les retards liés au mode économie d'énergie.
         // Les rappels 15 min expirent rapidement pour ne pas apparaître après la course.
         const pushOptions={urgency:"high" as const,timeoutMs:8000,
-          topic:await collapseTopic(alert.id),ttl:transportTTL(alert.expires_at,alert.categorie),
+          topic:await collapseTopic(resultTag),ttl:transportTTL(alert.expires_at,alert.categorie),
           // Ne conserver aucun endpoint, clé, corps ou URL fournisseur dans les logs.
           logger:{debug:(_message:string,data?:Record<string,unknown>)=>{
             if(typeof data?.status==="number")providerStatus=data.status;
@@ -963,8 +1004,8 @@ async function run() {
           .insert({subscription_id:sub.id,alert_id:alert.id,category:alert.categorie,retry_safe:mobileWithDedupe(sub)})
           .select("id").single();
         if(receiptError)throw receiptError;
-        const measuredMessage={...message,tag:targetedPartant?String(alert.payload.diagnostic_tag||alert.id):alert.id,
-          expires_at:alert.expires_at,retry:!!prev,...(receipt?.id?{receipt_id:receipt.id}:{})};
+        const measuredMessage={...message,tag:targetedPartant?String(alert.payload.diagnostic_tag||alert.id):resultTag,
+          expires_at:alert.expires_at,retry:!!prev,...(actualResult?{result_date:alert.payload.date,race_departure:alert.payload.race_departure}:{}),...(receipt?.id?{receipt_id:receipt.id}:{})};
         // Contrôle final juste avant l'appel au fournisseur Push. Libérer la réservation
         // si l'heure de silence a commencé pendant les opérations en base.
         if(isSilentPeriodParis() || transportTTL(alert.expires_at,alert.categorie)<1){

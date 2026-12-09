@@ -1,0 +1,71 @@
+// PostgreSQL embarqué, vrais objets SQL et vrai moteur JS ; aucun accès production.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {PGlite} from '@electric-sql/pglite';
+import {stripTypeScriptTypes} from 'node:module';
+import vm from 'node:vm';
+import {resultVenue,resultDeadline} from '../../supabase/functions/push-dispatch/delivery-policy.ts';
+const at=Date.parse('2026-12-09T08:00:00Z');
+assert.equal(resultVenue('Bordeaux-Le Bouscat'),resultVenue('Bordeaux'));
+assert.equal(resultVenue('Lyon (La Soie)'),resultVenue('LYON LA SOIE'));
+assert.notEqual(resultVenue('Lyon La Soie'),resultVenue('Lyon Parilly'));
+assert.ok(resultDeadline({date:'2026-12-07'})<at,'La mise à jour mercredi ne rajeunit pas une course de lundi');
+assert.equal(resultDeadline({date:'2026-12-08',race_departure:'2026-12-08T22:00:00Z'}),Date.parse('2026-12-09T10:00:00Z'),'Une nocturne différée respecte le silence');
+assert.equal(resultDeadline({date:'2026-07-01'}),Date.parse('2026-07-01T22:00:00Z'),'Minuit Paris en été');
+{
+ const source=readFileSync(new URL('../../supabase/functions/push-dispatch/index.ts',import.meta.url),'utf8');
+ const producer=source.slice(source.indexOf('async function saveAlert('),source.indexOf('async function getJSON('));
+ const writes=[];
+ const previous={id:'results:fixture',expires_at:'2026-12-07T18:00:00Z',payload:{date:'2026-12-07',rang:'1',performance:{rang:'1',gain:1000,arrivee:[1,2,3]}}};
+ const sb={from:()=>({select(){return this;},eq(){return this;},async maybeSingle(){return {data:previous,error:null};},update(v){writes.push(v);return {eq:async()=>({error:null})};}})};
+ const context={Date,JSON,sb,resultDeadline};vm.runInNewContext(stripTypeScriptTypes(producer)+'\nthis.save=saveAlert;',context);
+ await context.save({id:previous.id,categorie:'results',payload:{date:'2026-12-07',rang:'2',performance:{rang:'2',chrono:'1:17'}},expires_at:'2026-12-11T00:00Z'});
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].payload.performance.gain,1000);assert.equal(writes[0].payload.performance.chrono,'1:17');
+ assert.equal(writes[0].payload.rang,'2','La fiche reçoit le classement corrigé même après péremption des notifications');
+ assert.equal(Date.parse(writes[0].expires_at),Date.parse(previous.expires_at),'Une correction ne prolonge pas la file');
+ assert.equal(writes[0].created_at,undefined,'Date de création conservée');
+}
+const db=new PGlite();
+await db.exec(`create role anon; create role authenticated; create role service_role;
+ create schema ei_internal;
+ create table public.ei_push_alerts(id text primary key,categorie text,cheval_slug text,payload jsonb,created_at timestamptz default now(),expires_at timestamptz);
+ create table public.ei_push_deliveries(alert_id text,subscription_id uuid,state text,attempts int default 1,updated_at timestamptz default now(),primary key(alert_id,subscription_id));
+ create table public.ei_native_push_deliveries(alert_id text,device_id uuid,state text,updated_at timestamptz default now(),primary key(alert_id,device_id));
+ create table public.ei_push_races(cheval_slug text,date_course date,hippodrome text,depart timestamptz);
+ grant select,insert,update on all tables in schema public to service_role;`);
+const user='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
+async function alert(id,{date='2026-12-09',venue='Bordeaux',rank='0',slug='fixture',departure='2026-12-09T06:00:00Z'}={}){
+ await db.query(`insert into public.ei_push_alerts values($1,'results',$2,$3,'2026-12-09T07:00Z','2026-12-11T00:00Z')`,[id,slug,JSON.stringify({date,hippodrome:venue,rang:rank,official:true,race_departure:departure})]);
+}
+await alert('old');
+await db.query(`insert into public.ei_push_deliveries(alert_id,subscription_id,state) values('old',$1,'sent')`,[user]);
+const migration=readFileSync(new URL('../../supabase/migrations/20261209075107_ei_result_delivery_identity.sql',import.meta.url),'utf8');
+// Horloge déterministe dans cette base locale uniquement.
+await db.exec(migration.replace(/\bnow\(\)/g,"timestamptz '2026-12-09T08:00:00Z'"));
+const claim=async(id,channel='web',recipient=user)=>(await db.query('select public.ei_claim_result_delivery($1,$2,$3) as claimed',[id,channel,recipient])).rows[0].claimed;
+await alert('renamed',{venue:'Bordeaux-Le Bouscat'});
+assert.equal(await claim('renamed'),false,'Historique déjà envoyé sous Bordeaux : pas de doublon après renommage');
+assert.equal(await claim('renamed','web',other),true,'Destinataire distinct');
+assert.equal(await claim('renamed','native'),true,'Canal Android indépendant de la PWA');
+assert.equal(await claim('renamed','native'),false,'Relance native bloquée');
+await db.exec("delete from public.ei_push_deliveries where alert_id='old'; update public.ei_push_alerts set created_at='2026-12-09T08:00Z',expires_at='2026-12-12T00:00Z' where id='renamed'");
+assert.equal(await claim('renamed'),false,'Une remise en file manuelle ne supprime pas la réservation persistante');
+await alert('fresh',{slug:'another'});
+assert.equal((await Promise.all(Array.from({length:8},()=>claim('fresh')))).filter(Boolean).length,1,'Réservation unique concurrente');
+await db.exec("update public.ei_push_alerts set payload=payload||'{\"performance\":{\"gains\":1000,\"rang_exact\":12}}'::jsonb where id='fresh'");
+assert.equal(await claim('fresh'),false,'Enrichir gains/chrono ne rediffuse pas');
+await db.exec("update public.ei_push_alerts set payload=payload||'{\"rang\":\"2\"}'::jsonb where id='fresh'");
+assert.equal(await claim('fresh'),true,'Correction de classement officiel encore frais');
+assert.equal(await claim('fresh'),false,'Correction déjà diffusée non rejouée');
+await alert('stale',{date:'2026-12-07',departure:'2026-12-07T12:40:00Z',slug:'stale'});
+assert.equal(await claim('stale'),false,'Lundi reste périmé mercredi malgré created_at/expires_at récents');
+await alert('night',{date:'2026-12-08',departure:'2026-12-08T22:00:00Z',slug:'night'});
+assert.equal(await claim('night'),true,'Nocturne récente traitée après la plage de silence');
+await db.exec('set role authenticated');
+await assert.rejects(claim('fresh'),/permission denied/);
+await assert.rejects(db.exec('select * from ei_internal.result_delivery_claims'),/permission denied/);
+await db.exec('reset role; set role service_role');
+assert.equal(await claim('fresh'),false,'Le rôle serveur peut lire les réservations mais ne les contourne pas');
+await db.close();
+console.log('[OK] PostgreSQL réel hors production : reprise historique, alias, relance manuelle, concurrence, canaux indépendants, péremption, correction officielle et droits privés');

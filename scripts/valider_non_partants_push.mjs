@@ -285,7 +285,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
   if(category!=='daily'&&category!=='before15')alerts.set('fixture:'+category,{
     id:'fixture:'+category,categorie:category,cheval_slug:'lucky-des-gaudines',
     created_at:new Date(clock).toISOString(),expires_at:new Date(clock+3600000).toISOString(),
-    payload:{nom:'LUCKY DES GAUDINES',official:true,rang:rank,hippodrome:'Beaumont-de-Lomagne'},
+    payload:{nom:'LUCKY DES GAUDINES',date:'2026-11-29',official:true,rang:rank,hippodrome:'Beaumont-de-Lomagne'},
   });
   class ClockDate extends Date{constructor(value){super(value??clock);}static now(){return clock;}}
   function from(table){
@@ -331,7 +331,9 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
   const context={Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get:key=>key==='FCM_NATIVE_PILOT_ENABLED'?'false':key.includes('VAPID')?'test-only':''},serve(){}},
-    createClient:()=>({from,rpc:async(name)=>{assert.equal(name,'ei_lancement_ouvert');return {data:launchOpen,error:null};}}),
+    createClient:()=>({from,rpc:async(name,args)=>{
+      if(name==='ei_claim_result_delivery'){const key=args.p_alert_id+'|'+args.p_channel+'|'+args.p_recipient_id;if(deliveries.has(key))return {data:false,error:null};deliveries.set(key,{state:'sending'});return {data:true,error:null};}
+      assert.equal(name,'ei_lancement_ouvert');return {data:launchOpen,error:null};}}),
     sendPushNotification:async(sub,message)=>{sent.push({sub,message});return true;},
     fetch:async(url)=>{
       if(url.includes('editorial.json'))return {ok:true,json:async()=>structuredClone(editorial)};
@@ -344,7 +346,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
   };
   vm.createContext(context);vm.runInContext(javascript+'\nthis.dispatch=run;',context);
   await context.dispatch();
-  const relevant=sent.filter(x=>x.message.tag===(category==='daily'?'daily:2026-11-29':category==='before15'?'before15:lucky-des-gaudines|2026-11-29|beaumont-de-lomagne':'fixture:'+category));
+  const relevant=sent.filter(x=>x.message.tag===(category==='daily'?'daily:2026-11-29':category==='before15'?'before15:lucky-des-gaudines|2026-11-29|beaumont-de-lomagne':category==='results'?'results:lucky-des-gaudines|2026-11-29|beaumontdelomagne|rank:'+rank:'fixture:'+category));
   const expected=category==='daily'?['all','both','exterior','one']:
     category==='private_news'?['both','one']:['all','both','disabled','exterior','one'];
   if(category!=='private_news')expected.push('non-pilot-associate');

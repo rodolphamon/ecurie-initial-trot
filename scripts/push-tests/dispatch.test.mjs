@@ -9,19 +9,19 @@ const nativeAllowlist=nativeCode.slice(nativeCode.indexOf('export function eligi
 const code=stripTypeScriptTypes(nativeAllowlist+'\n'+read('../../supabase/functions/push-dispatch/delivery-policy.ts').replace(/^export /gm,'')+'\n'+read('../../supabase/functions/push-dispatch/index.ts').replace(/^import .*;\n/gm,''));
 const at=Date.parse('2026-12-02T11:00:00Z');
 class Clock extends Date{constructor(...a){super(...(a.length?a:[at]));}static now(){return at;}}
-async function scenario({active=true,exterior=false,visitor=false,anonymous=false,permission='granted',gone=false,accepted=true,preference=true,category='public_news',prev=null,acks=[],transport='ok',writeFails=false,receiptFails=false,native=false,nativeApproved=true,nativeAdmin=true,nativeBeforeApproval=false,nativeConsent=true}={}){
- const writes=[],sent=[],logs=[],nativeSent=[];
- const sub={id:'sub',user_id:anonymous?null:'user',audience:visitor?'visitor':'associate',public_news:preference,private_news:preference,scope:'all',created_at:'2026-12-02T09:00:00Z',endpoint:'https://fcm.googleapis.com/fixture',p256dh:'fixture',auth_secret:'fixture',last_error:gone?'push-endpoint-gone':null,client_info:{permission,user_agent:'Android Mobile',worker_version:'20261202-push-v22'}};
+async function scenario({active=true,exterior=false,visitor=false,anonymous=false,permission='granted',gone=false,accepted=true,preference=true,category='public_news',prev=null,acks=[],transport='ok',writeFails=false,receiptFails=false,native=false,nativeApproved=true,nativeAdmin=true,nativeBeforeApproval=false,nativeConsent=true,resultDate='2026-12-02',resultClaim=true,rpcError=false,webAndNative=false}={}){
+ const writes=[],sent=[],logs=[],nativeSent=[],claims=[];
+ const sub={id:'sub',user_id:anonymous?null:'user',audience:visitor?'visitor':'associate',results:preference,public_news:preference,private_news:preference,scope:'all',created_at:'2026-12-02T09:00:00Z',endpoint:'https://fcm.googleapis.com/fixture',p256dh:'fixture',auth_secret:'fixture',last_error:gone?'push-endpoint-gone':null,client_info:{permission,user_agent:'Android Mobile',worker_version:'20261202-push-v22'}};
  const alert={id:'public_news:fixture',categorie:category,cheval_slug:category==='private_news'?'horse':null,payload:{id:1,titre:'Fixture'},created_at:'2026-12-02T10:01:00Z',expires_at:'2026-12-03T10:00:00Z'};
  const device={id:'native',user_id:'user',enabled:nativeConsent,scope:'all',results:true,token:'fixture-token',created_at:'2026-12-02T09:00:00Z',updated_at:'2026-12-02T09:00:00Z',expires_at:'2026-12-03T10:00:00Z',last_error:null,pilot_authorized_at:nativeApproved?(nativeBeforeApproval?'2026-12-02T10:30:00Z':'2026-12-02T09:30:00Z'):null};
- if(native){alert.id='results:fixture';alert.payload={rang:1,nom:'Fixture',hippodrome:'Fixture',official:true};}
+ if(category==='results'){alert.id='results:horse|'+resultDate+'|fixture';alert.cheval_slug='horse';alert.payload={rang:1,nom:'Fixture',hippodrome:'Fixture',date:resultDate,official:true};}
  const account={user_id:'user',actif:active,type_compte:exterior?'exterieur':'associe',administrateur:nativeAdmin,notification_scope:'all'};
- const db={async rpc(){return {data:true,error:null};},from(table){let op='read',values,fields,single=false;
+ const db={async rpc(name,args){if(name==="ei_claim_result_delivery")claims.push({name,args});return {data:name==="ei_claim_result_delivery"?resultClaim:true,error:name==="ei_claim_result_delivery"&&rpcError?{code:"fixture-rpc-error"}:null};},from(table){let op='read',values,fields,single=false;
   const q={select(f){fields=f;return q;},eq(){return q;},is(){return q;},not(){return q;},gt(){return q;},in(){return q;},order(){return q;},limit(){return q;},maybeSingle(){single=true;return q;},single(){return q;},
    insert(v){op='insert';values=v;return q;},update(v){op='update';values=v;return q;},delete(){op='delete';return q;},upsert(v){op='upsert';values=v;return q;},
    then(resolve,reject){let data=null;
     if(op!=='read'){writes.push({table,op,values});if(table==='ei_push_receipts'&&op==='insert')data={id:'12345678-1234-4234-8234-123456789abc'};if(table==='ei_push_deliveries'&&op==='update'&&fields)data={alert_id:alert.id};}
-    else if(table==='ei_push_subscriptions')data=native?[]:[sub];
+    else if(table==='ei_push_subscriptions')data=native&&!webAndNative?[]:[sub];
     else if(table==='ei_native_push_devices')data=single?device:(native&&nativeApproved&&nativeConsent?[device]:[]);
     else if(table==='ei_push_alerts')data=[alert];
     else if(table==='associes')data=native?(single?account:(active?[account]:[])):(active&&!anonymous?[{user_id:'user',type_compte:exterior?'exterieur':'associe',administrateur:false}]:[]);
@@ -38,7 +38,7 @@ async function scenario({active=true,exterior=false,visitor=false,anonymous=fals
   async nativeSend(token,message,tag,expiry,ttl,receiptId){nativeSent.push({token,message,tag,receiptId});return 'sent';},
   async sendPushNotification(sub,payload,vapid,options){sent.push({sub,payload,options});if(transport==='unknown')throw Error('response lost');options.logger?.debug('fixture',{status:transport==='rejected'?503:accepted?201:410,ttl:3600,endpoint:'do-not-log',body:'do-not-log'});if(transport==='rejected')throw Error('provider rejected');return accepted;}
  };
- vm.runInNewContext(code+'\nthis.execute=run;',context);await context.execute();return {writes,sent,logs,nativeSent};
+ vm.runInNewContext(code+'\nthis.execute=run;',context);await context.execute();return {writes,sent,logs,nativeSent,claims};
 }
 for(const options of [{},{visitor:true,exterior:true},{visitor:true,anonymous:true}])assert.equal((await scenario(options)).sent.length,1);
 for(const options of [{active:false},{visitor:true,active:false},{exterior:true},{permission:'denied'},{permission:'default'},{gone:true},{preference:false},{category:'private_news'}]){
@@ -74,3 +74,18 @@ for(const options of [{nativeApproved:false},{nativeAdmin:false},{nativeBeforeAp
 assert.ok(nativeOK.writes.some(w=>w.table==='ei_native_push_deliveries'&&w.values?.state==='sent'));
 console.log('[OK] Android : autorisation explicite, droit admin, consentement, absence de rattrapage et exclusion des messages privés');
 console.log('[OK] Vrai moteur : comptes actifs, audiences, refus, préférences, propriété, aucune reprise aveugle/historique, expiration conservée et logs sans secrets');
+
+const both=await scenario({native:true,webAndNative:true,category:'results'});
+assert.equal(both.sent.length,1);assert.equal(both.nativeSent.length,1,'Les deux canaux restent indépendants');
+assert.deepEqual(both.claims.map(c=>c.args.p_channel).sort(),['native','web']);
+assert.equal(both.sent[0].payload.tag,both.nativeSent[0].tag,'Identité logique stable avec classement');
+assert.ok(both.sent[0].payload.tag.endsWith('|rank:1'));
+for(const native of [true,false]){
+ const duplicate=await scenario({category:'results',native,resultClaim:false});
+ assert.equal(duplicate.sent.length+duplicate.nativeSent.length,0,'Réservation existante : aucun transport');
+ const stale=await scenario({category:'results',native,resultDate:'2026-11-30'});
+ assert.equal(stale.sent.length+stale.nativeSent.length,0,'Un résultat périmé ne repart pas');
+ assert.equal(stale.claims.length,0);
+}
+await assert.rejects(scenario({category:'results',rpcError:true}));
+console.log('[OK] Vrai moteur : garde SQL obligatoire, péremption avant transport, tags de correction et double canal indépendant');

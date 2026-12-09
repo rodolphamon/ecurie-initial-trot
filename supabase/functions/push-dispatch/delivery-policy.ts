@@ -1,10 +1,27 @@
 // Pure delivery policy: no subscription changes and no historical rediffusion.
 // Aucun rattrapage des anciennes livraisons lors de ce déploiement.
 export const RELIABILITY_START = Date.parse('2026-12-02T10:00:00Z');
+// Identité stable : les libellés officiels d'un même hippodrome ne créent pas
+// un nouvel événement. Ne pas rapprocher deux hippodromes par similarité floue.
+export function resultVenue(value: unknown): string {
+ const name=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ return ['bordeaux','bordeauxlebouscat','lebouscat'].includes(name)?'bordeaux':name;
+}
+export function resultDeadline(payload: any): number {
+ const date=String(payload?.date||'');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return 0;
+ const departure=Date.parse(String(payload?.race_departure||''));
+ if(Number.isFinite(departure)&&new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'}).format(new Date(departure))===date)return departure+12*3600000;
+ // Sans heure certaine, aucune diffusion après la journée de course.
+ const noon=Date.parse(date+'T12:00:00Z');
+ if(!Number.isFinite(noon)||new Date(noon).toISOString().slice(0,10)!==date)return 0;
+ const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',hourCycle:'h23'}).format(new Date(noon)));
+ return Date.parse(date+'T00:00:00Z')+86400000-(hour-12)*3600000;
+}
 export function mobileWithDedupe(sub: any): boolean {
   const info=sub.client_info||{},ua=String(info.user_agent||'');
   return /Android|iPhone|iPad|iPod/.test(ua) && !/Windows NT|Macintosh|X11|CrOS/.test(ua)
-    && /^(20261201-push-v21|20261202-push-v22|20261203-push-v23|20261207-push-v24)$/.test(String(info.worker_version||''));
+    && /^(20261201-push-v21|20261202-push-v22|20261203-push-v23|20261207-push-v24|20261209-push-v25)$/.test(String(info.worker_version||''));
 }
 export function transportTTL(expiresAt: string, category: string, now=Date.now()): number {
   const p=Object.fromEntries(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(now)).map(p=>[p.type,p.value]));
