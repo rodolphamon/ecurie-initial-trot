@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
+import {stripTypeScriptTypes} from 'node:module';
+import vm from 'node:vm';
 import {resultVenue,resultDeadline} from '../../supabase/functions/push-dispatch/delivery-policy.ts';
 const at=Date.parse('2026-12-09T08:00:00Z');
 assert.equal(resultVenue('Bordeaux-Le Bouscat'),resultVenue('Bordeaux'));
@@ -10,6 +12,20 @@ assert.notEqual(resultVenue('Lyon La Soie'),resultVenue('Lyon Parilly'));
 assert.ok(resultDeadline({date:'2026-12-07'})<at,'La mise à jour mercredi ne rajeunit pas une course de lundi');
 assert.equal(resultDeadline({date:'2026-12-08',race_departure:'2026-12-08T22:00:00Z'}),Date.parse('2026-12-09T10:00:00Z'),'Une nocturne différée respecte le silence');
 assert.equal(resultDeadline({date:'2026-07-01'}),Date.parse('2026-07-01T22:00:00Z'),'Minuit Paris en été');
+{
+ const source=readFileSync(new URL('../../supabase/functions/push-dispatch/index.ts',import.meta.url),'utf8');
+ const producer=source.slice(source.indexOf('async function saveAlert('),source.indexOf('async function getJSON('));
+ const writes=[];
+ const previous={id:'results:fixture',expires_at:'2026-12-07T18:00:00Z',payload:{date:'2026-12-07',rang:'1',performance:{rang:'1',gain:1000,arrivee:[1,2,3]}}};
+ const sb={from:()=>({select(){return this;},eq(){return this;},async maybeSingle(){return {data:previous,error:null};},update(v){writes.push(v);return {eq:async()=>({error:null})};}})};
+ const context={Date,JSON,sb,resultDeadline};vm.runInNewContext(stripTypeScriptTypes(producer)+'\nthis.save=saveAlert;',context);
+ await context.save({id:previous.id,categorie:'results',payload:{date:'2026-12-07',rang:'2',performance:{rang:'2',chrono:'1:17'}},expires_at:'2026-12-11T00:00Z'});
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].payload.performance.gain,1000);assert.equal(writes[0].payload.performance.chrono,'1:17');
+ assert.equal(writes[0].payload.rang,'2','La fiche reçoit le classement corrigé même après péremption des notifications');
+ assert.equal(Date.parse(writes[0].expires_at),Date.parse(previous.expires_at),'Une correction ne prolonge pas la file');
+ assert.equal(writes[0].created_at,undefined,'Date de création conservée');
+}
 const db=new PGlite();
 await db.exec(`create role anon; create role authenticated; create role service_role;
  create schema ei_internal;

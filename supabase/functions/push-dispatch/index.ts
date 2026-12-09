@@ -100,8 +100,21 @@ const withdrawalOwner=(member:boolean,associate:boolean,owned:ReadonlySet<string
 async function saveAlert(row: Alert) {
   if(row.categorie==="results"&&!row.id.startsWith("admin-test:")){
     const deadline=Math.min(Date.parse(row.expires_at),resultDeadline(row.payload));
-    if(!Number.isFinite(deadline)||deadline<=Date.now())return;
-    row.expires_at=new Date(deadline).toISOString();
+    // Conserver les performances publiques même périmées ; seule la livraison
+    // expire. Une correction ne recrée ni created_at ni une nouvelle durée de vie.
+    row.expires_at=new Date(Number.isFinite(deadline)?deadline:Date.now()-1).toISOString();
+    const {data:existing,error:readError}=await sb.from("ei_push_alerts").select("id,payload,expires_at").eq("id",row.id).maybeSingle();
+    if(readError)throw readError;
+    if(existing?.id){
+      const payload={...existing.payload,...row.payload,
+        ...(row.payload.performance?{performance:{...existing.payload?.performance as any,...row.payload.performance as any}}:{})};
+      const expires_at=new Date(Math.min(Date.parse(existing.expires_at),Date.parse(row.expires_at))).toISOString();
+      if(JSON.stringify(payload)!==JSON.stringify(existing.payload)||Date.parse(expires_at)!==Date.parse(existing.expires_at)){
+        const {error}=await sb.from("ei_push_alerts").update({payload,expires_at}).eq("id",row.id);
+        if(error)throw error;
+      }
+      return;
+    }
   }
   const {error}=await sb.from("ei_push_alerts").upsert(row,{onConflict:"id",ignoreDuplicates:true});
   if(error)throw error;
