@@ -11942,7 +11942,8 @@
         "type": "Plat",
         "statut": "engage",
         "entraineur": "Gilles PANNIER",
-        "source_description": "Capture France Galop communiquée par le gérant le 09/12/2026"
+        "source_description": "Capture France Galop communiquée par le gérant le 09/12/2026",
+        "surface": "PSF"
       }
     ],
     "master-pat": [
@@ -12174,7 +12175,8 @@
         "type": "Plat",
         "statut": "engage",
         "entraineur": "Gilles PANNIER",
-        "source_description": "Capture France Galop communiquée par le gérant le 09/12/2026"
+        "source_description": "Capture France Galop communiquée par le gérant le 09/12/2026",
+        "surface": "PSF"
       }
     ],
     "giorgiana": [
