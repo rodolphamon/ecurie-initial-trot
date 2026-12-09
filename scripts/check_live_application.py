@@ -27,7 +27,9 @@ def main():
     manifest = read("/application/manifest.webmanifest", True)
     assert manifest["display"] == "standalone" and len(manifest["icons"]) >= 2
     worker = read("/application/sw.js")
-    assert expected["worker"] in worker and "icon:'/application/icon-ei-original-192.png" in worker
+    assert expected["worker"] in worker, "The deployed worker version differs from the checked source"
+    source_worker = (Path(__file__).resolve().parents[1] / "docs/application/sw.js").read_text()
+    assert worker == source_worker, "The deployed worker content differs from the tested source"
     assert "notification-transparent-192.png" not in worker
     data = read("https://yeecwaaizmvrhwobukfa.supabase.co/functions/v1/public-race-results", True)
     assert isinstance(data.get("performances"), dict)
