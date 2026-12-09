@@ -128,3 +128,9 @@ assert.ok(pmu.includes('source:"PMU - arrivée définitive",performance'));
 assert.ok(dispatch.includes('performance:official?p:undefined'));
 assert.ok(pmu.includes('.update({payload:alert.payload})'),'Rattrapage sans nouvelle alerte');
 console.log('[OK] Les deux circuits joignent les détails au résultat et conservent le même identifiant');
+
+context.fetch=async url=>({ok:true,json:async()=>({performances:{mona:[...(url.includes('raw.githubusercontent')?[{date:'2026-12-07',hippodrome:'Bordeaux-Le Bouscat',rang:'0',officiel:true,reduction_km:'1:17.3'}]:[{date:'2026-12-07',hippodrome:'Bordeaux-Le Bouscat',rang:'0',officiel:true},{date:'2026-12-07',hippodrome:'Bordeaux',rang:'0',officiel:true}])]}})});
+const unique=await context.fresh({performances:{mona:[{date:'2026-12-07',hippodrome:'Bordeaux',rang:'0',officiel:true}]}});
+assert.equal(unique.mona.length,1,'Même course sous deux libellés : une seule ligne sur la fiche');
+assert.equal(unique.mona[0].reduction_km,'1:17.3','Détail vérifié préservé');
+console.log('[OK] Fiche : alias Bordeaux/Le Bouscat fusionnés sans supprimer les preuves historiques');

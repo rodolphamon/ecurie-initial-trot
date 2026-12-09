@@ -45,6 +45,10 @@ function mergeArrivalDetails(previous,incoming){
 
 // Résultats officiels déjà enregistrés par le moteur push, sans attendre GitHub Pages.
 async function freshPerformances(editor){
+  const venueKey=value=>{
+    const key=normalizeSearch(value).replace(/[^a-z0-9]/g,'');
+    return ['bordeaux','bordeauxlebouscat','lebouscat'].includes(key)?'bordeaux':key;
+  };
   const merged={...(editor.performances||{})};
   const directJob=fetch('https://yeecwaaizmvrhwobukfa.supabase.co/functions/v1/public-race-results',{cache:'no-store',signal:AbortSignal.timeout(4500)}).then(response=>({response}),error=>({error}));
   try{
@@ -55,9 +59,9 @@ async function freshPerformances(editor){
         if(!Array.isArray(rows))continue;
         const previous=merged[slug]||[];
         merged[slug]=rows.map(row=>mergeArrivalDetails(previous.find(p=>p.date===row.date
-          &&normalizeSearch(p.hippodrome)===normalizeSearch(row.hippodrome)),row));
+          &&venueKey(p.hippodrome)===venueKey(row.hippodrome)),row));
         for(const row of previous)if(!merged[slug].some(p=>p.date===row.date
-          &&normalizeSearch(p.hippodrome)===normalizeSearch(row.hippodrome)))merged[slug].push(row);
+          &&venueKey(p.hippodrome)===venueKey(row.hippodrome)))merged[slug].push(row);
       }
     }
   }catch(e){console.info('Source GitHub directe indisponible',e)}
@@ -69,7 +73,7 @@ async function freshPerformances(editor){
       if(!Array.isArray(rows))continue;
       const list=[...(merged[slug]||[])];
       for(const row of rows){
-        const index=list.findIndex(p=>p.date===row.date&&normalizeSearch(p.hippodrome)===normalizeSearch(row.hippodrome));
+        const index=list.findIndex(p=>p.date===row.date&&venueKey(p.hippodrome)===venueKey(row.hippodrome));
         if(index<0)list.push(row);
         else if(list[index].officiel!==true&&list[index].statut!=='officiel')list[index]={...list[index],...row};
         else list[index]=mergeArrivalDetails(row,list[index]);
