@@ -9,14 +9,19 @@ const nativeAllowlist=nativeCode.slice(nativeCode.indexOf('export function eligi
 const code=stripTypeScriptTypes(nativeAllowlist+'\n'+read('../../supabase/functions/push-dispatch/delivery-policy.ts').replace(/^export /gm,'')+'\n'+read('../../supabase/functions/push-dispatch/index.ts').replace(/^import .*;\n/gm,''));
 const at=Date.parse('2026-12-02T11:00:00Z');
 class Clock extends Date{constructor(...a){super(...(a.length?a:[at]));}static now(){return at;}}
-async function scenario({active=true,exterior=false,visitor=false,anonymous=false,permission='granted',gone=false,accepted=true,preference=true,category='public_news',prev=null,acks=[],transport='ok',writeFails=false,receiptFails=false,native=false,nativeApproved=true,nativeAdmin=true,nativeBeforeApproval=false,nativeConsent=true,resultDate='2026-12-02',resultClaim=true,rpcError=false,webAndNative=false}={}){
+async function scenario({active=true,exterior=false,visitor=false,anonymous=false,permission='granted',gone=false,accepted=true,preference=true,category='public_news',prev=null,acks=[],transport='ok',writeFails=false,receiptFails=false,native=false,nativeApproved=true,nativeAdmin=true,nativeBeforeApproval=false,nativeConsent=true,resultDate='2026-12-02',resultClaim=true,rpcError=false,webAndNative=false,displayFailure=null,retryClaim=true}={}){
  const writes=[],sent=[],logs=[],nativeSent=[],claims=[];
  const sub={id:'sub',user_id:anonymous?null:'user',audience:visitor?'visitor':'associate',results:preference,public_news:preference,private_news:preference,scope:'all',created_at:'2026-12-02T09:00:00Z',endpoint:'https://fcm.googleapis.com/fixture',p256dh:'fixture',auth_secret:'fixture',last_error:gone?'push-endpoint-gone':null,client_info:{permission,user_agent:'Android Mobile',worker_version:'20261202-push-v22'}};
  const alert={id:'public_news:fixture',categorie:category,cheval_slug:category==='private_news'?'horse':null,payload:{id:1,titre:'Fixture'},created_at:'2026-12-02T10:01:00Z',expires_at:'2026-12-03T10:00:00Z'};
  const device={id:'native',user_id:'user',enabled:nativeConsent,scope:'all',results:true,token:'fixture-token',created_at:'2026-12-02T09:00:00Z',updated_at:'2026-12-02T09:00:00Z',expires_at:'2026-12-03T10:00:00Z',last_error:null,pilot_authorized_at:nativeApproved?(nativeBeforeApproval?'2026-12-02T10:30:00Z':'2026-12-02T09:30:00Z'):null};
  if(category==='results'){alert.id='results:horse|'+resultDate+'|fixture';alert.cheval_slug='horse';alert.payload={rang:1,nom:'Fixture',hippodrome:'Fixture',date:resultDate,official:true};}
+ if(displayFailure)alert.created_at=new Date(at-180000).toISOString();
  const account={user_id:'user',actif:active,type_compte:exterior?'exterieur':'associe',administrateur:nativeAdmin,notification_scope:'all'};
- const db={async rpc(name,args){if(name==="ei_claim_result_delivery")claims.push({name,args});return {data:name==="ei_claim_result_delivery"?resultClaim:true,error:name==="ei_claim_result_delivery"&&rpcError?{code:"fixture-rpc-error"}:null};},from(table){let op='read',values,fields,single=false;
+ const db={async rpc(name,args){
+  if(name.startsWith('ei_claim_'))claims.push({name,args});
+  const data=name==='ei_claim_result_delivery'?resultClaim:name==='ei_claim_push_display_retry'?retryClaim:true;
+  return {data,error:name==='ei_claim_result_delivery'&&rpcError?{code:'fixture-rpc-error'}:null};
+ },from(table){let op='read',values,fields,single=false;
   const q={select(f){fields=f;return q;},eq(){return q;},is(){return q;},not(){return q;},gt(){return q;},in(){return q;},order(){return q;},limit(){return q;},maybeSingle(){single=true;return q;},single(){return q;},
    insert(v){op='insert';values=v;return q;},update(v){op='update';values=v;return q;},delete(){op='delete';return q;},upsert(v){op='upsert';values=v;return q;},
    then(resolve,reject){let data=null;
@@ -26,7 +31,12 @@ async function scenario({active=true,exterior=false,visitor=false,anonymous=fals
     else if(table==='ei_push_alerts')data=[alert];
     else if(table==='associes')data=native?(single?account:(active?[account]:[])):(active&&!anonymous?[{user_id:'user',type_compte:exterior?'exterieur':'associe',administrateur:false}]:[]);
     else if(table==='ei_push_deliveries')data=prev;
-    else if(table==='ei_push_receipts')data=acks;
+    else if(table==='ei_push_receipts'){
+     if(fields==='alert_id,subscription_id,native_device_id'){
+      data=displayFailure?[{alert_id:alert.id,subscription_id:displayFailure==='web'?'sub':null,
+       native_device_id:displayFailure==='native'?'native':null}]:[];
+     }else data=acks;
+    }
     else data=[];
     const error=(receiptFails&&table==='ei_push_receipts'&&op==='insert')||(writeFails&&table==='ei_push_deliveries'&&op==='update'&&values?.state==='sent')?{code:'fixture-failure'}:null;
     return Promise.resolve({data,count:1,error}).then(resolve,reject);
@@ -89,3 +99,19 @@ for(const native of [true,false]){
 }
 await assert.rejects(scenario({category:'results',rpcError:true}));
 console.log('[OK] Vrai moteur : garde SQL obligatoire, péremption avant transport, tags de correction et double canal indépendant');
+
+{
+ const options={category:'results',native:true,webAndNative:true,resultClaim:false};
+ const retryWeb=await scenario({...options,displayFailure:'web'});
+ assert.equal(retryWeb.sent.length,1);
+ assert.equal(retryWeb.sent[0].payload.retry,true);
+ assert.equal(retryWeb.nativeSent.length,0);
+ assert.deepEqual(retryWeb.claims.filter(c=>c.name==='ei_claim_push_display_retry').map(c=>c.args.p_recipient_id),['sub']);
+ const retryNative=await scenario({...options,displayFailure:'native'});
+ assert.equal(retryNative.sent.length,0);
+ assert.equal(retryNative.nativeSent.length,1);
+ assert.equal(retryNative.nativeSent[0].tag,retryWeb.sent[0].payload.tag,'La relance réutilise le tag utilisé par le client');
+ const blocked=await scenario({...options,displayFailure:'native',retryClaim:false});
+ assert.equal(blocked.sent.length+blocked.nativeSent.length,0,'Une réservation déjà prise interdit un nouveau transport');
+}
+console.log('[OK] Relance du vrai moteur : seul l’appareil en échec, tag conservé, réservation SQL obligatoire');

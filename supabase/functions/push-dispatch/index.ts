@@ -655,6 +655,19 @@ async function run() {
   const {data:alerts,error:alertsErr}=await sb.from("ei_push_alerts").select("*")
     .gt("expires_at",iso(now)).order("created_at",{ascending:true}).limit(100);
   if(alertsErr)throw alertsErr;
+  const recentRaceIds=(alerts||[]).filter(a=>eligibleNativeAlert(a.categorie,a.id.startsWith("admin-test:"))
+    && Date.parse(a.created_at)>=now-30*60000).map(a=>a.id);
+  const displayFailures=new Set<string>();
+  if(recentRaceIds.length){
+    const {data:failures,error}=await sb.from("ei_push_receipts").select("alert_id,subscription_id,native_device_id")
+      .in("alert_id",recentRaceIds).eq("display_error","display-failed").is("shown_at",null).is("duplicate_at",null)
+      .eq("retry_safe",true).in("worker_version",["20261209-push-v26","native-1.0.9"]).limit(1000);
+    if(error)console.warn("Course display retries unavailable",error.code);
+    else for(const f of failures||[]){
+      if(f.subscription_id)displayFailures.add(JSON.stringify([f.alert_id,"web",f.subscription_id]));
+      if(f.native_device_id)displayFailures.add(JSON.stringify([f.alert_id,"native",f.native_device_id]));
+    }
+  }
   const {data:webSubs,error:subsErr}=await sb.from("ei_push_subscriptions").select("*").limit(1000);
   if(subsErr)throw subsErr;
   const subs=(webSubs||[]).map(s=>({...s,transport:"web"}));
@@ -735,6 +748,7 @@ async function run() {
     // Les tests administrateur suivent la vraie file de résultats, avec un seul
     // compte destinataire. Un test incomplet ou mal formé ne doit jamais diffuser.
     const diagnostic=alert.id.startsWith("admin-test:");
+    const raceDelivery=eligibleNativeAlert(alert.categorie,diagnostic);
     if(!diagnostic && alert.categorie==="results" && displayRank(alert.payload?.rang)==="NP")continue;
     const actualResult=!diagnostic&&alert.categorie==="results";
     if(actualResult){
@@ -775,7 +789,7 @@ async function run() {
     }
     for(const sub of subs||[]){
       if(sub.transport==="native"){
-        if(!admins.has(sub.user_id)||!eligibleNativeAlert(alert.categorie,diagnostic)||!sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(sub.pilot_authorized_at))continue;
+        if(!admins.has(sub.user_id)||!raceDelivery||!sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(sub.pilot_authorized_at))continue;
         sub.scope=nativeAccountScopes.get(sub.user_id)||"mine";
       }
       // Garder les preuves d'un endpoint expiré sans le contacter à nouveau.
@@ -864,7 +878,8 @@ async function run() {
               +"&date="+encodeURIComponent(esc(p.date))+"&statut=non-partant"};
         }
       }else if(alert.categorie==="before15"){
-        message={title:"⏰ Départ imminent · "+esc(p.nom),body:esc(p.hippodrome)+" · environ "+esc(p.diff)+" min avant le départ.",url:APP+"/engagements/"};
+        const minutes=Math.max(1,Math.ceil((Date.parse(alert.expires_at)-Date.now())/60000));
+        message={title:"⏰ Départ imminent · "+esc(p.nom),body:esc(p.hippodrome)+" · environ "+minutes+" min avant le départ.",url:APP+"/engagements/"};
       }else if(alert.categorie==="results"){
         const rank=notificationRank(p.rang,horseSexes[alert.cheval_slug||""]);
         message=diagnostic
@@ -904,16 +919,27 @@ async function run() {
       if(Date.now()-now>40000)return {...counts,deferredBudget:true};
       // Le traitement peut chevaucher 22h30 : vérifier à nouveau avant chaque appareil.
       if(isSilentPeriodParis())return {...counts,quietHours:true};
+      const channel=sub.transport==="native"?"native":"web";
+      const claimArgs={p_alert_id:alert.id,p_channel:channel,p_recipient_id:sub.id};
+      let firstResult=false;
       // SQL réserve atomiquement l'événement et son classement par canal/appareil,
       // en reprenant les preuves historiques même si le libellé/ID a changé.
       if(actualResult){
-        const {data:claimed,error:claimError}=await sb.rpc("ei_claim_result_delivery",{p_alert_id:alert.id,p_channel:sub.transport==="native"?"native":"web",p_recipient_id:sub.id});
+        const {data:claimed,error:claimError}=await sb.rpc("ei_claim_result_delivery",claimArgs);
         if(claimError)throw claimError;
-        if(claimed!==true)continue;
+        firstResult=claimed===true;
       }
-      if(sub.transport==="native"){
-        // Independent, atomic reservation: no retry on uncertain delivery and no interaction with Web Push rows.
-        if(!actualResult){
+      let displayRetry=false;
+      if(raceDelivery&&!firstResult&&displayFailures.has(JSON.stringify([alert.id,channel,sub.id]))
+        && transportTTL(alert.expires_at,alert.categorie)>=30){
+        const {data:claimed,error:retryError}=await sb.rpc("ei_claim_push_display_retry",claimArgs);
+        if(retryError)console.warn("Course display retry could not be claimed",retryError.code);
+        displayRetry=claimed===true;
+      }
+      if(actualResult&&!firstResult&&!displayRetry)continue;
+      if(channel==="native"){
+        // Réservation indépendante du Web. La relance SQL n'accepte qu'un échec explicite.
+        if(!firstResult&&!displayRetry){
           const {error:claimError}=await sb.from("ei_native_push_deliveries").insert({alert_id:alert.id,device_id:sub.id,state:"sending"});
           if(claimError){if(claimError.code!=="23505")console.warn("Native claim failed",claimError.code);continue;}
         }
@@ -926,7 +952,8 @@ async function run() {
           if(currentError||accountError||!current?.enabled||current.last_error||current.user_id!==sub.user_id||current.updated_at!==sub.updated_at||!current.pilot_authorized_at||current.pilot_authorized_at!==sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(current.pilot_authorized_at)||Date.parse(current.expires_at)<=Date.now()||account?.actif!==true||account?.administrateur!==true||account?.type_compte==="exterieur"||(account?.notification_scope==="all"?"all":"mine")!==sub.scope||ttl<1||isSilentPeriodParis()){state="failed";}
           else {
             const {data:receipt,error:receiptError}=await sb.from("ei_push_receipts")
-              .insert({subscription_id:null,alert_id:alert.id,category:"native_"+alert.categorie}).select("id").single();
+              .insert({subscription_id:null,native_device_id:sub.id,alert_id:alert.id,
+                category:"native_"+alert.categorie,retry_safe:true}).select("id").single();
             if(receiptError||!receipt?.id)throw Error("Native receipt unavailable");
             const {error:linkError}=await sb.from("ei_native_push_deliveries").update({receipt_id:receipt.id})
               .eq("alert_id",alert.id).eq("device_id",sub.id).eq("state","sending");
@@ -945,7 +972,7 @@ async function run() {
         continue;
       }
       let prev:any=null;
-      if(!actualResult){
+      if(!actualResult&&!displayRetry){
       const {data:previous,error:prevErr}=await sb.from("ei_push_deliveries")
         .select("state,attempts,updated_at").eq("alert_id",alert.id).eq("subscription_id",sub.id).maybeSingle();
       if(prevErr)throw prevErr;
@@ -961,7 +988,7 @@ async function run() {
         const {data:acks,error:ackError}=await sb.from("ei_push_receipts")
           .select("created_at,accepted_at,received_at,shown_at,duplicate_at,display_error,retry_safe").eq("alert_id",alert.id).eq("subscription_id",sub.id);
         if(ackError)throw ackError;
-        retryUnacknowledged=shouldRetry(alert,sub,prev,acks||[],Date.now());
+        retryUnacknowledged=!raceDelivery&&shouldRetry(alert,sub,prev,acks||[],Date.now());
         // Une fonction interrompue après acceptation ne doit pas laisser une
         // réservation éternelle. Clôturer sans réémettre si l'accusé existe.
         if((staleSending||prev?.state==="failed") && acks?.some(x=>x.accepted_at||x.received_at||x.shown_at) && !retryUnacknowledged){
@@ -1005,7 +1032,7 @@ async function run() {
           .select("id").single();
         if(receiptError)throw receiptError;
         const measuredMessage={...message,tag:targetedPartant?String(alert.payload.diagnostic_tag||alert.id):resultTag,
-          expires_at:alert.expires_at,retry:!!prev,...(actualResult?{result_date:alert.payload.date,race_departure:alert.payload.race_departure}:{}),...(receipt?.id?{receipt_id:receipt.id}:{})};
+          expires_at:alert.expires_at,retry:displayRetry||!!prev,...(actualResult?{result_date:alert.payload.date,race_departure:alert.payload.race_departure}:{}),...(receipt?.id?{receipt_id:receipt.id}:{})};
         // Contrôle final juste avant l'appel au fournisseur Push. Libérer la réservation
         // si l'heure de silence a commencé pendant les opérations en base.
         if(isSilentPeriodParis() || transportTTL(alert.expires_at,alert.categorie)<1){

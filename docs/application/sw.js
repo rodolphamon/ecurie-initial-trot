@@ -1,7 +1,10 @@
 // Service Worker de l'application Écurie Initial.
 // Cache minimal ; aucun contenu privé conservé volontairement en cache.
-const CACHE='ei-app-shell-v25';
-const WORKER_VERSION='20261209-push-v25';
+const CACHE='ei-app-shell-v26';
+const WORKER_VERSION='20261209-push-v26';
+// Chrome charge les ressources d'une notification avant de la publier.
+// Incorporer le badge pour que l'affichage ne dépende pas de ce téléchargement.
+const NOTIFICATION_BADGE='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgBAMAAAAQtmoLAAAAMFBMVEXuZhLuZhLuZhLuZhLuZhLuZhLuZhLuZhLuZhLuZhLuZhLuZhLuZhLuZhLuZhLuZhIRyEXJAAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAA0NJREFUeNrtl01oE0EUx/+7m7T1o5CCFARb09SeLG1pEQSLRurFk0U8ig16EQQV6knRVjyJgr3oSU3xIOKlvXqQVooBQaxFEKmSaBEsLc0G+5GkTfI8zG6yu/Oy2fVY+i6z++a9mX0z83tvFtiRbS3qqE+Hhs+mp0eH5iafMzxa9Wev6Os+Q6Ccvxiay4aB2sYRALehRXQoaU+jD5GQtP7H2+cEdMOjGPUY8XHDwfNmqykiIprxvqgHiIgWfSxrGgC++XA4AgBtPvZ5gojor3d7jSgxRT4O0276inrKenfoXgwB/XnvDq/DAJSn3h16RCT/mQ0U23Jckg02x+tiAIClSbmzhWSZNI83d/SuMQ49mCUiolKIcZiV7TcRFA85xj7ITLCKveLhF5ME6plBnmFAPMSZzjPMDGG3EKZk+zwCjhAsaUYTjJdmxStlAGTN71xiDyUREU3btSeEdoxxMLoGGXiIwtW4oqIjY5ixMMlEdG3YtbuEtsKn6tyFebtDh2ieMzN0ibFidm3cPFFMjeE2SNGNEyXzoKSFadJinu1sEOivNXI1RpY5tJpQyNLKOMQwUj2EEdm+CEXk7S2O7ZTssIE68bBm3S4THmbv5829+cjM0MiEMGjyH3WpfBYpmJAXbBXPaK+L5tzPSlcJAbE6+er8b9q1exhCVNvJc4x1SjRj1fmf5CAvE9Ik8x91Vh4rIepdqavAQj5nvHaGpS5HGesWWmMBtd8y/9McPCYhQzGZKzttqoDHKIYNOQtA6ooMD2YuC9OFgwCgvn03KqUGBwxd1kJyIVcLnoJBiAhhv70AMfDQusF/DgCCqSyTGhy1rV60CwC0qZItgdZxIURbyllYjdOXmvBsmRUyDC1O+VDN4rkq4CklEJygkiOjV/hPl2U8SFT68eokjqaIXjhuAn2A7jzvSaWX9BS0+8PA+36v94qOBzoRJarfNSrakBJp7xvoBYDEMTcHpb2vN9LWpIQUY13o5XmXTzh085NjsZYvupjve+jc8cLjsIv9aUd2XXlzI+xywVJu3QOQTunpDGVAejKZzLhezO4QfX8y4P1X6ip9OOvn5ne4OOzrphhcjvqyxxUf9ioALTi983e+7eUfqECeGB07MM8AAAAASUVORK5CYII=';
 // Le cache facultatif ne doit pas laisser une mise à jour en installation
 // ou en activation indéfiniment si le stockage du navigateur se bloque.
 function optionalWork(work,ms=3000){
@@ -107,7 +110,7 @@ async function sendReceipt(entry){
 }
 async function reportPushReceipt(id,status,at,error,receivedAt,originalShownAt,version=WORKER_VERSION){
  if(typeof id!=='string'||!/^[0-9a-f-]{36}$/i.test(id))return;
- let entry={key:id+':'+status,id,status,at,error:error||null,receivedAt:receivedAt||null,
+ let entry={key:id+':'+status+(status==='error'&&error?':'+error:''),id,status,at,error:error||null,receivedAt:receivedAt||null,
   workerVersion:version,originalShownAt:originalShownAt||null};
  // Conserver l'heure initiale si cet accusé attend déjà dans la file.
  await optionalWork(async()=>{const previous=await receiptStore('readonly',s=>s.get(entry.key));if(previous)entry=previous;else await receiptStore('readwrite',s=>s.put(entry));},1500);
@@ -151,7 +154,7 @@ self.addEventListener('sync',event=>{
 });
 // Réservations atomiques et trace persistante : une reprise serveur ne réaffiche
 // jamais une Tribune déjà montrée, même après fermeture de la notification.
-function notificationDisplay(id,shown=false,tribune=false){
+function notificationDisplay(id,mark=null,tribune=false){
  return new Promise(resolve=>{
   let settled=false;const finish=value=>{if(!settled){settled=true;clearTimeout(timer);resolve(value);}};
   const timer=setTimeout(()=>finish({state:'unavailable'}),1000);
@@ -166,16 +169,38 @@ function notificationDisplay(id,shown=false,tribune=false){
     const read=store.get(id);
     read.onsuccess=()=>{
      const old=read.result;
-     if(shown){store.put({shown:true,at:Date.now()},id);outcome={state:'shown'};}
+     if(mark){
+      const state=old?.shown?'shown':mark;
+      store.put({state,shown:state==='shown',at:old?.shown?old.at:Date.now()},id);
+      outcome={state};
+     }
      else if(old?.shown&&Date.now()-old.at<7*86400000)outcome={state:'shown',at:old.at};
-     else if(old&&Date.now()-old.at<20000)outcome={state:'busy'};
-     else store.put({shown:false,at:Date.now()},id);
+     // Un timeout n'annule pas showNotification. Conserver la réservation
+     // dans ce cas, même si le navigateur redémarre entre les deux événements.
+     else if(old&&old.state!=='failed'&&Date.now()-old.at<7*86400000)outcome={state:'busy'};
+     else store.put({state:'pending',shown:false,at:Date.now()},id);
     };
     tx.oncomplete=()=>{db.close();finish(outcome);};
     tx.onerror=tx.onabort=()=>{db.close();finish({state:'unavailable'});};
    };
   }catch(_){finish({state:'unavailable'});}
  });
+}
+function notificationAllowed(){
+ const permission=self.Notification?.permission;
+ return permission!=='denied'&&permission!=='default';
+}
+async function showPushNotification(title,options,checkFresh){
+ // Le repli est réservé à un rejet explicite. Une promesse encore en attente
+ // peut aboutir après le timeout de diagnostic et ne doit pas être rejouée.
+ if(!notificationAllowed())throw new Error('permission-disabled');
+ try{await self.registration.showNotification(title,{...options,badge:NOTIFICATION_BADGE});}
+ catch{
+  if(!notificationAllowed())throw new Error('permission-disabled');
+  checkFresh();
+  try{await self.registration.showNotification(title,options);}
+  catch{throw new Error(notificationAllowed()?'display-failed':'permission-disabled');}
+ }
 }
 function tribuneQuiet(){
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
@@ -194,66 +219,79 @@ self.addEventListener('push',event=>{
     }catch{}
     const receiptId=typeof payload.receipt_id==='string'?payload.receipt_id:null;
     const receivedAt=new Date().toISOString();
-    const tribuneId=typeof payload.tag==='string'&&/^tribune:(publication|commentaire):[0-9a-f-]{36}$/.test(payload.tag)?payload.tag:null;
+    const tribune=typeof payload.tag==='string'&&/^tribune:(publication|commentaire):[0-9a-f-]{36}$/.test(payload.tag);
     const eventId=typeof payload.tag==='string'&&payload.tag.length<=300&&!payload.tag.startsWith('admin-test:')?payload.tag:null;
-    let duplicateAt=null;
-    // Aucun réseau avant affichage. La réservation locale est bornée à 1 s.
-    let displayTask,shownReport=Promise.resolve();
-    try{
-      const display=()=>self.registration.showNotification(title,{
-        body,
-        // Le badge conserve le logo à gauche. Aucun icon/image : pas de vignette à droite.
-        badge:'/application/notification-ei-badge.png',
-        tag:typeof payload.tag==='string'?payload.tag:undefined,
-        data:{url,receiptId,receivedAt,workerVersion:WORKER_VERSION},renotify:false
-      });
-      displayTask=eventId?(async()=>{
-        if(tribuneQuiet())throw new Error('quiet-hours');
-        if(payload.expires_at&&Date.parse(payload.expires_at)<=Date.now())throw new Error('expired');
-        if(eventId.startsWith('results:')){
-          const date=payload.result_date||eventId.split('|')[1];
-          if(!/^\d{4}-\d{2}-\d{2}$/.test(date||''))throw new Error('expired');
-          const departure=Date.parse(payload.race_departure||'');
-          const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'}).format(new Date());
-          if(Number.isFinite(departure)?Date.now()>=departure+12*3600000:date!==today)throw new Error('expired');
-        }
-        const state=await notificationDisplay(eventId,false,!!tribuneId);
-        if(state.state==='shown'){duplicateAt=new Date(state.at).toISOString();return;}
-        if(state.state==='busy')throw new Error('display-busy');
-        // Si le stockage est indisponible, une reprise ne doit pas risquer
-        // de réafficher une notification dont le premier accusé a été perdu.
-        if(state.state==='unavailable'&&payload.retry)throw new Error('dedupe-unavailable');
-        try{await display();}catch(_){throw new Error('display-failed');}
-        // Constater le succès à sa résolution réelle, même si le délai de
-        // diagnostic de 12 s a déjà expiré. Aucun nouvel affichage n'est lancé.
-        const shownAt=new Date().toISOString();
-        shownReport=reportPushReceipt(receiptId,'shown',shownAt,null,receivedAt);
-        event.waitUntil(optionalWork(()=>shownReport,10000));
-        await notificationDisplay(eventId,true,!!tribuneId);
-      })():Promise.resolve(display());
-    }catch(e){displayTask=Promise.reject(e)}
-    // Garder le vrai travail d'affichage attaché à l'événement. Le timeout
-    // de diagnostic ne doit pas terminer le worker avant le résultat système.
+    const options={body,tag:typeof payload.tag==='string'?payload.tag:undefined,
+      data:{url,receiptId,receivedAt,workerVersion:WORKER_VERSION},renotify:false};
+    function checkFresh(){
+      if(eventId&&tribuneQuiet())throw new Error('quiet-hours');
+      if(payload.expires_at&&Date.parse(payload.expires_at)<=Date.now())throw new Error('expired');
+      if(eventId?.startsWith('results:')){
+        const date=payload.result_date||eventId.split('|')[1];
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(date||''))throw new Error('expired');
+        const departure=Date.parse(payload.race_departure||'');
+        const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'}).format(new Date());
+        if(Number.isFinite(departure)?Date.now()>=departure+12*3600000:date!==today)throw new Error('expired');
+      }
+    }
+    let shownReport;
+    function confirmShown(){
+      if(shownReport)return shownReport;
+      const at=new Date().toISOString();
+      shownReport=Promise.allSettled([
+        eventId?notificationDisplay(eventId,'shown',tribune):null,
+        reportPushReceipt(receiptId,'shown',at,null,receivedAt),
+        optionalWork(()=>recordPushStatus('shown',null,{at,version:WORKER_VERSION}))
+      ]);
+      return shownReport;
+    }
+    const displayTask=(async()=>{
+      checkFresh();
+      const reservation=eventId?await notificationDisplay(eventId,null,tribune):{state:'unavailable'};
+      if(reservation.state==='shown')return {status:'duplicate',originalShownAt:new Date(reservation.at).toISOString()};
+      if(reservation.state==='busy')throw new Error('display-busy');
+      if(reservation.state==='unavailable'&&payload.retry)throw new Error('dedupe-unavailable');
+      try{
+        checkFresh();
+        await showPushNotification(title,options,checkFresh);
+      }catch(error){
+        // Seule une réservation que le stockage a pu libérer autorise une reprise.
+        if(reservation.state==='display'){
+          const release=await notificationDisplay(eventId,'failed',tribune);
+          if(error.message==='display-failed'&&release.state!=='failed')throw new Error('dedupe-unavailable');
+        }else if(eventId&&error.message==='display-failed')throw new Error('dedupe-unavailable');
+        throw error;
+      }
+      event.waitUntil(optionalWork(confirmShown,10000));
+      return {status:'shown'};
+    })();
+    // Garder en vie l'appel système pour enregistrer son éventuel succès tardif.
     event.waitUntil(displayTask.catch(()=>{}));
-    // Ne pas attendre la résolution de showNotification pour constater la
-    // réception : l'affichage peut lui-même rester bloqué dans le système.
     const receivedReport=reportPushReceipt(receiptId,'received',receivedAt);
-    const localReceived=recordPushStatus('received',null,{at:receivedAt,version:WORKER_VERSION});
-    let displayStatus='shown',displayError=null;
+    const localReceived=optionalWork(()=>recordPushStatus('received',null,{at:receivedAt,version:WORKER_VERSION}));
+    let outcome;
     let displayTimer;
-    try{await Promise.race([displayTask,new Promise((_,reject)=>{displayTimer=setTimeout(()=>reject(new Error('display-timeout')),12000)})])}catch(e){
-      displayStatus='error';displayError=['display-timeout','display-failed','quiet-hours','expired','display-busy','dedupe-unavailable'].includes(e?.message)?e.message:e instanceof Error?e.name:'erreur d’affichage';
-    }finally{clearTimeout(displayTimer)}
-    if(duplicateAt)displayStatus='duplicate';
-    const displayAt=new Date().toISOString();
-    const local=recordPushStatus(displayStatus,displayError,{at:displayAt,version:WORKER_VERSION});
-    let timer;
     try{
-      await Promise.race([Promise.allSettled([localReceived,local,receivedReport,shownReport,
-        // Les événements identifiés confirment eux-mêmes leur succès au-dessus.
-        ...(displayStatus==='shown'&&eventId?[]:[reportPushReceipt(receiptId,displayStatus,displayAt,displayError,receivedAt,duplicateAt)]),flushReceipts()]),
-        new Promise(resolve=>{timer=setTimeout(resolve,12000)})]);
-    }finally{clearTimeout(timer);}
+      outcome=await Promise.race([displayTask,new Promise(resolve=>{displayTimer=setTimeout(()=>resolve({status:'error',error:'display-timeout'}),12000)})]);
+    }catch(error){
+      outcome={status:'error',error:error?.message||'erreur d’affichage'};
+    }finally{clearTimeout(displayTimer)}
+    if(outcome.error==='display-timeout'&&receiptId){
+      await optionalWork(async()=>{
+        const visible=await self.registration.getNotifications({tag:options.tag});
+        if(visible.some(n=>n.data?.receiptId===receiptId))event.waitUntil(optionalWork(confirmShown,10000));
+      },1200);
+      if(shownReport)outcome={status:'shown'};
+      else event.waitUntil(displayTask.catch(error=>{
+        if(error?.message==='display-failed')return reportPushReceipt(receiptId,'error',new Date().toISOString(),error.message,receivedAt);
+      }));
+    }
+    const displayAt=new Date().toISOString();
+    const report=outcome.status==='shown'?shownReport:Promise.allSettled([
+      optionalWork(()=>recordPushStatus(outcome.status,outcome.error,{at:displayAt,version:WORKER_VERSION})),
+      reportPushReceipt(receiptId,outcome.status,displayAt,outcome.error,receivedAt,outcome.originalShownAt)
+    ]);
+    await optionalWork(()=>Promise.allSettled([localReceived,receivedReport,report,flushReceipts()]),12000);
   })());
 });
 self.addEventListener('notificationclick',event=>{

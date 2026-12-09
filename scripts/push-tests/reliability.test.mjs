@@ -52,17 +52,23 @@ console.log('[OK] Transport réel simulé: chiffrement, Urgency high, TTL et Top
 
 const source=readFileSync(new URL('../../docs/application/sw.js',import.meta.url),'utf8');
 let clock=at;class Clock extends Date{constructor(...a){super(...(a.length?a:[clock]));}static now(){return clock;}}
-function worker({storage=new FDBFactory(),fail=false,blocked=false,offline=false,displayDelay=0,fastTimeout=false,visible=[]}={}){
- const handlers={},shown=[],reports=[];
+function worker({storage=new FDBFactory(),fail=false,failBadge=false,blocked=false,offline=false,displayDelay=0,fastTimeout=false,visible=[],resolvesAfterPosting=false}={}){
+ const handlers={},shown=[],reports=[],calls=[];
  const context={Date:Clock,Intl,URL,AbortController,console,Promise,setTimeout,clearTimeout,
   indexedDB:blocked?{open(){return {};}}:storage,
   setTimeout:(fn,ms)=>setTimeout(fn,fastTimeout&&ms===12000?10:fastTimeout&&ms===30000?20:ms),
   fetch:async(_url,options)=>{reports.push(JSON.parse(options.body));return {ok:!offline};},
   self:{location:{origin:'https://fiches.ecurie-initial.com'},addEventListener(n,h){const old=handlers[n];handlers[n]=old?e=>{old(e);h(e);}:h;},
-   registration:{async showNotification(title,options){if(fail)throw Error('OS rejected');if(displayDelay)await new Promise(r=>setTimeout(r,displayDelay));shown.push({title,options});},async getNotifications(){return [...visible,...shown.map(n=>({data:n.options.data}))];}}}
+   registration:{async showNotification(title,options){
+    calls.push(options);
+    if(resolvesAfterPosting)shown.push({title,options});
+    if(displayDelay)await new Promise(r=>setTimeout(r,displayDelay));
+    if(fail||(failBadge&&options.badge))throw Error('OS rejected');
+    if(!resolvesAfterPosting)shown.push({title,options});
+   },async getNotifications(){return [...visible,...shown.map(n=>({data:n.options.data}))];}}}
  };
  vm.runInNewContext(source,context);
- return {storage,shown,reports,context,async push(payload){const tasks=[];handlers.push({data:{json:()=>payload},waitUntil(p){tasks.push(p);}});for(let i=0;i<tasks.length;i++)await tasks[i];},async recover(){const tasks=[];handlers.message({data:{type:'ei-push-flush'},waitUntil(p){tasks.push(p);}});for(let i=0;i<tasks.length;i++)await tasks[i];}};
+ return {storage,shown,reports,calls,context,async push(payload){const tasks=[];handlers.push({data:{json:()=>payload},waitUntil(p){tasks.push(p);}});for(let i=0;i<tasks.length;i++)await tasks[i];},async recover(){const tasks=[];handlers.message({data:{type:'ei-push-flush'},waitUntil(p){tasks.push(p);}});for(let i=0;i<tasks.length;i++)await tasks[i];}};
 }
 const id=n=>`12345678-1234-4234-8234-${String(n).padStart(12,'0')}`;
 const payload={title:'Actualité',tag:'public_news:fixture',expires_at:alert.expires_at};
@@ -70,8 +76,9 @@ const payload={title:'Actualité',tag:'public_news:fixture',expires_at:alert.exp
  const a=worker();await a.push({...payload,receipt_id:id(1)});assert.equal(a.shown.length,1);
  assert.equal(a.shown[0].options.icon,undefined,'Aucune vignette de logo à droite');
  assert.equal(a.shown[0].options.image,undefined);
- assert.equal(a.shown[0].options.badge,'/application/notification-ei-badge.png','Logo de gauche conservé');
- assert.ok(a.reports.some(r=>r.status==='shown'&&r.workerVersion==='20261209-push-v25'));
+ const badge=readFileSync(new URL('../../docs/application/notification-ei-badge.png',import.meta.url));
+ assert.equal(a.shown[0].options.badge,'data:image/png;base64,'+badge.toString('base64'),'Logo de gauche sans téléchargement');
+ assert.ok(a.reports.some(r=>r.status==='shown'&&r.workerVersion==='20261209-push-v26'));
  const restarted=worker({storage:a.storage});await restarted.push({...payload,retry:true,receipt_id:id(2)});
  assert.equal(restarted.shown.length,0,'Fermeture de la notification et redémarrage du worker: aucune répétition');
  assert.ok(restarted.reports.some(r=>r.status==='duplicate'&&r.originalShownAt));
@@ -82,6 +89,14 @@ const payload={title:'Actualité',tag:'public_news:fixture',expires_at:alert.exp
 {
  const a=worker({fail:true});await a.push({...payload,receipt_id:id(5)});assert.ok(a.reports.some(r=>r.error==='display-failed'));
  clock+=30000;const b=worker({storage:a.storage});await b.push({...payload,retry:true,receipt_id:id(6)});assert.equal(b.shown.length,1);
+}
+{
+ const a=worker({failBadge:true});await a.push({...payload,receipt_id:id(40)});
+ assert.equal(a.calls.length,2,'Un seul repli après rejet de la première tentative');
+ assert.equal(a.calls[0].tag,a.calls[1].tag);
+ assert.equal(a.calls[1].badge,undefined);
+ assert.equal(a.shown.length,1);
+ assert.ok(a.reports.some(r=>r.status==='shown'));
 }
 {
  const a=worker({blocked:true});await a.push({...payload,retry:true,receipt_id:id(7)});assert.equal(a.shown.length,0,'Une reprise sans stockage ne risque aucun doublon');
@@ -97,6 +112,29 @@ const payload={title:'Actualité',tag:'public_news:fixture',expires_at:alert.exp
  clock=at;const a=worker({displayDelay:80,fastTimeout:true});await a.push({...payload,receipt_id:id(20)});
  assert.equal(a.shown.length,1);assert.ok(a.reports.some(r=>r.error==='display-timeout'));
  assert.ok(a.reports.some(r=>r.status==='shown'),'Le succès réel après le timeout remonte sans second affichage');
+}
+{
+ const a=worker({displayDelay:80,fastTimeout:true,resolvesAfterPosting:true});
+ await a.push({...payload,receipt_id:id(41)});
+ assert.equal(a.calls.length,1);
+ assert.ok(a.reports.some(r=>r.status==='shown'),'La notification visible est une preuve même si la promesse tarde');
+ assert.ok(!a.reports.some(r=>r.error==='display-timeout'));
+}
+{
+ const a=worker({displayDelay:200,fastTimeout:true});
+ const pending=a.push({...payload,receipt_id:id(42)});
+ await new Promise(resolve=>setTimeout(resolve,30));
+ const b=worker({storage:a.storage});
+ await b.push({...payload,retry:true,receipt_id:id(43)});
+ assert.equal(b.calls.length,0,'Une réservation non résolue survit au changement de worker');
+ assert.ok(b.reports.some(r=>r.error==='display-busy'));
+ await pending;
+}
+{
+ const a=worker({displayDelay:45,fastTimeout:true,fail:true});await a.push({...payload,receipt_id:id(44)});
+ assert.equal(a.shown.length,0);
+ assert.ok(a.reports.some(r=>r.error==='display-timeout'));
+ assert.ok(a.reports.some(r=>r.error==='display-failed'),'Le rejet final reste distinct du délai dépassé');
 }
 {
  const a=worker({offline:true});await a.push({...payload,receipt_id:id(21)});
@@ -117,41 +155,29 @@ console.log('[OK] Vrai worker avec IndexedDB: redémarrage, notification fermée
  assert.equal(calls,1);release();await Promise.all([p,q]);
 }
 
-// Vraie API d'accusé avec base simulée: les nouvelles mesures ne doivent
-// ni annoncer un second affichage ni écraser un premier accusé concurrent.
+// Le contrat HTTP transmet toutes les mesures en un seul appel au serveur SQL.
 {
- const records=new Map();let handle;
- const db={from(table){assert.equal(table,'ei_push_receipts');let values=null,identifier=null,nullColumn=null;
-  const q={select(){return q;},eq(k,v){if(k==='id')identifier=v;return q;},is(k){nullColumn=k;return q;},maybeSingle(){return q;},update(v){values=v;return q;},
-   then(resolve,reject){const row=records.get(identifier);if(values&&row&&(!nullColumn||row[nullColumn]==null))Object.assign(row,values);
-    return Promise.resolve({data:values?null:row||null,error:null}).then(resolve,reject);}};return q;}};
+ let handle;
+ const calls=[];
+ const db={async rpc(name,args){calls.push({name,args});return {data:args.p_id===id(10),error:null};}};
  const api=stripTypeScriptTypes(readFileSync(new URL('../../supabase/functions/push-receipt/index.ts',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'');
  const context={Date:Clock,Response,console,createClient:()=>db,Deno:{env:{get:()=>''},serve(h){handle=h;}}};
  vm.runInNewContext(api,context);
- records.set(id(10),{id:id(10),created_at:new Date(at-60000).toISOString()});
- const post=body=>handle(new Request('https://example.com',{method:'POST',headers:{origin:'https://fiches.ecurie-initial.com','content-type':'application/json'},body:JSON.stringify(body)}));
- const body={id:id(10),status:'received',at:new Date(at-50000).toISOString(),workerVersion:'20261201-push-v21'};
- assert.equal((await post(body)).status,200);assert.equal(records.get(id(10)).received_at,body.at);
- assert.equal(records.get(id(10)).received_reported_at,new Date(at).toISOString());
- await post({...body,at:new Date(at).toISOString()});assert.equal(records.get(id(10)).received_at,body.at);
- await post({...body,status:'duplicate',at:new Date(at).toISOString(),originalShownAt:new Date(at-120000).toISOString()});
- assert.ok(records.get(id(10)).duplicate_at);assert.equal(records.get(id(10)).shown_at,undefined);
- assert.equal(records.get(id(10)).original_shown_at,new Date(at-120000).toISOString());
- for(const status of ['error','duplicate']){
-  const key=status==='error'?id(30):id(31);records.set(key,{id:key,created_at:new Date(at-60000).toISOString()});
-  await post({...body,id:key,status,receivedAt:body.at,error:'display-failed'});
-  assert.equal(records.get(key).received_at,body.at);assert.ok(records.get(key).received_reported_at);
-  assert.equal(records.get(key).shown_at,undefined,'Un ACK erreur/doublon ne prouve pas un nouvel affichage');
- }
- const unknown=id(32);records.set(unknown,{id:unknown,created_at:new Date(at-60000).toISOString()});
- await post({...body,id:unknown,status:'shown',receivedAt:body.at,workerVersion:'unknown'});
- assert.equal(records.get(unknown).worker_version,undefined);
- await post({...body,id:unknown});assert.equal(records.get(unknown).worker_version,body.workerVersion);
+ const post=(body,origin='https://fiches.ecurie-initial.com')=>handle(new Request('https://example.com',{method:'POST',
+  headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)}));
+ const body={id:id(10),status:'shown',at:new Date(at).toISOString(),receivedAt:new Date(at-50000).toISOString(),workerVersion:'native-1.0.9'};
+ assert.equal((await post(body)).status,200);
+ assert.equal(calls.length,1);
+ assert.equal(calls[0].name,'ei_record_push_receipt');
+ assert.equal(calls[0].args.p_received_at,body.receivedAt);
+ assert.equal(calls[0].args.p_worker_version,body.workerVersion);
+ assert.equal(calls[0].args.p_at,body.at);
  assert.equal((await post({...body,id:id(11)})).status,404);
  assert.equal((await post({...body,status:'accepted'})).status,400);
- const forbidden=await handle(new Request('https://example.com',{method:'POST',headers:{origin:'https://external.example'},body:JSON.stringify(body)}));assert.equal(forbidden.status,403);
+ assert.equal((await post(body,'https://external.example')).status,403);
+ assert.equal(calls.length,2,'Les entrées invalides ne touchent pas la base');
 }
-console.log('[OK] Vraie API ACK: heure locale/heure serveur distinctes, écriture unique, doublon sans faux affichage, CORS et identifiant inconnu');
+console.log('[OK] API ACK : une transaction, temps de réception Android, CORS et identifiant inconnu');
 
 {
  clock=Date.parse('2026-12-09T08:00:00Z');

@@ -32,6 +32,10 @@ await db.exec(`create role anon; create role authenticated; create role service_
  create table public.ei_push_alerts(id text primary key,categorie text,cheval_slug text,payload jsonb,created_at timestamptz default now(),expires_at timestamptz);
  create table public.ei_push_deliveries(alert_id text,subscription_id uuid,state text,attempts int default 1,updated_at timestamptz default now(),primary key(alert_id,subscription_id));
  create table public.ei_native_push_deliveries(alert_id text,device_id uuid,state text,updated_at timestamptz default now(),primary key(alert_id,device_id));
+ create table public.ei_native_push_devices(id uuid primary key);
+ create table public.ei_push_receipts(id uuid primary key,subscription_id uuid,alert_id text,category text,created_at timestamptz,
+ accepted_at timestamptz,received_at timestamptz,shown_at timestamptz,display_error text,worker_version text,
+ received_reported_at timestamptz,shown_reported_at timestamptz,duplicate_at timestamptz,original_shown_at timestamptz,retry_safe boolean not null default false);
  create table public.ei_push_races(cheval_slug text,date_course date,hippodrome text,depart timestamptz);
  grant select,insert,update on all tables in schema public to service_role;`);
 const user='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
@@ -42,7 +46,8 @@ await alert('old');
 await db.query(`insert into public.ei_push_deliveries(alert_id,subscription_id,state) values('old',$1,'sent')`,[user]);
 const migration=readFileSync(new URL('../../supabase/migrations/20261209075107_ei_result_delivery_identity.sql',import.meta.url),'utf8');
 // Horloge déterministe dans cette base locale uniquement.
-await db.exec(migration.replace(/\bnow\(\)/g,"timestamptz '2026-12-09T08:00:00Z'"));
+const fixedClock=(sql)=>sql.replace(/\bnow\(\)/g,"timestamptz '2026-12-09T08:00:00Z'");
+await db.exec(fixedClock(migration));
 const claim=async(id,channel='web',recipient=user)=>(await db.query('select public.ei_claim_result_delivery($1,$2,$3) as claimed',[id,channel,recipient])).rows[0].claimed;
 await alert('renamed',{venue:'Bordeaux-Le Bouscat'});
 assert.equal(await claim('renamed'),false,'Historique déjà envoyé sous Bordeaux : pas de doublon après renommage');
@@ -67,5 +72,45 @@ await assert.rejects(claim('fresh'),/permission denied/);
 await assert.rejects(db.exec('select * from ei_internal.result_delivery_claims'),/permission denied/);
 await db.exec('reset role; set role service_role');
 assert.equal(await claim('fresh'),false,'Le rôle serveur peut lire les réservations mais ne les contourne pas');
+
+await db.exec('reset role');
+const receiptMigration=readFileSync(new URL('../../supabase/migrations/20261209163441_ei_push_display_receipts.sql',import.meta.url),'utf8');
+await db.exec(fixedClock(receiptMigration));
+await alert('display-retry',{slug:'retry-fixture'});
+await db.query(`update public.ei_push_alerts set created_at='2026-12-09T07:55:00Z' where id='display-retry'`);
+assert.ok(await claim('display-retry','web',user));
+assert.ok(await claim('display-retry','web',other));
+assert.ok(await claim('display-retry','native',user));
+await db.query('insert into public.ei_native_push_devices values ($1)',[user]);
+await db.exec(`update public.ei_push_deliveries set state='sent',updated_at='2026-12-09T07:56:30Z' where alert_id='display-retry';
+ update public.ei_native_push_deliveries set state='sent',updated_at='2026-12-09T07:56:30Z' where alert_id='display-retry';`);
+const webReceipt='11111111-1234-4234-8234-111111111111', nativeReceipt='22222222-1234-4234-8234-222222222222';
+await db.query(`insert into public.ei_push_receipts(id,alert_id,subscription_id,native_device_id,category,created_at,accepted_at,retry_safe) values
+ ($1,'display-retry',$3,null,'results','2026-12-09T07:56Z','2026-12-09T07:56:01Z',true),
+ ($2,'display-retry',null,$3,'native_results','2026-12-09T07:56Z','2026-12-09T07:56:01Z',true)`,[webReceipt,nativeReceipt,user]);
+const record=async(id,status,at,error=null,receivedAt=null,worker='20261209-push-v26')=>
+ (await db.query('select public.ei_record_push_receipt($1,$2,$3,$4,$5,$6,null) as ok',[id,status,at,receivedAt,error,worker])).rows[0].ok;
+const retry=async(channel,target=user)=>(await db.query(
+ 'select public.ei_claim_push_display_retry($1,$2,$3) as retry',['display-retry',channel,target])).rows[0].retry;
+await db.exec('set role service_role');
+assert.equal(await retry('native'),false,'Une acceptation Firebase sans ACK reste incertaine');
+assert.equal(await record(webReceipt,'error','2026-12-09T07:56:14Z','display-timeout','2026-12-09T07:56:02Z'),true);
+assert.equal(await retry('web'),false,'Un délai dépassé ne confirme pas un rejet');
+assert.equal(await record(webReceipt,'error','2026-12-09T07:56:16Z','display-failed','2026-12-09T07:56:02Z'),true);
+assert.equal(await record(webReceipt,'shown','2026-12-09T07:56:17Z',null,'2026-12-09T07:56:02Z'),true);
+assert.equal(await record(webReceipt,'error','2026-12-09T07:56:15Z','display-timeout'),true);
+const recorded=(await db.query('select received_at,shown_at,display_error from public.ei_push_receipts where id=$1',[webReceipt])).rows[0];
+assert.equal(recorded.received_at.toISOString(),'2026-12-09T07:56:02.000Z');
+assert.equal(recorded.shown_at.toISOString(),'2026-12-09T07:56:17.000Z');
+assert.equal(recorded.display_error,null,'Un accusé tardif ne peut annuler la preuve d’affichage');
+assert.equal(await retry('web'),false,'Chrome a déjà affiché le résultat');
+assert.equal(await retry('web',other),false,'Aucune relance sur un autre appareil du même canal');
+assert.equal(await record(nativeReceipt,'error','2026-12-09T07:56:04Z','display-failed','2026-12-09T07:56:02Z','native-1.0.9'),true);
+assert.equal((await Promise.all(Array.from({length:8},()=>retry('native')))).filter(Boolean).length,1,'Une seule relance APK concurrente');
+assert.equal(await retry('native'),false,'Plus de relance après réservation du deuxième essai');
+assert.equal(await record(other,'received','2026-12-09T08:00:00Z'),false,'Aucun accusé n’est créé sur un identifiant inconnu');
+await db.exec('reset role; set role authenticated');
+await assert.rejects(retry('native'),/permission denied/);
+await assert.rejects(record(webReceipt,'shown','2026-12-09T08:00:00Z'),/permission denied/);
 await db.close();
-console.log('[OK] PostgreSQL réel hors production : reprise historique, alias, relance manuelle, concurrence, canaux indépendants, péremption, correction officielle et droits privés');
+console.log('[OK] PostgreSQL hors production : identité des résultats, accusés monotones, relance par appareil, concurrence, péremption, correction officielle et rôle serveur');

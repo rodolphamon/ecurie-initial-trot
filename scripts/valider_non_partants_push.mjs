@@ -6,7 +6,9 @@ import vm from 'node:vm';
 
 const filename=new URL('../supabase/functions/push-dispatch/index.ts',import.meta.url);
 const policy=readFileSync(new URL('../supabase/functions/push-dispatch/delivery-policy.ts',import.meta.url),'utf8').replace(/^export /gm,'');
-const source=policy+'\n'+readFileSync(filename,'utf8').replace(/^import .*;\n/gm,'');
+const native=readFileSync(new URL('../supabase/functions/push-dispatch/native-fcm.ts',import.meta.url),'utf8');
+const nativePolicy=native.slice(native.indexOf('export function eligibleNativeAlert')).replace(/^export /gm,'');
+const source=policy+'\n'+nativePolicy+'\n'+readFileSync(filename,'utf8').replace(/^import .*;\n/gm,'');
 const javascript=stripTypeScriptTypes(source,{mode:'strip'});
 const own={nom:'MOONDANCE OKINA',numPmu:12,statut:'NON_PARTANT'};
 const event={date:'2026-11-26',hippodrome:'Mauquenchy',heure:'18:50',course:'R4C4',numero:12,statut:'partant'};
@@ -148,7 +150,7 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
     const query={
       select(_fields,options){head=options?.head===true;return query;},
       eq(k,v){filters.push([k,v]);return query;},
-      in(){return query;},gt(){return query;},order(){return query;},limit(){return query;},
+      in(){return query;},gt(){return query;},is(){return query;},order(){return query;},limit(){return query;},
       maybeSingle(){one=true;return query;},single(){one=true;return query;},
       upsert(v){operation='upsert';value=v;return query;},
       insert(v){operation='insert';value=v;return query;},
@@ -293,7 +295,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
     const query={
       select(_fields,options){head=options?.head===true;return query;},
       eq(k,v){filters.push([k,v]);return query;},in(){return query;},
-      gt(){return query;},order(){return query;},limit(){return query;},
+      gt(){return query;},is(){return query;},order(){return query;},limit(){return query;},
       maybeSingle(){one=true;return query;},single(){one=true;return query;},
       upsert(v){operation='upsert';value=v;return query;},
       insert(v){operation='insert';value=v;return query;},

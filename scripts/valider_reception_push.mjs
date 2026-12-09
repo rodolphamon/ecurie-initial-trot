@@ -97,19 +97,19 @@ async function releaseStorage(r){
   assert.ok(released,'Le stockage bloqué doit avoir un délai de secours');
 }
 for(const displayFails of [false,true]){
-  const r=worker({displayFails});let completion;
+  const r=worker({displayFails});const completions=[];
   r.handlers.push({data:{json(){return {title:'Course',receipt_id:'12345678-1234-4234-8234-123456789abc'};}},
-    waitUntil(promise){completion=promise;}});
+    waitUntil(promise){completions.push(promise);}});
   // showNotification est appelé avant les premières opérations de diagnostic.
   assert.equal(r.shown.length,1);
   assert.equal(r.order[0],'show');
   await releaseStorage(r);
   assert.ok(r.reports.some(p=>p.status==='received'));
   assert.ok(r.reports.some(p=>p.status===(displayFails?'error':'shown')));
-  const deadline=[...r.timers.values()].find(timer=>timer.ms===12000);
-  assert.ok(deadline,'Le traitement Push doit avoir une échéance');
-  deadline.fn();
-  await completion;
+  const deadlines=[...r.timers.values()].filter(timer=>[10000,12000].includes(timer.ms));
+  assert.ok(deadlines.some(timer=>timer.ms===12000),'Le traitement Push doit avoir une échéance');
+  deadlines.forEach(timer=>timer.fn());
+  await Promise.all(completions);
 }
 {
   const r=worker({displayHangs:true});
