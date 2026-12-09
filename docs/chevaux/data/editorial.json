@@ -12518,7 +12518,7 @@
         "hippodrome": "Cagnes-sur-Mer",
         "type": "Attelé",
         "prix": "Prix Fortunato II",
-        "statut": "engage",
+        "statut": "declare",
         "source_description": "Capture engagements LeTROT transmise le 14/11/2026",
         "surface": "Sable",
         "distance": "2150m Autostart",
