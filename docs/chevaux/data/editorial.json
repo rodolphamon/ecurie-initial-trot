@@ -11929,7 +11929,22 @@
         "jockey": "Ludovic BOISSEAU "
       }
     ],
-    "zartop": [],
+    "zartop": [
+      {
+        "date": "2026-12-17",
+        "hippodrome": "Deauville",
+        "prix": "Prix du Parc des Aigles",
+        "distance": "2500 m",
+        "allocation": 17300,
+        "code_programme": "1321",
+        "part": "R (16 %)",
+        "type_course": "Handicap Classe 4",
+        "type": "Plat",
+        "statut": "engage",
+        "entraineur": "Gilles PANNIER",
+        "source_description": "Capture France Galop communiquée par le gérant le 09/12/2026"
+      }
+    ],
     "master-pat": [
       {
         "date": "2026-11-17",
@@ -11961,6 +11976,21 @@
         "type_course": "Classe 3",
         "entraineur": "Gilles PANNIER",
         "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
+        "surface": "PSF"
+      },
+      {
+        "date": "2026-12-14",
+        "hippodrome": "Chantilly",
+        "prix": "Prix de la Piste des Lions",
+        "distance": "1600 m",
+        "allocation": 50900,
+        "code_programme": "1307",
+        "part": "R (16 %)",
+        "type_course": "Handicap Classe 2",
+        "type": "Plat",
+        "statut": "engage",
+        "entraineur": "Gilles PANNIER",
+        "source_description": "Capture France Galop communiquée par le gérant le 09/12/2026",
         "surface": "PSF"
       }
     ],
@@ -12131,6 +12161,20 @@
         "type_course": "Handicap",
         "code_programme": "6210",
         "source_description": "Programme France Galop communiqué le 30/11/2026 ; clôture des engagements à venir"
+      },
+      {
+        "date": "2026-12-16",
+        "hippodrome": "Pornichet",
+        "prix": "Prix du Bois Joli",
+        "distance": "1700 m",
+        "allocation": 15600,
+        "code_programme": "6216",
+        "part": "A (20 %)",
+        "type_course": "Maiden",
+        "type": "Plat",
+        "statut": "engage",
+        "entraineur": "Gilles PANNIER",
+        "source_description": "Capture France Galop communiquée par le gérant le 09/12/2026"
       }
     ],
     "giorgiana": [
