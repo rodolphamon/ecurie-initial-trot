@@ -68,8 +68,10 @@ const id=n=>`12345678-1234-4234-8234-${String(n).padStart(12,'0')}`;
 const payload={title:'Actualité',tag:'public_news:fixture',expires_at:alert.expires_at};
 {
  const a=worker();await a.push({...payload,receipt_id:id(1)});assert.equal(a.shown.length,1);
- assert.equal(a.shown[0].options.icon,'/application/icon-ei-original-192.png?v=20261201logo','Le logo officiel visible remplace l’image transparente');
- assert.ok(a.reports.some(r=>r.status==='shown'&&r.workerVersion==='20261207-push-v24'));
+ assert.equal(a.shown[0].options.icon,undefined,'Aucune vignette de logo à droite');
+ assert.equal(a.shown[0].options.image,undefined);
+ assert.equal(a.shown[0].options.badge,'/application/notification-ei-badge.png','Logo de gauche conservé');
+ assert.ok(a.reports.some(r=>r.status==='shown'&&r.workerVersion==='20261209-push-v25'));
  const restarted=worker({storage:a.storage});await restarted.push({...payload,retry:true,receipt_id:id(2)});
  assert.equal(restarted.shown.length,0,'Fermeture de la notification et redémarrage du worker: aucune répétition');
  assert.ok(restarted.reports.some(r=>r.status==='duplicate'&&r.originalShownAt));
@@ -150,3 +152,16 @@ console.log('[OK] Vrai worker avec IndexedDB: redémarrage, notification fermée
  const forbidden=await handle(new Request('https://example.com',{method:'POST',headers:{origin:'https://external.example'},body:JSON.stringify(body)}));assert.equal(forbidden.status,403);
 }
 console.log('[OK] Vraie API ACK: heure locale/heure serveur distinctes, écriture unique, doublon sans faux affichage, CORS et identifiant inconnu');
+
+{
+ clock=Date.parse('2026-12-09T08:00:00Z');
+ const old=worker();
+ await old.push({tag:'results:mona-lisa-stardust|2026-12-07|bordeaux-le bouscat',title:'Ancien résultat',expires_at:'2026-12-10T10:00:00Z',image:'/logo.png',icon:'/logo.png',receipt_id:id(70)});
+ assert.equal(old.shown.length,0,'Ancien message déjà accepté en attente chez le fournisseur : pas d’affichage mercredi');
+ const fresh=worker();
+ await fresh.push({tag:'results:fixture|2026-12-09|bordeaux|rank:1',result_date:'2026-12-09',expires_at:'2026-12-09T18:00Z',icon:'/unwanted.png',image:'/unwanted.png',receipt_id:id(71)});
+ assert.equal(fresh.shown.length,1);
+ assert.equal(fresh.shown[0].options.icon,undefined);assert.equal(fresh.shown[0].options.image,undefined);
+ await fresh.push({tag:'results:fixture|2026-12-09|bordeaux|rank:2',result_date:'2026-12-09',expires_at:'2026-12-09T18:00Z',receipt_id:id(72)});
+ assert.equal(fresh.shown.length,2,'Une correction officielle de classement possède son propre tag');
+}

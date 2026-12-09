@@ -1,5 +1,5 @@
 {
-  "release": "ei-audit-20261207-web4",
-  "worker": "20261207-push-v24",
+  "release": "ei-results-20261209-web5",
+  "worker": "20261209-push-v25",
   "android_minimum_for_native_actions": "1.0.8-test"
 }

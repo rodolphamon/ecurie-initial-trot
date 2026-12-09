@@ -1,7 +1,7 @@
 // Service Worker de l'application Écurie Initial.
 // Cache minimal ; aucun contenu privé conservé volontairement en cache.
-const CACHE='ei-app-shell-v24';
-const WORKER_VERSION='20261207-push-v24';
+const CACHE='ei-app-shell-v25';
+const WORKER_VERSION='20261209-push-v25';
 // Le cache facultatif ne doit pas laisser une mise à jour en installation
 // ou en activation indéfiniment si le stockage du navigateur se bloque.
 function optionalWork(work,ms=3000){
@@ -202,7 +202,7 @@ self.addEventListener('push',event=>{
     try{
       const display=()=>self.registration.showNotification(title,{
         body,
-        icon:'/application/icon-ei-original-192.png?v=20261201logo',
+        // Le badge conserve le logo à gauche. Aucun icon/image : pas de vignette à droite.
         badge:'/application/notification-ei-badge.png',
         tag:typeof payload.tag==='string'?payload.tag:undefined,
         data:{url,receiptId,receivedAt,workerVersion:WORKER_VERSION},renotify:false
@@ -210,6 +210,13 @@ self.addEventListener('push',event=>{
       displayTask=eventId?(async()=>{
         if(tribuneQuiet())throw new Error('quiet-hours');
         if(payload.expires_at&&Date.parse(payload.expires_at)<=Date.now())throw new Error('expired');
+        if(eventId.startsWith('results:')){
+          const date=payload.result_date||eventId.split('|')[1];
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(date||''))throw new Error('expired');
+          const departure=Date.parse(payload.race_departure||'');
+          const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'}).format(new Date());
+          if(Number.isFinite(departure)?Date.now()>=departure+12*3600000:date!==today)throw new Error('expired');
+        }
         const state=await notificationDisplay(eventId,false,!!tribuneId);
         if(state.state==='shown'){duplicateAt=new Date(state.at).toISOString();return;}
         if(state.state==='busy')throw new Error('display-busy');

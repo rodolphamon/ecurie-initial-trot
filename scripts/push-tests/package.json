@@ -2,9 +2,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node device-test.test.mjs && node reliability.test.mjs && node dispatch.test.mjs && node tribune.test.mjs && node complementary-results.test.mjs && node media-file.test.mjs && node auth-client.test.mjs"
+    "test": "node results-idempotency.test.mjs && node device-test.test.mjs && node reliability.test.mjs && node dispatch.test.mjs && node tribune.test.mjs && node complementary-results.test.mjs && node media-file.test.mjs && node auth-client.test.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@mmmike/web-push": "1.5.0",
     "fake-indexeddb": "6.2.4"
   }
