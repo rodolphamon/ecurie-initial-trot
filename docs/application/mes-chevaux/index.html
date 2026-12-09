@@ -16,6 +16,7 @@
 #horse-search{width:100%;padding:13px;border:1px solid #d6d0c9;border-radius:10px;font:inherit}
 .mini-badge{display:inline-block;border-radius:30px;padding:2px 8px;background:#fff0e5;color:#9b450a;font-size:11px;margin-left:7px}
 .mini-badge.confirmed{background:#e5f4e9;color:#236c3f}
+.mini-badge.declared{background:#e3effb;color:#205d9e}
 .dash-row a.ei-video-result{display:inline-block;margin-left:9px;border:1px solid #f47721;border-radius:8px;padding:4px 9px;color:#8a3700;background:#fff6ef;font-size:12px;text-decoration:none;white-space:nowrap}
 .dash-row a.ei-video-result:hover,.dash-row a.ei-video-result:focus-visible{background:#f47721;color:#171717}
 .card-heading{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
@@ -187,15 +188,16 @@ async function setup(){
   }
   races.sort((a,b)=>(a.event.date+(a.event.heure||'')).localeCompare(b.event.date+(b.event.heure||'')));
   performances.sort((a,b)=>b.result.date.localeCompare(a.result.date));
-  $('starters-count').textContent=races.filter(x=>['declare','partant'].includes(x.event.statut)).length;
+  $('starters-count').textContent=races.filter(x=>x.event.statut==='partant').length;
   const raceBox=$('next-races');
   if(!editorial)raceBox.append(el('p','Courses indisponibles pour le moment.','muted'));
   else if(!races.length)raceBox.append(el('p','Aucune course à venir enregistrée pour vos chevaux.','muted'));
   else for(const {part,event} of races.slice(0,8)){
     const row=el('div',undefined,'dash-row'),head=el('div');
     head.append(addLink(part.cheval_nom,part.cheval_slug));
-    const confirmed=['declare','partant'].includes(event.statut);
-    head.append(el('span',confirmed?'Partant confirmé':'Engagé','mini-badge'+(confirmed?' confirmed':'')));
+    const confirmed=event.statut==='partant';
+    const declared=event.statut==='declare';
+    head.append(el('span',confirmed?'Partant confirmé':declared?'Déclaré':'Engagé','mini-badge'+(confirmed?' confirmed':declared?' declared':'')));
     row.append(head,el('small',[displayDate(event.date),event.heure||'',event.hippodrome||'',event.type_course||'',event.surface||''].filter(Boolean).join(' · '),'muted'));
     raceBox.append(row);
   }
@@ -289,7 +291,7 @@ async function setup(){
     const discipline=profilesBySlug.get(p.cheval_slug)?.discipline;
     if(discipline)details.push(discipline);
     const upcoming=races.find(x=>x.part.cheval_slug===p.cheval_slug);
-    if(upcoming)details.push((['declare','partant'].includes(upcoming.event.statut)?'Partant':'Engagé')+' le '+displayDate(upcoming.event.date));
+    if(upcoming)details.push((upcoming.event.statut==='partant'?'Partant confirmé':upcoming.event.statut==='declare'?'Déclaré':'Engagé')+' le '+displayDate(upcoming.event.date));
     else{
       const last=performances.find(x=>x.part.cheval_slug===p.cheval_slug);
       if(last?.result.rang)details.push('Dernière perf. : '+last.result.rang);
