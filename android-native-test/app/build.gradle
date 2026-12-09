@@ -39,8 +39,8 @@ android {
         applicationId 'com.ecurieinitial.app'
         minSdk 24
         targetSdk 36
-        versionCode 9
-        versionName '1.0.8-test'
+        versionCode 10
+        versionName '1.0.9-test'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

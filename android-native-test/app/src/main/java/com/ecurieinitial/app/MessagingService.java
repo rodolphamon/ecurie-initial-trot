@@ -1,72 +1,133 @@
 package com.ecurieinitial.app;
+
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Build;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 import java.util.Calendar;
-import java.util.TimeZone;
 import java.util.Map;
+import java.util.TimeZone;
+import java.util.function.LongSupplier;
 
 public class MessagingService extends FirebaseMessagingService {
-    private static final String CHANNEL="ei_native_test";
+    private static final String CHANNEL = "ei_native_test";
+
     static void ensureChannel(Context context) {
         if (Build.VERSION.SDK_INT >= 26) {
-            context.getSystemService(NotificationManager.class).createNotificationChannel(
-                new NotificationChannel(CHANNEL,"Écurie Initial – notifications",NotificationManager.IMPORTANCE_HIGH));
+            NotificationManager manager = context.getSystemService(NotificationManager.class);
+            manager.createNotificationChannel(new NotificationChannel(
+                CHANNEL, "Écurie Initial – notifications", NotificationManager.IMPORTANCE_HIGH));
         }
     }
-    private boolean quietNow(){
-        Calendar c=Calendar.getInstance(TimeZone.getTimeZone("Europe/Paris"));
-        int hour=c.get(Calendar.HOUR_OF_DAY), minute=c.get(Calendar.MINUTE);
-        return hour<8||hour>22||(hour==22&&minute>=30);
+
+    private static boolean quietAt(long at) {
+        Calendar clock = Calendar.getInstance(TimeZone.getTimeZone("Europe/Paris"));
+        clock.setTimeInMillis(at);
+        int hour = clock.get(Calendar.HOUR_OF_DAY);
+        return hour < 8 || hour > 22 || hour == 22 && clock.get(Calendar.MINUTE) >= 30;
     }
+
+    @FunctionalInterface
+    interface ReceiptReporter {
+        void report(String id, String status, String error, long at, long receivedAt, Long originalShownAt);
+    }
+
     @Override public void onMessageReceived(RemoteMessage message) {
+        long receivedAt = System.currentTimeMillis();
+        Map<String, String> data = message.getData();
+        if ("race".equals(data.get("mode"))) {
+            deliverRace(this, data, System::currentTimeMillis,
+                (id, status, error, at, received, original) ->
+                    NativeReceiptWorker.report(this, id, status, error, at, received, original));
+            return;
+        }
+        if (data.containsKey("mode")) return;
         ensureChannel(this);
         NotificationManager manager = getSystemService(NotificationManager.class);
-        Map<String,String> data=message.getData();
-        if(data.containsKey("mode") && !"race".equals(data.get("mode")))return;
-        boolean race="race".equals(data.get("mode"));
-        String receipt=data.get("receipt_id");
-        NativeReceiptWorker.report(this,receipt,"received",null,null);
-        if (!manager.areNotificationsEnabled()) {NativeReceiptWorker.report(this,receipt,"error","permission-disabled",null);return;}
-        // Fail closed after logout, including delayed messages already accepted by FCM.
-        if(race && NativePushLock.isSuspended(this)){NativeReceiptWorker.report(this,receipt,"error","locally-suspended",null);return;}
-        String tag=data.get("tag");
-        long now=System.currentTimeMillis();
-        if(race){
-            try { if(Long.parseLong(data.get("expires_ms"))<=now||quietNow()||tag==null||tag.length()>512) {NativeReceiptWorker.report(this,receipt,"error","expired-or-quiet",null);return;} }
-            catch(Exception e){return;}
-            SharedPreferences seen=getSharedPreferences("ei_native_seen",MODE_PRIVATE);
-            if(seen.contains(tag)){NativeReceiptWorker.report(this,receipt,"duplicate",null,seen.getLong(tag,now));return;}
-            SharedPreferences.Editor cleanup=seen.edit();
-            for(Map.Entry<String,?> entry:seen.getAll().entrySet()) if(entry.getValue() instanceof Long && (Long)entry.getValue()<now-3*86400000L)cleanup.remove(entry.getKey());
-            cleanup.apply();
+        if (!manager.areNotificationsEnabled()) return;
+        RemoteMessage.Notification notification = message.getNotification();
+        String title = notification == null ? data.get("title") : notification.getTitle();
+        String body = notification == null ? data.get("body") : notification.getBody();
+        manager.notify((int) (receivedAt & 0x7fffffff), buildNotification(this, title, body, null, null));
+    }
+
+    static void deliverRace(Context context, Map<String, String> data, LongSupplier clock, ReceiptReporter reporter) {
+        long receivedAt = clock.getAsLong();
+        String id = data.get("receipt_id");
+        reporter.report(id, "received", null, receivedAt, receivedAt, null);
+        NativePushLock.Outcome outcome = displayRace(context, data, receivedAt, clock);
+        reporter.report(id, outcome.status(), outcome.error(), clock.getAsLong(), receivedAt, outcome.originalShownAt());
+    }
+
+    private static NativePushLock.Outcome displayRace(Context context, Map<String, String> data, long receivedAt, LongSupplier clock) {
+        String tag = data.get("tag");
+        String title = data.get("title");
+        String body = data.get("body");
+        long expiry;
+        try {
+            expiry = Long.parseLong(data.get("expires_ms"));
+        } catch (NumberFormatException ignored) {
+            return NativePushLock.Outcome.error("invalid-payload");
         }
-        RemoteMessage.Notification n = message.getNotification();
-        String title = n == null ? data.get("title") : n.getTitle();
-        String body = n == null ? data.get("body") : n.getBody();
-        if(title == null) title="Écurie Initial";
-        if(body == null) body="Notification de test";
-        Intent intent=new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        if(race)intent.putExtra("ei_url",data.get("url"));
-        PendingIntent open=PendingIntent.getActivity(this,race?tag.hashCode():0,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification.Builder builder=Build.VERSION.SDK_INT>=26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
-        builder.setSmallIcon(R.drawable.ei_notification_small)
-            .setColor(android.graphics.Color.rgb(244,119,33))
-            .setContentTitle(title).setContentText(body)
-            .setStyle(new Notification.BigTextStyle().bigText(body)).setAutoCancel(true).setContentIntent(open);
-        if(Build.VERSION.SDK_INT<26) builder.setPriority(Notification.PRIORITY_HIGH);
-        if(race){
-            if(NativePushLock.notifyIfActive(this,manager,tag,builder.build())) {
-                getSharedPreferences("ei_native_seen",MODE_PRIVATE).edit().putLong(tag,now).commit();
-                NativeReceiptWorker.report(this,receipt,"shown",null,null);
+        if (tag == null || tag.isEmpty() || tag.length() > 512 || title == null || body == null) {
+            return NativePushLock.Outcome.error("invalid-payload");
+        }
+        if (expiry <= receivedAt || quietAt(receivedAt)) {
+            return NativePushLock.Outcome.error("expired-or-quiet");
+        }
+
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        Notification notification;
+        try {
+            if (manager == null) return NativePushLock.Outcome.error("display-failed");
+            if (!manager.areNotificationsEnabled()) return NativePushLock.Outcome.error("permission-disabled");
+            ensureChannel(context);
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel channel = manager.getNotificationChannel(CHANNEL);
+                if (channel == null) return NativePushLock.Outcome.error("display-failed");
+                if (channel.getImportance() == NotificationManager.IMPORTANCE_NONE) {
+                    return NativePushLock.Outcome.error("channel-disabled");
+                }
             }
-        }else manager.notify((int)(now & 0x7fffffff),builder.build());
+            notification = buildNotification(context, title, body, tag, data.get("url"));
+        } catch (RuntimeException ignored) {
+            // Le système n'a encore reçu aucun appel à notify.
+            return NativePushLock.Outcome.error("display-failed");
+        }
+        long displayAt = clock.getAsLong();
+        // L'horloge de réception et celle de publication peuvent franchir la coupure.
+        if (expiry <= displayAt || quietAt(displayAt)) {
+            return NativePushLock.Outcome.error("expired-or-quiet");
+        }
+        return NativePushLock.postRace(context, manager, tag, notification, displayAt);
+    }
+
+    private static Notification buildNotification(Context context, String title, String body, String tag, String url) {
+        String text = body == null ? "Notification de test" : body;
+        Intent intent = new Intent(context, MainActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (tag != null) {
+            if (Build.VERSION.SDK_INT >= 29) intent.setIdentifier(tag);
+            intent.putExtra("ei_url", url);
+        }
+        PendingIntent open = PendingIntent.getActivity(context, tag == null ? 0 : tag.hashCode(), intent,
+            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+            ? new Notification.Builder(context, CHANNEL) : new Notification.Builder(context);
+        builder.setSmallIcon(R.drawable.ei_notification_small)
+            .setColor(android.graphics.Color.rgb(244, 119, 33))
+            .setContentTitle(title == null ? "Écurie Initial" : title)
+            .setContentText(text)
+            .setStyle(new Notification.BigTextStyle().bigText(text))
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .setContentIntent(open);
+        if (Build.VERSION.SDK_INT < 26) builder.setPriority(Notification.PRIORITY_HIGH);
+        return builder.build();
     }
 }
