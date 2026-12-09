@@ -1,6 +1,6 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-12-08",
+  "updated_at": "2026-12-09",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
@@ -5185,6 +5185,100 @@
       }
     ],
     "moondance-okina": [
+      {
+        "date": "2026-12-09",
+        "hippodrome": "Lyon (La Soie)",
+        "rang": "5e",
+        "officiel": true,
+        "statut": "officiel",
+        "source_description": "PMU : arrivée définitive R4C1, cheval n°14",
+        "source_url": "https://www.pmu.fr/turf/",
+        "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/09122026",
+        "course": "R4C1",
+        "numero": 14,
+        "video_url": "https://www.equidia.fr/courses/2026-12-09/R4/C1",
+        "course_url": "https://www.equidia.fr/courses/2026-12-09/R4/C1",
+        "video_source": "equidia_course",
+        "driver": "Matthias LEGROS",
+        "arrivee": [
+          {
+            "rang": 1,
+            "numero": 7,
+            "cheval": "MAMBA DES DURIEZ",
+            "driver": "E. GOUT"
+          },
+          {
+            "rang": 2,
+            "numero": 9,
+            "cheval": "MADAME DELO",
+            "driver": "D. BEKAERT"
+          },
+          {
+            "rang": 3,
+            "numero": 5,
+            "cheval": "MESANGE DE DAIDOU",
+            "driver": "B. CHAUVE-LAFFAY"
+          },
+          {
+            "rang": 4,
+            "numero": 10,
+            "cheval": "MADISON DE MAHEY",
+            "driver": "F. GUERINEAU"
+          },
+          {
+            "rang": 5,
+            "numero": 14,
+            "cheval": "MOONDANCE OKINA",
+            "driver": "M. LEGROS"
+          },
+          {
+            "rang": 6,
+            "numero": 4,
+            "cheval": "MELIA DE MONGOCHY",
+            "driver": "G. TOURON"
+          },
+          {
+            "rang": 7,
+            "numero": 2,
+            "cheval": "MAMZELLE CARLESS",
+            "driver": "Q. CHAUVE-LAFFAY"
+          },
+          {
+            "rang": 8,
+            "numero": 8,
+            "cheval": "MILADY D'ALEX",
+            "driver": "B. RUET"
+          },
+          {
+            "rang": 9,
+            "numero": 6,
+            "cheval": "MACUMBA DESBOIS",
+            "driver": "N. MORTAGNE"
+          },
+          {
+            "rang": 10,
+            "numero": 13,
+            "cheval": "MISS GABRIELLE",
+            "driver": "L. VERRIERE"
+          },
+          {
+            "rang": 11,
+            "numero": 11,
+            "cheval": "MISS D'HERMES",
+            "driver": "S. STEFANO"
+          }
+        ],
+        "prix": "Prix de champagne-ardenne",
+        "type": "Trot attelé",
+        "type_course": "Autostart",
+        "distance": 2050,
+        "partants": 14,
+        "allocation": 20000,
+        "allocation_place": 1000,
+        "reduction_km": "1′14″2",
+        "ferrure": "D4",
+        "entraineur": "B. MARIE"
+      },
       {
         "date": "2026-11-26",
         "hippodrome": "Mauquenchy",
