@@ -354,6 +354,15 @@
     @media (max-width: 370px) { #ei-app-nav a { font-size: 10px !important; letter-spacing: -.2px; padding-left: 0; padding-right: 0; } }
     @media (min-width: 760px) { #ei-app-nav { max-width: none; } #ei-app-nav a { font-size: 14px !important; } }
   `;
+  // Native WebView already receives Android system-bar padding from MainActivity.
+  // Do not add the browser safe-area a second time.
+  if (/EcurieInitialNative\//.test(navigator.userAgent)) {
+    css.textContent += `
+      body { padding-bottom: 76px !important; }
+      #ei-app-nav { top: auto !important; bottom: 0 !important; height: auto !important; min-height: 0 !important; max-height: 76px !important; padding: 5px !important; align-items: center !important; }
+      #ei-app-nav a { box-sizing: border-box; height: 48px; min-height: 48px; max-height: 48px; }
+    `;
+  }
   document.head.appendChild(css);
   const nav = document.createElement("nav");
   nav.id = "ei-app-nav";
