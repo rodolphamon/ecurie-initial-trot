@@ -12683,6 +12683,17 @@
         "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
         "surface": "PSF"
       }
+    ],
+    "nelson-star": [
+      {
+        "date": "2027-01-11",
+        "prix": "Prix de Bellefontaine",
+        "type": "Attelé",
+        "course": "C7",
+        "statut": "engage",
+        "hippodrome": "Toulouse",
+        "source_description": "Engagement communiqué par le gérant le 09/12/2026"
+      }
     ]
   }
 }
