@@ -1,11 +1,11 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Notifications Android · Écurie Initial</title><style>body{font:16px/1.5 Arial,sans-serif;background:#f6f4f1;color:#171717;margin:0}main{max-width:640px;margin:auto;padding:20px}section{background:#fff;border:1px solid #e8dfd7;border-radius:12px;padding:18px}label{display:block;padding:8px}button{background:#f47721;border:0;border-radius:8px;font:inherit;font-weight:bold;padding:12px;margin:6px 0;width:100%}button:disabled{opacity:.5}[hidden]{display:none!important}</style></head><body><main><p><a href="../../">← Accueil</a></p><section><h1>Notifications Android</h1><p>Phase pilote réservée aux comptes autorisés. Les notifications de courses sont envoyées directement à Android. Les messages privés des entraîneurs sont disponibles sur option, uniquement pour vos chevaux.</p><p id="state" role="status">Vérification…</p><div id="options" hidden><h2>Quels chevaux suivre ?</h2><label><input type="radio" name="scope" value="mine" checked> Uniquement mes chevaux</label><label><input type="radio" name="scope" value="all"> Tous les chevaux de l’écurie</label><label><input type="checkbox" id="confirmed"> Partants confirmés</label><label><input type="checkbox" id="daily"> Partants du jour</label><label><input type="checkbox" id="before15"> Rappels avant course</label><label><input type="checkbox" id="results"> Résultats</label><label><input type="checkbox" id="withdrawn"> Non-partants de mes chevaux</label><label><input type="checkbox" id="private_news"> Messages privés des entraîneurs</label><label><input type="checkbox" id="general_news"> Messages privés aux associés</label><label><input type="checkbox" id="public_news"> Annonces publiques de l’Écurie</label><p>La sélection de vos chevaux suit votre compte. Vos choix restent actifs jusqu’à désactivation. Si vous avez aussi l'ancienne application sur ce téléphone, elle peut recevoir les mêmes alertes.</p><button id="activate">Activer et enregistrer mes choix</button><button id="disable">Désactiver sur cet appareil</button></div></section></main>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Notifications Android · Écurie Initial</title><style>body{font:16px/1.5 Arial,sans-serif;background:#f6f4f1;color:#171717;margin:0}main{max-width:640px;margin:auto;padding:20px}section{background:#fff;border:1px solid #e8dfd7;border-radius:12px;padding:18px}label{display:block;padding:8px}button{background:#f47721;border:0;border-radius:8px;font:inherit;font-weight:bold;padding:12px;margin:6px 0;width:100%}button:disabled{opacity:.5}[hidden]{display:none!important}</style></head><body><main><p><a href="../../">← Accueil</a></p><section><h1>Notifications Android</h1><p>Phase pilote réservée aux comptes autorisés. Les notifications de courses sont envoyées directement à Android. Les messages privés des entraîneurs sont disponibles sur option, uniquement pour vos chevaux.</p><p id="state" role="status">Vérification…</p><div id="options" hidden><h2>Quels chevaux suivre ?</h2><label><input type="radio" name="scope" value="mine" checked> Uniquement mes chevaux</label><label><input type="radio" name="scope" value="all"> Tous les chevaux de l’écurie</label><label><input type="checkbox" id="confirmed"> Partants confirmés</label><label><input type="checkbox" id="daily"> Partants du jour</label><label><input type="checkbox" id="before15"> Rappels avant course</label><label><input type="checkbox" id="results"> Résultats</label><label><input type="checkbox" id="withdrawn"> Non-partants de mes chevaux</label><label><input type="checkbox" id="private_news"> Messages privés des entraîneurs</label><label><input type="checkbox" id="general_news"> Messages privés aux associés</label><label><input type="checkbox" id="public_news"> Annonces publiques de l’Écurie</label><p>La sélection de vos chevaux suit votre compte. Vos choix restent actifs jusqu’à désactivation. Si vous avez aussi l'ancienne application sur ce téléphone, elle peut recevoir les mêmes alertes.</p><p id="saveState" role="status" aria-live="polite" style="color:#12633c;font-size:13px"></p><button id="disable" style="background:none;color:#666;text-decoration:underline;font-size:13px;font-weight:normal;padding:5px;width:auto">Désactiver les notifications sur cet appareil</button></div></section></main>
 <script type="module">
 import {createClient} from '/application/supabase-client.js';
 const url='https://yeecwaaizmvrhwobukfa.supabase.co',key='sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3';
 const db=createClient(url,key),$=id=>document.getElementById(id),choices=['confirmed','daily','before15','results','withdrawn','private_news','general_news','public_news'];
 const bridge=window.EINativePush;
-let token=null,busy=false,pending=null;
-function setBusy(value){busy=value;$('activate').disabled=value;$('disable').disabled=value;}
+let token=null,busy=false,pending=null,active=false,queued=false,ready=false;
+function setBusy(value){busy=value;$('disable').disabled=value;}
 function native(action){
  if(!bridge)return Promise.reject(Error('Ouvrez la nouvelle application Android.'));
  if(pending)return Promise.reject(Error('Une demande est déjà en cours.'));
@@ -27,16 +27,33 @@ async function call(action,extra={}){
  const res=await fetch(url+'/functions/v1/fcm-native-register',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action,token,...extra})});
  const d=await res.json().catch(()=>({}));if(!res.ok)throw Error(d.error||'Service Android indisponible.');return d;
 }
-$('activate').onclick=async()=>{if(busy)return;setBusy(true);try{
- const preferences=Object.fromEntries(choices.map(k=>[k,$(k).checked]));
- preferences.scope=document.querySelector('input[name="scope"]:checked').value;
- if(!choices.some(k=>preferences[k]))throw Error('Choisissez au moins une alerte.');
- token=(await native('activate')).token;
+function snapshot(){return {...Object.fromEntries(choices.map(k=>[k,$(k).checked])),scope:document.querySelector('input[name="scope"]:checked').value};}
+function notice(message,error=false){$('saveState').textContent=message;$('saveState').style.color=error?'#a11':'#12633c';}
+async function save(){
+ if(!ready)return;
+ queued=true;if(busy)return;
+ setBusy(true);
+ try{
+ while(queued){
+ queued=false;const preferences=snapshot();
+ notice('Enregistrement…');
+ if(!active&&!choices.some(k=>preferences[k])){notice('Cochez une alerte pour activer Android.');continue;}
+ if(!active){token=(await native('activate')).token;}
  await call('register',{consent:true,preferences});
- if(/EcurieInitialNative\/3/.test(navigator.userAgent)) await native('resume');
- $('state').textContent='Inscription Android active. Vos choix sont enregistrés.';
- }catch(e){$('state').textContent=e.message;}finally{setBusy(false);}};
-$('disable').onclick=async()=>{if(busy)return;setBusy(true);try{if(!token)token=(await native('token')).token;try{await call('disable');}finally{if(/EcurieInitialNative\/3/.test(navigator.userAgent))await native('suspend');}choices.forEach(k=>$(k).checked=false);$('state').textContent='Inscription aux courses Android désactivée.';}catch(e){$('state').textContent=e.message;}finally{setBusy(false);}};
+ if(!active&&/EcurieInitialNative\/3/.test(navigator.userAgent))await native('resume');
+ active=true;notice('Préférences enregistrées.');$('state').textContent='Inscription Android active.';
+ }
+ }catch(e){notice(e.message||'Enregistrement impossible. Modifiez une option pour réessayer.',true);}
+ finally{setBusy(false);}
+}
+$('options').addEventListener('change',e=>{if(e.target.matches('input'))void save();});
+$('disable').onclick=async()=>{if(busy)return;setBusy(true);try{
+ if(!token)token=(await native('token')).token;
+ await call('disable');
+ if(/EcurieInitialNative\/3/.test(navigator.userAgent))await native('suspend');
+ active=false;queued=false;choices.forEach(k=>$(k).checked=false);
+ $('state').textContent='Notifications désactivées sur cet appareil.';notice('Chrome reste inchangé.');
+ }catch(e){notice(e.message,true);}finally{setBusy(false);}};
 async function init(){
  if(!bridge){$('state').textContent='Ouvrez la nouvelle application Android.';return;}
  const {data:{session}}=await db.auth.getSession();if(!session?.user){$('state').textContent='Connectez-vous avec votre compte associé.';return;}
@@ -44,8 +61,9 @@ async function init(){
  if(!a?.actif||(!a?.administrateur&&!['baeec6a5-f1d3-45c6-8c3c-9969cdecb173','e6328561-5a56-47de-80d7-7dfc227a97e8'].includes(session.user.id))){$('state').textContent='Le pilote Android est réservé aux comptes autorisés.';return;}
  $('options').hidden=false;
  document.querySelector('input[name="scope"][value="'+(a.notification_scope==='all'?'all':'mine')+'"]').checked=true;
- try{token=(await native('token')).token;const s=await call('status');if(s.active){choices.forEach(k=>$(k).checked=s.preferences[k]===true);$('state').textContent='Inscription Android active.';}else $('state').textContent='Choisissez les alertes à activer.';}
+ try{token=(await native('token')).token;const s=await call('status');if(s.active){active=true;choices.forEach(k=>$(k).checked=s.preferences[k]===true);$('state').textContent='Inscription Android active.';}else $('state').textContent='Choisissez les alertes à activer.';}
  catch(e){$('state').textContent='Choisissez les alertes à activer.';}
+ ready=true;
 }
 init();
 </script></body></html>
