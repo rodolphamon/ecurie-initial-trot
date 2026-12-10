@@ -138,7 +138,7 @@ Deno.serve(async req=>{
   const key=clean(payload.recipient,30);
   const name=clean(payload.name,100);
   const message=clean(payload.message,3000);
-  if(!/^(rodolphe|arnaud|nicolas|emilie)$/.test(key)||name.length<2||name.length>100||message.length<5||message.length>3000)
+  if(!/^(rodolphe|arnaud|nicolas|emilie|adrien)$/.test(key)||name.length<2||name.length>100||message.length<5||message.length>3000)
    return respond({error:"Indiquez votre nom et votre message (5 caractères minimum)."},400,origin);
   const {data:target,error:targetError}=await admin.from("ei_team_recipients")
    .select("user_id,display_name").eq("recipient_key",key).eq("active",true).maybeSingle();
