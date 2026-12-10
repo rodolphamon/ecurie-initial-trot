@@ -1,11 +1,13 @@
 package com.ecurieinitial.app;
 
 import android.Manifest;
+import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.os.Build;
 import android.os.SystemClock;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.filters.SdkSuppress;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -53,29 +55,34 @@ public class NativeNotificationTest {
         });
     }
 
-    private boolean visible() {
+    private Notification activeNotification(String notificationTag) {
         for (var notification : manager.getActiveNotifications()) {
-            if (tag.equals(notification.getTag())) return true;
+            if (notificationTag.equals(notification.getTag())) return notification.getNotification();
         }
-        return false;
+        return null;
     }
 
-    private void awaitVisibility(boolean expected) {
+    private Notification awaitVisibility(String notificationTag, boolean expected) {
         long deadline = SystemClock.elapsedRealtime() + 3000;
-        while (visible() != expected && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(30);
-        assertEquals(expected, visible());
+        Notification notification = activeNotification(notificationTag);
+        while ((notification != null) != expected && SystemClock.elapsedRealtime() < deadline) {
+            SystemClock.sleep(30);
+            notification = activeNotification(notificationTag);
+        }
+        assertEquals(expected, notification != null);
+        return notification;
     }
 
     @Test public void showsReminderThenSuppressesRetryAfterDismissal() {
         deliver(payload(RECEIVED + 120_000L));
-        awaitVisibility(true);
+        assertNull(awaitVisibility(tag, true).getLargeIcon());
         assertEquals(new Receipt("received", null, RECEIVED, RECEIVED, null), receipts.get(0));
         assertEquals(new Receipt("shown", null, RECEIVED, RECEIVED, null), receipts.get(1));
         manager.cancel(tag, 0);
-        awaitVisibility(false);
+        awaitVisibility(tag, false);
         deliver(payload(RECEIVED + 120_000L));
         assertEquals(new Receipt("duplicate", null, RECEIVED, RECEIVED, RECEIVED), receipts.get(3));
-        assertFalse(visible());
+        assertNull(activeNotification(tag));
     }
 
     @Test public void acknowledgesExpiredInvalidAndLoggedOutWithoutDisplaying() {
@@ -88,6 +95,30 @@ public class NativeNotificationTest {
         NativePushLock.suspend(context);
         deliver(payload(RECEIVED + 120_000L));
         assertEquals("locally-suspended", receipts.get(5).error());
-        assertFalse(visible());
+        assertNull(activeNotification(tag));
+    }
+
+    @SdkSuppress(minSdkVersion = 28)
+    @Test public void showsTheCorrespondingMedalOnlyForPodiumResults() {
+        String resultTag = "results:" + UUID.randomUUID() + "|2026-12-09|bordeaux|rank:";
+        Map<String, Integer> medals = Map.of(
+            "1", R.drawable.ei_podium_gold, "2", R.drawable.ei_podium_silver,
+            "3", R.drawable.ei_podium_bronze, "4", 0, "DAI", 0);
+        for (var result : medals.entrySet()) {
+            String notificationTag = resultTag + result.getKey();
+            Map<String, String> data = payload(RECEIVED + 120_000L);
+            data.put("tag", notificationTag);
+            deliver(data);
+            Notification notification = awaitVisibility(notificationTag, true);
+            assertEquals(R.drawable.ei_notification_small, notification.getSmallIcon().getResId());
+            if (result.getValue() == 0) {
+                assertNull(notification.getLargeIcon());
+            } else {
+                assertNotNull(notification.getLargeIcon());
+                assertEquals(result.getValue().intValue(), notification.getLargeIcon().getResId());
+            }
+            manager.cancel(notificationTag, 0);
+            awaitVisibility(notificationTag, false);
+        }
     }
 }

@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.drawable.Icon;
 import android.os.Build;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
@@ -127,6 +128,15 @@ public class MessagingService extends FirebaseMessagingService {
             .setOnlyAlertOnce(true)
             .setAutoCancel(true)
             .setContentIntent(open);
+        if (tag != null && tag.startsWith("results:")) {
+            int medal = switch (tag.substring(tag.lastIndexOf('|') + 1)) {
+                case "rank:1" -> R.drawable.ei_podium_gold;
+                case "rank:2" -> R.drawable.ei_podium_silver;
+                case "rank:3" -> R.drawable.ei_podium_bronze;
+                default -> 0;
+            };
+            if (medal != 0) builder.setLargeIcon(Icon.createWithResource(context, medal));
+        }
         if (Build.VERSION.SDK_INT < 26) builder.setPriority(Notification.PRIORITY_HIGH);
         return builder.build();
     }
