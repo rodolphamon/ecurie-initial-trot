@@ -12628,13 +12628,115 @@
         "hippodrome": "Cagnes-sur-Mer",
         "type": "Attelé",
         "prix": "Prix Fortunato II",
-        "statut": "declare",
-        "source_description": "Capture engagements LeTROT transmise le 14/11/2026",
+        "statut": "partant",
+        "source_description": "Liste Infonet transmise par le gérant le 10/12/2026",
         "surface": "Sable",
         "distance": "2150m Autostart",
         "type_course": "Course D",
         "driver": "Bruno MARIE",
-        "ferrure": "D4"
+        "ferrure": "D4",
+        "numero": "7",
+        "course": "C8",
+        "entraineur": "Bruno MARIE",
+        "partants": [
+          {
+            "cheval": "MANZANA ERA",
+            "driver": "PIERRICK LE MOEL",
+            "ferrure": "D4",
+            "numero": 1
+          },
+          {
+            "cheval": "MYSTERE DE L'AVRE",
+            "driver": "F. TUGEND",
+            "ferrure": "D4",
+            "numero": 2
+          },
+          {
+            "cheval": "MISS LOULOU",
+            "driver": "H. CHAUVE-LAFFAY",
+            "ferrure": "D4",
+            "numero": 3
+          },
+          {
+            "cheval": "MINK BOKO",
+            "driver": "D. BROUWER",
+            "ferrure": "D4",
+            "numero": 4
+          },
+          {
+            "cheval": "MAESTRIA GALAA",
+            "driver": "F. NEIRINCK",
+            "ferrure": "D4",
+            "numero": 5
+          },
+          {
+            "cheval": "MERIDA DU GRANIT",
+            "driver": "TH. BRIAND",
+            "ferrure": "D4",
+            "numero": 6
+          },
+          {
+            "cheval": "MYRTILLE MARBOULA",
+            "driver": "B. MARIE",
+            "ferrure": "D4",
+            "numero": 7
+          },
+          {
+            "cheval": "MA LIBERTE",
+            "driver": "ALEXANDRE BODIN",
+            "ferrure": "D4",
+            "numero": 8
+          },
+          {
+            "cheval": "MADE IN CARLESS",
+            "driver": "N. MONTAGNE",
+            "ferrure": "PADP",
+            "numero": 9
+          },
+          {
+            "cheval": "MANHATTAN ROUSSAC",
+            "driver": "N. PACHA",
+            "ferrure": "D4",
+            "numero": 10
+          },
+          {
+            "cheval": "MARC AURELE",
+            "driver": "T. LE BELLER",
+            "ferrure": "D4",
+            "numero": 11
+          },
+          {
+            "cheval": "MONEY AIMEF",
+            "driver": "R. BOUVIER",
+            "ferrure": "F4",
+            "numero": 12
+          },
+          {
+            "cheval": "MISS DE LA COTE",
+            "driver": "L. GOETZ",
+            "ferrure": "D4",
+            "numero": 13
+          },
+          {
+            "cheval": "MIGUEL DU CHERISAY",
+            "driver": "G. TUGEND",
+            "ferrure": "F4",
+            "numero": 14
+          },
+          {
+            "cheval": "MEYOU DU CAMPUS",
+            "driver": "CH. MARTENS",
+            "ferrure": "D4",
+            "numero": 15
+          },
+          {
+            "cheval": "MOJITO DE BANVILLE",
+            "driver": "N. ENSCH",
+            "ferrure": "F4",
+            "numero": 16
+          }
+        ],
+        "partants_source": "Capture du 10/12/2026"
       },
       {
         "date": "2026-12-27",
