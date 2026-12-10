@@ -31,10 +31,11 @@ async function boot(){
   const trainer=!role.error&&role.data?.actif===true;
   if(!admin&&!observer&&!trainer){status.textContent='Consultez les fiches publiques de nos entraîneurs.';return}
   status.textContent='Bienvenue '+member.nom_affiche+'.';
-  document.getElementById('publicTrainers').hidden=admin;
-  document.getElementById('management').hidden=!admin;
-  document.getElementById('teamManagement').hidden=!admin;
-  if(admin){const back=document.getElementById('teamBack');back.href='../administration/';back.textContent='← Administration';}
+  const managementMode=admin&&new URLSearchParams(location.search).get('gestion')==='1';
+  document.getElementById('publicTrainers').hidden=managementMode;
+  document.getElementById('management').hidden=!managementMode;
+  document.getElementById('teamManagement').hidden=!managementMode;
+  if(managementMode){const back=document.getElementById('teamBack');back.href='../administration/';back.textContent='← Administration';}
   document.getElementById('trainer').hidden=!(trainer&&!admin);
   if(trainer&&role.data.nom_entraineur.startsWith('Haras de la Cour Fleury — ')){const panel=document.getElementById('trainer');panel.querySelector('h2').textContent='🌿 Haras de la Cour Fleury';panel.querySelector('p').textContent='Photos, vidéos et nouvelles des chevaux au repos, en convalescence ou à l’élevage.';}
   document.getElementById('communication').hidden=!observer;
