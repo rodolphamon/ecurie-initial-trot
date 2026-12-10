@@ -49,6 +49,12 @@ begin
     assert merge.outcome='protected' and merge.engagements=old, state || ' sans résultat doit rester intact';
   end loop;
 
+  old := jsonb_build_array(race || '{"course":"C8","statut":"engage"}');
+  select * into merge from ei_partants_internal.merge_events(old,race || '{"prix":"Prix Exemple Audit (GR A)"}',now());
+  assert merge.outcome='updated' and jsonb_array_length(merge.engagements)=1, 'Prix dédoublé et même code';
+  select * into merge from ei_partants_internal.merge_events(old,race || '{"prix":"Prix Exemple Audit (GR B)","course":"R5C9"}',now());
+  assert merge.outcome='conflict' and merge.engagements=old, 'Un autre groupe ne doit pas créer de doublon';
+
   old := jsonb_build_array(race);
   select * into merge from ei_partants_internal.merge_events(old,race || '{"statut":"declare"}',now());
   assert merge.outcome='protected' and merge.engagements=old, 'Aucun retour de partant à déclaré';
