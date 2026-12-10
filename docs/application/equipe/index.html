@@ -5,11 +5,11 @@ header{background:#171717;color:white;padding:19px}header strong{font-size:21px}
 main{max-width:760px;margin:auto;padding:17px 14px 80px}h1{font-size:26px;margin:0 0 8px}h2{font-size:20px;margin:0 0 8px}
 a{color:#a44907}.panel{background:white;border:1px solid #e8dfd8;border-radius:13px;padding:19px;margin:14px 0}
 .action{display:block;color:#171717;text-decoration:none;background:#fff2e5;border:1px solid #f47721;border-radius:9px;padding:12px 14px;font-weight:bold;margin:10px 0}
-.muted{color:#666;font-size:13px}[hidden]{display:none!important}</style></head>
+.muted{color:#666;font-size:13px}[hidden]{display:none!important} .team-menu{display:grid;gap:12px}.team-menu a{display:grid;grid-template-columns:48px 1fr 20px;align-items:center;gap:14px;padding:17px;background:white;border:1px solid #e8dfd8;border-left:4px solid #f47721;border-radius:12px;text-decoration:none;color:#242424}.team-menu a:hover{background:#fff5eb}.team-menu strong,.team-menu small{display:block}.team-menu strong{font-size:18px}.team-menu small{color:#666;font-size:13px}.team-icon{font-size:25px;background:#fff2e5;border-radius:10px;text-align:center;padding:8px}.team-menu b{font-size:28px;color:#a44907}</style></head>
 <body><header><strong>ÉCURIE <em>INITIAL</em> · Équipe</strong></header>
 <main><p><a id="teamBack" href="../">← Accueil de l'application</a></p>
 <div class="panel"><h1>👥 Équipe Initial</h1><p>Découvrez les professionnels qui accompagnent l’Écurie Initial. Les espaces de gestion restent réservés aux personnes habilitées.</p><p id="status" role="status">Vérification de vos accès…</p></div>
-<div id="publicTrainers" class="panel"><h2>🐎 Nos entraîneurs</h2><p>Découvrez leur parcours, leurs installations, leurs chevaux et leurs résultats.</p><a class="action" href="../../chevaux/entraineurs.html">Consulter les fiches entraîneurs →</a></div>
+<nav id="publicTrainers" aria-label="Rubriques de l’équipe" class="team-menu"><a href="../../chevaux/entraineurs.html"><span class="team-icon">🐎</span><span><strong>Nos entraîneurs</strong><small>Fiches, victoires et podiums</small></span><b aria-hidden="true">›</b></a><a href="../../chevaux/haras-cour-fleury/"><span class="team-icon">🌿</span><span><strong>Notre haras partenaire</strong><small>Carole et Guillaume · Haras de la Cour Fleury</small></span><b aria-hidden="true">›</b></a><a href="direction.html"><span class="team-icon">👤</span><span><strong>Direction de l’écurie</strong><small>Rodolphe HAMON</small></span><b aria-hidden="true">›</b></a><a href="../team-initial/"><span class="team-icon">👥</span><span><strong>Contributions sportives</strong><small>Arnaud PUSKAS et Nicolas BARRÉ</small></span><b aria-hidden="true">›</b></a><a href="communication.html"><span class="team-icon">📣</span><span><strong>Communication</strong><small>Actualités et réseaux sociaux</small></span><b aria-hidden="true">›</b></a></nav>
 <section id="space" hidden>
 <div id="trainer" class="panel" hidden><h2>🐎 Espace entraîneurs</h2><p>Photos, vidéos, actualités et débriefings vocaux des chevaux confiés à l'entraîneur.</p><a class="action" href="../espace-entraineurs/">🎙️ Ouvrir mes chevaux et publications</a></div>
 <div id="communication" class="panel" hidden><h2>📣 Communication</h2><p>Consultez les actualités et fiches des chevaux avec vos droits habituels, sans modification des données.</p><a class="action" href="../mes-chevaux/">🐎 Consulter les chevaux</a><a class="action" href="../tribune/">💬 Tribune</a></div>
@@ -21,15 +21,16 @@ import {createClient} from '/application/supabase-client.js';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 async function boot(){
  const status=document.getElementById('status');
+ if(new URLSearchParams(location.search).get('gestion')!=='1'){status.hidden=true;}
  try{
   const {data:{user},error}=await db.auth.getUser();
-  if(error||!user){if(new URLSearchParams(location.search).get('gestion')!=='1'){location.replace('../../chevaux/entraineurs.html');return}status.textContent='Les fiches entraîneurs sont accessibles à tous. Connectez-vous pour vos accès professionnels.';return}
+  if(error||!user){status.textContent='Les fiches entraîneurs sont accessibles à tous. Connectez-vous pour vos accès professionnels.';return}
   const {data:member,error:err}=await db.from('associes').select('actif,administrateur,type_compte,nom_affiche').eq('user_id',user.id).maybeSingle();
   if(err||!member?.actif){status.textContent='Accès non autorisé.';return}
   const admin=member.administrateur===true,observer=member.type_compte==='observateur';
   const role=await db.from('ei_entraineurs').select('actif,nom_entraineur').eq('user_id',user.id).maybeSingle();
   const trainer=!role.error&&role.data?.actif===true;
-  if((admin&&new URLSearchParams(location.search).get('gestion')!=='1')||(!admin&&!observer&&!trainer)){location.replace('../../chevaux/entraineurs.html');return}
+
   status.textContent='Bienvenue '+member.nom_affiche+'.';
   const managementMode=admin&&new URLSearchParams(location.search).get('gestion')==='1';
   document.getElementById('publicTrainers').hidden=managementMode;
