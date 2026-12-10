@@ -1,7 +1,5 @@
 name: Rechercher les partants PMU de tout l'effectif
 on:
-  schedule:
-    - cron: '23 * * * *'
   workflow_dispatch:
   push:
     branches: [main]

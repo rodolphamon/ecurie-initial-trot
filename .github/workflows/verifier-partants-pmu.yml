@@ -10,10 +10,8 @@ on:
       - "docs/chevaux/data/editorial.json"
       - ".github/workflows/verifier-partants-pmu.yml"
   schedule:
-    # Actualisation des listes et des montes toutes les 15 minutes en journée.
-    # Le cron GitHub peut démarrer avec un léger retard.
-    # Le contrôle vise les courses confirmées dans les 48 prochaines heures.
-    - cron: '*/15 5-22 * * *'
+    # Répliquer les contributions Supabase jour et nuit. Le traitement PMU horaire tourne sur Supabase.
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -38,20 +36,12 @@ jobs:
           python scripts/verifier_partants_pmu.py --self-test
           python scripts/completer_partants_courses.py --self-test
       - name: Synchroniser les engagements des contributeurs
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python scripts/synchroniser_engagements_contributions.py --apply
       - name: Actualiser les listes officielles des courses à venir
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: python scripts/completer_partants_courses.py --apply
       - name: Vérifier la course, l'hippodrome, l'heure, le numéro et l'identité PMU
-        run: |
-          if [[ "${{ github.event_name }}" == "schedule" || "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            python scripts/verifier_partants_pmu.py --apply
-          else
-            python scripts/verifier_partants_pmu.py
-          fi
+        run: python scripts/verifier_partants_pmu.py --apply
       - name: Enregistrer les codes et les listes vérifiés
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         id: save
         run: |
           if git diff --quiet -- docs/chevaux/data/editorial.json docs/chevaux/data/partants-courses.json docs/chevaux/data/chevaux.json; then
