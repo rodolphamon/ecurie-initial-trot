@@ -70,7 +70,7 @@ const courseTypes=[
  ['Qualification','Qualification'],['Autre','Autre']
 ];
 const disciplines=[['','— Non renseignée —'],['Plat','Plat'],['Obstacle','Obstacle'],['Steeple','Steeple'],['Cross','Cross'],['Attelé','Attelé'],['Monté','Monté']];
-const shoeings=[['','— Non renseignée —'],['F4','F4'],['PA','PA'],['PP','PP'],['P4','P4'],['DA','DA'],['DP','DP'],['D4','D4']];
+const shoeings=[['','— Non renseignée —'],['F4','F4'],['PA','PA'],['PP','PP'],['P4','P4'],['DA','DA'],['DP','DP'],['D4','D4'],['PADP','PADP'],['DAPP','DAPP']];
 const surfaces=[['','— Non renseignée —'],['PSF','PSF'],['Gazon','Gazon'],['Herbe','Herbe'],['Sable','Sable']];
 function msg(t,bad=false){$('msg').textContent=t;$('msg').className=bad?'bad':'good'}
 async function getJson(path){const r=await fetch(path+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Données indisponibles : '+path);return r.json()}
@@ -198,16 +198,26 @@ $('saveEng').onclick=async()=>{
       if(!Number.isInteger(corde)||corde<1||corde>40){msg('La corde doit être un numéro entier entre 1 et 40.',true);return}
       clean.corde=corde;
     }
-    if(clean.ferrure&&!shoeings.some(([v])=>v===clean.ferrure)){msg('Ferrure invalide : choisissez F4, PA, PP, P4, DA, DP ou D4.',true);return}
+    if(clean.ferrure&&!shoeings.some(([v])=>v===clean.ferrure)){msg('Ferrure invalide : choisissez un code dans le formulaire.',true);return}
     for(const [k] of fields)if(typeof clean[k]==='string'){clean[k]=clean[k].trim();if(!clean[k])delete clean[k]}
     clean.statut=clean.statut||'engage';normalized.push(clean);
   }
-  const btn=$('saveEng');btn.disabled=true;msg('Publication des engagements en cours…');
+  const btn=$('saveEng'),slug=horseId,previous=liveEng[slug];
+  btn.disabled=true;msg('Publication des engagements en cours…');
   try{
-    const {data,error}=await db.from('ei_contributions_engagements').upsert({cheval_slug:horseId,engagements:normalized},{onConflict:'cheval_slug'}).select('cheval_slug,engagements,updated_at').single();
-    if(error)throw error;liveEng[horseId]=data;events=structuredClone(normalized);
-    renderEvents();
-    msg('Engagements publiés pour '+choice().name+' : '+normalized.filter(event=>!isPastEngagement(event)).length+' course(s) du jour ou à venir.');
+    const table=db.from('ei_contributions_engagements');
+    const query=previous
+      ?table.update({engagements:normalized}).eq('cheval_slug',slug).eq('updated_at',previous.updated_at)
+      :table.insert({cheval_slug:slug,engagements:normalized});
+    const {data,error}=await query.select('cheval_slug,engagements,updated_at').maybeSingle();
+    if(error&&error.code!=='23505')throw error;
+    if(!data)throw Error('La fiche a été actualisée pendant la saisie. Rechargez la page avant de republier.');
+    liveEng[slug]=data;
+    if(horseId===slug){
+      events=structuredClone(data.engagements);
+      renderEvents();
+      msg('Engagements publiés pour '+choice().name+' : '+data.engagements.filter(event=>!isPastEngagement(event)).length+' course(s) du jour ou à venir.');
+    }
   }catch(e){msg('Publication refusée : '+(e.message||'erreur inconnue'),true)}
   finally{btn.disabled=false}
 };

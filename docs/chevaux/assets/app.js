@@ -130,8 +130,6 @@ try{
  const restStatuses=Object.fromEntries((st.data||[]).filter(row=>valid.has(row.cheval_slug)).map(row=>[row.cheval_slug,row.au_repos]));
  for(const p of all.horses||[])if(Object.hasOwn(restStatuses,p.id)){p.status=restStatuses[p.id]?'au repos':'';if(gallop.has(p.id))gallop.set(p.id,{...gallop.get(p.id),status:p.status});}
  editor.engagements=editor.engagements||{};
- for(const row of en.data||[])if(valid.has(row.cheval_slug)&&Array.isArray(row.engagements))
-   editor.engagements[row.cheval_slug]=row.engagements;
  for(const row of ga.data||[]){
    if(!valid.has(row.cheval_slug)||!Number.isSafeInteger(Number(row.gains)))continue;
    if(gallop.has(row.cheval_slug))gallop.set(row.cheval_slug,{...gallop.get(row.cheval_slug),gains:Number(row.gains)});
@@ -157,7 +155,7 @@ try{
      id:row.cheval_slug,name:row.nom,discipline:row.discipline,
      trainer:row.entraineur,casaque:row.casaque,
      horseLink:row.lien_officiel||old?.horseLink||null,
-     active:row.actif, newHorse:row.nouveau,dateSortie:row.date_sortie,
+     active:row.actif, newHorse:!old||old.newHorse||row.nouveau,dateSortie:row.date_sortie,
      birth_year:row.annee_naissance??old?.birth_year??null,
      sex:row.sexe||old?.sex||gallop.get(row.cheval_slug)?.sex||null,
      origines:(row.pere||row.mere||row.pere_de_mere||old?.origines)?{
@@ -174,8 +172,10 @@ try{
      trot.horses=trot.horses||{};
      trot.horses[row.cheval_slug]={};
    }
-   if(!row.actif)editor.engagements[row.cheval_slug]=[];
- }
+   }
+ for(const row of en.data||[])if(valid.has(row.cheval_slug)&&Array.isArray(row.engagements))
+   editor.engagements[row.cheval_slug]=row.engagements;
+ for(const row of ef.data||[])if(!row.actif)editor.engagements[row.cheval_slug]=[];
  for(const row of ph.data||[]){
    const p=known.get(row.cheval_slug);if(p)known.set(row.cheval_slug,{...p,photoUrl:row.photo_url});
  }
@@ -528,7 +528,7 @@ function horse(s){
     ?'<div class="table-wrap" style="container-type:inline-size"><table class="perf-table perf-engagements"><thead><tr><th>Date / Statut</th><th>Hippodrome</th>'+(hasDeclared?'<th>Heure</th>':'')+'<th>Épreuve</th>'+(hasDeclared?'<th>Monte</th>':'')+'</tr></thead><tbody>'+eng.map((x,index)=>{
       const status=engagementStatus(x,sex);
       const declared=status?.kind==='declare'||status?.kind==='partant';
-       const ferrure=p.casaque!=='galop'&&declared&&/^(F4|PA|PP|P4|DA|DP|D4)$/.test(x.ferrure||'')?x.ferrure:'';
+       const ferrure=p.casaque!=='galop'&&declared&&/^(F4|PA|PP|P4|DA|DP|D4|PADP|DAPP)$/.test(x.ferrure||'')?x.ferrure:'';
       const cancelled=x.reunion_annulee||(id==='andresy'&&x.date==='2026-11-18'&&/amiens/i.test(x.hippodrome||''));
       const badge=status?'<span class="ei-engagement-status ei-engagement-status-'+status.kind+'" aria-label="'+esc('Statut : '+status.label)+'">'+esc(status.label)+'</span>':'';
       const field=declared&&!cancelled?window.EICourseField?.markup(x,p,s.editor.courseFields||[],'horse-field-'+index):'';

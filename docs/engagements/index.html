@@ -155,16 +155,17 @@ const time=/^\d{2}:\d{2}$/.test(e.heure||"")?e.heure.replace(":"," h "):null;
 const detailParts=isPartant(e)?[e.type_course||e.type,e.surface,e.distance]:[e.prix||e.type,e.type_course,e.surface,e.distance];
 const person=e.statut==="elimine"?"":(e.driver||e.jockey||"");
 const isGalop=horse.casaque==="galop"||/^(?:galop|plat|obstacle)/i.test(String(horse.discipline||"").trim());
-const ferrureCode=String(e.ferrure||'F4').trim().toUpperCase();
-const ferrure=!isGalop&&isPartant(e)&&/^(F4|PA|PP|P4|DA|DP|D4)$/.test(ferrureCode)?ferrureCode:'';
+const ferrureCode=String(e.ferrure||'').trim().toUpperCase();
+const ferrure=!isGalop&&isPartant(e)&&/^(F4|PA|PP|P4|DA|DP|D4|PADP|DAPP)$/.test(ferrureCode)?ferrureCode:'';
  const detail=[e.course,...detailParts].filter(Boolean).join(' · ');
  const cordeValue=e.corde;
 const corde=isGalop && (typeof cordeValue==="number"||typeof cordeValue==="string") && /^(?:[1-9]|1[0-9]|2[0-9]|3[0-9])$/.test(String(cordeValue).trim())
   ? String(Number(cordeValue)) : null;
+const horsePath=horse.newHorse?'fiche/?cheval='+encodeURIComponent(id):encodeURIComponent(id)+'/';
 const silkFile=horse.casaque==="galop"?"casaque-galop.svg":horse.casaque==="orange"?"casaque-orange.svg":"casaque-blanche.svg";
 return '<article class="event'+(isPartant(e)?' is-partant':'')+' is-status-'+esc(Object.hasOwn(labels,e.statut)?e.statut:'engage')+'">'
 +'<div class="when"><span class="silk-icon" role="img" aria-label="Casaque de '+esc(horse.name)+'" style="background-image:url(\'../assets/'+silkFile+'\')"></span></div>'
-+'<div class="horse"><div class="horse-heading"><div class="horse-name-time"><strong><a target="_blank" rel="noopener noreferrer" href="'+BASE+encodeURIComponent(id)+'/">'+esc(horse.name)+'</a></strong>'+(isPartant(e)&&time?'<span class="start-time">'+esc(time)+'</span>':'')+'</div><span class="pill '+esc(e.statut||"engage")+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"><span class="pill-full">'+esc(label)+'</span><span class="pill-compact" aria-hidden="true">'+esc(cancelled?'ANNULÉE':genderLabel(e.statut,horse,true))+'</span></span></div>'
++'<div class="horse"><div class="horse-heading"><div class="horse-name-time"><strong><a target="_blank" rel="noopener noreferrer" href="'+BASE+horsePath+'">'+esc(horse.name)+'</a></strong>'+(isPartant(e)&&time?'<span class="start-time">'+esc(time)+'</span>':'')+'</div><span class="pill '+esc(e.statut||"engage")+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"><span class="pill-full">'+esc(label)+'</span><span class="pill-compact" aria-hidden="true">'+esc(cancelled?'ANNULÉE':genderLabel(e.statut,horse,true))+'</span></span></div>'
 +'<div class="horse-meta"><span class="place" title="'+esc((e.hippodrome||"Hippodrome à confirmer")+' · '+(horse.discipline||"")+(e.numero?' · N° '+e.numero:''))+'"><span class="place-location">'+esc(e.hippodrome||"Hippodrome à confirmer")+' · '+esc(horse.discipline||"")+'</span>'+(e.numero?'<span class="place-number">· N° '+esc(e.numero)+'</span>':'')+'</span>'+(person?'<span class="person">'+esc(person)+'</span>':'')+'</div>'
 +'<div class="race-row"><div class="race" title="'+esc(detail)+'">'+(cancelled?'<strong style="color:#b42318">RÉUNION ANNULÉE · </strong>':'')+esc(detail)+'</div>'+(corde?'<span class="corde-code">Corde : '+esc(corde)+'</span>':ferrure?'<span class="ferrure-code" aria-label="Ferrure : '+esc(ferrure)+'">'+esc(ferrure)+'</span>':'')+'</div></div>'
 +EICourseField.markup(e,horse,courseFields,'field-'+id+'-'+date+'-'+ev.findIndex(x=>x.e===e))+'</article>'}).join("")+'</div></section>').join("");
@@ -179,17 +180,26 @@ try{
  const response=await fetch('../chevaux/data/partants-courses.json?v='+Date.now(),{cache:'no-store'});
  if(response.ok)courseFields=(await response.json()).courses||[];
 }catch(error){console.info('Listes des partants en attente',error)}
+const ids=new Map((profiles.horses||[]).map(x=>[x.id,x]));
 try{
  const {createClient}=await import('/application/supabase-client.js');
  const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
- const {data:published,error}=await db.from('ei_contributions_engagements').select('cheval_slug,engagements');
- if(error)throw error;
- const valid=new Set((profiles.horses||[]).map(h=>h.id));
+ const [published,effectif]=await Promise.all([
+   db.from('ei_contributions_engagements').select('cheval_slug,engagements'),
+   db.from('ei_effectif_gestion').select('cheval_slug,nom,discipline,casaque,sexe,nouveau,actif')
+ ]);
+ for(const row of effectif.data||[]){
+   const previous=ids.get(row.cheval_slug);
+   if(row.actif)ids.set(row.cheval_slug,{...previous,id:row.cheval_slug,name:row.nom,
+     discipline:row.discipline,casaque:row.casaque,sex:row.sexe||previous?.sex,newHorse:!previous||previous.newHorse||row.nouveau});
+   else ids.delete(row.cheval_slug);
+ }
+ if(published.error)throw published.error;
  data.engagements=data.engagements||{};
- for(const row of published||[])if(valid.has(row.cheval_slug)&&Array.isArray(row.engagements))
+ for(const row of published.data||[])if(ids.has(row.cheval_slug)&&Array.isArray(row.engagements))
    data.engagements[row.cheval_slug]=row.engagements;
 }catch(error){console.warn('Engagements contributeurs indisponibles : données de référence conservées',error)}
-const ids=new Map((profiles.horses||[]).map(x=>[x.id,x])),seen=new Set(),now=paris();
+const seen=new Set(),now=paris();
 // Un forfait disparaît du calendrier dès J-2 (date locale Europe/Paris), sans supprimer la donnée.
 const forfaitCutoff=new Date(now.slice(0,10)+"T12:00:00Z");
 forfaitCutoff.setUTCDate(forfaitCutoff.getUTCDate()+2);

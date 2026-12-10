@@ -54,14 +54,14 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         id: save
         run: |
-          if git diff --quiet -- docs/chevaux/data/editorial.json docs/chevaux/data/partants-courses.json; then
+          if git diff --quiet -- docs/chevaux/data/editorial.json docs/chevaux/data/partants-courses.json docs/chevaux/data/chevaux.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Aucun code PMU à corriger"
             exit 0
           fi
           git config user.name "Écurie Initial · précontrôle PMU"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/chevaux/data/editorial.json docs/chevaux/data/partants-courses.json
+          git add docs/chevaux/data/editorial.json docs/chevaux/data/partants-courses.json docs/chevaux/data/chevaux.json
           git commit -m "Partants des courses et codes PMU vérifiés"
           git pull --rebase origin main
           git push origin HEAD:main
