@@ -23,13 +23,13 @@ async function boot(){
  const status=document.getElementById('status');
  try{
   const {data:{user},error}=await db.auth.getUser();
-  if(error||!user){status.textContent='Les fiches entraîneurs sont accessibles à tous. Connectez-vous pour vos accès professionnels.';return}
+  if(error||!user){if(new URLSearchParams(location.search).get('gestion')!=='1'){location.replace('../../chevaux/entraineurs.html');return}status.textContent='Les fiches entraîneurs sont accessibles à tous. Connectez-vous pour vos accès professionnels.';return}
   const {data:member,error:err}=await db.from('associes').select('actif,administrateur,type_compte,nom_affiche').eq('user_id',user.id).maybeSingle();
   if(err||!member?.actif){status.textContent='Accès non autorisé.';return}
   const admin=member.administrateur===true,observer=member.type_compte==='observateur';
   const role=await db.from('ei_entraineurs').select('actif,nom_entraineur').eq('user_id',user.id).maybeSingle();
   const trainer=!role.error&&role.data?.actif===true;
-  if(!admin&&!observer&&!trainer){status.textContent='Consultez les fiches publiques de nos entraîneurs.';return}
+  if((admin&&new URLSearchParams(location.search).get('gestion')!=='1')||(!admin&&!observer&&!trainer)){location.replace('../../chevaux/entraineurs.html');return}
   status.textContent='Bienvenue '+member.nom_affiche+'.';
   const managementMode=admin&&new URLSearchParams(location.search).get('gestion')==='1';
   document.getElementById('publicTrainers').hidden=managementMode;
