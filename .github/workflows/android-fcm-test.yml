@@ -71,18 +71,61 @@ jobs:
             android-native-test/app/build/reports/androidTests/
             android-native-test/app/build/outputs/androidTest-results/
             android-native-test/app/build/reports/lint-results-debug.html
-      - name: Vérifier la compilation du futur bundle Play (non signé)
+      - name: Compiler le bundle Android
         run: |
           gradle -p android-native-test --no-daemon :app:bundleRelease
           test -s android-native-test/app/build/outputs/bundle/release/app-release.aab
           unzip -tq android-native-test/app/build/outputs/bundle/release/app-release.aab
+      - name: Signer le bundle de mise à jour Google Play
+        id: play_bundle
+        if: github.event_name == 'push' && github.ref == 'refs/heads/android-fcm-test'
+        shell: bash
+        env:
+          EI_PLAY_UPLOAD_KEYSTORE_BASE64: ${{ secrets.EI_PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          EI_PLAY_UPLOAD_STORE_PASSWORD: ${{ secrets.EI_PLAY_UPLOAD_STORE_PASSWORD }}
+          EI_PLAY_UPLOAD_KEY_ALIAS: ${{ secrets.EI_PLAY_UPLOAD_KEY_ALIAS }}
+          EI_PLAY_UPLOAD_KEY_PASSWORD: ${{ secrets.EI_PLAY_UPLOAD_KEY_PASSWORD }}
+          EI_PLAY_UPLOAD_CERT_SHA256: ${{ vars.EI_PLAY_UPLOAD_CERT_SHA256 || '6F76F6E62895ECA52BDA1CA992687D2C0F1D279E2CAF7031B9499B7F96102FA4' }}
+        run: |
+          if [[ -z "$EI_PLAY_UPLOAD_KEYSTORE_BASE64$EI_PLAY_UPLOAD_STORE_PASSWORD$EI_PLAY_UPLOAD_KEY_ALIAS$EI_PLAY_UPLOAD_KEY_PASSWORD" ]]; then
+            echo '::notice::Clé d’importation Play indisponible. Le bundle reste un aperçu de compilation.'
+            exit 0
+          fi
+          : "${EI_PLAY_UPLOAD_KEYSTORE_BASE64:?Coffre de signature manquant}"
+          : "${EI_PLAY_UPLOAD_STORE_PASSWORD:?Mot de passe du coffre manquant}"
+          : "${EI_PLAY_UPLOAD_KEY_ALIAS:?Alias de la clé manquant}"
+          : "${EI_PLAY_UPLOAD_KEY_PASSWORD:?Mot de passe de la clé manquant}"
+          expected=$(printf '%s' "$EI_PLAY_UPLOAD_CERT_SHA256" | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')
+          [[ "$expected" =~ ^[0-9A-F]{64}$ ]]
+
+          umask 077
+          export EI_PLAY_UPLOAD_KEYSTORE="$RUNNER_TEMP/ecurie-initial-play-upload.keystore"
+          trap 'rm -f -- "$EI_PLAY_UPLOAD_KEYSTORE"' EXIT
+          printf '%s' "$EI_PLAY_UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$EI_PLAY_UPLOAD_KEYSTORE"
+          unset EI_PLAY_UPLOAD_KEYSTORE_BASE64
+          gradle -p android-native-test --no-daemon :app:bundleRelease
+
+          bundle=android-native-test/app/build/outputs/bundle/release/app-release.aab
+          actual=$(keytool -J-Duser.language=en -printcert -jarfile "$bundle" | awk '/SHA256:/ && !printed {gsub(/:/,"",$2); print toupper($2); printed=1}')
+          if [[ "$actual" != "$expected" ]]; then
+            echo '::error::Le certificat du bundle diffère du certificat d’importation enregistré dans Google Play.'
+            exit 1
+          fi
+          echo 'signed=true' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: Ecurie-Initial-Android-FCM-test
+          name: Ecurie-Initial-Android-FCM-DEBUG-Emulateur
           path: android-native-test/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
+        if: steps.play_bundle.outputs.signed != 'true'
         with:
           name: Ecurie-Initial-Play-preview-UNSIGNED-DO-NOT-PUBLISH
+          path: android-native-test/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: steps.play_bundle.outputs.signed == 'true'
+        with:
+          name: Ecurie-Initial-Play-Mise-a-jour
           path: android-native-test/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
