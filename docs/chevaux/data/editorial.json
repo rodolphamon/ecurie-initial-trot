@@ -12141,7 +12141,7 @@
         "entraineur": "Gilles PANNIER",
         "source_description": "France Galop après partants définitifs, capture du 10/12/2026",
         "surface": "PSF",
-        "jockey": "",
+        "jockey": "Ludovic BOISSEAU",
         "heure": "17:52",
         "course": "C5",
         "numero": 10,
@@ -12217,7 +12217,7 @@
             "cheval": "ON LOCKDOWN",
             "corde": 13,
             "poids": 56,
-            "jockey": "",
+            "jockey": "Ludovic BOISSEAU",
             "numero": 10
           },
           {
@@ -12572,7 +12572,7 @@
         "entraineur": "Gilles PANNIER",
         "source_description": "France Galop après partants définitifs, capture du 10/12/2026",
         "surface": "PSF",
-        "jockey": "",
+        "jockey": "Antoine HAMELIN",
         "heure": "19:34",
         "course": "C8",
         "numero": 2,
@@ -12591,7 +12591,7 @@
             "cheval": "LE ROI LEON",
             "corde": 2,
             "poids": 59,
-            "jockey": "",
+            "jockey": "Antoine HAMELIN",
             "numero": 2
           },
           {
@@ -12668,7 +12668,7 @@
             "cheval": "SATURDAY NIGHT",
             "corde": 11,
             "poids": 54.5,
-            "jockey": "",
+            "jockey": "Anthony CRASTUS",
             "numero": 13
           },
           {
@@ -13308,7 +13308,7 @@
         "corde": 11,
         "poids": 54.5,
         "valeur": 31.5,
-        "jockey": "",
+        "jockey": "Anthony CRASTUS",
         "partants": [
           {
             "cheval": "ASLAN SENORA",
@@ -13321,7 +13321,7 @@
             "cheval": "LE ROI LEON",
             "corde": 2,
             "poids": 59,
-            "jockey": "",
+            "jockey": "Antoine HAMELIN",
             "numero": 2
           },
           {
@@ -13398,7 +13398,7 @@
             "cheval": "SATURDAY NIGHT",
             "corde": 11,
             "poids": 54.5,
-            "jockey": "",
+            "jockey": "Anthony CRASTUS",
             "numero": 13
           },
           {
