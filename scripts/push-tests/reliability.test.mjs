@@ -53,7 +53,7 @@ console.log('[OK] Transport réel simulé: chiffrement, Urgency high, TTL et Top
 const expectedWorkerVersion=JSON.parse(readFileSync(new URL('../../docs/application/version.json',import.meta.url),'utf8')).worker;
 const source=readFileSync(new URL('../../docs/application/sw.js',import.meta.url),'utf8');
 let clock=at;class Clock extends Date{constructor(...a){super(...(a.length?a:[clock]));}static now(){return clock;}}
-function worker({storage=new FDBFactory(),fail=false,failBadge=false,blocked=false,offline=false,displayDelay=0,fastTimeout=false,visible=[],resolvesAfterPosting=false}={}){
+function worker({storage=new FDBFactory(),fail=false,failBadge=false,failIcon=false,blocked=false,offline=false,displayDelay=0,fastTimeout=false,visible=[],resolvesAfterPosting=false}={}){
  const handlers={},shown=[],reports=[],calls=[];
  const context={Date:Clock,Intl,URL,AbortController,console,Promise,setTimeout,clearTimeout,
   indexedDB:blocked?{open(){return {};}}:storage,
@@ -64,7 +64,7 @@ function worker({storage=new FDBFactory(),fail=false,failBadge=false,blocked=fal
     calls.push(options);
     if(resolvesAfterPosting)shown.push({title,options});
     if(displayDelay)await new Promise(r=>setTimeout(r,displayDelay));
-    if(fail||(failBadge&&options.badge))throw Error('OS rejected');
+    if(fail||(failBadge&&options.badge)||(failIcon&&options.icon))throw Error('OS rejected');
     if(!resolvesAfterPosting)shown.push({title,options});
    },async getNotifications(){return [...visible,...shown.map(n=>({data:n.options.data}))];}}}
  };
@@ -186,9 +186,28 @@ console.log('[OK] API ACK : une transaction, temps de réception Android, CORS e
  await old.push({tag:'results:mona-lisa-stardust|2026-12-07|bordeaux-le bouscat',title:'Ancien résultat',expires_at:'2026-12-10T10:00:00Z',image:'/logo.png',icon:'/logo.png',receipt_id:id(70)});
  assert.equal(old.shown.length,0,'Ancien message déjà accepté en attente chez le fournisseur : pas d’affichage mercredi');
  const fresh=worker();
- await fresh.push({tag:'results:fixture|2026-12-09|bordeaux|rank:1',result_date:'2026-12-09',expires_at:'2026-12-09T18:00Z',icon:'/unwanted.png',image:'/unwanted.png',receipt_id:id(71)});
- assert.equal(fresh.shown.length,1);
- assert.equal(fresh.shown[0].options.icon,undefined);assert.equal(fresh.shown[0].options.image,undefined);
- await fresh.push({tag:'results:fixture|2026-12-09|bordeaux|rank:2',result_date:'2026-12-09',expires_at:'2026-12-09T18:00Z',receipt_id:id(72)});
- assert.equal(fresh.shown.length,2,'Une correction officielle de classement possède son propre tag');
+ const tag='results:fixture|2026-12-09|bordeaux';
+ const result={result_date:'2026-12-09',expires_at:'2026-12-09T18:00Z',icon:'/unwanted.png',image:'/unwanted.png'};
+ for(const rank of ['1','2','3','4','0','DAI','NP'])await fresh.push({...result,tag:`${tag}|rank:${rank}`});
+ assert.equal(fresh.shown.length,7,'Une correction officielle de classement possède son propre tag');
+ const icons=fresh.shown.map(({options})=>{
+  assert.equal(options.image,undefined);
+  assert.ok(options.badge);
+  return options.icon;
+ });
+ for(const icon of icons.slice(0,3))assert.match(icon,/^data:image\/png;base64,/);
+ assert.equal(new Set(icons.slice(0,3)).size,3);
+ assert.deepEqual(icons.slice(3),[undefined,undefined,undefined,undefined]);
+ await fresh.push({...result,tag:'before15:fixture|rank:1'});
+ assert.equal(fresh.shown.at(-1).options.icon,undefined);
+ await fresh.push({...result,tag});
+ assert.equal(fresh.shown.at(-1).options.icon,undefined);
+
+ const fallback=worker({failIcon:true});
+ await fallback.push({...result,tag:`${tag}|rank:1`,receipt_id:id(71)});
+ assert.equal(fallback.calls.length,2);
+ assert.ok(fallback.calls[0].icon);
+ assert.equal(fallback.shown.length,1);
+ assert.equal(fallback.shown[0].options.icon,undefined);
+ assert.ok(fallback.reports.some(r=>r.status==='shown'));
 }
