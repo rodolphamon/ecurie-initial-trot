@@ -50,6 +50,7 @@ try{
 }finally{globalThis.fetch=originalFetch;}
 console.log('[OK] Transport réel simulé: chiffrement, Urgency high, TTL et Topic effectivement transmis');
 
+const expectedWorkerVersion=JSON.parse(readFileSync(new URL('../../docs/application/version.json',import.meta.url),'utf8')).worker;
 const source=readFileSync(new URL('../../docs/application/sw.js',import.meta.url),'utf8');
 let clock=at;class Clock extends Date{constructor(...a){super(...(a.length?a:[clock]));}static now(){return clock;}}
 function worker({storage=new FDBFactory(),fail=false,failBadge=false,blocked=false,offline=false,displayDelay=0,fastTimeout=false,visible=[],resolvesAfterPosting=false}={}){
@@ -78,7 +79,7 @@ const payload={title:'Actualité',tag:'public_news:fixture',expires_at:alert.exp
  assert.equal(a.shown[0].options.image,undefined);
  const badge=readFileSync(new URL('../../docs/application/notification-ei-badge.png',import.meta.url));
  assert.equal(a.shown[0].options.badge,'data:image/png;base64,'+badge.toString('base64'),'Logo de gauche sans téléchargement');
- assert.ok(a.reports.some(r=>r.status==='shown'&&r.workerVersion==='20261209-push-v26'));
+ assert.ok(a.reports.some(r=>r.status==='shown'&&r.workerVersion===expectedWorkerVersion));
  const restarted=worker({storage:a.storage});await restarted.push({...payload,retry:true,receipt_id:id(2)});
  assert.equal(restarted.shown.length,0,'Fermeture de la notification et redémarrage du worker: aucune répétition');
  assert.ok(restarted.reports.some(r=>r.status==='duplicate'&&r.originalShownAt));
