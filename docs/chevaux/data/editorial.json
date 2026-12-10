@@ -11994,11 +11994,11 @@
         "type": "Plat",
         "statut": "partant",
         "prix": "Prix de la Plage",
-        "distance": "2500 m",
+        "distance": "2500m",
         "allocation": 24000,
         "code_programme": "1302",
         "part": "A (20 %)",
-        "type_course": "Handicap",
+        "type_course": "Handicap divisé",
         "entraineur": "Gilles PANNIER",
         "source_description": "France Galop après partants définitifs, capture du 10/12/2026",
         "surface": "PSF",
@@ -12009,121 +12009,142 @@
         "corde": 2,
         "poids": 54.5,
         "valeur": 30.5,
-        "partants_source": "France Galop 10/12/2026",
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R4/C1/participants",
         "partants": [
           {
             "corde": 14,
-            "poids": 60,
+            "poids": 60.0,
             "cheval": "SAINT MONCHIK",
-            "jockey": "",
-            "numero": 1
+            "jockey": "A.CRASTUS",
+            "numero": 1,
+            "non_partant": false
           },
           {
             "corde": 13,
-            "poids": 60,
+            "poids": 60.0,
             "cheval": "ZARLAND",
             "jockey": "Théo BACHELOT",
-            "numero": 2
+            "numero": 2,
+            "non_partant": false
           },
           {
             "corde": 4,
-            "poids": 60,
+            "poids": 60.0,
             "cheval": "NAGIKHTAAL",
             "jockey": "Xavier BERGERON",
-            "numero": 3
+            "numero": 3,
+            "non_partant": false
           },
           {
             "corde": 15,
             "poids": 59.5,
             "cheval": "LE FUTUR",
             "jockey": "Tony PICCONE",
-            "numero": 4
+            "numero": 4,
+            "non_partant": false
           },
           {
             "corde": 12,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "PACIFIC SKY",
             "jockey": "Camille COLLET-VIDAL",
-            "numero": 5
+            "numero": 5,
+            "non_partant": false
           },
           {
             "corde": 9,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "NOVA MOON",
             "jockey": "Ambre MOLINS",
-            "numero": 6
+            "numero": 6,
+            "non_partant": false
           },
           {
             "corde": 10,
-            "poids": 58,
+            "poids": 58.0,
             "cheval": "NOTIONI FAL",
-            "jockey": "",
-            "numero": 7
+            "jockey": "C.LECOEUVRE",
+            "numero": 7,
+            "non_partant": false
           },
           {
             "corde": 16,
             "poids": 57.5,
             "cheval": "TSAVERNA",
-            "jockey": "",
-            "numero": 8
+            "jockey": "R.MANGIONE",
+            "numero": 8,
+            "non_partant": false
           },
           {
             "corde": 5,
             "poids": 57.5,
             "cheval": "BOURBON MOON",
             "jockey": "Antoine HAMELIN",
-            "numero": 9
+            "numero": 9,
+            "non_partant": false
           },
           {
             "corde": 7,
-            "poids": 57,
+            "poids": 57.0,
             "cheval": "MEYN ZUN",
             "jockey": "Hugo LEBOUC",
-            "numero": 10
+            "numero": 10,
+            "non_partant": false
           },
           {
             "corde": 1,
             "poids": 56.5,
             "cheval": "LA CHARMETTE",
             "jockey": "Malone FAVRIAUX",
-            "numero": 11
+            "numero": 11,
+            "non_partant": false
           },
           {
             "corde": 11,
             "poids": 55.5,
             "cheval": "MICOCOULIER STREET",
             "jockey": "Ronan THOMAS",
-            "numero": 12
+            "numero": 12,
+            "non_partant": false
           },
           {
             "corde": 8,
             "poids": 55.5,
             "cheval": "FIGHTING SPIRIT",
-            "jockey": "",
-            "numero": 13
+            "jockey": "F.VALLE SKAR",
+            "numero": 13,
+            "non_partant": false
           },
           {
             "corde": 6,
-            "poids": 55,
+            "poids": 55.0,
             "cheval": "EDEN ROC",
-            "jockey": "",
-            "numero": 14
+            "jockey": "L.BOISSEAU",
+            "numero": 14,
+            "non_partant": false
           },
           {
             "corde": 2,
             "poids": 54.5,
             "cheval": "VICTORIA SECRET",
             "jockey": "Dorian PROVOST",
-            "numero": 15
+            "numero": 15,
+            "non_partant": false
           },
           {
             "corde": 3,
-            "poids": 54,
+            "poids": 54.0,
             "cheval": "GREY WOLF",
             "jockey": "Augustin MADAMET",
-            "numero": 16
+            "numero": 16,
+            "non_partant": false
           }
-        ]
+        ],
+        "reunion": 4,
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R4/C1/participants",
+        "id_course_pmu": "2026-12-12|DEA|1302",
+        "numero_course": 1,
+        "verification_pmu_le": "2026-12-10T20:37:00.843392+00:00"
       }
     ],
     "on-lockdown": [
@@ -12133,7 +12154,7 @@
         "type": "Plat",
         "statut": "partant",
         "prix": "Prix de la Halle aux Poissons",
-        "distance": "1400 m",
+        "distance": "1400m",
         "allocation": 17400,
         "code_programme": "1304",
         "part": "A (25 %)",
@@ -12148,121 +12169,142 @@
         "corde": 13,
         "poids": 56,
         "valeur": 34,
-        "partants_source": "France Galop 10/12/2026",
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R4/C5/participants",
         "partants": [
           {
             "corde": 15,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "NAKED MEMORIES",
             "jockey": "Pierre BAZIRE",
-            "numero": 1
+            "numero": 1,
+            "non_partant": false
           },
           {
             "corde": 16,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "TIZIAN",
             "jockey": "Arthur VILCHIEN",
-            "numero": 2
+            "numero": 2,
+            "non_partant": false
           },
           {
             "corde": 14,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "EKLAIRDEGENY",
             "jockey": "Tony PICCONE",
-            "numero": 3
+            "numero": 3,
+            "non_partant": false
           },
           {
             "corde": 11,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "QUARTZ DU HOULEY",
             "jockey": "Théo BACHELOT",
-            "numero": 4
+            "numero": 4,
+            "non_partant": false
           },
           {
             "corde": 7,
             "poids": 57.5,
             "cheval": "FORCEFULL",
             "jockey": "Clément LECOEUVRE",
-            "numero": 5
+            "numero": 5,
+            "non_partant": false
           },
           {
             "corde": 1,
-            "poids": 57,
+            "poids": 57.0,
             "cheval": "REGALIEN",
             "jockey": "Marie VELON",
-            "numero": 6
+            "numero": 6,
+            "non_partant": false
           },
           {
             "corde": 6,
-            "poids": 57,
+            "poids": 57.0,
             "cheval": "STANGHELI",
             "jockey": "Anthony CRASTUS",
-            "numero": 7
+            "numero": 7,
+            "non_partant": false
           },
           {
             "corde": 3,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "ZANGAR",
             "jockey": "Marvin GRANDIN",
-            "numero": 8
+            "numero": 8,
+            "non_partant": false
           },
           {
             "corde": 10,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "CENTENARIO",
             "jockey": "Augustin MADAMET",
-            "numero": 9
+            "numero": 9,
+            "non_partant": false
           },
           {
             "corde": 13,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "ON LOCKDOWN",
             "jockey": "Ludovic BOISSEAU",
-            "numero": 10
+            "numero": 10,
+            "non_partant": false
           },
           {
             "corde": 2,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "PONTOS",
             "jockey": "Christopher GROSBOIS",
-            "numero": 11
+            "numero": 11,
+            "non_partant": false
           },
           {
             "corde": 8,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "GITANO",
             "jockey": "Stéphane PASQUIER",
-            "numero": 12
+            "numero": 12,
+            "non_partant": false
           },
           {
             "corde": 9,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "MARKUS",
             "jockey": "Léo ROUSSEL",
-            "numero": 13
+            "numero": 13,
+            "non_partant": false
           },
           {
             "corde": 4,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "SIMPLY LOVELY",
             "jockey": "Fabien LEFEBVRE",
-            "numero": 14
+            "numero": 14,
+            "non_partant": false
           },
           {
             "corde": 12,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "SNOW GHOST",
-            "jockey": "Frida VALLE SKAR",
-            "numero": 15
+            "jockey": "A.LEMAITRE",
+            "numero": 15,
+            "non_partant": false
           },
           {
             "corde": 5,
             "poids": 54.5,
             "cheval": "KODIACOLOR",
             "jockey": "Frida VALLE SKAR",
-            "numero": 16
+            "numero": 16,
+            "non_partant": false
           }
-        ]
+        ],
+        "reunion": 4,
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R4/C5/participants",
+        "id_course_pmu": "2026-12-12|DEA|1304",
+        "numero_course": 5,
+        "verification_pmu_le": "2026-12-10T20:37:00.818121+00:00"
       }
     ],
     "zartop": [
@@ -12564,7 +12606,7 @@
         "type": "Plat",
         "statut": "partant",
         "prix": "Prix du Mont Lion",
-        "distance": "1900 m",
+        "distance": "1900m",
         "allocation": 17400,
         "code_programme": "1305",
         "part": "R (16 %)",
@@ -12574,7 +12616,7 @@
         "surface": "PSF",
         "jockey": "Antoine HAMELIN",
         "heure": "19:34",
-        "course": "C8",
+        "course": "R4C8",
         "numero": 2,
         "corde": 2,
         "poids": 59,
@@ -12582,111 +12624,131 @@
         "partants": [
           {
             "corde": 6,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "ASLAN SENORA",
             "jockey": "Marvin GRANDIN",
-            "numero": 1
+            "numero": 1,
+            "non_partant": false
           },
           {
             "corde": 2,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "LE ROI LEON",
             "jockey": "Antoine HAMELIN",
-            "numero": 2
+            "numero": 2,
+            "non_partant": false
           },
           {
             "corde": 15,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "RAQEEBB",
             "jockey": "Frida VALLE SKAR",
-            "numero": 3
+            "numero": 3,
+            "non_partant": false
           },
           {
             "corde": 3,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "STAR ROCK",
             "jockey": "Augustin MADAMET",
-            "numero": 4
+            "numero": 4,
+            "non_partant": false
           },
           {
             "corde": 13,
-            "poids": 58,
+            "poids": 58.0,
             "cheval": "BE TRUE",
             "jockey": "Théo BACHELOT",
-            "numero": 5
+            "numero": 5,
+            "non_partant": false
           },
           {
             "corde": 1,
-            "poids": 57,
+            "poids": 57.0,
             "cheval": "DRIMYS",
             "jockey": "Rosario MANGIONE",
-            "numero": 6
+            "numero": 6,
+            "non_partant": false
           },
           {
             "corde": 14,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "GUARDIAN",
             "jockey": "Clément LECOEUVRE",
-            "numero": 7
+            "numero": 7,
+            "non_partant": false
           },
           {
             "corde": 12,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "AQUILA VOLANTE",
-            "jockey": "",
-            "numero": 8
+            "jockey": "D.PROVOST",
+            "numero": 8,
+            "non_partant": false
           },
           {
             "corde": 8,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "DER SHTERN",
             "jockey": "Yoann ROUSSET",
-            "numero": 9
+            "numero": 9,
+            "non_partant": false
           },
           {
             "corde": 5,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "STORMY DONALD",
             "jockey": "Tony PICCONE",
-            "numero": 10
+            "numero": 10,
+            "non_partant": false
           },
           {
             "corde": 7,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "ROCKY RUN",
             "jockey": "Antonio ORANI",
-            "numero": 11
+            "numero": 11,
+            "non_partant": false
           },
           {
             "corde": 10,
             "poids": 55.5,
             "cheval": "SOMMERBLAU",
             "jockey": "Axel BARON",
-            "numero": 12
+            "numero": 12,
+            "non_partant": false
           },
           {
             "corde": 11,
             "poids": 54.5,
             "cheval": "SATURDAY NIGHT",
             "jockey": "Anthony CRASTUS",
-            "numero": 13
+            "numero": 13,
+            "non_partant": false
           },
           {
             "corde": 9,
             "poids": 54.5,
             "cheval": "BEAUTIFUL ASPEN",
             "jockey": "Christopher GROSBOIS",
-            "numero": 14
+            "numero": 14,
+            "non_partant": false
           },
           {
             "corde": 4,
             "poids": 54.5,
             "cheval": "DALYAMIX",
             "jockey": "Laura POGGIONOVO",
-            "numero": 15
+            "numero": 15,
+            "non_partant": false
           }
         ],
-        "partants_source": "France Galop 10/12/2026"
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R4/C8/participants",
+        "reunion": 4,
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R4/C8/participants",
+        "id_course_pmu": "2026-12-12|DEA|1305",
+        "numero_course": 8,
+        "verification_pmu_le": "2026-12-10T20:37:00.73886+00:00"
       }
     ],
     "douriann": [
@@ -12860,96 +12922,114 @@
         "numero": 11,
         "driver": "R. MARTY",
         "ferrure": "D4",
-        "course": "C3",
-        "heure": "14:30",
+        "course": "R10C3",
+        "heure": "13:40",
         "entraineur": "L. BARASSIN",
-        "partants_source": "Capture du 10/12/2026",
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/13122026/R10/C3/participants",
         "partants": [
           {
             "cheval": "MISS DANGUEVILLE",
             "driver": "M. LEMERCIER",
             "numero": 1,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MISS ELENA",
-            "driver": "ARN. DESMOTTES",
+            "driver": "ARNAUD DESMOTTES",
             "numero": 2,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MAYA DES DUNES",
             "driver": "M. CHARUEL",
             "numero": 3,
-            "ferrure": "PADP"
+            "ferrure": "PADP",
+            "non_partant": false
           },
           {
             "cheval": "MISS DES HAYES",
             "driver": "M.G. BARON",
             "numero": 4,
-            "ferrure": "DA"
+            "ferrure": "DA",
+            "non_partant": false
           },
           {
             "cheval": "MADESKA",
             "driver": "D. HEON",
             "numero": 5,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MERVEILLE DE FLEUR",
             "driver": "M. LEBREC",
             "numero": 6,
-            "ferrure": "PP"
+            "ferrure": "PP",
+            "non_partant": false
           },
           {
             "cheval": "MAGIE DES LANDES",
             "driver": "B. HARDY",
             "numero": 7,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MALDIVES FLIGNY",
             "driver": "TH.J. VIEL",
             "numero": 8,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MARNIE",
             "driver": "J. GASTINEAU",
             "numero": 9,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MOUSSON DU RIB",
             "driver": "M. CHOLLOUX",
             "numero": 10,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MEMPHIS BELLE",
             "driver": "R. MARTY",
             "numero": 11,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MISS DE VISAIS",
             "driver": "S. OLIVIER",
             "numero": 12,
-            "ferrure": "F4"
+            "ferrure": "F4",
+            "non_partant": false
           },
           {
             "cheval": "MEGANE DE VALMONT",
             "driver": "A. WIELS",
             "numero": 13,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MISI DESJY",
             "driver": "W. BOURDON",
             "numero": 14,
-            "ferrure": "P4"
+            "ferrure": "P4",
+            "non_partant": false
           }
-        ]
+        ],
+        "reunion": 10,
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/13122026/R10/C3/participants",
+        "numero_course": 3,
+        "verification_pmu_le": "2026-12-10T20:38:55.618413+00:00"
       }
     ],
     "isolee-du-bouillon": [
@@ -13080,109 +13160,130 @@
         "type_course": "Course D",
         "driver": "Bruno MARIE",
         "ferrure": "D4",
-        "numero": "7",
-        "course": "C8",
+        "numero": 7,
+        "course": "R5C8",
         "entraineur": "Bruno MARIE",
         "partants": [
           {
             "cheval": "MANZANA ERA",
             "driver": "PIERRICK LE MOEL",
             "numero": 1,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MYSTERE DE L'AVRE",
             "driver": "F. TUGEND",
             "numero": 2,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MISS LOULOU",
             "driver": "H. CHAUVE-LAFFAY",
             "numero": 3,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MINK BOKO",
             "driver": "D. BROUWER",
             "numero": 4,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MAESTRIA GALAA",
             "driver": "F. NEIRINCK",
             "numero": 5,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MERIDA DU GRANIT",
             "driver": "TH. BRIAND",
             "numero": 6,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MYRTILLE MARBOULA",
             "driver": "B. MARIE",
             "numero": 7,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MA LIBERTE",
             "driver": "ALEXANDRE BODIN",
             "numero": 8,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MADE IN CARLESS",
-            "driver": "N. MONTAGNE",
+            "driver": "N. MORTAGNE",
             "numero": 9,
-            "ferrure": "PADP"
+            "ferrure": "PADP",
+            "non_partant": false
           },
           {
             "cheval": "MANHATTAN ROUSSAC",
             "driver": "N. PACHA",
             "numero": 10,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MARC AURELE",
             "driver": "T. LE BELLER",
             "numero": 11,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MONEY AIMEF",
             "driver": "R. BOUVIER",
             "numero": 12,
-            "ferrure": "F4"
+            "ferrure": "F4",
+            "non_partant": false
           },
           {
             "cheval": "MISS DE LA COTE",
             "driver": "L. GOETZ",
             "numero": 13,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MIGUEL DU CHERISAY",
             "driver": "G. TUGEND",
             "numero": 14,
-            "ferrure": "F4"
+            "ferrure": "F4",
+            "non_partant": false
           },
           {
             "cheval": "MEYOU DU CAMPUS",
             "driver": "CH. MARTENS",
             "numero": 15,
-            "ferrure": "D4"
+            "ferrure": "D4",
+            "non_partant": false
           },
           {
             "cheval": "MOJITO DE BANVILLE",
             "driver": "N. ENSCH",
             "numero": 16,
-            "ferrure": "F4"
+            "ferrure": "F4",
+            "non_partant": false
           }
         ],
-        "partants_source": "Capture du 10/12/2026",
-        "heure": "20:45"
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R5/C8/participants",
+        "heure": "20:45",
+        "reunion": 5,
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R5/C8/participants",
+        "id_course_pmu": "2026-12-12|CAG|60108",
+        "numero_course": 8,
+        "verification_pmu_le": "2026-12-10T20:37:00.807411+00:00"
       },
       {
         "date": "2026-12-27",
@@ -13384,7 +13485,7 @@
         "type": "Plat",
         "statut": "partant",
         "prix": "Prix du Mont Lion",
-        "distance": "1900 m",
+        "distance": "1900m",
         "allocation": 17400,
         "code_programme": "1305",
         "part": "R (16 %)",
@@ -13393,7 +13494,7 @@
         "source_description": "France Galop après partants définitifs, capture du 10/12/2026",
         "surface": "PSF",
         "heure": "19:34",
-        "course": "C8",
+        "course": "R4C8",
         "numero": 13,
         "corde": 11,
         "poids": 54.5,
@@ -13402,111 +13503,131 @@
         "partants": [
           {
             "corde": 6,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "ASLAN SENORA",
             "jockey": "Marvin GRANDIN",
-            "numero": 1
+            "numero": 1,
+            "non_partant": false
           },
           {
             "corde": 2,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "LE ROI LEON",
             "jockey": "Antoine HAMELIN",
-            "numero": 2
+            "numero": 2,
+            "non_partant": false
           },
           {
             "corde": 15,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "RAQEEBB",
             "jockey": "Frida VALLE SKAR",
-            "numero": 3
+            "numero": 3,
+            "non_partant": false
           },
           {
             "corde": 3,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "STAR ROCK",
             "jockey": "Augustin MADAMET",
-            "numero": 4
+            "numero": 4,
+            "non_partant": false
           },
           {
             "corde": 13,
-            "poids": 58,
+            "poids": 58.0,
             "cheval": "BE TRUE",
             "jockey": "Théo BACHELOT",
-            "numero": 5
+            "numero": 5,
+            "non_partant": false
           },
           {
             "corde": 1,
-            "poids": 57,
+            "poids": 57.0,
             "cheval": "DRIMYS",
             "jockey": "Rosario MANGIONE",
-            "numero": 6
+            "numero": 6,
+            "non_partant": false
           },
           {
             "corde": 14,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "GUARDIAN",
             "jockey": "Clément LECOEUVRE",
-            "numero": 7
+            "numero": 7,
+            "non_partant": false
           },
           {
             "corde": 12,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "AQUILA VOLANTE",
-            "jockey": "",
-            "numero": 8
+            "jockey": "D.PROVOST",
+            "numero": 8,
+            "non_partant": false
           },
           {
             "corde": 8,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "DER SHTERN",
             "jockey": "Yoann ROUSSET",
-            "numero": 9
+            "numero": 9,
+            "non_partant": false
           },
           {
             "corde": 5,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "STORMY DONALD",
             "jockey": "Tony PICCONE",
-            "numero": 10
+            "numero": 10,
+            "non_partant": false
           },
           {
             "corde": 7,
-            "poids": 56,
+            "poids": 56.0,
             "cheval": "ROCKY RUN",
             "jockey": "Antonio ORANI",
-            "numero": 11
+            "numero": 11,
+            "non_partant": false
           },
           {
             "corde": 10,
             "poids": 55.5,
             "cheval": "SOMMERBLAU",
             "jockey": "Axel BARON",
-            "numero": 12
+            "numero": 12,
+            "non_partant": false
           },
           {
             "corde": 11,
             "poids": 54.5,
             "cheval": "SATURDAY NIGHT",
             "jockey": "Anthony CRASTUS",
-            "numero": 13
+            "numero": 13,
+            "non_partant": false
           },
           {
             "corde": 9,
             "poids": 54.5,
             "cheval": "BEAUTIFUL ASPEN",
             "jockey": "Christopher GROSBOIS",
-            "numero": 14
+            "numero": 14,
+            "non_partant": false
           },
           {
             "corde": 4,
             "poids": 54.5,
             "cheval": "DALYAMIX",
             "jockey": "Laura POGGIONOVO",
-            "numero": 15
+            "numero": 15,
+            "non_partant": false
           }
         ],
-        "partants_source": "France Galop 10/12/2026"
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R4/C8/participants",
+        "reunion": 4,
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R4/C8/participants",
+        "id_course_pmu": "2026-12-12|DEA|1305",
+        "numero_course": 8,
+        "verification_pmu_le": "2026-12-10T20:37:00.829408+00:00"
       }
     ],
     "nelson-star": [
