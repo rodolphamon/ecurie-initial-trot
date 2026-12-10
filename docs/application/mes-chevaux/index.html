@@ -90,14 +90,8 @@ async function setup(){
     $('participationsHeading').textContent='Tous les chevaux';
     $('horse-search').placeholder='Rechercher un cheval…';
   }
-  if(member.administrateur){
-    const quick=el('a','✍️ Publier une information privée','button');
-    quick.href='../administration/actualites/';
-    $('quick-actions').prepend(quick);$('quick-actions').hidden=false;
-    const general=el('a','📣 Message général aux associés','button');
-    general.href='../administration/actualites/?general=1';
-    $('quick-actions').prepend(general);$('quick-actions').hidden=false;
-  }
+  // Les administrateurs disposent de ces raccourcis dans leur espace de gestion.
+  if(!member.administrateur){
   try{
     const permissions=await Promise.all(['engagements','gains','valeurs','records'].map(section=>db.rpc('ei_peut_contribuer',{section})));
     if(permissions.some(p=>p.data===true)){
@@ -114,6 +108,7 @@ async function setup(){
       $('quick-actions').prepend(photoLink);$('quick-actions').hidden=false;
     }
   }catch(_){}
+  }
   const{data:parts,error:partsError}=await db.from('participations_chevaux')
     .select('cheval_slug,cheval_nom').eq('user_id',user.id).order('cheval_nom');
   if(partsError)throw Error('Impossible de charger vos participations.');
