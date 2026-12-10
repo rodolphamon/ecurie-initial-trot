@@ -37,7 +37,7 @@ jobs:
             if ! git diff --quiet HEAD^ HEAD -- supabase/functions/notifications; then
               notifications=true
             fi
-            if ! git diff --quiet HEAD^ HEAD -- supabase/functions/push-dispatch scripts/push-tests scripts/valider_non_partants_push.mjs .github/workflows/deployer-notifications.yml; then
+            if ! git diff --quiet HEAD^ HEAD -- supabase/functions/push-dispatch; then
               push_dispatch=true
             fi
             if ! git diff --quiet HEAD^ HEAD -- supabase/functions/push-receipt; then
