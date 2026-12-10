@@ -12851,16 +12851,105 @@
         "date": "2026-12-13",
         "hippodrome": "Cherbourg",
         "type": "Attelé",
-        "statut": "declare",
-        "source_description": "Capture déclaration communiquée par le gérant le 09/12/2026",
+        "statut": "partant",
+        "source_description": "Capture Infonet et horaire communiqués par le gérant le 10/12/2026",
         "prix": "Prix Une Tempête Dans Ma Tête",
         "surface": "Sable",
         "distance": "2625m",
         "type_course": "Course G",
-        "numero": 3,
+        "numero": 11,
         "driver": "R. MARTY",
         "ferrure": "D4",
-        "course": "C3"
+        "course": "C3",
+        "heure": "14:30",
+        "entraineur": "L. BARASSIN",
+        "partants_source": "Capture du 10/12/2026",
+        "partants": [
+          {
+            "cheval": "MISS DANGUEVILLE",
+            "driver": "M. LEMERCIER",
+            "ferrure": "D4",
+            "numero": 1
+          },
+          {
+            "cheval": "MISS ELENA",
+            "driver": "ARN. DESMOTTES",
+            "ferrure": "D4",
+            "numero": 2
+          },
+          {
+            "cheval": "MAYA DES DUNES",
+            "driver": "M. CHARUEL",
+            "ferrure": "PADP",
+            "numero": 3
+          },
+          {
+            "cheval": "MISS DES HAYES",
+            "driver": "M.G. BARON",
+            "ferrure": "DA",
+            "numero": 4
+          },
+          {
+            "cheval": "MADESKA",
+            "driver": "D. HEON",
+            "ferrure": "D4",
+            "numero": 5
+          },
+          {
+            "cheval": "MERVEILLE DE FLEUR",
+            "driver": "M. LEBREC",
+            "ferrure": "PP",
+            "numero": 6
+          },
+          {
+            "cheval": "MAGIE DES LANDES",
+            "driver": "B. HARDY",
+            "ferrure": "D4",
+            "numero": 7
+          },
+          {
+            "cheval": "MALDIVES FLIGNY",
+            "driver": "TH.J. VIEL",
+            "ferrure": "D4",
+            "numero": 8
+          },
+          {
+            "cheval": "MARNIE",
+            "driver": "J. GASTINEAU",
+            "ferrure": "D4",
+            "numero": 9
+          },
+          {
+            "cheval": "MOUSSON DU RIB",
+            "driver": "M. CHOLLOUX",
+            "ferrure": "D4",
+            "numero": 10
+          },
+          {
+            "cheval": "MEMPHIS BELLE",
+            "driver": "R. MARTY",
+            "ferrure": "D4",
+            "numero": 11
+          },
+          {
+            "cheval": "MISS DE VISAIS",
+            "driver": "S. OLIVIER",
+            "ferrure": "F4",
+            "numero": 12
+          },
+          {
+            "cheval": "MEGANE DE VALMONT",
+            "driver": "A. WIELS",
+            "ferrure": "D4",
+            "numero": 13
+          },
+          {
+            "cheval": "MISI DESJY",
+            "driver": "W. BOURDON",
+            "ferrure": "P4",
+            "numero": 14
+          }
+        ]
       }
     ],
     "isolee-du-bouillon": [
