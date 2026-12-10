@@ -470,6 +470,85 @@
         }
       ],
       "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/12122026/R4/C8/participants"
+    },
+    {
+      "date": "2026-12-13",
+      "hippodrome": "Cherbourg",
+      "course": "R10C3",
+      "cheval_slug": "memphis-belle",
+      "partants": [
+        {
+          "numero": 1,
+          "cheval": "MISS DANGUEVILLE",
+          "driver": "M. LEMERCIER"
+        },
+        {
+          "numero": 2,
+          "cheval": "MISS ELENA",
+          "driver": "ARN. DESMOTTES"
+        },
+        {
+          "numero": 3,
+          "cheval": "MAYA DES DUNES",
+          "driver": "M. CHARUEL"
+        },
+        {
+          "numero": 4,
+          "cheval": "MISS DES HAYES",
+          "driver": "M.G. BARON"
+        },
+        {
+          "numero": 5,
+          "cheval": "MADESKA",
+          "driver": "D. HEON"
+        },
+        {
+          "numero": 6,
+          "cheval": "MERVEILLE DE FLEUR",
+          "driver": "M. LEBREC"
+        },
+        {
+          "numero": 7,
+          "cheval": "MAGIE DES LANDES",
+          "driver": "B. HARDY"
+        },
+        {
+          "numero": 8,
+          "cheval": "MALDIVES FLIGNY",
+          "driver": "TH.J. VIEL"
+        },
+        {
+          "numero": 9,
+          "cheval": "MARNIE",
+          "driver": "J. GASTINEAU"
+        },
+        {
+          "numero": 10,
+          "cheval": "MOUSSON DU RIB",
+          "driver": "M. CHOLLOUX"
+        },
+        {
+          "numero": 11,
+          "cheval": "MEMPHIS BELLE",
+          "driver": "R. MARTY"
+        },
+        {
+          "numero": 12,
+          "cheval": "MISS DE VISAIS",
+          "driver": "S. OLIVIER"
+        },
+        {
+          "numero": 13,
+          "cheval": "MEGANE DE VALMONT",
+          "driver": "A. WIELS"
+        },
+        {
+          "numero": 14,
+          "cheval": "MISI DESJY",
+          "driver": "W. BOURDON"
+        }
+      ],
+      "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/13122026/R10/C3/participants"
     }
   ]
 }
