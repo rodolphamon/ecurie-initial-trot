@@ -12320,7 +12320,7 @@
         "date": "2026-12-12",
         "hippodrome": "Deauville",
         "type": "Plat",
-        "statut": "declare",
+        "statut": "partant",
         "prix": "Prix du Mont Lion",
         "distance": "1900 m",
         "allocation": 17400,
@@ -12328,9 +12328,123 @@
         "part": "R (16 %)",
         "type_course": "Classe 3",
         "entraineur": "Gilles PANNIER",
-        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
+        "source_description": "France Galop après partants définitifs, capture du 10/12/2026",
         "surface": "PSF",
-        "jockey": "Antoine HAMELIN"
+        "jockey": "",
+        "heure": "19:34",
+        "course": "C8",
+        "numero": 2,
+        "corde": 2,
+        "poids": 59,
+        "valeur": 34.5,
+        "partants": [
+          {
+            "cheval": "ASLAN SENORA",
+            "corde": 6,
+            "poids": 59,
+            "jockey": "Marvin GRANDIN",
+            "numero": 1
+          },
+          {
+            "cheval": "LE ROI LEON",
+            "corde": 2,
+            "poids": 59,
+            "jockey": "",
+            "numero": 2
+          },
+          {
+            "cheval": "RAQEEBB",
+            "corde": 15,
+            "poids": 59,
+            "jockey": "Frida VALLE SKAR",
+            "numero": 3
+          },
+          {
+            "cheval": "STAR ROCK",
+            "corde": 3,
+            "poids": 59,
+            "jockey": "Augustin MADAMET",
+            "numero": 4
+          },
+          {
+            "cheval": "BE TRUE",
+            "corde": 13,
+            "poids": 58,
+            "jockey": "Théo BACHELOT",
+            "numero": 5
+          },
+          {
+            "cheval": "DRIMYS",
+            "corde": 1,
+            "poids": 57,
+            "jockey": "Rosario MANGIONE",
+            "numero": 6
+          },
+          {
+            "cheval": "GUARDIAN",
+            "corde": 14,
+            "poids": 56,
+            "jockey": "Clément LECOEUVRE",
+            "numero": 7
+          },
+          {
+            "cheval": "AQUILA VOLANTE",
+            "corde": 12,
+            "poids": 56,
+            "jockey": "",
+            "numero": 8
+          },
+          {
+            "cheval": "DER SHTERN",
+            "corde": 8,
+            "poids": 56,
+            "jockey": "Yoann ROUSSET",
+            "numero": 9
+          },
+          {
+            "cheval": "STORMY DONALD",
+            "corde": 5,
+            "poids": 56,
+            "jockey": "Tony PICCONE",
+            "numero": 10
+          },
+          {
+            "cheval": "ROCKY RUN",
+            "corde": 7,
+            "poids": 56,
+            "jockey": "Antonio ORANI",
+            "numero": 11
+          },
+          {
+            "cheval": "SOMMERBLAU",
+            "corde": 10,
+            "poids": 55.5,
+            "jockey": "Axel BARON",
+            "numero": 12
+          },
+          {
+            "cheval": "SATURDAY NIGHT",
+            "corde": 11,
+            "poids": 54.5,
+            "jockey": "",
+            "numero": 13
+          },
+          {
+            "cheval": "BEAUTIFUL ASPEN",
+            "corde": 9,
+            "poids": 54.5,
+            "jockey": "Christopher GROSBOIS",
+            "numero": 14
+          },
+          {
+            "cheval": "DALYAMIX",
+            "corde": 4,
+            "poids": 54.5,
+            "jockey": "Laura POGGIONOVO",
+            "numero": 15
+          }
+        ],
+        "partants_source": "France Galop 10/12/2026"
       }
     ],
     "douriann": [
@@ -12936,7 +13050,7 @@
         "date": "2026-12-12",
         "hippodrome": "Deauville",
         "type": "Plat",
-        "statut": "declare",
+        "statut": "partant",
         "prix": "Prix du Mont Lion",
         "distance": "1900 m",
         "allocation": 17400,
@@ -12944,8 +13058,123 @@
         "part": "R (16 %)",
         "type_course": "Classe 3",
         "entraineur": "Gilles PANNIER",
-        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
-        "surface": "PSF"
+        "source_description": "France Galop après partants définitifs, capture du 10/12/2026",
+        "surface": "PSF",
+        "heure": "19:34",
+        "course": "C8",
+        "numero": 13,
+        "corde": 11,
+        "poids": 54.5,
+        "valeur": 31.5,
+        "jockey": "",
+        "partants": [
+          {
+            "cheval": "ASLAN SENORA",
+            "corde": 6,
+            "poids": 59,
+            "jockey": "Marvin GRANDIN",
+            "numero": 1
+          },
+          {
+            "cheval": "LE ROI LEON",
+            "corde": 2,
+            "poids": 59,
+            "jockey": "",
+            "numero": 2
+          },
+          {
+            "cheval": "RAQEEBB",
+            "corde": 15,
+            "poids": 59,
+            "jockey": "Frida VALLE SKAR",
+            "numero": 3
+          },
+          {
+            "cheval": "STAR ROCK",
+            "corde": 3,
+            "poids": 59,
+            "jockey": "Augustin MADAMET",
+            "numero": 4
+          },
+          {
+            "cheval": "BE TRUE",
+            "corde": 13,
+            "poids": 58,
+            "jockey": "Théo BACHELOT",
+            "numero": 5
+          },
+          {
+            "cheval": "DRIMYS",
+            "corde": 1,
+            "poids": 57,
+            "jockey": "Rosario MANGIONE",
+            "numero": 6
+          },
+          {
+            "cheval": "GUARDIAN",
+            "corde": 14,
+            "poids": 56,
+            "jockey": "Clément LECOEUVRE",
+            "numero": 7
+          },
+          {
+            "cheval": "AQUILA VOLANTE",
+            "corde": 12,
+            "poids": 56,
+            "jockey": "",
+            "numero": 8
+          },
+          {
+            "cheval": "DER SHTERN",
+            "corde": 8,
+            "poids": 56,
+            "jockey": "Yoann ROUSSET",
+            "numero": 9
+          },
+          {
+            "cheval": "STORMY DONALD",
+            "corde": 5,
+            "poids": 56,
+            "jockey": "Tony PICCONE",
+            "numero": 10
+          },
+          {
+            "cheval": "ROCKY RUN",
+            "corde": 7,
+            "poids": 56,
+            "jockey": "Antonio ORANI",
+            "numero": 11
+          },
+          {
+            "cheval": "SOMMERBLAU",
+            "corde": 10,
+            "poids": 55.5,
+            "jockey": "Axel BARON",
+            "numero": 12
+          },
+          {
+            "cheval": "SATURDAY NIGHT",
+            "corde": 11,
+            "poids": 54.5,
+            "jockey": "",
+            "numero": 13
+          },
+          {
+            "cheval": "BEAUTIFUL ASPEN",
+            "corde": 9,
+            "poids": 54.5,
+            "jockey": "Christopher GROSBOIS",
+            "numero": 14
+          },
+          {
+            "cheval": "DALYAMIX",
+            "corde": 4,
+            "poids": 54.5,
+            "jockey": "Laura POGGIONOVO",
+            "numero": 15
+          }
+        ],
+        "partants_source": "France Galop 10/12/2026"
       }
     ],
     "nelson-star": [
