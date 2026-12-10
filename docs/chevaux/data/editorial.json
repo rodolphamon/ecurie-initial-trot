@@ -1,6 +1,6 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-12-09",
+  "updated_at": "2026-12-10",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
@@ -12438,6 +12438,22 @@
         "surface": "Sable",
         "distance": "2750",
         "type_course": "Course E"
+      },
+      {
+        "date": "2027-01-10",
+        "hippodrome": "Agen-La Garenne",
+        "prix": "Prix d'Estillac",
+        "type": "Attelé",
+        "statut": "engage",
+        "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 10/12/2026"
+      },
+      {
+        "date": "2027-01-18",
+        "hippodrome": "Vincennes",
+        "prix": "Prix de Bois-Guillaume",
+        "type": "Attelé",
+        "statut": "engage",
+        "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 10/12/2026"
       }
     ],
     "memphis-belle": [
@@ -12613,10 +12629,12 @@
         "type": "Attelé",
         "prix": "Prix Fortunato II",
         "statut": "declare",
-        "source_description": "Capture engagements LeTROT transmise le 14/11/2026",
+        "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 10/12/2026",
         "surface": "Sable",
         "distance": "2150m Autostart",
-        "type_course": "Course D"
+        "type_course": "Course D",
+        "driver": "Bruno MARIE",
+        "ferrure": "D4"
       },
       {
         "date": "2026-12-27",
