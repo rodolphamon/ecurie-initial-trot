@@ -12131,7 +12131,7 @@
         "date": "2026-12-12",
         "hippodrome": "Deauville",
         "type": "Plat",
-        "statut": "declare",
+        "statut": "partant",
         "prix": "Prix de la Halle aux Poissons",
         "distance": "1400 m",
         "allocation": 17400,
@@ -12139,9 +12139,130 @@
         "part": "A (25 %)",
         "type_course": "Classe 3",
         "entraineur": "Gilles PANNIER",
-        "source_description": "Capture des engagements France Galop communiquée le 04/12/2026.",
+        "source_description": "France Galop après partants définitifs, capture du 10/12/2026",
         "surface": "PSF",
-        "jockey": "Ludovic BOISSEAU "
+        "jockey": "",
+        "heure": "17:52",
+        "course": "C5",
+        "numero": 10,
+        "corde": 13,
+        "poids": 56,
+        "valeur": 34,
+        "partants_source": "France Galop 10/12/2026",
+        "partants": [
+          {
+            "cheval": "NAKED MEMORIES",
+            "corde": 15,
+            "poids": 59,
+            "jockey": "Pierre BAZIRE",
+            "numero": 1
+          },
+          {
+            "cheval": "TIZIAN",
+            "corde": 16,
+            "poids": 59,
+            "jockey": "Arthur VILCHIEN",
+            "numero": 2
+          },
+          {
+            "cheval": "EKLAIRDEGENY",
+            "corde": 14,
+            "poids": 59,
+            "jockey": "Tony PICCONE",
+            "numero": 3
+          },
+          {
+            "cheval": "QUARTZ DU HOULEY",
+            "corde": 11,
+            "poids": 59,
+            "jockey": "Théo BACHELOT",
+            "numero": 4
+          },
+          {
+            "cheval": "FORCEFULL",
+            "corde": 7,
+            "poids": 57.5,
+            "jockey": "Clément LECOEUVRE",
+            "numero": 5
+          },
+          {
+            "cheval": "REGALIEN",
+            "corde": 1,
+            "poids": 57,
+            "jockey": "Marie VELON",
+            "numero": 6
+          },
+          {
+            "cheval": "STANGHELI",
+            "corde": 6,
+            "poids": 57,
+            "jockey": "Anthony CRASTUS",
+            "numero": 7
+          },
+          {
+            "cheval": "ZANGAR",
+            "corde": 3,
+            "poids": 56,
+            "jockey": "Marvin GRANDIN",
+            "numero": 8
+          },
+          {
+            "cheval": "CENTENARIO",
+            "corde": 10,
+            "poids": 56,
+            "jockey": "Augustin MADAMET",
+            "numero": 9
+          },
+          {
+            "cheval": "ON LOCKDOWN",
+            "corde": 13,
+            "poids": 56,
+            "jockey": "",
+            "numero": 10
+          },
+          {
+            "cheval": "PONTOS",
+            "corde": 2,
+            "poids": 56,
+            "jockey": "Christopher GROSBOIS",
+            "numero": 11
+          },
+          {
+            "cheval": "GITANO",
+            "corde": 8,
+            "poids": 56,
+            "jockey": "Stéphane PASQUIER",
+            "numero": 12
+          },
+          {
+            "cheval": "MARKUS",
+            "corde": 9,
+            "poids": 56,
+            "jockey": "Léo ROUSSEL",
+            "numero": 13
+          },
+          {
+            "cheval": "SIMPLY LOVELY",
+            "corde": 4,
+            "poids": 56,
+            "jockey": "Fabien LEFEBVRE",
+            "numero": 14
+          },
+          {
+            "cheval": "SNOW GHOST",
+            "corde": 12,
+            "poids": 56,
+            "jockey": "Frida VALLE SKAR",
+            "numero": 15
+          },
+          {
+            "cheval": "KODIACOLOR",
+            "corde": 5,
+            "poids": 54.5,
+            "jockey": "Frida VALLE SKAR",
+            "numero": 16
+          }
+        ]
       }
     ],
     "zartop": [
