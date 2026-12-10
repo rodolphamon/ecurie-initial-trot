@@ -58,7 +58,7 @@ async function init(){
  if(!bridge){$('state').textContent='Ouvrez la nouvelle application Android.';return;}
  const {data:{session}}=await db.auth.getSession();if(!session?.user){$('state').textContent='Connectez-vous avec votre compte associé.';return;}
  const {data:a}=await db.from('associes').select('actif,administrateur,notification_scope').eq('user_id',session.user.id).maybeSingle();
- if(!a?.actif||(!a?.administrateur&&!['baeec6a5-f1d3-45c6-8c3c-9969cdecb173','e6328561-5a56-47de-80d7-7dfc227a97e8'].includes(session.user.id))){$('state').textContent='Le pilote Android est réservé aux comptes autorisés.';return;}
+ if(!a?.actif||(!a?.administrateur&&!['baeec6a5-f1d3-45c6-8c3c-9969cdecb173','e6328561-5a56-47de-80d7-7dfc227a97e8','63cc1697-b95f-4ccd-ac37-6477843d433b'].includes(session.user.id))){$('state').textContent='Le pilote Android est réservé aux comptes autorisés.';return;}
  $('options').hidden=false;
  document.querySelector('input[name="scope"][value="'+(a.notification_scope==='all'?'all':'mine')+'"]').checked=true;
  try{token=(await native('token')).token;const s=await call('status');if(s.active){active=true;choices.forEach(k=>$(k).checked=s.preferences[k]===true);$('state').textContent='Inscription Android active.';}else $('state').textContent='Choisissez les alertes à activer.';}
