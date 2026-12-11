@@ -22,7 +22,7 @@ const NON_PARTANT = new Set(["non-partant", "np"]);
 // Seul le statut explicitement validé « Partant confirmé » déclenche les alertes.
 // « declare » peut résulter d’une simple déclaration de monte, sans partant officiel.
 const CONFIRMED = new Set(["partant"]);
-type Event = { numero?: unknown; partants?: any[]; date: string; hippodrome?: string; heure?: string; statut?: string; prix?: string; course?: string; reunion_annulee?: boolean };
+type Event = { numero?: unknown; partants?: any[]; type?: string; discipline?: string; date: string; hippodrome?: string; heure?: string; statut?: string; prix?: string; course?: string; reunion_annulee?: boolean };
 // La réunion d'Amiens du 18/11 est annulée. Le partant reste visible dans l'app,
 // mais ne doit jamais générer de rappel ni de recherche automatique de résultat.
 const cancelledRace = (slug: string, e: Event): boolean =>
@@ -293,20 +293,41 @@ function pmuRaceStart(race:Record<string,unknown>):number|null {
   }
   return null;
 }
-function projectField(rows:any[]):any[]|null {
+function projectField(rows:any[],previous:any[]=[],discipline=""):any[]|null {
   if(!Array.isArray(rows)||rows.length<1||rows.length>100)return null;
+  if(!Array.isArray(previous))previous=[];
+  const galop=!/ATTELE|MONTE|TROT/.test(pmuText(discipline))&&(/plat|galop|haie|obstacle|steeple|cross/i.test(discipline)
+    || previous.some(p=>p?.jockey||p?.corde!=null)
+    || rows.some(p=>pmuNumber(p?.handicapPoids)!==null&&Number(p.handicapPoids)>=100&&Number(p.handicapPoids)<=1000));
+  const person=(value:unknown,old:unknown)=>{
+    if(typeof value!=="string"||!value.trim())return old;
+    const a=pmuText(value),b=pmuText(old);
+    if(a===b||(/^[A-Z] /.test(a)&&a[0]===b[0]&&a.slice(2)===b.slice(b.indexOf(" ")+1)))return old;
+    return value;
+  };
   const seen=new Set<number>();
   const out:any[]=[];
   for(const p of rows){
     const numero=pmuNumber(p?.numPmu);
     if(numero===null||numero<=0||seen.has(numero)||typeof p?.nom!=="string"||!p.nom.trim())return null;
     seen.add(numero);
-    const row:Record<string,any>={numero,cheval:p.nom};
-    if(typeof p.driver==="string"&&p.driver.trim())row.driver=p.driver;
-    if(typeof p.jockey==="string"&&p.jockey.trim())row.jockey=p.jockey;
-    if(p.statut==="NON_PARTANT")row.non_partant=true;
+    const old=previous.find(x=>x?.numero===numero&&pmuText(x.cheval)===pmuText(p.nom));
+    const row:Record<string,any>={...old,numero,cheval:p.nom};
+    const who=person(p.jockey||p.driver,galop?(old?.jockey||old?.driver):(old?.driver||old?.jockey));
+    // PMU emploie aussi « driver » au galop. Conserver un champ canonique
+    // empêche le robot SQL et le précontrôle de réécrire la même monte.
+    delete row.driver;delete row.jockey;
+    if(who)row[galop?"jockey":"driver"]=who;
+    if(galop){
+      const corde=pmuNumber(p.placeCorde),poids=pmuNumber(p.handicapPoids);
+      if(corde!==null&&corde>0)row.corde=corde;
+      if(poids!==null&&poids>=100&&poids<=1000)row.poids=poids/10;
+    }
+    row.non_partant=p.statut==="NON_PARTANT";
     out.push(row);
   }
+  // Ne pas effacer un concurrent quand la source publie une liste tronquée.
+  if(previous.some(p=>!out.some(n=>n.numero===p?.numero&&pmuText(n.cheval)===pmuText(p?.cheval))))return null;
   return out.sort((a,b)=>a.numero-b.numero);
 }
 function containsRunner(rows:unknown,name:string,bib:unknown):boolean{
@@ -420,7 +441,7 @@ async function pmuPreflight(
           if(same.length===1)matches.push({
             code:candidate.code,bib:pmuNumber(same[0].numPmu)!,start:candidate.start,
             nonPartant:same[0].statut==="NON_PARTANT",
-            partants:projectField(participants.participants),
+            partants:projectField(participants.participants,evt.partants,evt.type||evt.discipline||""),
           });
         }catch(err){
           console.warn("[AVANT-COURSE] Partants indisponibles "+slug+" "+candidate.code+" "

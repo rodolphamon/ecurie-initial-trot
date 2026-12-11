@@ -61,6 +61,36 @@ function fixture(){
 }
 
 {
+  const entries=[{...own,statut:'PARTANT',driver:'D.PROVOST',placeCorde:11,handicapPoids:555}];
+  const r=runtime({entries}),f=fixture();
+  const rich=[{numero:12,cheval:own.nom,jockey:'Dorian PROVOST',corde:11,poids:55.5,note_manuelle:'Conserver'}];
+  for(const rows of [f.editorial.engagements['moondance-okina'],f.overrides[0].engagements])rows[0].partants=structuredClone(rich);
+  await r.hooks.pmuPreflight(f.editorial,names,f.overrides,before);
+  assert.equal(r.writes.length,0,'Une monte PMU abrégée dans driver ne remplace pas le jockey complet ni la liste enrichie');
+
+  entries[0].driver='A.LEMAITRE';
+  await r.hooks.pmuPreflight(f.editorial,names,f.overrides,before);
+  assert.equal(r.writes.length,1,'Une vraie modification de monte reste enregistrée');
+  const p=f.editorial.engagements['moondance-okina'][0].partants[0];
+  assert.equal(p.jockey,'A.LEMAITRE');assert.equal(p.driver,undefined);
+  assert.equal(p.corde,11);assert.equal(p.poids,55.5);assert.equal(p.note_manuelle,'Conserver');
+  await r.hooks.pmuPreflight(f.editorial,names,f.overrides,before);
+  assert.equal(r.writes.length,1,'Le second passage reste idempotent après fusion');
+  console.log('[OK] Précontrôle : jockey canonique, nom complet, corde/poids/champs manuels conservés, vraie modification et second passage idempotent');
+}
+
+{
+  const r=runtime({entries:[{...own,statut:'PARTANT'}]}),f=fixture();
+  const rich=[{numero:12,cheval:own.nom,driver:'D.PROVOST',ferrure:'D4'},
+    {numero:5,cheval:'AUTRE CHEVAL',driver:'A.LEMAITRE',note_manuelle:'Conserver'}];
+  for(const rows of [f.editorial.engagements['moondance-okina'],f.overrides[0].engagements])rows[0].partants=structuredClone(rich);
+  await r.hooks.pmuPreflight(f.editorial,names,f.overrides,before);
+  assert.equal(r.writes.length,0,'Une liste PMU tronquée ne supprime pas les concurrents ni la ferrure');
+  assert.equal(f.editorial.engagements['moondance-okina'][0].partants.length,2);
+  assert.equal(f.editorial.engagements['moondance-okina'][0].partants[0].ferrure,'D4');
+}
+
+{
   const r=runtime(),f=fixture();
   await r.hooks.pmuPreflight(f.editorial,names,f.overrides,before);
   assert.equal(r.writes.length,1);
