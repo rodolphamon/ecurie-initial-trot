@@ -208,7 +208,7 @@ async function showPushNotification(title,options,checkFresh){
  catch{
   if(!notificationAllowed())throw new Error('permission-disabled');
   checkFresh();
-  try{await self.registration.showNotification(title,{...options,icon});}
+  try{await self.registration.showNotification(title,options);}
   catch{throw new Error(notificationAllowed()?'display-failed':'permission-disabled');}
  }
 }
