@@ -206,7 +206,7 @@ Deno.serve(async (request) => {
       if(valid.some(d=>now-(lastTests.get(d.endpoint)||0)<120000))
         return respond({error:"Attendez deux minutes entre deux tests."},429,origin);
       const {data:recent,error:recentError}=await db.from("ei_push_receipts").select("id")
-        .like("alert_id","admin-test:%").in("subscription_id",valid.map(d=>d.id))
+        .like("alert_id","admin-test:%").in("subscription_id",valid.length?valid.map(d=>d.id):["00000000-0000-0000-0000-000000000000"])
         .gte("created_at",new Date(now-120000).toISOString()).limit(1);
       if(recentError)throw recentError;
       if(recent?.length)return respond({error:"Attendez deux minutes entre deux tests."},429,origin);
