@@ -8,8 +8,6 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
 import json
-import time
-import urllib.error
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import monitor_pmu_results as pmu
@@ -54,34 +52,21 @@ def is_known(events, match):
                for e in events)
 
 
-def retry_fetch(fetch, *args):
-    for attempt in range(3):
-        try:
-            return fetch(*args)
-        except urllib.error.HTTPError as error:
-            if error.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
-                raise
-            delay = error.headers.get('Retry-After', '') if error.headers else ''
-            if delay.isdigit() and int(delay) > 60:
-                raise
-            time.sleep(max(2 ** attempt, int(delay) if delay.isdigit() else 0))
-        except OSError:
-            if attempt == 2:
-                raise
-            time.sleep(2 ** attempt)
-
-
 def error_details(error):
     return {'kind': type(error).__name__, 'message': str(error),
             'http_status': getattr(error, 'code', None)}
 
 
 def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_programme, fetch_participants=pmu.fetch_participants):
-    races, errors, matches = [], [], []
+    races, errors, matches, pending = [], [], [], []
+    now = datetime.now(pmu.PARIS)
     for offset in range(days):
         day = (start + timedelta(days=offset)).isoformat()
+        if not pmu.pmu_partants_published(day, now):
+            pending.append(day)
+            continue
         try:
-            programme, _ = retry_fetch(fetch_programme, day)
+            programme, _ = pmu.retry_fetch(fetch_programme, day)
             meetings = pmu.meetings(programme)
             if not meetings:
                 raise ValueError('Programme vide ou non publié')
@@ -98,7 +83,7 @@ def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_program
             errors.append({'date': day, **error_details(error), 'stage': 'programme'})
     completed = 0
     with ThreadPoolExecutor(max_workers=3) as pool:
-        futures = {pool.submit(retry_fetch, fetch_participants, day, code): (day, code, venue, race) for day, code, venue, race in races}
+        futures = {pool.submit(pmu.retry_fetch, fetch_participants, day, code): (day, code, venue, race) for day, code, venue, race in races}
         for future in as_completed(futures):
             day, code, venue, race = futures[future]
             try:
@@ -117,7 +102,7 @@ def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_program
             'roster_count': len(profiles), 'from': start.isoformat(), 'days': days,
             'programmed_races': len(races), 'checked_races': completed, 'complete': not errors,
             'coverage': 'Listes PMU publiées seulement ; engagements LeTROT/France Galop et couverture exhaustive PMH non garantis',
-            'matches': sorted(matches, key=lambda m: (m['date'], m['course'], m['slug'])), 'errors': errors}
+            'pending_days': pending, 'matches': sorted(matches, key=lambda m: (m['date'], m['course'], m['slug'])), 'errors': errors}
 
 
 def self_test():
@@ -150,7 +135,21 @@ def main():
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    profiles = json.loads((ROOT / 'docs/chevaux/data/chevaux.json').read_text())['horses']
+    from synchroniser_engagements_contributions import get_rows
+
+    profiles = {h['id']: h for h in json.loads(pmu.HORSES.read_text())['horses']
+                if h.get('active', True)}
+    overrides = get_rows("ei_effectif_gestion?select=cheval_slug,nom,discipline,annee_naissance,sexe,actif")
+    for row in overrides:
+        slug = row['cheval_slug']
+        if not row['actif']:
+            profiles.pop(slug, None)
+            continue
+        prior = profiles.get(slug, {})
+        profiles[slug] = {**prior, 'id': slug, 'name': row['nom'], 'discipline': row['discipline'],
+                          'birth_year': row['annee_naissance'] or prior.get('birth_year'),
+                          'sex': row['sexe'] or prior.get('sex')}
+    profiles = list(profiles.values())
     editorial = json.loads((ROOT / 'docs/chevaux/data/editorial.json').read_text())
     report = discover(profiles, editorial, args.start or datetime.now(ZoneInfo('Europe/Paris')).date(), args.days)
     args.output.parent.mkdir(parents=True, exist_ok=True)

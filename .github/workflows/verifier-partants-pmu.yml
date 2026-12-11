@@ -6,12 +6,12 @@ on:
       - "scripts/verifier_partants_pmu.py"
       - "scripts/synchroniser_engagements_contributions.py"
       - "scripts/completer_partants_courses.py"
-      - "scripts/completer_arrivees_historiques.py"
+      - "scripts/decouvrir_partants_pmu.py"
       - "docs/chevaux/data/editorial.json"
       - ".github/workflows/verifier-partants-pmu.yml"
   schedule:
-    # Répliquer les contributions Supabase jour et nuit. Le traitement PMU horaire tourne sur Supabase.
-    - cron: '*/15 * * * *'
+    # Le cycle Supabase lancé à :29 dispose de 14 minutes avant la réplication.
+    - cron: '43,53 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,51 +22,74 @@ concurrency:
 jobs:
   verifier:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: true
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Tester les règles de correspondance (sans réseau)
+      - name: Tester les fusions et la protection des résultats
         run: |
           python scripts/synchroniser_engagements_contributions.py --self-test
           python scripts/verifier_partants_pmu.py --self-test
           python scripts/completer_partants_courses.py --self-test
-      - name: Synchroniser les engagements des contributeurs
-        run: python scripts/synchroniser_engagements_contributions.py --apply
-      - name: Actualiser les listes officielles des courses à venir
-        run: python scripts/completer_partants_courses.py --apply
-      - name: Vérifier la course, l'hippodrome, l'heure, le numéro et l'identité PMU
-        run: python scripts/verifier_partants_pmu.py --apply
-      - name: Enregistrer les codes et les listes vérifiés
+      - name: Répliquer et relire le fichier publié
         id: save
         run: |
-          if git diff --quiet -- docs/chevaux/data/editorial.json docs/chevaux/data/partants-courses.json docs/chevaux/data/chevaux.json; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Aucun code PMU à corriger"
-            exit 0
-          fi
+          set -euo pipefail
           git config user.name "Écurie Initial · précontrôle PMU"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/chevaux/data/editorial.json docs/chevaux/data/partants-courses.json docs/chevaux/data/chevaux.json
-          git commit -m "Partants des courses et codes PMU vérifiés"
-          git pull --rebase origin main
-          git push origin HEAD:main
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          paths=(docs/chevaux/data/editorial.json docs/chevaux/data/partants-courses.json docs/chevaux/data/chevaux.json)
+          mkdir -p test-results
+          changed=false
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin main
+            git reset --hard FETCH_HEAD
+            python scripts/synchroniser_engagements_contributions.py --apply --report test-results/coherence-partants.json
+            # Les échecs PMU sont indépendants de la réplication des contributions.
+            python scripts/completer_partants_courses.py --apply || echo "::warning::Listes PMU à recontrôler au prochain cycle"
+            python scripts/verifier_partants_pmu.py --apply || echo "::warning::Codes PMU à recontrôler au prochain cycle"
+            if git diff --quiet -- "${paths[@]}"; then
+              echo "changed=$changed" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git add -- "${paths[@]}"
+            git commit -m "Synchroniser les engagements et les partants vérifiés"
+            expected=$(git rev-parse HEAD)
+            if git push origin HEAD:main; then
+              changed=true
+              git fetch --no-tags origin main
+              if git merge-base --is-ancestor "$expected" FETCH_HEAD; then
+                for path in "${paths[@]}"; do
+                  if ! git diff --quiet "$expected" FETCH_HEAD -- "$path"; then
+                    echo "::warning::Écriture concurrente après publication, nouvelle comparaison"
+                    continue 2
+                  fi
+                done
+                echo "changed=true" >> "$GITHUB_OUTPUT"
+                echo "Commit GitHub relu : $expected"
+                exit 0
+              fi
+            fi
+            sleep "$((attempt * 3))"
+          done
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "::error::Impossible de relire une écriture stable après trois comparaisons"
+          exit 1
       - name: Publier les corrections sur le site et l'application
-        if: steps.save.outputs.changed == 'true'
+        if: always() && steps.save.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          CODE=$(curl -sS -o /tmp/preflight-pages.json -w '%{http_code}' -X POST \
+          curl --silent --show-error --fail-with-body --retry 3 -X POST \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds")
-          echo "Publication : HTTP $CODE"
-          if [[ "$CODE" != "201" && "$CODE" != "202" ]]; then
-            cat /tmp/preflight-pages.json
-            exit 1
-          fi
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.save.outcome != 'skipped'
+        with:
+          name: coherence-github-supabase
+          path: test-results/coherence-partants.json
+          retention-days: 30
