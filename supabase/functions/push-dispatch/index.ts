@@ -344,6 +344,8 @@ async function pmuPreflight(
   // Le cron tourne chaque minute, mais les fiches et listes PMU sont lues
   // toutes les 15 min dès que le partant est confirmé, même sans heure connue.
   if(new Date(now).getUTCMinutes()%15!==0)return 0;
+  const clock=parisNow(new Date(now));
+  const twoDaysAhead=new Date(Date.parse(clock.date+"T00:00:00Z")+2*86400_000).toISOString().slice(0,10);
   const targets:{slug:string;evt:Event & {numero?:unknown};departure:number;index:number}[]=[];
   for(const [slug,rows] of Object.entries(editorial.engagements||{})){
     if(!horseNames[slug]||!Array.isArray(rows))continue;
@@ -352,8 +354,7 @@ async function pmuPreflight(
       if(!evt || cancelledRace(slug,evt) || !CONFIRMED.has(String(evt.statut||"").toLowerCase())
         || !/^\d{4}-\d{2}-\d{2}$/.test(evt.date||"") || !evt.hippodrome)continue;
       const departureString=parisDeparture(evt.date,evt.heure);
-      const day=parisNow(new Date(now)).date;
-      if(evt.date<day)continue;
+      if(evt.date<clock.date||(evt.date===twoDaysAhead&&clock.hour<14))continue;
       // Pour un départ non renseigné, utiliser la date uniquement pour le tri.
       const departure=departureString?Date.parse(departureString):Date.parse(evt.date+"T12:00:00Z");
       if(departureString && departure<now-15*60000)continue;

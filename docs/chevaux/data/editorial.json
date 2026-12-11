@@ -334,7 +334,8 @@
         "allocation_place": 200,
         "reduction_km": "1′15″9",
         "ferrure": "D4",
-        "entraineur": "M. DAOUGABEL"
+        "entraineur": "M. DAOUGABEL",
+        "surface": "Sable"
       },
       {
         "date": "2026-10-30",
@@ -5308,7 +5309,8 @@
         "allocation_place": 1000,
         "reduction_km": "1′14″2",
         "ferrure": "D4",
-        "entraineur": "B. MARIE"
+        "entraineur": "B. MARIE",
+        "surface": "Sable"
       },
       {
         "date": "2026-11-26",
@@ -6665,7 +6667,10 @@
         "allocation_place": 3200,
         "reduction_km": "1′14″2",
         "ferrure": "P4",
-        "entraineur": "L. BARASSIN"
+        "entraineur": "L. BARASSIN",
+        "jockey": "Adrien LAMY",
+        "type_course": "Course D",
+        "surface": "Sable"
       },
       {
         "date": "2026-11-25",
@@ -10480,7 +10485,8 @@
         "distance": 1900,
         "partants": 13,
         "allocation": 21100,
-        "allocation_place": 1899
+        "allocation_place": 1899,
+        "surface": "PSF"
       },
       {
         "date": "2026-11-03",

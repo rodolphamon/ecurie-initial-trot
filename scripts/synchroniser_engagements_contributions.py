@@ -214,6 +214,12 @@ def merge(data, rows, today, issues=None):
     return data
 
 
+def rank_key(rank):
+    text = normalize(rank)
+    match = re.fullmatch(r"(\d+)(?:ER|RE|E)?", text)
+    return int(match[1]) if match else text
+
+
 def sync_results(data, results, today, issues):
     """Répliquer les classements officiels déjà publiés par le moteur Supabase."""
     engagements = data["engagements"]
@@ -236,7 +242,7 @@ def sync_results(data, results, today, issues):
                     continue
                 i = (exact or candidates)[0]
                 previous = known[i]
-                if (normalize(previous.get("rang")) != normalize(result["rang"])
+                if (rank_key(previous.get("rang")) != rank_key(result["rang"])
                         or (code(previous) and code(result) and code(previous) != code(result))):
                     issues.append({"cheval": slug, "date": result["date"], "motif": "résultat à recouper"})
                     continue
@@ -287,6 +293,9 @@ def self_test():
     table = {"engagements": {"a": [split]}, "performances": {}}
     result = dict(split, officiel=True, rang="1er", allocation_place=10000)
     sync_results(table, {"a": [result]}, "2026-12-03", [])
+    assert table["performances"]["a"] == [result]
+    sync_results(table, {"a": [dict(result, rang="1", reduction_km="1′13″5")]}, "2026-12-03", [])
+    result = dict(result, reduction_km="1′13″5")
     assert table["performances"]["a"] == [result]
     sync_results(table, {"a": [dict(result, rang="2e")]}, "2026-12-03", [])
     assert table["performances"]["a"] == [result]

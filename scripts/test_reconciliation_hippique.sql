@@ -30,6 +30,11 @@ begin
     raise exception 'seconde exécution non idempotente';
   end if;
   select * into change from ei_partants_internal.merge_events(
+    jsonb_build_array(race || '{"statut":"partant-probable"}'),race,valid);
+  if change.outcome <> 'updated' or change.engagements#>>'{0,statut}' <> 'partant' then
+    raise exception 'partant probable non promu après confirmation';
+  end if;
+  select * into change from ei_partants_internal.merge_events(
     jsonb_build_array(race || '{"statut":"partant","rang":"1er"}'),race,valid);
   if change.outcome <> 'protected' then
     raise exception 'résultat définitif non protégé';
