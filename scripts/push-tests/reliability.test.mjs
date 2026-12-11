@@ -51,6 +51,7 @@ try{
 console.log('[OK] Transport réel simulé: chiffrement, Urgency high, TTL et Topic effectivement transmis');
 
 const expectedWorkerVersion=JSON.parse(readFileSync(new URL('../../docs/application/version.json',import.meta.url),'utf8')).worker;
+const transparentIcon='data:image/png;base64,'+readFileSync(new URL('../../docs/application/notification-transparent-192.png',import.meta.url)).toString('base64');
 const source=readFileSync(new URL('../../docs/application/sw.js',import.meta.url),'utf8');
 let clock=at;class Clock extends Date{constructor(...a){super(...(a.length?a:[clock]));}static now(){return clock;}}
 function worker({storage=new FDBFactory(),fail=false,failBadge=false,failIcon=false,blocked=false,offline=false,displayDelay=0,fastTimeout=false,visible=[],resolvesAfterPosting=false}={}){
@@ -75,7 +76,7 @@ const id=n=>`12345678-1234-4234-8234-${String(n).padStart(12,'0')}`;
 const payload={title:'Actualité',tag:'public_news:fixture',expires_at:alert.expires_at};
 {
  const a=worker();await a.push({...payload,receipt_id:id(1)});assert.equal(a.shown.length,1);
- assert.equal(a.shown[0].options.icon,undefined,'Aucune vignette de logo à droite');
+ assert.equal(a.shown[0].options.icon,transparentIcon,'Vignette transparente à droite');
  assert.equal(a.shown[0].options.image,undefined);
  const badge=readFileSync(new URL('../../docs/application/notification-ei-badge.png',import.meta.url));
  assert.equal(a.shown[0].options.badge,'data:image/png;base64,'+badge.toString('base64'),'Logo de gauche sans téléchargement');
@@ -197,11 +198,11 @@ console.log('[OK] API ACK : une transaction, temps de réception Android, CORS e
  });
  for(const icon of icons.slice(0,3))assert.match(icon,/^data:image\/png;base64,/);
  assert.equal(new Set(icons.slice(0,3)).size,3);
- assert.deepEqual(icons.slice(3),[undefined,undefined,undefined,undefined]);
+ assert.deepEqual(icons.slice(3),[transparentIcon,transparentIcon,transparentIcon,transparentIcon]);
  await fresh.push({...result,tag:'before15:fixture|rank:1'});
- assert.equal(fresh.shown.at(-1).options.icon,undefined);
+ assert.equal(fresh.shown.at(-1).options.icon,transparentIcon);
  await fresh.push({...result,tag});
- assert.equal(fresh.shown.at(-1).options.icon,undefined);
+ assert.equal(fresh.shown.at(-1).options.icon,transparentIcon);
 
  const fallback=worker({failIcon:true});
  await fallback.push({...result,tag:`${tag}|rank:1`,receipt_id:id(71)});
