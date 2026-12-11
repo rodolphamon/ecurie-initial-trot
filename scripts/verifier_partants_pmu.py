@@ -19,7 +19,7 @@ from pathlib import Path
 from monitor_pmu_results import (
     ROOT, DATA, HORSES, PARIS, STATUSES,
     fetch_programme, fetch_participants, meetings, pmu_partants_published,
-    normalize, number, label,
+    normalize, number, label, venue_key,
 )
 
 EARLY = timedelta(hours=48)
@@ -41,7 +41,7 @@ def race_candidates(programme, day, venue, hour):
         if not isinstance(meeting, dict):
             continue
         num_r = number(meeting.get("numOfficiel") or meeting.get("numReunion") or meeting.get("numOrdre"))
-        if not num_r or normalize(label(meeting.get("hippodrome"))) != normalize(venue):
+        if not num_r or venue_key(label(meeting.get("hippodrome"))) != venue_key(venue):
             continue
         for race in meeting.get("courses", []):
             if not isinstance(race, dict):
@@ -128,6 +128,26 @@ def check(data, profiles, current, fetch_program=fetch_programme, fetch=fetch_pa
 
 
 def self_test():
+    from completer_partants_courses import roster
+    from monitor_pmu_results import find_race, rank_in_arrival
+
+    day, venue, hour = "2026-12-12", "Cagnes-sur-Mer", "20:45"
+    code, horse, slug = "R5C8", "MYRTILLE MARBOULA", "myrtille-marboula"
+    start = datetime.fromisoformat(day + "T" + hour).replace(tzinfo=PARIS)
+    race = {"numOrdre": 8, "discipline": "ATTELE",
+            "heureDepart": int(start.timestamp() * 1000), "nombreDeclaresPartants": 1}
+    cagnes = {"reunions": [{"numOfficiel": 5, "hippodrome": {"libelleCourt": "CAGNES/MER"},
+                            "courses": [race]}]}
+    entries = lambda date, ref: [{"nom": horse, "numPmu": 7, "statut": "PARTANT"}]
+    matches, checked = propose(day, venue, hour, horse, cagnes, entries)
+    assert matches == [(code, 7, start)] and checked == [code]
+    assert find_race(cagnes, code, venue) == (race, None)
+    assert rank_in_arrival(race, 7)[0] is None
+    assert find_race(cagnes, code, "Cagnes-sur-Seine")[0] is None
+    assert roster(day, venue, slug, horse, {"course": code, "numero": 7}, cagnes, entries)
+    assert roster(day, venue, slug, horse, {"course": code, "numero": 8}, cagnes, entries) is None
+    print("[OK] Cagnes : précontrôle, liste des partants et recherche du résultat")
+
     programme = {"reunions":[{"numOfficiel":4,"hippodrome":{"libelleCourt":"AMIENS"},
         "courses":[
             {"numOrdre":3,"heureDepart":1795011300000},

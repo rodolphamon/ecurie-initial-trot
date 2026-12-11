@@ -37,6 +37,12 @@ def normalize(value):
     return re.sub(r"[^A-Z0-9]+", " ", "".join(ch for ch in text if not unicodedata.combining(ch))).strip()
 
 
+def venue_key(value):
+    """Canonical PMU venue key; keep all other exact-name checks unchanged."""
+    key = normalize(value)
+    return "CAGNES SUR MER" if key == "CAGNES MER" else key
+
+
 def number(value):
     if isinstance(value, bool):
         return None
@@ -80,7 +86,7 @@ def find_race(payload, code, venue):
         if num_r != r_num:
             continue
         actual_venue = label(meeting.get("hippodrome"))
-        if normalize(venue) != normalize(actual_venue):
+        if venue_key(venue) != venue_key(actual_venue):
             return None, "Hippodrome différent (PMU : " + actual_venue + ")"
         for race in meeting.get("courses", []):
             if not isinstance(race, dict):

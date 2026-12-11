@@ -21,7 +21,7 @@ import monitor_pmu_results as pmu
 
 
 def venue_key(value):
-    value = pmu.normalize(value)
+    value = pmu.venue_key(value)
     return {"PARISLONGCHAMP": "LONGCHAMP", "PARIS LONGCHAMP": "LONGCHAMP",
             "DEAUVILLE CLAIREFONTAINE": "CLAIREFONTAINE",
             "ROYAN ATLANTIQUE": "ROYAN LA PALMYRE", "TOULOUSE": "LA CEPIERE",
