@@ -97,7 +97,7 @@ async function loadCourseFields(){
 function loadCourseFieldAssets(){
   if(window.EICourseField)return Promise.resolve();
   const css=document.createElement('link');
-  css.rel='stylesheet';css.href=base+'assets/course-field.css?v=20261130partants4';document.head.appendChild(css);
+  css.rel='stylesheet';css.href=base+'assets/course-field.css?v=20261211partants5';document.head.appendChild(css);
   return new Promise((resolve,reject)=>{
     const script=document.createElement('script');script.src=base+'assets/course-field.js?v=20261130partants4';
     script.onload=resolve;script.onerror=reject;document.head.appendChild(script);
