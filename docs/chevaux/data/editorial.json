@@ -12145,6 +12145,20 @@
         "id_course_pmu": "2026-12-12|DEA|1302",
         "numero_course": 1,
         "verification_pmu_le": "2026-12-10T20:37:00.843392+00:00"
+      },
+      {
+        "date": "2026-12-18",
+        "part": "A (20 %)",
+        "prix": "Prix de Sainte-Mère-Église",
+        "type": "Plat",
+        "statut": "engage",
+        "distance": "1900 m",
+        "allocation": 52800,
+        "entraineur": "Gilles PANNIER",
+        "hippodrome": "Deauville",
+        "type_course": "Handicap",
+        "code_programme": "1323",
+        "source_description": "Capture France Galop du 11/12/2026"
       }
     ],
     "on-lockdown": [
@@ -12305,6 +12319,20 @@
         "id_course_pmu": "2026-12-12|DEA|1304",
         "numero_course": 5,
         "verification_pmu_le": "2026-12-10T20:37:00.818121+00:00"
+      },
+      {
+        "date": "2026-12-18",
+        "part": "A (25 %)",
+        "prix": "Prix de Bourgeauville",
+        "type": "Plat",
+        "statut": "engage",
+        "distance": "1400 m",
+        "allocation": 18200,
+        "entraineur": "Gilles PANNIER",
+        "hippodrome": "Deauville",
+        "type_course": "Réclamer Classe 3",
+        "code_programme": "1327",
+        "source_description": "Capture France Galop du 11/12/2026"
       }
     ],
     "zartop": [
