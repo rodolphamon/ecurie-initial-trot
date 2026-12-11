@@ -101,9 +101,12 @@
     @media (max-width:850px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.tile{min-height:115px}.header{min-height:300px}}
     @media (max-width:490px){.grid{gap:8px}.tile{min-height:76px;aspect-ratio:1/1.21}.tile-door .day{font-size:2.4rem}.tile-door .month{font-size:.48rem}.tile-door:before{inset:5px}.tile-door .tiny-star{top:7px;right:8px}.horse-orn{font-size:1.3rem}.horse-name{font-size:.58rem}.tile .look{font-size:.49rem}.calendar-panel{padding:13px;border-radius:16px}.topline{padding:19px 18px}.brand{font-size:.72rem;letter-spacing:.13em}.anniversary{font-size:.63rem}.hero{padding-bottom:50px}.under-grid{justify-content:center;text-align:center}.modal-story p{font-size:.94rem}}
     @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    .home-nav {position:sticky;top:0;z-index:50;background:#151719;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));text-align:center}
+    .home-link {display:inline-block;color:#fff;background:#a94a12;border-radius:24px;padding:8px 15px;font-weight:800;font-size:.85rem;text-decoration:none}
   </style>
 </head>
 <body>
+  <nav class="home-nav" aria-label="Navigation"><a class="home-link" href="https://fiches.ecurie-initial.com/">← Retour à l'accueil</a></nav>
   <header class="header">
     <div class="topline"><div class="brand"><span class="brand-mark" aria-hidden="true">★</span><span>ÉCURIE INITIAL</span></div><span class="anniversary">15 ANS · 2011–2026</span></div>
     <div class="hero"><div class="eyebrow">Notre calendrier de l'Avent</div><h1>24 chevaux.<br><em>24 histoires.</em></h1><p>Des premières émotions aux plus belles victoires, ouvrez chaque jour une nouvelle page de l'histoire de l'Écurie Initial.</p><div class="stats"><span class="stat"><span class="accent">1 → 24</span> décembre 2026</span><span class="stat">Un souvenir à découvrir chaque jour</span></div></div>
@@ -117,7 +120,7 @@
     <p class="foot">ÉCURIE INITIAL <span class="heart">♥</span> 15 ans de passion, de rencontres et d'émotions.</p>
   </main>
   <dialog class="story" id="story-dialog" aria-labelledby="story-name">
-    <div class="modal-header"><span class="modal-day" id="modal-day">1 décembre 2026</span><button type="button" class="close" id="close-story" aria-label="Fermer cette histoire">×</button></div>
+    <div class="modal-header"><span class="modal-day" id="modal-day">1 décembre 2026</span><a class="home-link" href="https://fiches.ecurie-initial.com/">← Retour à l'accueil</a><button type="button" class="close" id="close-story" aria-label="Fermer cette histoire">×</button></div>
     <div class="photo" id="photo-frame"><img id="horse-photo" alt="" loading="lazy"><div class="placeholder" id="photo-placeholder"><span class="horseshoe" aria-hidden="true"></span><strong id="placeholder-name">Écurie Initial</strong><small>Une photo de ce cheval sera bientôt ajoutée</small></div></div>
     <div class="modal-story"><div class="date" id="horse-date"></div><h3 id="story-name"></h3><p class="tagline" id="horse-title"></p><div id="story-paragraphs"></div></div>
     <div class="modal-actions"><button class="action" id="back-calendar" type="button">← Retour au calendrier</button><button class="action primary" id="share-story" type="button">Partager cette histoire ↗</button></div>
@@ -230,10 +233,12 @@
       photo.onerror=()=>frame.classList.remove('has-image');
       photo.alt=`Photo de ${horse.name}`;
       photo.src=photoSource(day);
-      if(!dialog.open)dialog.showModal();
+      if(!dialog.open){history.pushState({...history.state,eiCalendarStory:true},'');dialog.showModal();}
       if(countOpening)recordCalendarEvent(day);
       dialog.scrollTop=0;
     }
+    window.addEventListener('popstate',()=>{if(dialog.open)dialog.close();});
+    dialog.addEventListener('close',()=>{if(history.state?.eiCalendarStory)history.back();});
     document.getElementById('close-story').addEventListener('click',()=>dialog.close());
     document.getElementById('back-calendar').addEventListener('click',()=>dialog.close());
     dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
