@@ -958,7 +958,7 @@ async function run() {
           if(currentError||accountError||!current?.enabled||current.last_error||current.user_id!==sub.user_id||current.updated_at!==sub.updated_at||!current.pilot_authorized_at||current.pilot_authorized_at!==sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(current.pilot_authorized_at)||Date.parse(current.expires_at)<=Date.now()||account?.actif!==true||(account?.administrateur!==true&&!["baeec6a5-f1d3-45c6-8c3c-9969cdecb173","e6328561-5a56-47de-80d7-7dfc227a97e8","63cc1697-b95f-4ccd-ac37-6477843d433b"].includes(sub.user_id))||account?.type_compte==="exterieur"||(account?.notification_scope==="all"?"all":"mine")!==sub.scope||ttl<1||isSilentPeriodParis()){state="failed";}
           else {
             if(nativeDiagnostic && current.results!==true)throw Error("Diagnostic consent unavailable");
-            if(groupNative && current[alert.categorie]!==true)throw Error("Group notification authorization unavailable");
+            if(groupNative && (alert.categorie==="general_news"?current.general_news:current.public_news)!==true)throw Error("Group notification authorization unavailable");
             if(groupNative && alert.categorie==="general_news")message={title:"Écurie Initial",body:"Un nouveau message est disponible dans votre espace associé.",url:APP+"/application/mes-chevaux/#nouvelles-privees"};
             if(trainerNative){
               const {data:ownership,error:ownershipError}=await sb.from("participations_chevaux").select("cheval_slug").eq("user_id",sub.user_id).eq("cheval_slug",alert.cheval_slug).limit(1);
