@@ -8,9 +8,26 @@ declare
     'verification_pmu_le', '2026-12-10T18:00:00+00:00',
     'source_pmu', 'https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/10122026/R1/C9/participants',
     'partants', '[{"cheval":"CHEVAL DE CONTRÔLE","numero":15}]'::jsonb);
+  engagement_ecurie jsonb := jsonb_build_object(
+    'date','2027-01-10','hippodrome','Agen-La Garenne','prix','Prix de contrôle',
+    'statut','engage','source_description','Engagement transmis par l’écurie',
+    'saisi_ecurie_le','2026-12-11T21:00:00Z');
+  verification timestamptz := '2026-12-11T21:10:00Z';
   valid timestamptz;
   change record;
 begin
+  if not ei_partants_internal.engagement_ecurie_ajoutable(
+       engagement_ecurie,'2026-12-11T20:00:00Z',verification)
+    or ei_partants_internal.engagement_ecurie_ajoutable(
+       engagement_ecurie,'2026-12-11T21:05:00Z',verification)
+    or ei_partants_internal.engagement_ecurie_ajoutable(
+       engagement_ecurie - 'saisi_ecurie_le','2026-12-11T20:00:00Z',verification)
+    or ei_partants_internal.engagement_ecurie_ajoutable(
+       engagement_ecurie || '{"statut":"partant"}','2026-12-11T20:00:00Z',verification)
+    or ei_partants_internal.engagement_ecurie_ajoutable(
+       engagement_ecurie || '{"date":"2026-12-01"}','2026-12-11T20:00:00Z',verification) then
+    raise exception 'engagement fourni sans source officielle mal protégé';
+  end if;
   valid := ei_partants_internal.github_pmu_verification(race, 'Cheval de contrôle');
   if valid is distinct from '2026-12-10T18:00:00+00:00'::timestamptz then
     raise exception 'source PMU vérifiée refusée';

@@ -13076,7 +13076,8 @@
         "prix": "Prix d'Estillac",
         "type": "Attelé",
         "statut": "engage",
-        "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 10/12/2026"
+        "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 10/12/2026",
+        "saisi_ecurie_le": "2026-12-11T21:01:42Z"
       },
       {
         "date": "2027-01-18",
@@ -13084,7 +13085,8 @@
         "prix": "Prix de Bois-Guillaume",
         "type": "Attelé",
         "statut": "engage",
-        "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 10/12/2026"
+        "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 10/12/2026",
+        "saisi_ecurie_le": "2026-12-11T21:01:42Z"
       }
     ],
     "memphis-belle": [
