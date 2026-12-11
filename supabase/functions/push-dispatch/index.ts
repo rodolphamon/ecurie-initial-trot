@@ -749,6 +749,10 @@ async function run() {
     // compte destinataire. Un test incomplet ou mal formé ne doit jamais diffuser.
     const diagnostic=alert.id.startsWith("admin-test:");
     const raceDelivery=eligibleNativeAlert(alert.categorie,diagnostic);
+    const diagnosticChannel=alert.payload?.diagnostic_channel;
+    const nativeDiagnostic=diagnostic && ["native","both"].includes(diagnosticChannel);
+    const groupNative=!diagnostic && ["public_news","general_news"].includes(alert.categorie) && Date.parse(alert.created_at)>=Date.parse("2026-12-10T09:29:59Z");
+    const trainerNative=!diagnostic && alert.categorie==="private_news" && alert.id.startsWith("trainer_news:") && Date.parse(alert.created_at)>=Date.parse("2026-12-09T20:45:00Z");
     if(!diagnostic && alert.categorie==="results" && displayRank(alert.payload?.rang)==="NP")continue;
     const actualResult=!diagnostic&&alert.categorie==="results";
     if(actualResult){
@@ -789,13 +793,15 @@ async function run() {
     }
     for(const sub of subs||[]){
       if(sub.transport==="native"){
-        if(!admins.has(sub.user_id)||!raceDelivery||!sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(sub.pilot_authorized_at))continue;
+        if((!admins.has(sub.user_id)&&!["baeec6a5-f1d3-45c6-8c3c-9969cdecb173","e6328561-5a56-47de-80d7-7dfc227a97e8","63cc1697-b95f-4ccd-ac37-6477843d433b"].includes(sub.user_id))||(!raceDelivery&&!trainerNative&&!groupNative&&!nativeDiagnostic)||!sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(sub.pilot_authorized_at))continue;
         sub.scope=nativeAccountScopes.get(sub.user_id)||"mine";
+        if(trainerNative&&sub.private_news!==true)continue;
       }
       // Garder les preuves d'un endpoint expiré sans le contacter à nouveau.
       if(sub.last_error==='push-endpoint-gone')continue;
       if(['denied','default'].includes(sub.client_info?.permission))continue;
       if(diagnostic&&sub.user_id!==diagnosticTarget)continue;
+      if(diagnostic && (diagnosticChannel===undefined ? sub.transport!=="web" : !["web","native","both"].includes(diagnosticChannel) || (diagnosticChannel!=="both" && diagnosticChannel!==sub.transport)))continue;
       if(targetedPartant && sub.id!==targetSub)continue;
       if(Date.parse(sub.created_at)>Date.parse(alert.created_at))continue;
       // Un compte désactivé ne doit pas contourner son retrait via son abonnement public.
@@ -826,7 +832,7 @@ async function run() {
         if(commentKind==="general"?sub.general_news!==true:sub.private_news!==true)continue;
       }else if(adminWarning){
         if(!member || !admins.has(sub.user_id) || sub.results!==true)continue;
-      }else if(alert.categorie==="general_news" ? sub.general_news!==true : !sub[alert.categorie])continue;
+      }else if((alert.categorie==="general_news" ? sub.general_news!==true : !sub[alert.categorie]))continue;
       const owned=member ? holdings.get(sub.user_id)||new Set<string>() : new Set<string>();
       if(isComment){
         // Destinataire nominatif déjà contrôlé, sans filtre de copropriété.
@@ -946,11 +952,20 @@ async function run() {
         let state:"sent"|"gone"|"failed"|"uncertain"="uncertain";
         try{
           // Recheck current consent, account and time immediately before transport.
-          const {data:current,error:currentError}=await sb.from("ei_native_push_devices").select("token,enabled,expires_at,user_id,updated_at,last_error,pilot_authorized_at").eq("id",sub.id).maybeSingle();
+          const {data:current,error:currentError}=await sb.from("ei_native_push_devices").select("token,enabled,expires_at,user_id,updated_at,last_error,pilot_authorized_at,private_news,general_news,public_news,results").eq("id",sub.id).maybeSingle();
           const {data:account,error:accountError}=await sb.from("associes").select("actif,administrateur,type_compte,notification_scope").eq("user_id",sub.user_id).maybeSingle();
           const ttl=transportTTL(alert.expires_at,alert.categorie);
-          if(currentError||accountError||!current?.enabled||current.last_error||current.user_id!==sub.user_id||current.updated_at!==sub.updated_at||!current.pilot_authorized_at||current.pilot_authorized_at!==sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(current.pilot_authorized_at)||Date.parse(current.expires_at)<=Date.now()||account?.actif!==true||account?.administrateur!==true||account?.type_compte==="exterieur"||(account?.notification_scope==="all"?"all":"mine")!==sub.scope||ttl<1||isSilentPeriodParis()){state="failed";}
+          if(currentError||accountError||!current?.enabled||current.last_error||current.user_id!==sub.user_id||current.updated_at!==sub.updated_at||!current.pilot_authorized_at||current.pilot_authorized_at!==sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(current.pilot_authorized_at)||Date.parse(current.expires_at)<=Date.now()||account?.actif!==true||(account?.administrateur!==true&&!["baeec6a5-f1d3-45c6-8c3c-9969cdecb173","e6328561-5a56-47de-80d7-7dfc227a97e8","63cc1697-b95f-4ccd-ac37-6477843d433b"].includes(sub.user_id))||account?.type_compte==="exterieur"||(account?.notification_scope==="all"?"all":"mine")!==sub.scope||ttl<1||isSilentPeriodParis()){state="failed";}
           else {
+            if(nativeDiagnostic && current.results!==true)throw Error("Diagnostic consent unavailable");
+            if(groupNative && current[alert.categorie]!==true)throw Error("Group notification authorization unavailable");
+            if(groupNative && alert.categorie==="general_news")message={title:"Écurie Initial",body:"Un nouveau message est disponible dans votre espace associé.",url:APP+"/application/mes-chevaux/#nouvelles-privees"};
+            if(trainerNative){
+              const {data:ownership,error:ownershipError}=await sb.from("participations_chevaux").select("cheval_slug").eq("user_id",sub.user_id).eq("cheval_slug",alert.cheval_slug).limit(1);
+              
+              if(ownershipError||!ownership?.length||current?.private_news!==true)throw Error("Private notification authorization unavailable");
+              message={title:"Écurie Initial",body:"Un nouveau message de votre entraîneur est disponible.",url:APP+"/application/mes-chevaux/#nouvelles-privees"};
+            }
             const {data:receipt,error:receiptError}=await sb.from("ei_push_receipts")
               .insert({subscription_id:null,native_device_id:sub.id,alert_id:alert.id,
                 category:"native_"+alert.categorie,retry_safe:true}).select("id").single();
