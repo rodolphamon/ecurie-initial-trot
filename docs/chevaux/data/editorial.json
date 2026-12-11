@@ -16,7 +16,17 @@
         "allocation": 15000,
         "ferrure": "D4",
         "source_url": "https://www.geny.com/cheval/2884884-memphis-belle",
-        "source_description": "Geny, résultat individuel DAI recoupé OneTurf et arrivée officielle hippodrome de Reims, consultation 01/12/2026"
+        "source_description": "Geny, résultat individuel DAI recoupé OneTurf et arrivée officielle hippodrome de Reims, consultation 01/12/2026",
+        "officiel": true,
+        "statut": "officiel",
+        "course": "R16C1",
+        "course_url": "https://www.equidia.fr/courses/2026-11-29/R16/C1",
+        "video_url": "https://www.equidia.fr/courses/2026-11-29/R16/C1",
+        "video_source": "equidia_course",
+        "entraineur": "L. BARASSIN",
+        "type_course": "Course F",
+        "surface": "Sable",
+        "numero": 1
       },
       {
         "date": "2026-11-11",
@@ -4959,6 +4969,24 @@
     "mona-lisa-stardust": [
       {
         "date": "2026-12-07",
+        "hippodrome": "Bordeaux",
+        "rang": "0",
+        "officiel": true,
+        "statut": "officiel",
+        "source_description": "Résultat officiel — Écurie Initial",
+        "course": "R8C2",
+        "course_url": "https://www.equidia.fr/courses/2026-12-07/R8/C2",
+        "video_url": "https://www.equidia.fr/courses/2026-12-07/R8/C2",
+        "video_source": "equidia_course",
+        "driver": "Jérôme CHAVATTE",
+        "entraineur": "Michel HANQUIER",
+        "type": "Attelé",
+        "prix": "Prix de Margaux",
+        "numero": 9,
+        "classement_reel": 12
+      },
+      {
+        "date": "2026-12-07",
         "hippodrome": "Bordeaux-Le Bouscat",
         "rang": "0",
         "rang_exact": 12,
@@ -4978,7 +5006,10 @@
         "officiel": true,
         "statut": "officiel",
         "source_url": "https://www.geny.com/course/1703036-2026-12-07-bordeaux-le-bouscat-prix-de-margaux/arrivee-rapports",
-        "source_description": "Arrivée définitive Geny consultée le 08/12/2026 ; ferrure et entraîneur recoupés dans Supabase."
+        "source_description": "Arrivée définitive Geny consultée le 08/12/2026 ; ferrure et entraîneur recoupés dans Supabase.",
+        "course_url": "https://www.equidia.fr/courses/2026-12-07/R8/C2",
+        "video_url": "https://www.equidia.fr/courses/2026-12-07/R8/C2",
+        "video_source": "equidia_course"
       },
       {
         "date": "2026-11-13",
@@ -12144,7 +12175,8 @@
         "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R4/C1/participants",
         "id_course_pmu": "2026-12-12|DEA|1302",
         "numero_course": 1,
-        "verification_pmu_le": "2026-12-10T20:37:00.843392+00:00"
+        "verification_pmu_le": "2026-12-11T17:39:01.714105+00:00",
+        "heure_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/12122026/R4/C1"
       },
       {
         "date": "2026-12-18",
@@ -12158,7 +12190,8 @@
         "hippodrome": "Deauville",
         "type_course": "Handicap",
         "code_programme": "1323",
-        "source_description": "Capture France Galop du 11/12/2026"
+        "source_description": "Capture France Galop du 11/12/2026",
+        "surface": "PSF"
       }
     ],
     "on-lockdown": [
@@ -12318,7 +12351,8 @@
         "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R4/C5/participants",
         "id_course_pmu": "2026-12-12|DEA|1304",
         "numero_course": 5,
-        "verification_pmu_le": "2026-12-10T20:37:00.818121+00:00"
+        "verification_pmu_le": "2026-12-11T17:39:01.698258+00:00",
+        "heure_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/12122026/R4/C5"
       },
       {
         "date": "2026-12-18",
@@ -12332,7 +12366,8 @@
         "hippodrome": "Deauville",
         "type_course": "Réclamer Classe 3",
         "code_programme": "1327",
-        "source_description": "Capture France Galop du 11/12/2026"
+        "source_description": "Capture France Galop du 11/12/2026",
+        "surface": "PSF"
       }
     ],
     "zartop": [
@@ -12388,17 +12423,159 @@
       {
         "date": "2026-12-14",
         "hippodrome": "Chantilly",
-        "prix": "Prix de la Piste des Lions",
-        "distance": "1600 m",
+        "prix": "Prix de la Pelouse aux Yearlings",
+        "distance": "1600m",
         "allocation": 50900,
         "code_programme": "1307",
         "part": "R (16 %)",
-        "type_course": "Handicap Classe 2",
+        "type_course": "Handicap divisé",
         "type": "Plat",
-        "statut": "engage",
+        "statut": "partant",
         "entraineur": "Gilles PANNIER",
         "source_description": "Capture France Galop communiquée par le gérant le 09/12/2026",
-        "surface": "PSF"
+        "surface": "PSF",
+        "corde": 11,
+        "heure": "16:15",
+        "course": "R1C9",
+        "jockey": "Dorian PROVOST",
+        "numero": 15,
+        "reunion": 1,
+        "partants": [
+          {
+            "corde": 2,
+            "poids": 60.0,
+            "cheval": "COKTAIL",
+            "jockey": "T.ROMAN",
+            "numero": 1,
+            "non_partant": false
+          },
+          {
+            "corde": 8,
+            "poids": 59.5,
+            "cheval": "GUILLERETTE",
+            "jockey": "A.MOLINS",
+            "numero": 2,
+            "non_partant": false
+          },
+          {
+            "corde": 16,
+            "poids": 59.5,
+            "cheval": "ARKEN",
+            "jockey": "F.VALLE SKAR",
+            "numero": 3,
+            "non_partant": false
+          },
+          {
+            "corde": 9,
+            "poids": 59.5,
+            "cheval": "BLANC CARAT",
+            "jockey": "J.MOUTARD",
+            "numero": 4,
+            "non_partant": false
+          },
+          {
+            "corde": 12,
+            "poids": 59.5,
+            "cheval": "SONO IO",
+            "jockey": "A.LEMAITRE",
+            "numero": 5,
+            "non_partant": false
+          },
+          {
+            "corde": 4,
+            "poids": 59.0,
+            "cheval": "SAXON VILLAGE",
+            "jockey": "L.BOISSEAU",
+            "numero": 6,
+            "non_partant": false
+          },
+          {
+            "corde": 1,
+            "poids": 59.0,
+            "cheval": "FOU FURIEUX",
+            "jockey": "C.LECOEUVRE",
+            "numero": 7,
+            "non_partant": false
+          },
+          {
+            "corde": 7,
+            "poids": 58.0,
+            "cheval": "HAYEJOHN",
+            "jockey": "D.SANTIAGO",
+            "numero": 8,
+            "non_partant": false
+          },
+          {
+            "corde": 13,
+            "poids": 56.5,
+            "cheval": "RUBENESQUE",
+            "jockey": "T.TRULLIER",
+            "numero": 9,
+            "non_partant": false
+          },
+          {
+            "corde": 14,
+            "poids": 56.5,
+            "cheval": "SPRING HEART",
+            "jockey": "M.VELON",
+            "numero": 10,
+            "non_partant": false
+          },
+          {
+            "corde": 3,
+            "poids": 56.5,
+            "cheval": "MAAVAH",
+            "jockey": "A.MADAMET",
+            "numero": 11,
+            "non_partant": false
+          },
+          {
+            "corde": 6,
+            "poids": 56.5,
+            "cheval": "LEOPARDUCCIO",
+            "jockey": "R.THOMAS",
+            "numero": 12,
+            "non_partant": false
+          },
+          {
+            "corde": 10,
+            "poids": 56.5,
+            "cheval": "JUGANDO",
+            "jockey": "T.BACHELOT",
+            "numero": 13,
+            "non_partant": false
+          },
+          {
+            "corde": 15,
+            "poids": 55.5,
+            "cheval": "FASTER",
+            "jockey": "L.GROSSO",
+            "numero": 14,
+            "non_partant": false
+          },
+          {
+            "corde": 11,
+            "poids": 55.5,
+            "cheval": "MASTER PAT",
+            "jockey": "D.PROVOST",
+            "numero": 15,
+            "non_partant": false
+          },
+          {
+            "corde": 5,
+            "poids": 55.5,
+            "cheval": "VOLCANO",
+            "jockey": "P.BAZIRE",
+            "numero": 16,
+            "non_partant": false
+          }
+        ],
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/14122026/R1/C9/participants",
+        "heure_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/14122026/R1/C9",
+        "id_course_pmu": "2026-12-14|CHA|1311",
+        "numero_course": 9,
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/14122026/R1/C9/participants",
+        "verification_pmu_le": "2026-12-11T17:39:01.675493+00:00"
       }
     ],
     "nostalgie-dairpet": [
@@ -12776,7 +12953,8 @@
         "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R4/C8/participants",
         "id_course_pmu": "2026-12-12|DEA|1305",
         "numero_course": 8,
-        "verification_pmu_le": "2026-12-10T20:37:00.73886+00:00"
+        "verification_pmu_le": "2026-12-11T17:39:01.618456+00:00",
+        "heure_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/12122026/R4/C8"
       }
     ],
     "douriann": [
@@ -12851,7 +13029,8 @@
         "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 27/11/2026",
         "prix": "Prix des Orties",
         "surface": "Sable",
-        "distance": "2725 autostart"
+        "distance": "2725m autostart",
+        "type_course": "Course E"
       },
       {
         "date": "2026-12-21",
@@ -13173,6 +13352,16 @@
         "surface": "Sable",
         "distance": "2700m",
         "type_course": "Course F"
+      },
+      {
+        "date": "2027-01-08",
+        "prix": "Prix de Rangueil",
+        "type": "Attelé",
+        "statut": "engage",
+        "surface": "Sable",
+        "distance": "2950m",
+        "hippodrome": "Toulouse",
+        "type_course": "Course E"
       }
     ],
     "myrtille-marboula": [
@@ -13655,7 +13844,8 @@
         "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/12122026/R4/C8/participants",
         "id_course_pmu": "2026-12-12|DEA|1305",
         "numero_course": 8,
-        "verification_pmu_le": "2026-12-10T20:37:00.829408+00:00"
+        "verification_pmu_le": "2026-12-11T17:39:01.705632+00:00",
+        "heure_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/12122026/R4/C8"
       }
     ],
     "nelson-star": [
@@ -13666,7 +13856,10 @@
         "course": "C7",
         "statut": "engage",
         "hippodrome": "Toulouse",
-        "source_description": "Engagement communiqué par le gérant le 09/12/2026"
+        "source_description": "Engagement communiqué par le gérant le 09/12/2026",
+        "surface": "Sable",
+        "distance": "2325m",
+        "type_course": "Course F"
       }
     ]
   }

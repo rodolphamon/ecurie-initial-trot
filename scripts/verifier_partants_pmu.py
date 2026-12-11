@@ -18,7 +18,7 @@ from pathlib import Path
 
 from monitor_pmu_results import (
     ROOT, DATA, HORSES, PARIS, STATUSES,
-    fetch_programme, fetch_participants, meetings,
+    fetch_programme, fetch_participants, meetings, pmu_partants_published,
     normalize, number, label,
 )
 
@@ -89,6 +89,8 @@ def check(data, profiles, current, fetch_program=fetch_programme, fetch=fetch_pa
             day, hour, venue = event.get("date", ""), event.get("heure", ""), event.get("hippodrome", "")
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) or not re.fullmatch(r"\d{2}:\d{2}", hour) or not venue:
                 problems.append((slug, "Date, heure ou hippodrome incomplets"))
+                continue
+            if not pmu_partants_published(day, current):
                 continue
             departure = datetime.fromisoformat(day+"T"+hour).replace(tzinfo=PARIS)
             if not -LATE <= departure - current <= EARLY:

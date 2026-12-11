@@ -2,7 +2,6 @@
 """Publie la liste PMU des courses des chevaux déclarés ou partants (J à J+3)."""
 import argparse
 import json
-import urllib.request
 from datetime import datetime, timedelta
 
 import monitor_pmu_results as pmu
@@ -139,17 +138,8 @@ def main():
     data = json.loads(pmu.DATA.read_text(encoding="utf-8"))
     profiles = json.loads(pmu.HORSES.read_text(encoding="utf-8"))["horses"]
     names = {p["id"]: p["name"] for p in profiles}
-    try:
-        request = urllib.request.Request(
-            "https://yeecwaaizmvrhwobukfa.supabase.co/rest/v1/ei_contributions_engagements?select=cheval_slug,engagements",
-            headers={"apikey": "sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3"})
-        with urllib.request.urlopen(request, timeout=15) as response:
-            for row in json.load(response):
-                if row["cheval_slug"] in names and isinstance(row.get("engagements"), list):
-                    data["engagements"][row["cheval_slug"]] = row["engagements"]
-    except (OSError, ValueError) as exc:
-        print(f"[PARTANTS] Contributions indisponibles : {type(exc).__name__}")
-    today = datetime.now(pmu.PARIS).date()
+    current = datetime.now(pmu.PARIS)
+    today = current.date()
     limit = today + timedelta(days=3)
     previous = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {"courses": []}
     courses, programmes = [], {}
@@ -159,6 +149,9 @@ def main():
         for event in events:
             day = event.get("date", "")
             if event.get("statut") not in pmu.STATUSES or not today.isoformat() <= day <= limit.isoformat():
+                continue
+            if not pmu.pmu_partants_published(day, current):
+                courses.extend(previous_matching(previous, slug, day, event, names[slug]))
                 continue
             try:
                 if day not in programmes:

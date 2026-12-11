@@ -17,7 +17,7 @@ import time
 import unicodedata
 import urllib.error
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -108,6 +108,28 @@ def rank_in_arrival(race, target):
             return places + 1, None
         places += len(group_nums)
     return None, "Cheval absent des chevaux classés, aucune déduction"
+
+
+def retry_fetch(fetch, *args):
+    for attempt in range(3):
+        try:
+            return fetch(*args)
+        except urllib.error.HTTPError as error:
+            if error.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
+                raise
+            delay = error.headers.get('Retry-After', '') if error.headers else ''
+            if delay.isdigit() and int(delay) > 60:
+                raise
+            time.sleep(max(2 ** attempt, int(delay) if delay.isdigit() else 0))
+        except OSError:
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+
+
+def pmu_partants_published(day, current):
+    local = current.astimezone(PARIS)
+    return (date.fromisoformat(day) - local.date()).days != 2 or local.hour >= 14
 
 
 def fetch_programme(day):
