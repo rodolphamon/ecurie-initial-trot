@@ -472,6 +472,95 @@
       "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/12122026/R4/C8/participants"
     },
     {
+      "date": "2026-12-12",
+      "hippodrome": "Cagnes-sur-Mer",
+      "course": "R5C8",
+      "cheval_slug": "myrtille-marboula",
+      "partants": [
+        {
+          "numero": 1,
+          "cheval": "MANZANA ERA",
+          "driver": "PIERRICK LE MOEL"
+        },
+        {
+          "numero": 2,
+          "cheval": "MYSTERE DE L'AVRE",
+          "driver": "F. TUGEND"
+        },
+        {
+          "numero": 3,
+          "cheval": "MISS LOULOU",
+          "driver": "H. CHAUVE-LAFFAY"
+        },
+        {
+          "numero": 4,
+          "cheval": "MINK BOKO",
+          "driver": "D. BROUWER"
+        },
+        {
+          "numero": 5,
+          "cheval": "MAESTRIA GALAA",
+          "driver": "F. NEIRINCK"
+        },
+        {
+          "numero": 6,
+          "cheval": "MERIDA DU GRANIT",
+          "driver": "TH. BRIAND"
+        },
+        {
+          "numero": 7,
+          "cheval": "MYRTILLE MARBOULA",
+          "driver": "B. MARIE"
+        },
+        {
+          "numero": 8,
+          "cheval": "MA LIBERTE",
+          "driver": "ALEXANDRE BODIN"
+        },
+        {
+          "numero": 9,
+          "cheval": "MADE IN CARLESS",
+          "driver": "N. MORTAGNE"
+        },
+        {
+          "numero": 10,
+          "cheval": "MANHATTAN ROUSSAC",
+          "driver": "N. PACHA"
+        },
+        {
+          "numero": 11,
+          "cheval": "MARC AURELE",
+          "driver": "T. LE BELLER"
+        },
+        {
+          "numero": 12,
+          "cheval": "MONEY AIMEF",
+          "driver": "R. BOUVIER"
+        },
+        {
+          "numero": 13,
+          "cheval": "MISS DE LA COTE",
+          "driver": "L. GOETZ"
+        },
+        {
+          "numero": 14,
+          "cheval": "MIGUEL DU CHERISAY",
+          "driver": "G. TUGEND"
+        },
+        {
+          "numero": 15,
+          "cheval": "MEYOU DU CAMPUS",
+          "driver": "CH. MARTENS"
+        },
+        {
+          "numero": 16,
+          "cheval": "MOJITO DE BANVILLE",
+          "driver": "N. ENSCH"
+        }
+      ],
+      "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/12122026/R5/C8/participants"
+    },
+    {
       "date": "2026-12-13",
       "hippodrome": "Cherbourg",
       "course": "R10C3",
