@@ -150,24 +150,26 @@ Deno.serve(async (request) => {
         const {data:subs,error:subError}=await db.from("ei_push_subscriptions")
           .select("user_id,audience,endpoint,results").not("user_id","is",null).limit(1000);
         if(subError)throw subError;
+        const {data:native,error:nativeError}=await db.from("ei_native_push_devices").select("id,user_id").eq("enabled",true).eq("results",true).is("last_error",null).not("pilot_authorized_at","is",null).gt("expires_at",new Date().toISOString()).limit(50);
+        if(nativeError)throw nativeError;
         const counts=new Map<string,number>();
         for(const sub of subs||[]){
           if(!validEndpoint(sub.endpoint)||sub.results!==true)continue;
           const key=sub.user_id+":"+sub.audience;
           counts.set(key,(counts.get(key)||0)+1);
         }
-        const ids=[...new Set((subs||[]).map(sub=>sub.user_id))];
-        if(!counts.size)return respond({recipients:[]},200,origin);
+        const ids=[...new Set([...(subs||[]).map(sub=>sub.user_id),...(native||[]).map(d=>d.user_id)])];
+        if(!ids.length)return respond({recipients:[]},200,origin);
         const {data:members,error:memError}=await db.from("associes")
-          .select("user_id,nom_affiche,type_compte").eq("actif",true)
+          .select("user_id,nom_affiche,type_compte,administrateur").eq("actif",true)
           .in("user_id",ids).order("nom_affiche");
         if(memError)throw memError;
         const recipients=[];
         for(const m of members||[]){
           const audience=m.type_compte==="exterieur"?"visitor":"associate";
           const devices=counts.get(m.user_id+":"+audience)||0;
-          if(devices && await allowedMember(m.user_id))
-            recipients.push({id:m.user_id,name:m.nom_affiche,devices});
+          const nativeDevices=m.type_compte!=="exterieur"&&(m.administrateur||["baeec6a5-f1d3-45c6-8c3c-9969cdecb173","e6328561-5a56-47de-80d7-7dfc227a97e8","63cc1697-b95f-4ccd-ac37-6477843d433b"].includes(m.user_id))?(native||[]).filter(d=>d.user_id===m.user_id).length:0;
+          if((devices||nativeDevices) && await allowedMember(m.user_id)) recipients.push({id:m.user_id,name:m.nom_affiche,devices:devices+nativeDevices,webDevices:devices,nativeDevices});
         }
         return respond({recipients},200,origin);
       }
@@ -175,27 +177,31 @@ Deno.serve(async (request) => {
         if(typeof body.testId!=="string" || !/^admin-test:[0-9a-f-]{36}$/.test(body.testId))
           return respond({error:"Identifiant de test invalide."},400,origin);
         const {data:rows,error}=await db.from("ei_push_receipts")
-          .select("accepted_at,received_at,shown_at,display_error").eq("alert_id",body.testId);
+          .select("created_at,accepted_at,received_at,shown_at,display_error,native_device_id").eq("alert_id",body.testId);
         if(error)throw error;
         return respond({devices:rows?.length||0,accepted:rows?.filter(r=>r.accepted_at).length||0,
           received:rows?.filter(r=>r.received_at).length||0,shown:rows?.filter(r=>r.shown_at).length||0,
-          displayErrors:rows?.filter(r=>r.display_error).length||0},200,origin);
+          displayErrors:rows?.filter(r=>r.display_error).length||0,channels:{web:(rows||[]).filter(r=>!r.native_device_id).map(({native_device_id,...rest})=>rest),native:(rows||[]).filter(r=>r.native_device_id).map(({native_device_id,...rest})=>rest)}},200,origin);
       }
       if(body.confirm!==true)return respond({error:"Confirmation nécessaire."},400,origin);
       if(isSilentPeriodParis())return respond({error:silentPeriodError},409,origin);
+      const channel=body.channel??"both";
+      if(!["web","native","both"].includes(channel))return respond({error:"Canal invalide."},400,origin);
       const target=body.userId;
       if(typeof target!=="string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(target))
         return respond({error:"Choisissez un seul destinataire."},400,origin);
       const {data:member,error:memberError}=await db.from("associes")
-        .select("user_id,nom_affiche,actif,type_compte").eq("user_id",target).maybeSingle();
+        .select("user_id,nom_affiche,actif,type_compte,administrateur").eq("user_id",target).maybeSingle();
       if(memberError || !member?.actif || !(await allowedMember(target)))
         return respond({error:"Destinataire non autorisé."},403,origin);
       const {data:devices,error:deviceError}=await db.from("ei_push_subscriptions")
         .select("id,endpoint,results").eq("user_id",target).eq("audience",member.type_compte==="exterieur"?"visitor":"associate").limit(50);
       if(deviceError)throw deviceError;
-      const valid=(devices||[]).filter(d=>validEndpoint(d.endpoint));
-      if(!valid.length)return respond({error:"Aucun appareil inscrit aux notifications."},409,origin);
-      if(!valid.some(d=>d.results===true))return respond({error:"Les notifications de résultats sont désactivées pour ce compte."},409,origin);
+      const valid=channel==="native"?[]:(devices||[]).filter(d=>validEndpoint(d.endpoint)&&d.results===true);
+      const {data:native,error:nativeError}=await db.from("ei_native_push_devices").select("id").eq("user_id",target).eq("enabled",true).eq("results",true).is("last_error",null).not("pilot_authorized_at","is",null).gt("expires_at",new Date().toISOString());
+      if(nativeError)throw nativeError;
+      const nativeCount=channel!=="web"&&member.type_compte!=="exterieur"&&(member.administrateur||["baeec6a5-f1d3-45c6-8c3c-9969cdecb173","e6328561-5a56-47de-80d7-7dfc227a97e8","63cc1697-b95f-4ccd-ac37-6477843d433b"].includes(target))?(native||[]).length:0;
+      if(!valid.length&&!nativeCount)return respond({error:"Aucun appareil autorisé pour ce canal."},409,origin);
       const now=Date.now();
       if(valid.some(d=>now-(lastTests.get(d.endpoint)||0)<120000))
         return respond({error:"Attendez deux minutes entre deux tests."},429,origin);
@@ -209,7 +215,7 @@ Deno.serve(async (request) => {
         .gte("created_at",new Date(now-120000).toISOString()).limit(1);
       if(pendingError)throw pendingError;
       if(pending?.length)return respond({error:"Un test automatique est déjà programmé pour ce compte."},429,origin);
-      if(!(await vapidPairMatches()))return respond({error:"Clés Push incompatibles. Aucun envoi."},503,origin);
+      if(valid.length&&!(await vapidPairMatches()))return respond({error:"Clés Push incompatibles. Aucun envoi."},503,origin);
       for(const d of valid)lastTests.set(d.endpoint,now);
       const testId="admin-test:"+crypto.randomUUID();
       const notBefore=new Date(now+90000).toISOString();
@@ -217,11 +223,11 @@ Deno.serve(async (request) => {
       // que les courses réelles. Le ciblage est imposé côté moteur.
       const {error:queueError}=await db.from("ei_push_alerts").insert({
         id:testId,categorie:"results",cheval_slug:null,
-        payload:{diagnostic_target_user_id:target,diagnostic_created_by:adminId,not_before:notBefore},
+        payload:{diagnostic_target_user_id:target,diagnostic_created_by:adminId,diagnostic_channel:channel,not_before:notBefore},
         expires_at:new Date(now+6*60000).toISOString(),
       });
       if(queueError)throw queueError;
-      return respond({name:member.nom_affiche,testId,devices:valid.length,queued:true,notBefore},200,origin);
+      return respond({name:member.nom_affiche,testId,devices:valid.length+nativeCount,webDevices:valid.length,nativeDevices:nativeCount,queued:true,notBefore},200,origin);
     }
     if (action === "send_andresy_test") {
       // Bouton de démonstration réservé à l'administrateur connecté.
