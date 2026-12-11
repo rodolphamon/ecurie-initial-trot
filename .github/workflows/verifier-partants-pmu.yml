@@ -5,6 +5,8 @@ on:
     paths:
       - "scripts/verifier_partants_pmu.py"
       - "scripts/synchroniser_engagements_contributions.py"
+      - "scripts/synchroniser_sources_hippiques.py"
+      - "scripts/monitor_pmu_results.py"
       - "scripts/completer_partants_courses.py"
       - "scripts/decouvrir_partants_pmu.py"
       - "docs/chevaux/data/editorial.json"
@@ -33,6 +35,7 @@ jobs:
       - name: Tester les fusions et la protection des résultats
         run: |
           python scripts/synchroniser_engagements_contributions.py --self-test
+          python scripts/synchroniser_sources_hippiques.py --self-test
           python scripts/verifier_partants_pmu.py --self-test
           python scripts/completer_partants_courses.py --self-test
       - name: Répliquer et relire le fichier publié
@@ -48,6 +51,7 @@ jobs:
             git fetch --no-tags origin main
             git reset --hard FETCH_HEAD
             python scripts/synchroniser_engagements_contributions.py --apply --report test-results/coherence-partants.json
+            python scripts/synchroniser_sources_hippiques.py --apply --observations test-results/observations-hippiques.json --report test-results/coherence-sources.json || echo "::warning::Sources complémentaires à recontrôler au prochain cycle"
             # Les échecs PMU sont indépendants de la réplication des contributions.
             python scripts/completer_partants_courses.py --apply || echo "::warning::Listes PMU à recontrôler au prochain cycle"
             python scripts/verifier_partants_pmu.py --apply || echo "::warning::Codes PMU à recontrôler au prochain cycle"
@@ -91,5 +95,7 @@ jobs:
         if: always() && steps.save.outcome != 'skipped'
         with:
           name: coherence-github-supabase
-          path: test-results/coherence-partants.json
+          path: |
+            test-results/coherence-partants.json
+            test-results/coherence-sources.json
           retention-days: 30
