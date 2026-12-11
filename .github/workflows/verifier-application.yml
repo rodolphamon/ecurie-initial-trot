@@ -47,6 +47,8 @@ jobs:
       - run: python -m pip install psycopg2-binary==2.9.11
       - name: Tester les vrais verrous PostgreSQL sans réseau PMU
         run: python scripts/test_partants_cron_lock.py
+      - name: Vérifier les droits du précontrôle PMU sans réseau ni notification
+        run: python scripts/test_pmu_preflight_permissions.py
   regression:
     runs-on: ubuntu-latest
     steps:
