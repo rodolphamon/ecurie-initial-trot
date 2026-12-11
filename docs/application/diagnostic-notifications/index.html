@@ -112,7 +112,7 @@ el('pushLatencyReport').onclick=async()=>{
   if(!response.ok)throw Error(result.error||result.message||'Rapport indisponible ('+response.status+').');
   const format=t=>t?new Date(t).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
   const rows=result.rows||[];
-  out.textContent=rows.length?rows.map(r=>[format(r.accepted_at),r.account+' · '+r.device,r.category,r.received_at?(r.latency_seconds==null?'Réception confirmée':'Reçu après '+r.latency_seconds+' s'):'Réception non confirmée',r.shown_at?'Affichage demandé '+format(r.shown_at):(r.display_error||'Affichage non confirmé')].join(' | ')).join('\n\n'):'Aucune mesure disponible pour le moment.';
+  out.textContent=rows.length?rows.map(r=>[format(r.accepted_at||r.created_at),r.account+' · '+r.device,r.category,r.received_at?(r.latency_seconds==null?'Réception confirmée':'Reçu en '+(Math.abs(r.latency_seconds)<1?Math.round(r.latency_seconds*1000)+' ms':r.latency_seconds+' s')):'Réception non confirmée',r.shown_at?'Affichage demandé '+format(r.shown_at):(r.display_error||'Affichage non confirmé')].join(' | ')).join('\n\n'):'Aucune mesure disponible pour le moment.';
  }catch(e){out.textContent=e.message||'Mesures indisponibles.'}
  finally{btn.disabled=false}
 };
