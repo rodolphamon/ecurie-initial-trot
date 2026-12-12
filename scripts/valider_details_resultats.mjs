@@ -167,3 +167,22 @@ assert.ok(homeSource.includes('grid-column:1/-1;grid-row:2;text-align:center'));
 assert.ok(homeSource.includes('white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere'));
 assert.ok(homeSource.includes('textContent=names.rider')&&homeSource.includes('textContent=names.trainer'));
 console.log('[OK] Accueil : cheval entier centré, professionnels uniformisés, sans inventer de prénom');
+
+// Liste et page des derniers résultats : chronologie réelle de la journée.
+const chronologyContext={};
+vm.runInNewContext(normalize+display+app.slice(app.indexOf('function recentRaceMinutes('),app.indexOf('function latestResults('))+'\nthis.compare=compareRecentResults;this.minutes=recentRaceMinutes;',chronologyContext);
+const chronos=[
+ ['le-roi-leon','LE ROI LEON','Deauville','R4C8',2,'4','19:46'],
+ ['myrtille-marboula','MYRTILLE MARBOULA','Cagnes-sur-Mer','R5C8',7,'5','21:02'],
+ ['on-lockdown','ON LOCKDOWN','Deauville','R4C5',10,'0','17:53'],
+ ['saturday-night','SATURDAY NIGHT','Deauville','R4C8',13,'5','19:46'],
+ ['victoria-secret','VICTORIA SECRET','Deauville','R4C1',4,'0','15:32']
+];
+const chronologyState={editor:{engagements:Object.fromEntries(chronos.map(([id,name,venue,course,numero,rang,heure])=>[id,[{date:'2026-12-12',hippodrome:id==='myrtille-marboula'?'Cagnes/Mer':venue,course,numero,heure,statut:'partant'}]]))}};
+const chronologyRows=chronos.map(([id,name,hippodrome,course,numero,rang])=>({p:{id,name},result:{date:'2026-12-12',hippodrome,course,numero,rang}}));
+const expectedChronology=['myrtille-marboula','le-roi-leon','saturday-night','on-lockdown','victoria-secret'];
+assert.deepEqual([...chronologyRows].sort((a,b)=>chronologyContext.compare(chronologyState,a,b)).map(r=>r.p.id),expectedChronology);
+assert.deepEqual([...chronologyRows].reverse().sort((a,b)=>chronologyContext.compare(chronologyState,a,b)).map(r=>r.p.id),expectedChronology);
+assert.equal(chronologyContext.minutes(chronologyState,'myrtille-marboula',{...chronologyRows[1].result,course:'R5C7'}),-1);
+assert.ok(app.includes('performances.sort((a,b)=>compareRecentResults(s,a,b))'));
+console.log('[OK] Derniers résultats : heure de course décroissante, même course par classement');

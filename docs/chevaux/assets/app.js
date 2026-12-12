@@ -278,6 +278,36 @@ function resultDetails(s,slug,row){
   }
   return out;
 }
+// L'heure de départ identifie l'ordre des courses, pas l'ordre du catalogue
+// ni l'heure de réception de la notification. RnCm est unique pour une date PMU.
+function recentRaceMinutes(s,slug,result){
+  const minutes=v=>typeof v==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v)?Number(v.slice(0,2))*60+Number(v.slice(3)):null;
+  const code=v=>/^R\d+C\d+$/i.test(String(v||''))?String(v).toUpperCase():'';
+  const candidates=(s.editor.engagements?.[slug]||[]).filter(e=>{
+    if(!e||e.date!==result.date||e.reunion_annulee||!['partant','declare','resultat','officiel'].includes(String(e.statut||'').toLowerCase()))return false;
+    if(e.numero!=null&&result.numero!=null&&Number(e.numero)!==Number(result.numero))return false;
+    const a=code(e.course),b=code(result.course);
+    if(a&&b)return a===b;
+    const place=normalizeSearch(result.hippodrome);
+    return !!place&&normalizeSearch(e.hippodrome)===place;
+  });
+  const verified=candidates.length===1?minutes(candidates[0].heure):null;
+  return verified??minutes(result.heure)??-1;
+}
+function compareRecentResults(s,a,b){
+  const date=b.result.date.localeCompare(a.result.date);
+  if(date)return date;
+  const time=recentRaceMinutes(s,b.p.id,b.result)-recentRaceMinutes(s,a.p.id,a.result);
+  if(time)return time;
+  // Deux chevaux de la même course : le mieux classé apparaît en premier.
+  const course=String(a.result.course||'').toUpperCase();
+  if(/^R\d+C\d+$/.test(course)&&course===String(b.result.course||'').toUpperCase()){
+    const rank=v=>{const r=displayRank(v);return /^[1-9]$/.test(r)?Number(r):10};
+    const diff=rank(a.result.rang)-rank(b.result.rang);
+    if(diff)return diff;
+  }
+  return a.p.name.localeCompare(b.p.name,'fr',{sensitivity:'base'});
+}
 function latestResults(s,expanded=false){
   const today=currentParis().slice(0,10);
   const performances=[];
@@ -290,9 +320,7 @@ function latestResults(s,expanded=false){
       performances.push({p,result:resultDetails(s,p.id,result)});
     }
   }
-  performances.sort((a,b)=>
-    (b.result.date+(b.result.heure||'')).localeCompare(a.result.date+(a.result.heure||''))||
-    a.p.name.localeCompare(b.p.name,'fr',{sensitivity:'base'}));
+  performances.sort((a,b)=>compareRecentResults(s,a,b));
   const rows=performances.slice(0,20).map(({p,result})=>{
     const rank=displayRank(result.rang);
     const medal=rank==='1'?' gold':rank==='2'?' silver':rank==='3'?' bronze':'';
