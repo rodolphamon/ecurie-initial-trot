@@ -189,16 +189,16 @@ console.log('[OK] API ACK : une transaction, temps de réception Android, CORS e
  const fresh=worker();
  const tag='results:fixture|2026-12-09|bordeaux';
  const result={result_date:'2026-12-09',expires_at:'2026-12-09T18:00Z',icon:'/unwanted.png',image:'/unwanted.png'};
- for(const rank of ['1','2','3','4','0','DAI','NP'])await fresh.push({...result,tag:`${tag}|rank:${rank}`});
- assert.equal(fresh.shown.length,7,'Une correction officielle de classement possède son propre tag');
+ for(const rank of ['1','2','3','4','5','6','7','8','9','0','DAI','NP','ARR','T'])await fresh.push({...result,tag:`${tag}|rank:${rank}`});
+ assert.equal(fresh.shown.length,14,'Une correction officielle de classement possède son propre tag');
  const icons=fresh.shown.map(({options})=>{
   assert.equal(options.image,undefined);
   assert.ok(options.badge);
   return options.icon;
  });
- for(const icon of icons.slice(0,3))assert.match(icon,/^data:image\/png;base64,/);
- assert.equal(new Set(icons.slice(0,3)).size,3);
- assert.deepEqual(icons.slice(3),[transparentIcon,transparentIcon,transparentIcon,transparentIcon]);
+ for(const icon of icons.slice(0,7))assert.match(icon,/^data:image\/png;base64,/);
+ assert.equal(new Set(icons.slice(0,7)).size,7);
+ assert.deepEqual(icons.slice(7),Array(7).fill(transparentIcon));
  await fresh.push({...result,tag:'before15:fixture|rank:1'});
  assert.equal(fresh.shown.at(-1).options.icon,transparentIcon);
  await fresh.push({...result,tag});
