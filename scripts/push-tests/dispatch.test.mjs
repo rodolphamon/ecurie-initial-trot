@@ -9,7 +9,7 @@ const nativeAllowlist=nativeCode.slice(nativeCode.indexOf('export function eligi
 const code=stripTypeScriptTypes(nativeAllowlist+'\n'+read('../../supabase/functions/push-dispatch/delivery-policy.ts').replace(/^export /gm,'')+'\n'+read('../../supabase/functions/push-dispatch/index.ts').replace(/^import .*;\n/gm,''));
 const at=Date.parse('2026-12-02T11:00:00Z');
 class Clock extends Date{constructor(...a){super(...(a.length?a:[at]));}static now(){return at;}}
-async function scenario({active=true,exterior=false,visitor=false,anonymous=false,permission='granted',gone=false,accepted=true,preference=true,category='public_news',prev=null,acks=[],transport='ok',writeFails=false,receiptFails=false,native=false,nativeApproved=true,nativeAdmin=true,nativeBeforeApproval=false,nativeConsent=true,resultDate='2026-12-02',resultClaim=true,rpcError=false,webAndNative=false,displayFailure=null,retryClaim=true}={}){
+async function scenario({active=true,exterior=false,visitor=false,anonymous=false,permission='granted',gone=false,accepted=true,preference=true,category='public_news',prev=null,acks=[],transport='ok',writeFails=false,receiptFails=false,native=false,nativeApproved=true,nativeAdmin=true,nativeBeforeApproval=false,nativeConsent=true,resultDate='2026-12-02',resultClaim=true,rpcError=false,webAndNative=false,displayFailure=null,retryClaim=true,providerFailures=[],providerClaim=true}={}){
  const writes=[],sent=[],logs=[],nativeSent=[],claims=[];
  const sub={id:'sub',user_id:anonymous?null:'user',audience:visitor?'visitor':'associate',results:preference,public_news:preference,private_news:preference,scope:'all',created_at:'2026-12-02T09:00:00Z',endpoint:'https://fcm.googleapis.com/fixture',p256dh:'fixture',auth_secret:'fixture',last_error:gone?'push-endpoint-gone':null,client_info:{permission,user_agent:'Android Mobile',worker_version:'20261202-push-v22'}};
  const alert={id:'public_news:fixture',categorie:category,cheval_slug:category==='private_news'?'horse':null,payload:{id:1,titre:'Fixture'},created_at:'2026-12-02T10:01:00Z',expires_at:'2026-12-03T10:00:00Z'};
@@ -19,17 +19,18 @@ async function scenario({active=true,exterior=false,visitor=false,anonymous=fals
  const account={user_id:'user',actif:active,type_compte:exterior?'exterieur':'associe',administrateur:nativeAdmin,notification_scope:'all'};
  const db={async rpc(name,args){
   if(name.startsWith('ei_claim_'))claims.push({name,args});
-  const data=name==='ei_claim_result_delivery'?resultClaim:name==='ei_claim_push_display_retry'?retryClaim:true;
+  const data=name==='ei_claim_result_delivery'?resultClaim:name==='ei_claim_push_display_retry'?retryClaim:name==='ei_claim_provider_retry'?providerClaim:true;
   return {data,error:name==='ei_claim_result_delivery'&&rpcError?{code:'fixture-rpc-error'}:null};
- },from(table){let op='read',values,fields,single=false;
-  const q={select(f){fields=f;return q;},eq(){return q;},is(){return q;},not(){return q;},gt(){return q;},in(){return q;},order(){return q;},limit(){return q;},maybeSingle(){single=true;return q;},single(){return q;},
+ },from(table){let op='read',values,fields,single=false;const filters=[];
+  const q={select(f){fields=f;return q;},eq(k,v){filters.push(row=>row[k]===v);return q;},is(){return q;},not(){return q;},gt(){return q;},lte(k,v){filters.push(row=>row[k]!=null&&row[k]<=v);return q;},in(k,v){filters.push(row=>v.includes(row[k]));return q;},order(){return q;},limit(){return q;},maybeSingle(){single=true;return q;},single(){return q;},
    insert(v){op='insert';values=v;return q;},update(v){op='update';values=v;return q;},delete(){op='delete';return q;},upsert(v){op='upsert';values=v;return q;},
    then(resolve,reject){let data=null;
     if(op!=='read'){writes.push({table,op,values});if(table==='ei_push_receipts'&&op==='insert')data={id:'12345678-1234-4234-8234-123456789abc'};if(table==='ei_push_deliveries'&&op==='update'&&fields)data={alert_id:alert.id};}
-    else if(table==='ei_push_subscriptions')data=native&&!webAndNative?[]:[sub];
+    else if((table==='ei_push_deliveries'&&fields==='alert_id,subscription_id')||(table==='ei_native_push_deliveries'&&fields==='alert_id,device_id'))data=providerFailures.filter(row=>row.channel===(table==='ei_push_deliveries'?'web':'native')).filter(row=>filters.every(f=>f(row)));
+    else if(table==='ei_push_subscriptions')data=single?sub:(native&&!webAndNative?[]:[sub]);
     else if(table==='ei_native_push_devices')data=single?device:(native&&nativeApproved&&nativeConsent?[device]:[]);
     else if(table==='ei_push_alerts')data=[alert];
-    else if(table==='associes')data=native?(single?account:(active?[account]:[])):(active&&!anonymous?[{user_id:'user',type_compte:exterior?'exterieur':'associe',administrateur:false}]:[]);
+    else if(table==='associes')data=single?(active?account:null):native?(active?[account]:[]):(active&&!anonymous?[{user_id:'user',type_compte:exterior?'exterieur':'associe',administrateur:false}]:[]);
     else if(table==='ei_push_deliveries')data=prev;
     else if(table==='ei_push_receipts'){
      if(fields==='alert_id,subscription_id,native_device_id'){
@@ -115,3 +116,19 @@ console.log('[OK] Vrai moteur : garde SQL obligatoire, péremption avant transpo
  assert.equal(blocked.sent.length+blocked.nativeSent.length,0,'Une réservation déjà prise interdit un nouveau transport');
 }
 console.log('[OK] Relance du vrai moteur : seul l’appareil en échec, tag conservé, réservation SQL obligatoire');
+
+// Vérifier que seules les réponses 429 explicites, arrivées à échéance et réservées en SQL sont reprises.
+{
+ const options={category:'results',native:true,webAndNative:true,resultClaim:false};
+ const due={alert_id:'results:horse|2026-12-02|fixture',channel:'web',subscription_id:'sub',state:'failed',provider_status:429,attempts:1,retry_after:new Date(at-1000).toISOString()};
+ const web=await scenario({...options,providerFailures:[due]});
+ assert.equal(web.sent.length,1);assert.equal(web.nativeSent.length,0);assert.equal(web.sent[0].payload.retry,true);
+ assert.deepEqual(web.claims.filter(c=>c.name==='ei_claim_provider_retry').map(c=>c.args.p_recipient_id),['sub']);
+ const native=await scenario({...options,providerFailures:[{...due,channel:'native',device_id:'native'}]});
+ assert.equal(native.sent.length,0);assert.equal(native.nativeSent.length,1);
+ for(const row of [{...due,retry_after:new Date(at+1000).toISOString()},{...due,retry_after:null},{...due,provider_status:503},{...due,attempts:2},{...due,state:'sent'}]){
+  const blocked=await scenario({...options,providerFailures:[row]});assert.equal(blocked.sent.length+blocked.nativeSent.length,0);assert.equal(blocked.claims.filter(c=>c.name==='ei_claim_provider_retry').length,0);
+ }
+ const blocked=await scenario({...options,providerFailures:[due],providerClaim:false});assert.equal(blocked.sent.length+blocked.nativeSent.length,0);
+}
+console.log('[OK] Reprise fournisseur 429 : échéance, nombre de tentatives, canal et réservation SQL');
