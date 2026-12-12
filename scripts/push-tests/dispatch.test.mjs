@@ -47,7 +47,7 @@ async function scenario({active=true,exterior=false,visitor=false,anonymous=fals
   console:{info:s=>logs.push(JSON.parse(s)),log(){},warn(){},error:s=>logs.push(JSON.parse(s))},Deno:{env:{get:k=>k==='FCM_NATIVE_PILOT_ENABLED'?(native?'true':'false'):'fixture'},serve(){}},createClient:()=>db,
   async fetch(url){assert.ok(url.includes('editorial.json')||url.includes('chevaux.json'),'Source inattendue');return {ok:true,json:async()=>url.includes('editorial.json')?{engagements:{},performances:{}}:{horses:[]}};},
   async nativeSend(token,message,tag,expiry,ttl,receiptId){nativeSent.push({token,message,tag,receiptId});return 'sent';},
-  async sendPushNotification(sub,payload,vapid,options){sent.push({sub,payload,options});if(transport==='unknown')throw Error('response lost');options.logger?.debug('fixture',{status:transport==='rejected'?503:accepted?201:410,ttl:3600,endpoint:'do-not-log',body:'do-not-log'});if(transport==='rejected')throw Error('provider rejected');return accepted;}
+  async sendPushNotification(sub,payload,vapid,options){sent.push({sub,payload,options});if(transport==='unknown')throw Error('response lost');options.logger?.debug('fixture',{status:transport==='rate-limited'?429:transport==='rejected'?503:accepted?201:410,ttl:3600,endpoint:'do-not-log',body:'do-not-log'});if(transport==='rejected'||transport==='rate-limited')throw Error('provider rejected');return accepted;}
  };
  vm.runInNewContext(code+'\nthis.execute=run;',context);await context.execute();return {writes,sent,logs,nativeSent,claims};
 }
@@ -67,7 +67,10 @@ assert.ok(r.logs.some(l=>l.status===410));assert.equal(JSON.stringify(r.logs).in
 const unknown=await scenario({transport:'unknown'});
 assert.equal(unknown.writes.filter(w=>w.table==='ei_push_deliveries'&&w.op==='update').at(-1).values.state,'sending','Une réponse perdue ne permet pas de renvoi');
 const rejected=await scenario({transport:'rejected'});
-assert.equal(rejected.writes.filter(w=>w.table==='ei_push_deliveries'&&w.op==='update').at(-1).values.state,'failed','Un rejet HTTP explicite reste reprenable');
+assert.equal(rejected.writes.filter(w=>w.table==='ei_push_deliveries'&&w.op==='update').at(-1).values.state,'sending','Un HTTP 503 ne prouve pas une absence de livraison');
+const limited=await scenario({transport:'rate-limited'});
+const limitedState=limited.writes.filter(w=>w.table==='ei_push_deliveries'&&w.op==='update').at(-1).values;
+assert.equal(limitedState.state,'failed');assert.equal(limitedState.provider_status,429);assert.equal(limitedState.retry_after,new Date(at+600000).toISOString());
 await assert.rejects(scenario({writeFails:true}));
 assert.equal((await scenario({receiptFails:true})).sent.length,0,'Aucun envoi sans création de son accusé');
 const known=await scenario({prev:{...sent,state:'failed'},acks:[first]});assert.equal(known.sent.length,0,'Une acceptation prime sur un échec d’écriture ultérieur');
