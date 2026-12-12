@@ -76,6 +76,9 @@ def code(event):
 
 def same_race(previous, incoming):
     old_key, new_key = identity(previous), identity(incoming)
+    if old_key[0] and old_key[0] == new_key[0] and code(previous) and code(previous) == code(incoming):
+        old_id, new_id = previous.get("id_course_pmu"), incoming.get("id_course_pmu")
+        return not (old_id and new_id and old_id != new_id)
     if old_key[:2] != new_key[:2] or not all(old_key[:2]):
         return False
     old_id, new_id = previous.get("id_course_pmu"), incoming.get("id_course_pmu")
@@ -235,7 +238,7 @@ def sync_results(data, results, today, issues):
             if not re.fullmatch(r"(?:\d{1,2}(?:er|re|e)?|D|DAI|DA|DI|DM|T|A|NC)", str(result.get("rang", "")), re.I):
                 continue
             known = performances.get(slug, [])
-            candidates = [i for i, old in enumerate(known) if identity(old)[:2] == identity(result)[:2]]
+            candidates = [i for i, old in enumerate(known) if same_race(old, result) or identity(old)[:2] == identity(result)[:2]]
             exact = [i for i in candidates if same_race(known[i], result)]
             if exact or len(candidates) == 1:
                 if len(exact or candidates) != 1:
@@ -248,7 +251,7 @@ def sync_results(data, results, today, issues):
                     continue
                 known[i] = merge_values(previous, result, False)
             elif not candidates and code(result) and any(
-                code(event) == code(result) and identity(event)[:2] == identity(result)[:2]
+                code(event) == code(result) and same_race(event, result)
                 and state(event) in ("declare", "partant")
                 and event.get("numero") and str(event["numero"]) == str(result.get("numero"))
                 for event in engagements[slug]
@@ -266,6 +269,8 @@ def fetch_results():
 
 
 def self_test():
+    assert same_race({"date": "2026-12-07", "course": "R8C2", "hippodrome": "Bordeaux"}, {"date": "2026-12-07", "course": "R8C2", "hippodrome": "Bordeaux-Le Bouscat"})
+
     e = dict(date="2026-12-02", hippodrome="Deauville", prix="Prix A", statut="engage")
     d = {"engagements":{"a":[dict(e, corde=2),dict(e,date="2026-12-03")]}}
     rows = [{"cheval_slug":"a","engagements":[dict(e,statut="declare",surface="PSF")]},{"cheval_slug":"b","engagements":[dict(e,ferrure="F4")]}]
