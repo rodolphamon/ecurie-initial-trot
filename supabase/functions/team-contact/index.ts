@@ -1,5 +1,4 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { sendPushNotification } from "npm:@mmmike/web-push/send";
 
 const ORIGINS = new Set(["https://fiches.ecurie-initial.com", "https://www.ecurie-initial.com"]);
 const url = Deno.env.get("SUPABASE_URL") || "";
@@ -21,21 +20,6 @@ async function currentUser(req:Request){
  if(!jwt)return null;
  const {data,error}=await admin.auth.getUser(jwt);
  return error?null:(data?.user||null);
-}
-async function notifyUser(userId:string){
- try{
-  const publicKey=Deno.env.get("PUSH_VAPID_PUBLIC_KEY")||"";
-  const privateKey=Deno.env.get("PUSH_VAPID_PRIVATE_KEY")||"";
-  if(!publicKey||!privateKey)return;
-  const {data:subs,error}=await admin.from("ei_push_subscriptions").select("endpoint,p256dh,auth_secret").eq("user_id",userId).eq("confirmed",true).limit(15);
-  if(error||!subs?.length)return;
-  await Promise.allSettled(subs.map(s=>sendPushNotification(
-   {endpoint:s.endpoint,keys:{p256dh:s.p256dh,auth:s.auth_secret}},
-   {title:"✉️ Team Initial · Message privé",body:"Vous avez reçu un nouveau message dans votre boîte privée.",url:"https://fiches.ecurie-initial.com/application/team-initial/"},
-   {publicKey,privateKey,subject:"mailto:contact@ecurie-initial.com"},
-   {urgency:"normal",ttl:3600}
-  )));
- }catch(e){console.warn("Notification Team Initial indisponible");}
 }
 async function findThread(id:string,userId:string){
  const {data,error}=await admin.from("ei_team_messages")
@@ -127,10 +111,8 @@ Deno.serve(async req=>{
    if(rateError)throw rateError;
    if((count||0)>=10)return respond({error:"Trop de réponses rapprochées. Réessayez dans quelques minutes."},429,origin);
    const {data:reply,error}=await admin.from("ei_team_message_replies")
-    .insert({message_id:id,author_user_id:user.id,body}).select("id,body,created_at").single();
+    .insert({message_id:id,author_user_id:user.id,body,notification_managed:true}).select("id,body,created_at").single();
    if(error||!reply)throw error||new Error("Insertion impossible");
-   const other=thread.recipient_user_id===user.id?thread.sender_user_id:thread.recipient_user_id;
-   if(other&&other!==user.id)await notifyUser(other);
    return respond({ok:true,reply:{...reply,by_me:true},message:"Réponse envoyée dans la messagerie privée."},200,origin);
   }
   if(payload.action!=="send")return respond({error:"Action inconnue."},400,origin);
@@ -157,10 +139,9 @@ Deno.serve(async req=>{
    return respond({error:"Trop de messages récents. Réessayez plus tard."},429,origin);
   const {data:msg,error:saveError}=await admin.from("ei_team_messages")
    .insert({recipient_user_id:target.user_id,sender_user_id:user.id,sender_name:name,
-     sender_email:user.email,sender_ip_hash:ipHash,sender_email_hash:emailHash,message})
+     sender_email:user.email,sender_ip_hash:ipHash,sender_email_hash:emailHash,message,notification_managed:true})
    .select("id").single();
   if(saveError||!msg)throw saveError||new Error("Écriture impossible");
-  await notifyUser(target.user_id);
   return respond({ok:true,message:"Message transmis à "+target.display_name+". Vous retrouverez sa réponse dans « Mes messages »."},200,origin);
  }catch(error){console.error("Team private messages",error instanceof Error?error.name:"error");return respond({error:"Messagerie momentanément indisponible. Réessayez."},500,origin);}
 });
