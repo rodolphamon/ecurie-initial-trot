@@ -961,7 +961,8 @@ async function run() {
         if(channel==="web"){
           const {data:current,error}=await sb.from("ei_push_subscriptions").select("id,user_id,updated_at,scope,audience,confirmed,daily,before15,results,withdrawn,private_news,general_news,public_news,last_error,client_info").eq("id",sub.id).maybeSingle();
           const pref=alert.categorie==="private_comment"?(commentKind==="general"?"general_news":"private_news"):alert.categorie==="preflight_warning"?"results":alert.categorie;
-          if(error||!current||current.user_id!==sub.user_id||current.updated_at!==sub.updated_at||current.scope!==sub.scope||current.audience!==sub.audience||current.last_error==="push-endpoint-gone"||["denied","default"].includes(current.client_info?.permission)||current[pref]!==true)continue;
+          const preference=(["confirmed","daily","before15","results","withdrawn","private_news","general_news","public_news"] as const).find(key=>key===pref);
+          if(error||!current||current.user_id!==sub.user_id||current.updated_at!==sub.updated_at||current.scope!==sub.scope||current.audience!==sub.audience||current.last_error==="push-endpoint-gone"||["denied","default"].includes(current.client_info?.permission)||(!preference||current[preference]!==true))continue;
           if(sub.user_id){
             const {data:account,error:accountError}=await sb.from("associes").select("actif,administrateur,type_compte").eq("user_id",sub.user_id).maybeSingle();
             if(accountError||account?.actif!==true||((member||isComment)&&account.type_compte==="exterieur")||(adminWarning&&!account.administrateur))continue;
