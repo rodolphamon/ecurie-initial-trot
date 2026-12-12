@@ -99,11 +99,15 @@ public class NativeNotificationTest {
     }
 
     @SdkSuppress(minSdkVersion = 28)
-    @Test public void showsTheCorrespondingMedalOnlyForPodiumResults() {
+    @Test public void showsRankIconOnlyForResultsOneThroughSeven() {
         String resultTag = "results:" + UUID.randomUUID() + "|2026-12-09|bordeaux|rank:";
-        Map<String, Integer> medals = Map.of(
-            "1", R.drawable.ei_podium_gold, "2", R.drawable.ei_podium_silver,
-            "3", R.drawable.ei_podium_bronze, "4", 0, "DAI", 0);
+        Map<String, Integer> medals = Map.ofEntries(
+            Map.entry("1", R.drawable.ei_podium_gold), Map.entry("2", R.drawable.ei_podium_silver),
+            Map.entry("3", R.drawable.ei_podium_bronze),
+            Map.entry("4", R.drawable.ei_rank_4), Map.entry("5", R.drawable.ei_rank_5),
+            Map.entry("6", R.drawable.ei_rank_6), Map.entry("7", R.drawable.ei_rank_7),
+            Map.entry("8", 0), Map.entry("9", 0), Map.entry("0", 0),
+            Map.entry("DAI", 0), Map.entry("NP", 0), Map.entry("ARR", 0), Map.entry("T", 0));
         for (var result : medals.entrySet()) {
             String notificationTag = resultTag + result.getKey();
             Map<String, String> data = payload(RECEIVED + 120_000L);

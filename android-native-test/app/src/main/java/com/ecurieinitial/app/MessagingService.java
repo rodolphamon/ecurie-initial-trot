@@ -133,6 +133,10 @@ public class MessagingService extends FirebaseMessagingService {
                 case "rank:1" -> R.drawable.ei_podium_gold;
                 case "rank:2" -> R.drawable.ei_podium_silver;
                 case "rank:3" -> R.drawable.ei_podium_bronze;
+                case "rank:4" -> R.drawable.ei_rank_4;
+                case "rank:5" -> R.drawable.ei_rank_5;
+                case "rank:6" -> R.drawable.ei_rank_6;
+                case "rank:7" -> R.drawable.ei_rank_7;
                 default -> 0;
             };
             if (medal != 0) builder.setLargeIcon(Icon.createWithResource(context, medal));
