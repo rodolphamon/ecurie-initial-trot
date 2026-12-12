@@ -12496,7 +12496,7 @@
         "partants": [
           {
             "corde": 14,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "SAINT MONCHIK",
             "jockey": "A.CRASTUS",
             "numero": 1,
@@ -12504,7 +12504,7 @@
           },
           {
             "corde": 13,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "ZARLAND",
             "jockey": "Théo BACHELOT",
             "numero": 2,
@@ -12512,7 +12512,7 @@
           },
           {
             "corde": 4,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "NAGIKHTAAL",
             "jockey": "Xavier BERGERON",
             "numero": 3,
@@ -12528,7 +12528,7 @@
           },
           {
             "corde": 12,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "PACIFIC SKY",
             "jockey": "Camille COLLET-VIDAL",
             "numero": 5,
@@ -12536,7 +12536,7 @@
           },
           {
             "corde": 9,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "NOVA MOON",
             "jockey": "Ambre MOLINS",
             "numero": 6,
@@ -12544,7 +12544,7 @@
           },
           {
             "corde": 10,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "NOTIONI FAL",
             "jockey": "C.LECOEUVRE",
             "numero": 7,
@@ -12568,7 +12568,7 @@
           },
           {
             "corde": 7,
-            "poids": 57.0,
+            "poids": 57,
             "cheval": "MEYN ZUN",
             "jockey": "Hugo LEBOUC",
             "numero": 10,
@@ -12600,7 +12600,7 @@
           },
           {
             "corde": 6,
-            "poids": 55.0,
+            "poids": 55,
             "cheval": "EDEN ROC",
             "jockey": "L.BOISSEAU",
             "numero": 14,
@@ -12616,7 +12616,7 @@
           },
           {
             "corde": 3,
-            "poids": 54.0,
+            "poids": 54,
             "cheval": "GREY WOLF",
             "jockey": "Augustin MADAMET",
             "numero": 16,
@@ -12895,7 +12895,7 @@
         "partants": [
           {
             "corde": 2,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "COKTAIL",
             "jockey": "T.ROMAN",
             "numero": 1,
@@ -12935,7 +12935,7 @@
           },
           {
             "corde": 4,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "SAXON VILLAGE",
             "jockey": "L.BOISSEAU",
             "numero": 6,
@@ -12943,7 +12943,7 @@
           },
           {
             "corde": 1,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "FOU FURIEUX",
             "jockey": "C.LECOEUVRE",
             "numero": 7,
@@ -12951,7 +12951,7 @@
           },
           {
             "corde": 7,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "HAYEJOHN",
             "jockey": "D.SANTIAGO",
             "numero": 8,
@@ -13966,6 +13966,30 @@
         "surface": "Sable",
         "distance": "2925m",
         "type_course": "Course C"
+      },
+      {
+        "date": "2027-01-08",
+        "prix": "Prix des Peupliers",
+        "type": "Monté",
+        "hippodrome": "Cagnes-sur-Mer",
+        "statut": "engage",
+        "source_description": "Capture engagements transmise par Écurie Initial le 12/12/2026"
+      },
+      {
+        "date": "2027-01-29",
+        "prix": "Prix du Perigord",
+        "type": "Attelé",
+        "hippodrome": "Cagnes-sur-Mer",
+        "statut": "engage",
+        "source_description": "Capture engagements transmise par Écurie Initial le 12/12/2026"
+      },
+      {
+        "date": "2027-02-18",
+        "prix": "Prix de Lodeve",
+        "type": "Attelé",
+        "hippodrome": "Cagnes-sur-Mer",
+        "statut": "engage",
+        "source_description": "Capture engagements transmise par Écurie Initial le 12/12/2026"
       }
     ],
     "bailychka": [
