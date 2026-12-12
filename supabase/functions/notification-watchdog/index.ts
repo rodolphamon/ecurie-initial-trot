@@ -23,19 +23,21 @@ Deno.serve(async req=>{
   const manager=claim.manager;
   const account=await request("/auth/v1/admin/users/"+manager);
   if(account.id!==manager||!account.email_confirmed_at||Date.parse(account.banned_until)>Date.now())return Response.json({state:"blocked"});
+  const adminActive=async()=>{const [a]=await request("/rest/v1/associes?select=user_id&user_id=eq."+manager+"&actif=is.true&administrateur=is.true&limit=1");return a?.user_id===manager;};
+  if(!await adminActive())return Response.json({state:"blocked"});
   const filter="user_id=eq."+manager+"&private_news=is.true&last_error=is.null&order=updated_at.desc&limit=1";
   const message={title:"Écurie Initial · Surveillance notifications",body:claim.reason,url:"https://fiches.ecurie-initial.com/application/"};
   const expiry=new Date(Date.now()+15*60000).toISOString();
   const ttl=()=>transportTTL(expiry,"",Date.now());
   if(env("FCM_NATIVE_PILOT_ENABLED")!=="false"){
-   const [d]=await request("/rest/v1/ei_native_push_devices?select=user_id,token&enabled=is.true&pilot_authorized_at=not.is.null&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&"+filter);
-   if(d?.user_id===manager&&!quiet()&&ttl()>30){
+   const [d]=await request("/rest/v1/ei_native_push_devices?select=user_id,token&enabled=is.true&confirmed=is.true&pilot_authorized_at=not.is.null&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&"+filter);
+   if(d?.user_id===manager&&await adminActive()&&!quiet()&&ttl()>30){
     const state=await nativeSend(d.token,message,b.ticket,expiry,ttl());
     if(state!=="gone")return Response.json({state:state==="sent"?"accepted_android":"failed"});
    }
   }
   const [w]=await request("/rest/v1/ei_push_subscriptions?select=user_id,endpoint,p256dh,auth_secret,client_info&confirmed=is.true&"+filter);
-  if(w?.user_id!==manager||["denied","default"].includes(w.client_info?.permission)||quiet()||ttl()<=30)return Response.json({state:"unavailable"});
+  if(w?.user_id!==manager||["denied","default"].includes(w.client_info?.permission)||!await adminActive()||quiet()||ttl()<=30)return Response.json({state:"unavailable"});
   const dest=new URL(w.endpoint);
   if(dest.protocol!=="https:"||!["fcm.googleapis.com","web.push.apple.com","updates.push.services.mozilla.com"].includes(dest.host))return Response.json({state:"blocked"});
   const sent=await sendPushNotification({endpoint:w.endpoint,keys:{p256dh:w.p256dh,auth:w.auth_secret}},{...message,tag:b.ticket,expires_at:expiry},{publicKey:env("PUSH_VAPID_PUBLIC_KEY"),privateKey:env("PUSH_VAPID_PRIVATE_KEY"),subject:"mailto:contact@ecurie-initial.com"},{ttl:ttl(),urgency:"high",timeoutMs:6500});
