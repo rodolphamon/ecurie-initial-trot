@@ -40,7 +40,7 @@ def normalize(value):
 def venue_key(value):
     """Canonical PMU venue key; keep all other exact-name checks unchanged."""
     key = normalize(value)
-    return "CAGNES SUR MER" if key == "CAGNES MER" else key
+    return {"CAGNES MER": "CAGNES SUR MER", "BORDEAUX": "BORDEAUX LE BOUSCAT", "BORDEAUX BOUSCAT": "BORDEAUX LE BOUSCAT", "LE BOUSCAT": "BORDEAUX LE BOUSCAT"}.get(key, key)
 
 
 def number(value):
@@ -389,7 +389,8 @@ def due_events(data, current, early_minutes=0):
             # Ne jamais dupliquer ou remplacer un résultat saisi par l'écurie.
             existing = data.get("performances", {}).get(slug, [])
             if any(isinstance(p, dict) and p.get("date") == day
-                   and normalize(p.get("hippodrome")) == normalize(evt.get("hippodrome")) for p in existing):
+                   and (str(p.get("course", "")).upper() == str(code).upper()
+                        or venue_key(p.get("hippodrome")) == venue_key(evt.get("hippodrome"))) for p in existing):
                 continue
             result.append((slug, evt, bib))
     return result
