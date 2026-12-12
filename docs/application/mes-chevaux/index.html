@@ -127,7 +127,11 @@ async function setup(){
     if(!/^[a-z0-9-]+$/.test(slug||''))return el('strong',name);
     const link=el('a',name);link.href=management.get(slug)?.nouveau?'../../chevaux/fiche/?cheval='+encodeURIComponent(slug):'../../chevaux/'+encodeURIComponent(slug)+'/';return link;
   };
-  const parDate=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const parisNow=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).replace(' ','T');
+  function norm(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+  function sameRace(a,b){if(a.date!==b.date)return false;const ac=norm(a.course),bc=norm(b.course);if(ac&&bc)return ac===bc;const av=norm(a.hippodrome),bv=norm(b.hippodrome);if(!av||av!==bv)return false;const ap=norm(a.prix),bp=norm(b.prix);return !ap||!bp||ap===bp}
+  function finalResult(r){return r&&String(r.rang??'').trim()!==''&&r.officiel!==false&&!/^(qualifi|report)/.test(norm(r.rang))}
+  function isUpcoming(e,results,now){return /^\d{4}-\d{2}-\d{2}$/.test(e.date||'')&&['engage','declare','partant'].includes(e.statut)&&!e.reunion_annulee&&e.date+'T'+(/^\d{2}:\d{2}$/.test(e.heure||'')?e.heure:'23:59')>=now&&!results.some(r=>finalResult(r)&&sameRace(e,r))}
   const displayDate=s=>s&&/^\d{4}-\d{2}-\d{2}$/.test(s)
     ?new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',timeZone:'Europe/Paris'}).format(new Date(s+'T12:00:00Z')):s||'';
   const publicPromise=Promise.all([
@@ -160,31 +164,62 @@ async function setup(){
   const trainerPromise=(member.administrateur||mine.length)&&!isInfoId&&!isGeneralId?trainerQuery:Promise.resolve({data:[],error:null});
   const [pubResult,privResult,genResult,trainerResult]=await Promise.allSettled([publicPromise,isTrainerId?Promise.resolve({data:[],error:null}):privatePromise,isTrainerId?Promise.resolve({data:[],error:null}):generalPromise,trainerPromise]);
   let editorial=null,profiles=null;
-  if(pubResult.status==='fulfilled'){
-    [editorial,profiles]=pubResult.value;
-    try{
-      const {data:changes,error:overError}=await db.from('ei_contributions_engagements').select('cheval_slug,engagements');
-      if(overError)throw overError;
-      const valid=new Set((profiles.horses||[]).map(h=>h.id));
-      editorial.engagements=editorial.engagements||{};
-      for(const c of changes||[])if(valid.has(c.cheval_slug)&&Array.isArray(c.engagements))
-        editorial.engagements[c.cheval_slug]=c.engagements;
-    }catch(err){console.warn('Engagements publiés indisponibles : données de référence conservées',err)}
-  }
-  else $('status').textContent='Les courses et performances sont temporairement indisponibles.';
   const races=[],performances=[];
-  for(const p of mine){
-    for(const event of editorial?.engagements?.[p.cheval_slug]||[]){
-      if(event.date>=parDate()&&['engage','declare','partant'].includes(event.statut))races.push({part:p,event});
-    }
-    for(const result of editorial?.performances?.[p.cheval_slug]||[]){
-      if(result?.date)performances.push({part:p,result});
+  async function fetchRaceData(url){
+    const response=await fetch(url+'?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(6000)});
+    if(!response.ok)throw Error('Données de courses indisponibles');
+    return response.json();
+  }
+  function mergePerformances(source){
+    if(!editorial||!source?.performances)return;
+    editorial.performances=editorial.performances||{};
+    for(const [slug,rows] of Object.entries(source.performances)){
+      if(!Array.isArray(rows)||!bySlug.has(slug))continue;
+      const list=[...(editorial.performances[slug]||[])];
+      for(const row of rows){
+        if(!row?.date)continue;
+        const i=list.findIndex(p=>sameRace(p,row));
+        if(i<0)list.push(row);
+        else if(list[i].officiel===true&&row.officiel===false)continue;
+        else list[i]={...list[i],...row};
+      }
+      editorial.performances[slug]=list;
     }
   }
-  races.sort((a,b)=>(a.event.date+(a.event.heure||'')).localeCompare(b.event.date+(b.event.heure||'')));
-  performances.sort((a,b)=>b.result.date.localeCompare(a.result.date));
+  async function refreshRaceData(){
+    if(!editorial)return;
+    const [raw,direct,changes]=await Promise.allSettled([
+      fetchRaceData('https://raw.githubusercontent.com/rodolphamon/ecurie-initial-trot/main/docs/chevaux/data/editorial.json'),
+      fetchRaceData('https://yeecwaaizmvrhwobukfa.supabase.co/functions/v1/public-race-results'),
+      db.from('ei_contributions_engagements').select('cheval_slug,engagements')
+    ]);
+    if(raw.status==='fulfilled')mergePerformances(raw.value);
+    if(direct.status==='fulfilled')mergePerformances(direct.value);
+    editorial.engagements=editorial.engagements||{};
+    if(changes.status==='fulfilled'&&!changes.value.error){
+      if(raw.status==='fulfilled')for(const [slug,rows] of Object.entries(raw.value.engagements||{}))
+        if(bySlug.has(slug)&&Array.isArray(rows))editorial.engagements[slug]=rows;
+      for(const c of changes.value.data||[])if(bySlug.has(c.cheval_slug)&&Array.isArray(c.engagements))
+        editorial.engagements[c.cheval_slug]=c.engagements;
+    }
+  }
+  function renderRaces(){
+    races.length=0;performances.length=0;
+    const now=parisNow(),seen=new Set();
+    for(const p of mine){
+      const results=editorial?.performances?.[p.cheval_slug]||[];
+      for(const event of editorial?.engagements?.[p.cheval_slug]||[]){
+        if(!isUpcoming(event,results,now))continue;
+        const key=[p.cheval_slug,event.date,norm(event.hippodrome),norm(event.course||event.prix||event.type)].join('|');
+        if(seen.has(key))continue;seen.add(key);races.push({part:p,event});
+      }
+      for(const result of results)if(finalResult(result)&&result.date<=now.slice(0,10))performances.push({part:p,result});
+    }
+    races.sort((a,b)=>(a.event.date+(a.event.heure||'23:59')).localeCompare(b.event.date+(b.event.heure||'23:59')));
+    performances.sort((a,b)=>b.result.date.localeCompare(a.result.date)||String(b.result.course||'').localeCompare(String(a.result.course||''),undefined,{numeric:true}));
   $('starters-count').textContent=races.filter(x=>x.event.statut==='partant').length;
   const raceBox=$('next-races');
+  raceBox.replaceChildren();
   if(!editorial)raceBox.append(el('p','Courses indisponibles pour le moment.','muted'));
   else if(!races.length)raceBox.append(el('p','Aucune course à venir enregistrée pour vos chevaux.','muted'));
   else for(const {part,event} of races.slice(0,8)){
@@ -197,12 +232,13 @@ async function setup(){
     raceBox.append(row);
   }
   const perfBox=$('last-results');
+  perfBox.replaceChildren();
   if(!editorial)perfBox.append(el('p','Performances indisponibles pour le moment.','muted'));
   else if(!performances.length)perfBox.append(el('p','Aucune performance enregistrée.','muted'));
   else for(const {part,result} of performances.slice(0,6)){
     const row=el('div',undefined,'dash-row'),top=el('div');
     top.append(addLink(part.cheval_nom,part.cheval_slug));
-    if(result.rang)top.append(el('span',result.rang,'mini-badge'));
+    if(String(result.rang??'').trim()!=='')top.append(el('span',String(result.rang),'mini-badge'));
     // Le résultat officiel possède sa page de course Equidia immédiatement,
     // sans affirmer que le replay est déjà en ligne.
     if(result.video_source==='equidia_course' &&
@@ -217,6 +253,13 @@ async function setup(){
     row.append(top,el('small',[displayDate(result.date),result.hippodrome||''].filter(Boolean).join(' · '),'muted'));
     perfBox.append(row);
   }
+
+  }
+  if(pubResult.status==='fulfilled'){
+    [editorial,profiles]=pubResult.value;
+    await refreshRaceData();
+  }else $('status').textContent='Les courses et performances sont temporairement indisponibles.';
+  renderRaces();
   const horseNews=privResult.status==='fulfilled'&&!privResult.value.error?(privResult.value.data||[]):[];
   const generalNews=genResult.status==='fulfilled'&&!genResult.value.error?(genResult.value.data||[]):[];
   if(privResult.status==='rejected'||privResult.value?.error||genResult.status==='rejected'||genResult.value?.error)
@@ -282,23 +325,26 @@ async function setup(){
   for(const p of mine){
     const block=el('article',undefined,'horse-card');
     block.append(addLink(p.cheval_nom,p.cheval_slug));
-    const details=[];
-    const discipline=profilesBySlug.get(p.cheval_slug)?.discipline;
-    if(discipline)details.push(discipline);
-    const upcoming=races.find(x=>x.part.cheval_slug===p.cheval_slug);
-    if(upcoming)details.push((upcoming.event.statut==='partant'?'Partant confirmé':upcoming.event.statut==='declare'?'Déclaré':'Engagé')+' le '+displayDate(upcoming.event.date));
-    else{
-      const last=performances.find(x=>x.part.cheval_slug===p.cheval_slug);
-      if(last?.result.rang)details.push('Dernière perf. : '+last.result.rang);
-    }
-    if(details.length)block.append(el('span',details.join(' · '),'muted'));
+    const summary=el('span','','muted');
+    const updateSummary=()=>{
+      const details=[],discipline=profilesBySlug.get(p.cheval_slug)?.discipline;
+      if(discipline)details.push(discipline);
+      const next=races.find(x=>x.part.cheval_slug===p.cheval_slug);
+      if(next)details.push((next.event.statut==='partant'?'Partant confirmé':next.event.statut==='declare'?'Déclaré':'Engagé')+' le '+displayDate(next.event.date));
+      else{
+        const last=performances.find(x=>x.part.cheval_slug===p.cheval_slug);
+        if(last&&String(last.result.rang??'').trim()!=='')details.push('Dernière perf. : '+last.result.rang);
+      }
+      summary.textContent=details.join(' · ');summary.hidden=!details.length;
+    };
+    updateSummary();block.append(summary);
     if(member.administrateur && /^[a-z0-9-]+$/.test(p.cheval_slug)){
       const adminLink=el('a','✍️ Publier pour ce cheval','pub-link');
       adminLink.href='../administration/actualites/?cheval='+encodeURIComponent(p.cheval_slug);
       block.append(adminLink);
     }
     $('horses').append(block);
-    nodes.push({block,name:p.cheval_nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()});
+    nodes.push({block,updateSummary,name:p.cheval_nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()});
   }
   const filter=()=>{
     const q=$('horse-search').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -308,6 +354,19 @@ async function setup(){
   };
   $('horse-search').addEventListener('input',filter);filter();
   if(!mine.length)$('horses').append(el('p','Aucune participation enregistrée.','muted'));
+  let refreshing=false;
+  async function refreshDashboard(){
+    if(document.hidden||refreshing)return;
+    refreshing=true;
+    try{
+      renderRaces();nodes.forEach(n=>n.updateSummary());
+      await refreshRaceData();
+      renderRaces();nodes.forEach(n=>n.updateSummary());
+    }catch(error){console.warn('Actualisation des courses indisponible',error)}
+    finally{refreshing=false}
+  }
+  setInterval(refreshDashboard,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDashboard()});
  }catch(e){$('status').textContent=e?.message||'Impossible de charger votre espace pour le moment.'}
  finally{$('loading').hidden=true}
 }
