@@ -155,3 +155,15 @@ assert.equal(homeContext.minutes(evening[1],{'myrtille-marboula':[{...schedule['
 assert.ok(homeContext.compare(evening[1],{...evening[0],p:{...evening[0].p,date:'2026-12-13'}},schedule,{})>0,'La date reste prioritaire');
 assert.ok(homeSource.includes('past.sort((a,b)=>compareHomePerformances(a,b,editorial.engagements,referenceEngagements))'));
 console.log('[OK] Accueil : dernière performance par date et heure, indépendamment de l’ordre du catalogue');
+
+// Carte d'accueil : aucune ellipse sur le cheval, noms uniformes sans prénom inventé.
+vm.runInNewContext(homeSource.slice(homeSource.indexOf('function homePersonNames('),homeSource.indexOf('let homeDashboardLoading='))+'\nthis.names=homePersonNames;',homeContext);
+const people=(...args)=>JSON.parse(JSON.stringify(homeContext.names(...args)));
+assert.deepEqual(people('Bruno MARIE','B. MARIE',[],['Bruno MARIE']),{rider:'Bruno MARIE',trainer:'Bruno MARIE'});
+assert.deepEqual(people('Antoine HAMELIN','G.PANNIER',[],['Gilles PANNIER']),{rider:'Antoine HAMELIN',trainer:'Gilles PANNIER'});
+assert.deepEqual(people('Antoine HAMELIN','G.PANNIER'),{rider:'A. HAMELIN',trainer:'G. PANNIER'});
+assert.deepEqual(people('A. HAMELIN','Gilles PANNIER',['Autre HAMELIN','Antoine HAMELIN']),{rider:'A. HAMELIN',trainer:'G. PANNIER'});
+assert.ok(homeSource.includes('grid-column:1/-1;grid-row:2;text-align:center'));
+assert.ok(homeSource.includes('white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere'));
+assert.ok(homeSource.includes('textContent=names.rider')&&homeSource.includes('textContent=names.trainer'));
+console.log('[OK] Accueil : cheval entier centré, professionnels uniformisés, sans inventer de prénom');
