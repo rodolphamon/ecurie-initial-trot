@@ -82,16 +82,27 @@ function jourCourse(date:unknown, aujourdHui:string):string {
     : "à une date à confirmer";
 }
 function resumePartants(partants:{nom:string;hippodrome?:string;heure?:string}[]):string {
+  const max=220;
   const annonces=partants.map(p=>annonceCourse(p.nom,p.hippodrome,p.heure,"aujourd’hui"));
-  let texte="";
-  for(let i=0;i<annonces.length;i++){
-    const encore=annonces.length-i-1;
-    const nouvelle=texte+(texte?" ":"")+annonces[i];
-    const suffixe=encore>0?" Et "+encore+" autre"+(encore>1?"s":"")+" partant"+(encore>1?"s":"")+".":"";
-    if(nouvelle.length+suffixe.length>220 && texte)return texte+suffixe;
-    texte=nouvelle;
+  const complet=annonces.join(" ");
+  if(complet.length<=max)return complet;
+  const noms=partants.map(p=>esc(p.nom).trim());
+  const horaires=partants.map((p,i)=>{
+    const m=esc(p.heure).trim().match(/^(\d{1,2}):(\d{2})$/);
+    return noms[i]+(m?" ("+Number(m[1])+"h"+m[2]+")":"");
+  });
+  const compact=horaires.join(" · ");
+  if(compact.length<=max)return compact;
+  const nomsSeuls=noms.join(" · ");
+  if(nomsSeuls.length<=max)return nomsSeuls;
+  // Never silently omit a horse: count the actual number not listed.
+  for(let n=noms.length-1;n>=0;n--){
+    const reste=noms.length-n;
+    const prefixe=noms.slice(0,n).join(" · ");
+    const suffixe=(prefixe?" · +":"")+reste+(prefixe?" autre":"")+" partant"+(reste>1?"s":"")+". Voir la liste complète.";
+    if((prefixe+suffixe).length<=max)return prefixe+suffixe;
   }
-  return texte;
+  return partants.length+" partants aujourd’hui. Voir la liste complète.";
 }
 const key=(slug:string,e:Event)=>[slug,e.date,esc(e.hippodrome).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()].join("|");
 const withdrawalAlertId=(eventKey:string)=>"withdrawn:non-partant:"+eventKey;
