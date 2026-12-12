@@ -1,3 +1,4 @@
+import {venueKey as pmuVenue} from "../_shared/hippodromes.ts";
 // Écurie Initial — moteur Push. Exécution CRON toutes les minutes (Europe/Paris).
 // Aucun envoi sans abonnement volontaire ; aucune notification de simple engagement.
 // Résultat officiel : exige "officiel": true sur la performance vérifiée.
@@ -143,13 +144,6 @@ const iso=(n:number)=>new Date(n).toISOString();
 const PMU_PROGRAM = "https://online.turfinfo.api.pmu.fr/rest/client/1";
 const pmuText=(s:unknown)=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
   .toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
-// Alias officiel PMU de Cagnes-sur-Mer. Comparaison des hippodromes uniquement.
-// Ne pas modifier les slugs, les identifiants de livraison ou les noms de chevaux.
-const pmuVenue=(value:unknown):string=>{
-  const normalized=pmuText(value);
-  return ["CAGNES MER","CAGNES SUR MER","HIPPODROME DE CAGNES MER","HIPPODROME DE CAGNES SUR MER"].includes(normalized)
-    ?"CAGNES SUR MER":normalized;
-};
 const pmuNumber=(value:unknown)=> {
   if(typeof value==="number" && Number.isInteger(value) && value>0)return value;
   if(typeof value==="string" && /^\d{1,3}$/.test(value.trim()))return Number(value.trim());
@@ -498,7 +492,7 @@ async function pmuPreflight(
         // champs ou participations saisis par le contributeur.
         const updated=override.engagements.map((e:any,i:number)=>{
           if(i!==index || e.date!==evt.date || e.heure!==evt.heure ||
-              pmuText(e.hippodrome)!==pmuText(evt.hippodrome))return e;
+              pmuVenue(e.hippodrome)!==pmuVenue(evt.hippodrome))return e;
           return {...e,...change};
         });
         let update=sb.from("ei_contributions_engagements")

@@ -1,0 +1,59 @@
+[
+  {
+    "label": "CAGNES SUR MER",
+    "key": "cagnessurmer",
+    "aliases": [
+      "CAGNES",
+      "CAGNES MER",
+      "HIPPODROME DE CAGNES MER",
+      "HIPPODROME DE CAGNES SUR MER"
+    ]
+  },
+  {
+    "label": "BORDEAUX LE BOUSCAT",
+    "key": "bordeaux",
+    "aliases": [
+      "BORDEAUX",
+      "BORDEAUX BOUSCAT",
+      "LE BOUSCAT",
+      "HIPPODROME DU BOUSCAT"
+    ]
+  },
+  {
+    "label": "LONGCHAMP",
+    "key": "longchamp",
+    "aliases": [
+      "PARISLONGCHAMP",
+      "PARIS LONGCHAMP"
+    ]
+  },
+  {
+    "label": "CLAIREFONTAINE",
+    "key": "clairefontaine",
+    "aliases": [
+      "DEAUVILLE CLAIREFONTAINE"
+    ]
+  },
+  {
+    "label": "ROYAN LA PALMYRE",
+    "key": "royanlapalmyre",
+    "aliases": [
+      "ROYAN ATLANTIQUE"
+    ]
+  },
+  {
+    "label": "LA CEPIERE",
+    "key": "toulouse",
+    "aliases": [
+      "TOULOUSE",
+      "TOULOUSE LA CEPIERE"
+    ]
+  },
+  {
+    "label": "VINCENNES",
+    "key": "vincennes",
+    "aliases": [
+      "PARIS VINCENNES"
+    ]
+  }
+]

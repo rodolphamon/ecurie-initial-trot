@@ -6,8 +6,7 @@ import vm from 'node:vm';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 async function load(path){
-  const source=stripTypeScriptTypes(readFileSync(new URL(path,import.meta.url),'utf8'));
-  return import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+  return import(new URL(path,import.meta.url).href);
 }
 const {pmuPerformance,pmuAllocation}=await load('../supabase/functions/push-dispatch/pmu-performance.ts');
 const {publicPerformance}=await load('../supabase/functions/public-race-results/projection.ts');

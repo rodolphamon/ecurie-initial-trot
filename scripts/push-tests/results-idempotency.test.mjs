@@ -9,6 +9,13 @@ const at=Date.parse('2026-12-09T08:00:00Z');
 assert.equal(resultVenue('Bordeaux-Le Bouscat'),resultVenue('Bordeaux'));
 assert.equal(resultVenue('Lyon (La Soie)'),resultVenue('LYON LA SOIE'));
 assert.notEqual(resultVenue('Lyon La Soie'),resultVenue('Lyon Parilly'));
+assert.equal(resultVenue('Cagnes/Mer'),resultVenue('Cagnes-sur-Mer'));
+assert.equal(resultVenue('Bordeaux Bouscat'),'bordeaux');
+assert.equal(resultVenue('Paris-Vincennes'),'vincennes');
+assert.equal(resultVenue('Toulouse La Cépière'),'toulouse');
+assert.notEqual(resultVenue('Deauville Clairefontaine'),resultVenue('Deauville'));
+assert.notEqual(resultVenue('Cagnes-sur-Seine'),resultVenue('Cagnes-sur-Mer'));
+
 assert.ok(resultDeadline({date:'2026-12-07'})<at,'La mise à jour mercredi ne rajeunit pas une course de lundi');
 assert.equal(resultDeadline({date:'2026-12-08',race_departure:'2026-12-08T22:00:00Z'}),Date.parse('2026-12-09T10:00:00Z'),'Une nocturne différée respecte le silence');
 assert.equal(resultDeadline({date:'2026-07-01'}),Date.parse('2026-07-01T22:00:00Z'),'Minuit Paris en été');

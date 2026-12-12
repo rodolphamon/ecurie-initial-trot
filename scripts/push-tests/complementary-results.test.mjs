@@ -1,9 +1,10 @@
+import {venueKey as venue} from "../../supabase/functions/_shared/hippodromes.ts";
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
 const source=readFileSync(new URL('../../supabase/functions/push-dispatch/complementary-results.ts',import.meta.url),'utf8');
-const context={Date};vm.runInNewContext(stripTypeScriptTypes(source).replace(/^export /gm,'')+'\nthis.find=orneCourseCandidates;this.parse=ornePublishedPerformance;',context);
+const context={Date,venue};vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import .*;\n/gm,'')).replace(/^export /gm,'')+'\nthis.find=orneCourseCandidates;this.parse=ornePublishedPerformance;',context);
 const event={date:'2026-12-07',hippodrome:'Bordeaux',prix:'Prix Audit',course:'R8C2',numero:9};
 const url='https://www.ornecourses.com/course.php?id=1234';
 const programme=`<div class="hippo"><div class="hippo-name">LE BOUSCAT</div><table class="ct"><tr onclick="location.href='course.php?id=1234'"><td class="td-num"><span>2</span></td><td><div class="lib-name">PRIX AUDIT</div></td></tr></table></div>`;

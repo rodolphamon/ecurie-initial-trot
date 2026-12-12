@@ -6,6 +6,7 @@ on:
     paths:
       - "supabase/functions/notifications/**"
       - "supabase/functions/push-dispatch/**"
+      - "supabase/functions/_shared/**"
       - "supabase/functions/push-receipt/**"
       - "supabase/functions/public-race-results/**"
       - ".github/workflows/deployer-notifications.yml"
@@ -37,13 +38,13 @@ jobs:
             if ! git diff --quiet HEAD^ HEAD -- supabase/functions/notifications; then
               notifications=true
             fi
-            if ! git diff --quiet HEAD^ HEAD -- supabase/functions/push-dispatch; then
+            if ! git diff --quiet HEAD^ HEAD -- supabase/functions/push-dispatch supabase/functions/_shared; then
               push_dispatch=true
             fi
             if ! git diff --quiet HEAD^ HEAD -- supabase/functions/push-receipt; then
               push_receipt=true
             fi
-            if ! git diff --quiet HEAD^ HEAD -- supabase/functions/public-race-results; then
+            if ! git diff --quiet HEAD^ HEAD -- supabase/functions/public-race-results supabase/functions/_shared; then
               public_results=true
             fi
           fi

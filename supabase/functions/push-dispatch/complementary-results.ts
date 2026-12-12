@@ -1,11 +1,10 @@
+import {venueKey as venue} from "../_shared/hippodromes.ts";
 // Secondary public result source. No account, predictions or generated analysis
 // is read. Only a completed SportsEvent and its explicit official result table.
 const normal=(v:unknown)=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
 const text=(v:string)=>v.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<[^>]*>/g,' ')
  .replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&#0?39;|&apos;/gi,"'").replace(/&quot;/gi,'"').replace(/\s+/g,' ').replace(/[☆★]/g,'').trim();
-const venue=(v:unknown)=>{
- const s=normal(v);return ['BORDEAUX','BORDEAUX LE BOUSCAT','LE BOUSCAT'].includes(s)?'BORDEAUX LE BOUSCAT':s;
-};
+
 const cell=(row:string,cls:string)=>{
  const re=new RegExp('<(?:td|div)\\b[^>]*class=["\\\'][^"\\\']*\\b'+cls+'\\b[^"\\\']*["\\\'][^>]*>([\\s\\S]*?)</(?:td|div)>','i');
  return text(row.match(re)?.[1]||'');

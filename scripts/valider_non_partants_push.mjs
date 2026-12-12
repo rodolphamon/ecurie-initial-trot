@@ -1,3 +1,4 @@
+import {venueKey as pmuVenue,deliveryVenue} from "../supabase/functions/_shared/hippodromes.ts";
 // Tests isolés : aucune requête réseau et aucun envoi Push.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -5,7 +6,7 @@ import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
 
 const filename=new URL('../supabase/functions/push-dispatch/index.ts',import.meta.url);
-const policy=readFileSync(new URL('../supabase/functions/push-dispatch/delivery-policy.ts',import.meta.url),'utf8').replace(/^export /gm,'');
+const policy=readFileSync(new URL('../supabase/functions/push-dispatch/delivery-policy.ts',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
 const native=readFileSync(new URL('../supabase/functions/push-dispatch/native-fcm.ts',import.meta.url),'utf8');
 const nativePolicy=native.slice(native.indexOf('export function eligibleNativeAlert')).replace(/^export /gm,'');
 const source=policy+'\n'+nativePolicy+'\n'+readFileSync(filename,'utf8').replace(/^import .*;\n/gm,'');
@@ -38,7 +39,7 @@ function runtime({entries=[own],conflict=false,ambiguous=false}={}){
       async upsert(row){alerts.push(row);return {error:null};},
     };return query;
   }};
-  const context={Date,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
+  const context={pmuVenue,deliveryVenue,Date,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get(){return '';}},serve(){}},
     createClient(){return db;},
@@ -221,7 +222,7 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
     }
     return query;
   }
-  const context={Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
+  const context={pmuVenue,deliveryVenue,Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get:key=>key==='FCM_NATIVE_PILOT_ENABLED'?'false':key.includes('VAPID')?'test-only':''},serve(){}},
     createClient:()=>({from,rpc:async(name,args)=>{
@@ -372,7 +373,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
       }).then(resolve,reject);},
     };return query;
   }
-  const context={Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
+  const context={pmuVenue,deliveryVenue,Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get:key=>key==='FCM_NATIVE_PILOT_ENABLED'?'false':key.includes('VAPID')?'test-only':''},serve(){}},
     createClient:()=>({from,rpc:async(name,args)=>{

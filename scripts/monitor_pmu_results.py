@@ -20,6 +20,7 @@ import urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from hippodromes import venue_key
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs/chevaux/data/editorial.json"
@@ -37,10 +38,6 @@ def normalize(value):
     return re.sub(r"[^A-Z0-9]+", " ", "".join(ch for ch in text if not unicodedata.combining(ch))).strip()
 
 
-def venue_key(value):
-    """Canonical PMU venue key; keep all other exact-name checks unchanged."""
-    key = normalize(value)
-    return {"CAGNES MER": "CAGNES SUR MER", "BORDEAUX": "BORDEAUX LE BOUSCAT", "BORDEAUX BOUSCAT": "BORDEAUX LE BOUSCAT", "LE BOUSCAT": "BORDEAUX LE BOUSCAT"}.get(key, key)
 
 
 def number(value):
@@ -316,7 +313,7 @@ def complete_performance(perf, event):
     before = dict(perf)
     if (perf.get("officiel") is not True and perf.get("statut") != "officiel"
             or perf.get("date") != event.get("date")
-            or normalize(perf.get("hippodrome")) != normalize(event.get("hippodrome"))
+            or venue_key(perf.get("hippodrome")) != venue_key(event.get("hippodrome"))
             or str(perf.get("course", "")).upper() != str(event.get("course", "")).upper()
             or not number(perf.get("numero"))
             or number(perf.get("numero")) != number(event.get("numero"))):
@@ -358,7 +355,7 @@ def enrich_existing(data):
                 if isinstance(e, dict) and e.get("date") == perf.get("date")
                 and str(e.get("course", "")).upper() == str(perf.get("course", "")).upper()
                 and number(e.get("numero")) == number(perf.get("numero"))
-                and normalize(e.get("hippodrome")) == normalize(perf.get("hippodrome"))
+                and venue_key(e.get("hippodrome")) == venue_key(perf.get("hippodrome"))
             ]
             if len(candidates) == 1:
                 changed |= complete_performance(perf, candidates[0])

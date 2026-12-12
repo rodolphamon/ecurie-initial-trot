@@ -20,13 +20,7 @@ from pathlib import Path
 import monitor_pmu_results as pmu
 
 
-def venue_key(value):
-    value = pmu.venue_key(value)
-    return {"PARISLONGCHAMP": "LONGCHAMP", "PARIS LONGCHAMP": "LONGCHAMP",
-            "DEAUVILLE CLAIREFONTAINE": "CLAIREFONTAINE",
-            "ROYAN ATLANTIQUE": "ROYAN LA PALMYRE", "TOULOUSE": "LA CEPIERE",
-            "TOULOUSE LA CEPIERE": "LA CEPIERE"}.get(value, value)
-
+venue_key = pmu.venue_key
 
 def excluded(row):
     return pmu.normalize(row.get("rang")).startswith(("QUALIF", "NON PARTANT", "FORFAIT"))

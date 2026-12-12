@@ -9,7 +9,7 @@ from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from monitor_pmu_results import normalize, retry_fetch
-from completer_arrivees_historiques import venue_key
+from hippodromes import venue_key
 
 DATA = Path("docs/chevaux/data/editorial.json")
 HORSES = DATA.with_name("chevaux.json")
@@ -49,8 +49,6 @@ def final(event):
 
 def identity(event):
     venue = venue_key(event.get("hippodrome"))
-    if venue in ("CAGNES", "CAGNES MER"):
-        venue = "CAGNES SUR MER"
     return event.get("date"), venue, normalize(event.get("prix"))
 
 

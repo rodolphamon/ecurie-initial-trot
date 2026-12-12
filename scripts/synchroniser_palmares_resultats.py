@@ -13,6 +13,7 @@ import json
 import re
 import unicodedata
 from pathlib import Path
+from hippodromes import venue_key
 
 ROOT = Path(__file__).resolve().parents[1]
 EDITORIAL = ROOT / "docs/chevaux/data/editorial.json"
@@ -30,7 +31,7 @@ def normalized(value):
 
 def entry_key(value):
     return (value.get("date", ""), normalized(value.get("cheval")),
-            normalized(value.get("hippodrome")))
+            venue_key(value.get("hippodrome")))
 
 
 def rank(value):
@@ -83,7 +84,7 @@ def valid_engagement(data, slug, performance):
         if not isinstance(event, dict):
             continue
         if (event.get("date") == performance.get("date")
-                and normalized(event.get("hippodrome")) == normalized(performance.get("hippodrome"))
+                and venue_key(event.get("hippodrome")) == venue_key(performance.get("hippodrome"))
                 and normalized(event.get("course")) == normalized(performance.get("course"))
                 and str(event.get("numero", "")) == str(performance.get("numero", ""))):
             return event
@@ -123,7 +124,7 @@ def synchronize(editorial, horses, wins, podiums):
             owner = ownership(horse, event, discipline)
             if not owner:
                 continue
-            key = (day, normalized(horse["name"]), normalized(performance.get("hippodrome")))
+            key = (day, normalized(horse["name"]), venue_key(performance.get("hippodrome")))
             if key in existing:
                 continue
             jockey = (performance.get("jockey") or performance.get("driver")

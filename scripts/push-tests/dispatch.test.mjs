@@ -1,3 +1,4 @@
+import {venueKey as pmuVenue,deliveryVenue} from "../../supabase/functions/_shared/hippodromes.ts";
 // Exécuter le vrai moteur avec base et transport simulés. Aucun réseau réel.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -6,7 +7,7 @@ import vm from 'node:vm';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const nativeCode=read('../../supabase/functions/push-dispatch/native-fcm.ts');
 const nativeAllowlist=nativeCode.slice(nativeCode.indexOf('export function eligibleNativeAlert')).replace(/^export /gm,'');
-const code=stripTypeScriptTypes(nativeAllowlist+'\n'+read('../../supabase/functions/push-dispatch/delivery-policy.ts').replace(/^export /gm,'')+'\n'+read('../../supabase/functions/push-dispatch/index.ts').replace(/^import .*;\n/gm,''));
+const code=stripTypeScriptTypes(nativeAllowlist+'\n'+read('../../supabase/functions/push-dispatch/delivery-policy.ts').replace(/^import .*;\n/gm,'').replace(/^export /gm,'')+'\n'+read('../../supabase/functions/push-dispatch/index.ts').replace(/^import .*;\n/gm,''));
 const at=Date.parse('2026-12-02T11:00:00Z');
 class Clock extends Date{constructor(...a){super(...(a.length?a:[at]));}static now(){return at;}}
 async function scenario({active=true,exterior=false,visitor=false,anonymous=false,permission='granted',gone=false,accepted=true,preference=true,category='public_news',prev=null,acks=[],transport='ok',writeFails=false,receiptFails=false,native=false,nativeApproved=true,nativeAdmin=true,nativeBeforeApproval=false,nativeConsent=true,resultDate='2026-12-02',resultClaim=true,rpcError=false,webAndNative=false,displayFailure=null,retryClaim=true,providerFailures=[],providerClaim=true}={}){
@@ -43,7 +44,7 @@ async function scenario({active=true,exterior=false,visitor=false,anonymous=fals
     return Promise.resolve({data,count:1,error}).then(resolve,reject);
    }};return q;
  }};
- const context={Date:Clock,Intl,URL,Map,Set,Uint8Array,TextEncoder,AbortSignal,crypto:globalThis.crypto,btoa,
+ const context={pmuVenue,deliveryVenue,Date:Clock,Intl,URL,Map,Set,Uint8Array,TextEncoder,AbortSignal,crypto:globalThis.crypto,btoa,
   console:{info:s=>logs.push(JSON.parse(s)),log(){},warn(){},error:s=>logs.push(JSON.parse(s))},Deno:{env:{get:k=>k==='FCM_NATIVE_PILOT_ENABLED'?(native?'true':'false'):'fixture'},serve(){}},createClient:()=>db,
   async fetch(url){assert.ok(url.includes('editorial.json')||url.includes('chevaux.json'),'Source inattendue');return {ok:true,json:async()=>url.includes('editorial.json')?{engagements:{},performances:{}}:{horses:[]}};},
   async nativeSend(token,message,tag,expiry,ttl,receiptId){nativeSent.push({token,message,tag,receiptId});return 'sent';},

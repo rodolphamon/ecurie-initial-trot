@@ -47,7 +47,7 @@ def identify(profiles, day, race, rows):
 def is_known(events, match):
     return any(e.get('date') == match['date']
                and (str(e.get('course', '')).upper() == match['course']
-                    or (pmu.normalize(e.get('hippodrome')) == pmu.normalize(match['hippodrome'])
+                    or (pmu.venue_key(e.get('hippodrome')) == pmu.venue_key(match['hippodrome'])
                         and pmu.normalize(e.get('prix')) == pmu.normalize(match['prix'])))
                for e in events)
 

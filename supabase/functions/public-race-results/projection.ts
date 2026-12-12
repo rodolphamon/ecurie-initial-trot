@@ -1,3 +1,4 @@
+import {venueKey} from "../_shared/hippodromes.ts";
 const normal = (value: unknown) => String(value || "").toLowerCase().normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const rankKey = (value: unknown) => {
@@ -13,7 +14,7 @@ export function publicPerformance(p: Record<string, any>): Record<string, any> |
     officiel: true, statut: "officiel", source_description: "Résultat officiel — Écurie Initial"};
   const details = p.performance;
   const sameRace = details && details.officiel === true && details.date === p.date
-    && normal(details.hippodrome) === normal(p.hippodrome) && rankKey(details.rang) === rankKey(p.rang)
+    && venueKey(details.hippodrome) === venueKey(p.hippodrome) && rankKey(details.rang) === rankKey(p.rang)
     && (!p.course || String(p.course).toUpperCase() === String(details.course).toUpperCase());
   const source = sameRace ? {...p, ...details} : p;
   const complementaryPage = sameRace && typeof source.source_url === "string"

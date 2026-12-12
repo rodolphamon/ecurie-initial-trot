@@ -1,12 +1,10 @@
+import {deliveryVenue} from "../_shared/hippodromes.ts";
 // Pure delivery policy: no subscription changes and no historical rediffusion.
 // Aucun rattrapage des anciennes livraisons lors de ce déploiement.
 export const RELIABILITY_START = Date.parse('2026-12-02T10:00:00Z');
 // Identité stable : les libellés officiels d'un même hippodrome ne créent pas
 // un nouvel événement. Ne pas rapprocher deux hippodromes par similarité floue.
-export function resultVenue(value: unknown): string {
- const name=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
- return ['bordeaux','bordeauxlebouscat','lebouscat'].includes(name)?'bordeaux':name;
-}
+export function resultVenue(value: unknown): string { return deliveryVenue(value); }
 export function resultDeadline(payload: any): number {
  const date=String(payload?.date||'');
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return 0;
