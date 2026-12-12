@@ -9950,6 +9950,127 @@
     ],
     "on-lockdown": [
       {
+        "date": "2026-12-12",
+        "hippodrome": "Deauville",
+        "rang": "0",
+        "officiel": true,
+        "statut": "officiel",
+        "source_description": "Résultat officiel — Écurie Initial",
+        "course": "R4C5",
+        "course_url": "https://www.equidia.fr/courses/2026-12-12/R4/C5",
+        "video_url": "https://www.equidia.fr/courses/2026-12-12/R4/C5",
+        "video_source": "equidia_course",
+        "jockey": "Ludovic BOISSEAU",
+        "entraineur": "G.PANNIER",
+        "type": "Plat",
+        "prix": "PRIX DE LA HALLE AUX POISSONS",
+        "type_course": "Classe 3",
+        "surface": "PSF",
+        "numero": 10,
+        "distance": 1400,
+        "partants": 16,
+        "allocation": 17400,
+        "allocation_place": 0,
+        "arrivee": [
+          {
+            "rang": 1,
+            "numero": 5,
+            "cheval": "FORCEFULL",
+            "jockey": "C.LECOEUVRE"
+          },
+          {
+            "rang": 2,
+            "numero": 14,
+            "cheval": "SIMPLY LOVELY",
+            "jockey": "F.LEFEBVRE"
+          },
+          {
+            "rang": 3,
+            "numero": 13,
+            "cheval": "MARKUS",
+            "jockey": "L.ROUSSEL"
+          },
+          {
+            "rang": 4,
+            "numero": 12,
+            "cheval": "GITANO",
+            "jockey": "S.PASQUIER"
+          },
+          {
+            "rang": 5,
+            "numero": 16,
+            "cheval": "KODIACOLOR",
+            "jockey": "F.VALLE SKAR"
+          },
+          {
+            "rang": 6,
+            "numero": 6,
+            "cheval": "REGALIEN",
+            "jockey": "M.VELON"
+          },
+          {
+            "rang": 7,
+            "numero": 2,
+            "cheval": "TIZIAN",
+            "jockey": "A.VILCHIEN"
+          },
+          {
+            "rang": 8,
+            "numero": 11,
+            "cheval": "PONTOS",
+            "jockey": "C.GROSBOIS"
+          },
+          {
+            "rang": 9,
+            "numero": 1,
+            "cheval": "NAKED MEMORIES",
+            "jockey": "P.BAZIRE"
+          },
+          {
+            "rang": 10,
+            "numero": 3,
+            "cheval": "EKLAIRDEGENY",
+            "jockey": "T.PICCONE"
+          },
+          {
+            "rang": 11,
+            "numero": 8,
+            "cheval": "ZANGAR",
+            "jockey": "M.GRANDIN"
+          },
+          {
+            "rang": 12,
+            "numero": 4,
+            "cheval": "QUARTZ DU HOULEY",
+            "jockey": "T.BACHELOT"
+          },
+          {
+            "rang": 13,
+            "numero": 15,
+            "cheval": "SNOW GHOST",
+            "jockey": "A.LEMAITRE"
+          },
+          {
+            "rang": 14,
+            "numero": 10,
+            "cheval": "ON LOCKDOWN",
+            "jockey": "Ludovic BOISSEAU"
+          },
+          {
+            "rang": 15,
+            "numero": 9,
+            "cheval": "CENTENARIO",
+            "jockey": "A.MADAMET"
+          },
+          {
+            "rang": 16,
+            "numero": 7,
+            "cheval": "STANGHELI",
+            "jockey": "A.CRASTUS"
+          }
+        ]
+      },
+      {
         "date": "2026-11-16",
         "hippodrome": "Le Mans",
         "rang": "5e",
