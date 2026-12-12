@@ -23,7 +23,7 @@ async function googleToken():Promise<string>{
 }
 
 let cachedToken:{value:string;expires:number}|null=null;
-export async function nativeSend(token:string,message:{title:string;body:string;url:string},tag:string,expiresAt:string,ttl:number,receiptId?:string){
+export async function nativeSend(token:string,message:{title:string;body:string;url:string},tag:string,expiresAt:string,ttl:number,receiptId?:string,onResponse?:(status:number,retryAfter:string|null)=>void){
  if(!cachedToken||cachedToken.expires<Date.now())cachedToken={value:await googleToken(),expires:Date.now()+45*60000};
  ttl=Math.min(ttl,transportTTL(expiresAt,"",Date.now()));
  if(ttl<1)return "failed" as const;
@@ -32,11 +32,12 @@ export async function nativeSend(token:string,message:{title:string;body:string;
   body:JSON.stringify({message:{token,data:{mode:"race",title:message.title,body:message.body,url:message.url,tag,expires_ms:String(Date.parse(expiresAt)),...(receiptId?{receipt_id:receiptId}:{})},android:{priority:"HIGH",ttl:ttl+"s"}}}),
   signal:AbortSignal.timeout(8000)
  });
+ onResponse?.(res.status,res.headers.get("Retry-After"));
  if(res.ok)return "sent" as const;
  const detail=await res.json().catch(()=>({}));
  const gone=detail.error?.details?.some((d:{errorCode?:string})=>d.errorCode==="UNREGISTERED");
  if(res.status===401)cachedToken=null;
- return gone?"gone" as const:"failed" as const;
+ return gone?"gone" as const:res.status>=500?"uncertain" as const:"failed" as const;
 }
 export function eligibleNativeAlert(category:string,diagnostic:boolean):boolean{
  return !diagnostic&&["confirmed","daily","before15","results","withdrawn"].includes(category);
