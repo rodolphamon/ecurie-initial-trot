@@ -4970,47 +4970,30 @@
     "mona-lisa-stardust": [
       {
         "date": "2026-12-07",
-        "hippodrome": "Bordeaux",
+        "hippodrome": "Bordeaux-Le Bouscat",
         "rang": "0",
         "officiel": true,
         "statut": "officiel",
-        "source_description": "Résultat officiel — Écurie Initial",
+        "source_description": "Arrivée définitive Geny consultée le 08/12/2026 ; ferrure et entraîneur recoupés dans Supabase.",
         "course": "R8C2",
         "course_url": "https://www.equidia.fr/courses/2026-12-07/R8/C2",
         "video_url": "https://www.equidia.fr/courses/2026-12-07/R8/C2",
         "video_source": "equidia_course",
         "driver": "Jérôme CHAVATTE",
         "entraineur": "Michel HANQUIER",
-        "type": "Attelé",
+        "type": "Trot attelé",
         "prix": "Prix de Margaux",
         "numero": 9,
-        "classement_reel": 12
-      },
-      {
-        "date": "2026-12-07",
-        "hippodrome": "Bordeaux-Le Bouscat",
-        "rang": "0",
+        "classement_reel": 12,
         "rang_exact": 12,
-        "type": "Trot attelé",
-        "driver": "Jérôme CHAVATTE",
-        "entraineur": "Michel HANQUIER",
-        "prix": "Prix de Margaux",
         "distance": 2550,
         "partants": 16,
         "allocation": 10000,
         "allocation_place": 0,
         "ferrure": "D4",
         "reduction_km": "1'17\"3",
-        "course": "R8C2",
-        "numero": 9,
         "type_course": "À réclamer",
-        "officiel": true,
-        "statut": "officiel",
-        "source_url": "https://www.geny.com/course/1703036-2026-12-07-bordeaux-le-bouscat-prix-de-margaux/arrivee-rapports",
-        "source_description": "Arrivée définitive Geny consultée le 08/12/2026 ; ferrure et entraîneur recoupés dans Supabase.",
-        "course_url": "https://www.equidia.fr/courses/2026-12-07/R8/C2",
-        "video_url": "https://www.equidia.fr/courses/2026-12-07/R8/C2",
-        "video_source": "equidia_course"
+        "source_url": "https://www.geny.com/course/1703036-2026-12-07-bordeaux-le-bouscat-prix-de-margaux/arrivee-rapports"
       },
       {
         "date": "2026-11-13",
@@ -12050,7 +12033,7 @@
         "partants": [
           {
             "corde": 14,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "SAINT MONCHIK",
             "jockey": "A.CRASTUS",
             "numero": 1,
@@ -12058,7 +12041,7 @@
           },
           {
             "corde": 13,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "ZARLAND",
             "jockey": "Théo BACHELOT",
             "numero": 2,
@@ -12066,7 +12049,7 @@
           },
           {
             "corde": 4,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "NAGIKHTAAL",
             "jockey": "Xavier BERGERON",
             "numero": 3,
@@ -12082,7 +12065,7 @@
           },
           {
             "corde": 12,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "PACIFIC SKY",
             "jockey": "Camille COLLET-VIDAL",
             "numero": 5,
@@ -12090,7 +12073,7 @@
           },
           {
             "corde": 9,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "NOVA MOON",
             "jockey": "Ambre MOLINS",
             "numero": 6,
@@ -12098,7 +12081,7 @@
           },
           {
             "corde": 10,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "NOTIONI FAL",
             "jockey": "C.LECOEUVRE",
             "numero": 7,
@@ -12122,7 +12105,7 @@
           },
           {
             "corde": 7,
-            "poids": 57.0,
+            "poids": 57,
             "cheval": "MEYN ZUN",
             "jockey": "Hugo LEBOUC",
             "numero": 10,
@@ -12154,7 +12137,7 @@
           },
           {
             "corde": 6,
-            "poids": 55.0,
+            "poids": 55,
             "cheval": "EDEN ROC",
             "jockey": "L.BOISSEAU",
             "numero": 14,
@@ -12170,7 +12153,7 @@
           },
           {
             "corde": 3,
-            "poids": 54.0,
+            "poids": 54,
             "cheval": "GREY WOLF",
             "jockey": "Augustin MADAMET",
             "numero": 16,
@@ -12226,7 +12209,7 @@
         "partants": [
           {
             "corde": 15,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "NAKED MEMORIES",
             "jockey": "Pierre BAZIRE",
             "numero": 1,
@@ -12234,7 +12217,7 @@
           },
           {
             "corde": 16,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "TIZIAN",
             "jockey": "Arthur VILCHIEN",
             "numero": 2,
@@ -12242,7 +12225,7 @@
           },
           {
             "corde": 14,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "EKLAIRDEGENY",
             "jockey": "Tony PICCONE",
             "numero": 3,
@@ -12250,7 +12233,7 @@
           },
           {
             "corde": 11,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "QUARTZ DU HOULEY",
             "jockey": "Théo BACHELOT",
             "numero": 4,
@@ -12266,7 +12249,7 @@
           },
           {
             "corde": 1,
-            "poids": 57.0,
+            "poids": 57,
             "cheval": "REGALIEN",
             "jockey": "Marie VELON",
             "numero": 6,
@@ -12274,7 +12257,7 @@
           },
           {
             "corde": 6,
-            "poids": 57.0,
+            "poids": 57,
             "cheval": "STANGHELI",
             "jockey": "Anthony CRASTUS",
             "numero": 7,
@@ -12282,7 +12265,7 @@
           },
           {
             "corde": 3,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "ZANGAR",
             "jockey": "Marvin GRANDIN",
             "numero": 8,
@@ -12290,7 +12273,7 @@
           },
           {
             "corde": 10,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "CENTENARIO",
             "jockey": "Augustin MADAMET",
             "numero": 9,
@@ -12298,7 +12281,7 @@
           },
           {
             "corde": 13,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "ON LOCKDOWN",
             "jockey": "Ludovic BOISSEAU",
             "numero": 10,
@@ -12306,7 +12289,7 @@
           },
           {
             "corde": 2,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "PONTOS",
             "jockey": "Christopher GROSBOIS",
             "numero": 11,
@@ -12314,7 +12297,7 @@
           },
           {
             "corde": 8,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "GITANO",
             "jockey": "Stéphane PASQUIER",
             "numero": 12,
@@ -12322,7 +12305,7 @@
           },
           {
             "corde": 9,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "MARKUS",
             "jockey": "Léo ROUSSEL",
             "numero": 13,
@@ -12330,7 +12313,7 @@
           },
           {
             "corde": 4,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "SIMPLY LOVELY",
             "jockey": "Fabien LEFEBVRE",
             "numero": 14,
@@ -12338,7 +12321,7 @@
           },
           {
             "corde": 12,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "SNOW GHOST",
             "jockey": "A.LEMAITRE",
             "numero": 15,
@@ -12449,7 +12432,7 @@
         "partants": [
           {
             "corde": 2,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "COKTAIL",
             "jockey": "T.ROMAN",
             "numero": 1,
@@ -12489,7 +12472,7 @@
           },
           {
             "corde": 4,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "SAXON VILLAGE",
             "jockey": "L.BOISSEAU",
             "numero": 6,
@@ -12497,7 +12480,7 @@
           },
           {
             "corde": 1,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "FOU FURIEUX",
             "jockey": "C.LECOEUVRE",
             "numero": 7,
@@ -12505,7 +12488,7 @@
           },
           {
             "corde": 7,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "HAYEJOHN",
             "jockey": "D.SANTIAGO",
             "numero": 8,
@@ -12835,7 +12818,7 @@
         "partants": [
           {
             "corde": 6,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "ASLAN SENORA",
             "jockey": "Marvin GRANDIN",
             "numero": 1,
@@ -12843,7 +12826,7 @@
           },
           {
             "corde": 2,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "LE ROI LEON",
             "jockey": "Antoine HAMELIN",
             "numero": 2,
@@ -12851,7 +12834,7 @@
           },
           {
             "corde": 15,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "RAQEEBB",
             "jockey": "Frida VALLE SKAR",
             "numero": 3,
@@ -12859,7 +12842,7 @@
           },
           {
             "corde": 3,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "STAR ROCK",
             "jockey": "Augustin MADAMET",
             "numero": 4,
@@ -12867,7 +12850,7 @@
           },
           {
             "corde": 13,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "BE TRUE",
             "jockey": "Théo BACHELOT",
             "numero": 5,
@@ -12875,7 +12858,7 @@
           },
           {
             "corde": 1,
-            "poids": 57.0,
+            "poids": 57,
             "cheval": "DRIMYS",
             "jockey": "Rosario MANGIONE",
             "numero": 6,
@@ -12883,7 +12866,7 @@
           },
           {
             "corde": 14,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "GUARDIAN",
             "jockey": "Clément LECOEUVRE",
             "numero": 7,
@@ -12891,7 +12874,7 @@
           },
           {
             "corde": 12,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "AQUILA VOLANTE",
             "jockey": "D.PROVOST",
             "numero": 8,
@@ -12899,7 +12882,7 @@
           },
           {
             "corde": 8,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "DER SHTERN",
             "jockey": "Yoann ROUSSET",
             "numero": 9,
@@ -12907,7 +12890,7 @@
           },
           {
             "corde": 5,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "STORMY DONALD",
             "jockey": "Tony PICCONE",
             "numero": 10,
@@ -12915,7 +12898,7 @@
           },
           {
             "corde": 7,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "ROCKY RUN",
             "jockey": "Antonio ORANI",
             "numero": 11,
@@ -13728,7 +13711,7 @@
         "partants": [
           {
             "corde": 6,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "ASLAN SENORA",
             "jockey": "Marvin GRANDIN",
             "numero": 1,
@@ -13736,7 +13719,7 @@
           },
           {
             "corde": 2,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "LE ROI LEON",
             "jockey": "Antoine HAMELIN",
             "numero": 2,
@@ -13744,7 +13727,7 @@
           },
           {
             "corde": 15,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "RAQEEBB",
             "jockey": "Frida VALLE SKAR",
             "numero": 3,
@@ -13752,7 +13735,7 @@
           },
           {
             "corde": 3,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "STAR ROCK",
             "jockey": "Augustin MADAMET",
             "numero": 4,
@@ -13760,7 +13743,7 @@
           },
           {
             "corde": 13,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "BE TRUE",
             "jockey": "Théo BACHELOT",
             "numero": 5,
@@ -13768,7 +13751,7 @@
           },
           {
             "corde": 1,
-            "poids": 57.0,
+            "poids": 57,
             "cheval": "DRIMYS",
             "jockey": "Rosario MANGIONE",
             "numero": 6,
@@ -13776,7 +13759,7 @@
           },
           {
             "corde": 14,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "GUARDIAN",
             "jockey": "Clément LECOEUVRE",
             "numero": 7,
@@ -13784,7 +13767,7 @@
           },
           {
             "corde": 12,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "AQUILA VOLANTE",
             "jockey": "D.PROVOST",
             "numero": 8,
@@ -13792,7 +13775,7 @@
           },
           {
             "corde": 8,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "DER SHTERN",
             "jockey": "Yoann ROUSSET",
             "numero": 9,
@@ -13800,7 +13783,7 @@
           },
           {
             "corde": 5,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "STORMY DONALD",
             "jockey": "Tony PICCONE",
             "numero": 10,
@@ -13808,7 +13791,7 @@
           },
           {
             "corde": 7,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "ROCKY RUN",
             "jockey": "Antonio ORANI",
             "numero": 11,
