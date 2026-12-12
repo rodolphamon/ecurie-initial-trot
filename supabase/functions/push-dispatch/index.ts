@@ -599,31 +599,12 @@ async function run() {
         console.warn("[PARTANTS] Confirmation en attente de la liste "+slug+" "+e.date);
         continue;
       }
-      const {error:saveError}=await sb.from("ei_push_races").upsert(row,{onConflict:"event_key"});
+      // Statut et notification sont validés dans une seule transaction PostgreSQL.
+      // Le verrou par course et les IDs stables protègent les transitions concurrentes.
+      const {data:created,error:saveError}=await sb.rpc("ei_record_push_race_atomic",{p_race:row,p_bootstrap:bootstrap,p_heure:e.heure||""});
       if(saveError)throw saveError;
       counts.races++;
-      if(!bootstrap&&(!old||old.statut!==row.statut)){
-        const detail={nom:row.cheval_nom,hippodrome:row.hippodrome,date:row.date_course,heure:e.heure||"",course:row.course};
-        if(CONFIRMED.has(row.statut)&&!CONFIRMED.has(old?.statut||"") && row.date_course>=clock.date) {
-          // ID distinct des anciennes alertes « confirmed: » déclenchées à tort
-          // pour une simple déclaration de monte : conserver l’historique et
-          // permettre une seule alerte lors de la validation réelle.
-          await saveAlert({id:"confirmed-final:"+row.event_key,categorie:"confirmed",cheval_slug:slug,payload:detail,expires_at:iso(now+6*3600_000)});counts.alerts++;
-        }
-        // Seul le NON-PARTANT peut générer une notification de retrait.
-        // Il faut un partant confirmé antérieur ; « declare » ne suffit pas.
-        // Les statuts "forfait" et "elimine" n'envoient AUCUNE notification.
-        if(old && row.date_course>=clock.date &&
-           CONFIRMED.has(old.statut) && NON_PARTANT.has(row.statut)){
-          await saveAlert({
-            id:withdrawalAlertId(row.event_key),categorie:"withdrawn",
-            cheval_slug:slug,
-            payload:{...detail,statut:row.statut,event_key:row.event_key},
-            expires_at:iso(now+12*3600_000)
-          });
-          counts.alerts++;
-        }
-      }
+      counts.alerts+=Number(created||0);
       if(CONFIRMED.has(row.statut)&&row.depart){
         const diff=(Date.parse(row.depart)-now)/60000;
         if(diff>=0&&diff<=15){
@@ -659,12 +640,12 @@ async function run() {
     }
   }
   // Une seule synthèse de 10 h par appareil, seulement s'il existe des partants.
-  if(clock.hour===10&&clock.minute<=12){
+  if(clock.hour===10&&clock.minute<=30){
     const todays=races.filter(x=>x.date_course===clock.date&&CONFIRMED.has(x.statut));
     if(todays.length){
       await saveAlert({id:"daily:"+clock.date,categorie:"daily",cheval_slug:null,
         payload:{date:clock.date,partants:todays.map(x=>({slug:x.cheval_slug,nom:x.cheval_nom,hippodrome:x.hippodrome,heure:x.depart?new Intl.DateTimeFormat("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"}).format(new Date(x.depart)):""}))},
-        expires_at:iso(now+60*60000)});counts.alerts++;
+        expires_at:iso(now+(60-clock.minute)*60000)});counts.alerts++;
     }
   }
   // La collecte des événements continue toute la nuit ; seules les livraisons sont différées.
@@ -1139,6 +1120,8 @@ async function authorizedCron(req: Request): Promise<boolean> {
 Deno.serve(async req=>{
   if(!(await authorizedCron(req)))
     return Response.json({error:"Non autorisé"},{status:401});
+  const body=await req.json().catch(()=>({}));
+  if(body?.watchdog_probe===true)return Response.json({ok:true,atomic_race:true,transport_calls:0});
   try{return Response.json({ok:true,...await run()})}
   catch(e){console.error("Push dispatch error",e);return Response.json({error:"Traitement impossible"},{status:500})}
 });
