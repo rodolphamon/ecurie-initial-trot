@@ -180,7 +180,7 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
     const query={
       select(_fields,options){head=options?.head===true;return query;},
       eq(k,v){filters.push([k,v]);return query;},
-      in(){return query;},gt(){return query;},is(){return query;},order(){return query;},limit(){return query;},
+      in(){return query;},gt(){return query;},lte(){return query;},is(){return query;},order(){return query;},limit(){return query;},
       maybeSingle(){one=true;return query;},single(){one=true;return query;},
       upsert(v){operation='upsert';value=v;return query;},
       insert(v){operation='insert';value=v;return query;},
@@ -207,7 +207,8 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
       if(table==='associes')return {data:members,error:null};
       if(table==='ei_entraineurs')return {data:[{user_id:trainerUser}],error:null};
       if(table==='participations_chevaux')return {data:participations,error:null};
-      if(table==='ei_push_deliveries'){
+      if(table==='ei_native_push_deliveries')return {data:[],error:null};
+        if(table==='ei_push_deliveries'){
         if(operation==='insert'){
           const id=value.alert_id+'|'+value.subscription_id;
           if(deliveries.has(id))return {error:{code:'23505'}};
@@ -223,7 +224,17 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
   const context={Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get:key=>key==='FCM_NATIVE_PILOT_ENABLED'?'false':key.includes('VAPID')?'test-only':''},serve(){}},
-    createClient:()=>({from,rpc:async(name)=>{assert.equal(name,'ei_lancement_ouvert');return {data:true,error:null};}}),
+    createClient:()=>({from,rpc:async(name,args)=>{
+      if(name==='ei_record_push_race_atomic'){
+        const row=args.p_race,old=races.get(row.event_key)?.statut||'partant';
+        races.set(row.event_key,{...row});
+        if(args.p_bootstrap||old!=='partant'||!['np','non-partant'].includes(row.statut))return {data:0,error:null};
+        const id='withdrawn:non-partant:'+row.event_key;
+        if(alerts.has(id))return {data:0,error:null};
+        alerts.set(id,{id,categorie:'withdrawn',cheval_slug:row.cheval_slug,created_at:new Date(clock).toISOString(),expires_at:new Date(clock+12*3600000).toISOString(),payload:{nom:row.cheval_nom,hippodrome:row.hippodrome,date:row.date_course,heure:args.p_heure,course:row.course,statut:row.statut,event_key:row.event_key}});
+        return {data:1,error:null};
+      }
+      assert.equal(name,'ei_lancement_ouvert');return {data:true,error:null};}}),
     sendPushNotification:async(sub,message,_vapid,options)=>{sent.push({sub,message,options});return true;},
     fetch:async(url)=>{
       if(url.includes('editorial.json'))return {ok:true,json:async()=>structuredClone(editorial)};
@@ -325,7 +336,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
     const query={
       select(_fields,options){head=options?.head===true;return query;},
       eq(k,v){filters.push([k,v]);return query;},in(){return query;},
-      gt(){return query;},is(){return query;},order(){return query;},limit(){return query;},
+      gt(){return query;},lte(){return query;},is(){return query;},order(){return query;},limit(){return query;},
       maybeSingle(){one=true;return query;},single(){one=true;return query;},
       upsert(v){operation='upsert';value=v;return query;},
       insert(v){operation='insert';value=v;return query;},
@@ -346,6 +357,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
         if(table==='ei_contributeurs')return {data:[],error:null};
         if(table==='participations_chevaux')return {data:participations,error:null};
         if(table==='ei_push_receipts')return {data:one?{id:'fixture-receipt'}:[{accepted_at:new Date(clock).toISOString(),shown_at:new Date(clock).toISOString()}],error:null};
+        if(table==='ei_native_push_deliveries')return {data:[],error:null};
         if(table==='ei_push_deliveries'){
           const id=operation==='insert'?value.alert_id+'|'+value.subscription_id:
             filters.find(([k])=>k==='alert_id')?.[1]+'|'+filters.find(([k])=>k==='subscription_id')?.[1];
@@ -364,6 +376,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get:key=>key==='FCM_NATIVE_PILOT_ENABLED'?'false':key.includes('VAPID')?'test-only':''},serve(){}},
     createClient:()=>({from,rpc:async(name,args)=>{
+      if(name==='ei_record_push_race_atomic'){assert.ok(args.p_race.event_key);return {data:0,error:null};}
       if(name==='ei_claim_result_delivery'){const key=args.p_alert_id+'|'+args.p_channel+'|'+args.p_recipient_id;if(deliveries.has(key))return {data:false,error:null};deliveries.set(key,{state:'sending'});return {data:true,error:null};}
       assert.equal(name,'ei_lancement_ouvert');return {data:launchOpen,error:null};}}),
     sendPushNotification:async(sub,message)=>{sent.push({sub,message});return true;},
