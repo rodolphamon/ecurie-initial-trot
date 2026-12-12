@@ -36,3 +36,7 @@ verify_jwt = false
 # Inscription native : session contrôlée par auth.getUser dans la fonction.
 [functions.fcm-native-register]
 verify_jwt = false
+
+# Accès interne par ticket PostgreSQL à usage unique (90 s), jamais par JWT utilisateur.
+[functions.github-sync-watchdog]
+verify_jwt = false
