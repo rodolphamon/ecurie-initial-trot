@@ -128,6 +128,13 @@ def check(data, profiles, current, fetch_program=fetch_programme, fetch=fetch_pa
 
 
 def self_test():
+    from hippodromes import GROUPS
+    for group in GROUPS:
+        for alias in [group["label"], *group["aliases"]]:
+            assert venue_key(alias) == group["label"]
+            assert venue_key(alias.replace(" ", "")) == group["label"]
+    assert venue_key("Deauville") != venue_key("Deauville Clairefontaine")
+    assert venue_key("Lyon La Soie") != venue_key("Lyon Parilly")
     from completer_partants_courses import roster
     from monitor_pmu_results import find_race, rank_in_arrival
 

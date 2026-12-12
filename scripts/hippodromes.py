@@ -10,8 +10,8 @@ def normalize_venue(value):
     text = unicodedata.normalize("NFD", str(value or "").upper())
     return re.sub(r"[^A-Z0-9]+", " ", "".join(c for c in text if not unicodedata.combining(c))).strip()
 
-ALIASES = {normalize_venue(a): g for g in GROUPS for a in [g["label"], *g["aliases"]]}
+ALIASES = {normalize_venue(a).replace(" ", ""): g for g in GROUPS for a in [g["label"], *g["aliases"]]}
 
 def venue_key(value):
     name = normalize_venue(value)
-    return ALIASES.get(name, {}).get("label", name)
+    return ALIASES.get(name.replace(" ", ""), {}).get("label", name)

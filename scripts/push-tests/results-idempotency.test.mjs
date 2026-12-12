@@ -5,6 +5,8 @@ import {PGlite} from '@electric-sql/pglite';
 import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
 import {resultVenue,resultDeadline} from '../../supabase/functions/push-dispatch/delivery-policy.ts';
+import {venueKey} from '../../supabase/functions/_shared/hippodromes.ts';
+const venueGroups=JSON.parse(readFileSync(new URL('../../supabase/functions/_shared/hippodromes.json',import.meta.url),'utf8'));
 const at=Date.parse('2026-12-09T08:00:00Z');
 assert.equal(resultVenue('Bordeaux-Le Bouscat'),resultVenue('Bordeaux'));
 assert.equal(resultVenue('Lyon (La Soie)'),resultVenue('LYON LA SOIE'));
@@ -55,7 +57,18 @@ const migration=readFileSync(new URL('../../supabase/migrations/20261209075107_e
 // Horloge déterministe dans cette base locale uniquement.
 const fixedClock=(sql)=>sql.replace(/\bnow\(\)/g,"timestamptz '2026-12-09T08:00:00Z'");
 await db.exec(fixedClock(migration));
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261212204459_ei_hippodromes_aliases_reference.sql',import.meta.url),'utf8'));
+for(const group of venueGroups)for(const alias of [group.label,...group.aliases])for(const spelling of [alias,alias.replace(/ /g,''),alias.toLowerCase().replace(/ /g,'/')]){
+ assert.equal(venueKey(spelling),group.label);
+ assert.equal(resultVenue(spelling),group.key);
+ assert.equal((await db.query('select ei_internal.result_venue($1) as venue',[spelling])).rows[0].venue,group.key);
+}
+
 const claim=async(id,channel='web',recipient=user)=>(await db.query('select public.ei_claim_result_delivery($1,$2,$3) as claimed',[id,channel,recipient])).rows[0].claimed;
+await alert('cagnes-original',{slug:'cagnes-fixture',venue:'Cagnes-sur-Mer'});
+assert.equal(await claim('cagnes-original'),true);
+await alert('cagnes-alias',{slug:'cagnes-fixture',venue:'Cagnes/Mer'});
+assert.equal(await claim('cagnes-alias'),false,'Même résultat Cagnes sous un autre libellé : aucun doublon');
 await alert('renamed',{venue:'Bordeaux-Le Bouscat'});
 assert.equal(await claim('renamed'),false,'Historique déjà envoyé sous Bordeaux : pas de doublon après renommage');
 assert.equal(await claim('renamed','web',other),true,'Destinataire distinct');
