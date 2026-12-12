@@ -897,6 +897,31 @@ allowApp().then(open=>{
 .catch(()=>{app.hidden=true;waiting.hidden=false;document.body.classList.add('ei-prelaunch')});
 </script>
 <script>
+// Trier les résultats du même jour selon l'heure de la course, jamais
+// selon l'ordre alphabétique des chevaux dans le catalogue.
+function homePerformanceMinutes(item,engagements,referenceEngagements){
+ const p=item.p||{},slug=item.slug;
+ const minutes=v=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(v||""))?Number(v.slice(0,2))*60+Number(v.slice(3)):null;
+ const venue=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const code=v=>/^R\d+C\d+$/i.test(String(v||""))?String(v).toUpperCase():"";
+ const matching=events=>(Array.isArray(events)?events:[]).filter(e=>{
+  if(!e||e.date!==p.date||!["partant","declare","resultat","officiel"].includes(e.statut)||e.reunion_annulee)return false;
+  if(e.numero!=null&&p.numero!=null&&String(e.numero)!==String(p.numero))return false;
+  const a=code(e.course),b=code(p.course);
+  if(a&&b)return a===b;
+  return !!venue(p.hippodrome)&&venue(e.hippodrome)===venue(p.hippodrome);
+ });
+ for(const events of [engagements?.[slug],referenceEngagements?.[slug]]){
+  const found=matching(events);
+  if(found.length===1){const m=minutes(found[0].heure);if(m!==null)return m;}
+ }
+ return minutes(p.heure)??-1;
+}
+function compareHomePerformances(a,b,engagements,referenceEngagements){
+ const official=p=>Number(p.officiel===true||p.statut==="officiel");
+ return b.p.date.localeCompare(a.p.date)||official(b.p)-official(a.p)||
+  homePerformanceMinutes(b,engagements,referenceEngagements)-homePerformanceMinutes(a,engagements,referenceEngagements);
+}
 let homeDashboardLoading=false,homeDashboardLastCheck=0;
 window.loadHomeDashboard=async function(force=false){
  if(homeDashboardLoading||(!force&&Date.now()-homeDashboardLastCheck<30000))return;
@@ -994,7 +1019,7 @@ window.loadHomeDashboard=async function(force=false){
     if(!known.has(slug)||!Array.isArray(perfs))continue;
     for(const p of perfs)if(p&&/^\d{4}-\d\d-\d\d$/.test(p.date||"")&&p.date<=now.slice(0,10)&&! /^(?:np$|non[\s-]*partant|forfait|annul|report|qualifi)/i.test(String(p.rang||"").trim()))past.push({slug,p});
    }
-   past.sort((a,b)=>b.p.date.localeCompare(a.p.date)||Number(!!b.p.officiel)-Number(!!a.p.officiel));
+   past.sort((a,b)=>compareHomePerformances(a,b,editorial.engagements,referenceEngagements));
    const latest=past[0];
    if(latest){
     get("dashResultHorse").textContent=known.get(latest.slug);

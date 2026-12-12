@@ -133,3 +133,25 @@ const unique=await context.fresh({performances:{mona:[{date:'2026-12-07',hippodr
 assert.equal(unique.mona.length,1,'Même course sous deux libellés : une seule ligne sur la fiche');
 assert.equal(unique.mona[0].reduction_km,'1:17.3','Détail vérifié préservé');
 console.log('[OK] Fiche : alias Bordeaux/Le Bouscat fusionnés sans supprimer les preuves historiques');
+
+// Régression accueil : deux résultats officiels à la même date, mais pas à la même heure.
+const homeSource=readFileSync(new URL('../docs/application/index.html',import.meta.url),'utf8');
+const homeContext={};
+vm.runInNewContext(homeSource.slice(homeSource.indexOf('function homePerformanceMinutes('),homeSource.indexOf('let homeDashboardLoading='))+'\nthis.compare=compareHomePerformances;this.minutes=homePerformanceMinutes;',homeContext);
+const evening=[
+ {slug:'le-roi-leon',p:{date:'2026-12-12',hippodrome:'Deauville',course:'R4C8',numero:2,officiel:true,rang:'4'}},
+ {slug:'myrtille-marboula',p:{date:'2026-12-12',hippodrome:'Cagnes-sur-Mer',course:'R5C8',numero:7,officiel:true,rang:'5'}},
+ {slug:'saturday-night',p:{date:'2026-12-12',hippodrome:'Deauville',course:'R4C8',numero:13,officiel:true,rang:'5'}}
+];
+const schedule={
+ 'le-roi-leon':[{date:'2026-12-12',hippodrome:'Deauville',course:'R4C8',numero:2,statut:'partant',heure:'19:46'}],
+ 'myrtille-marboula':[{date:'2026-12-12',hippodrome:'Cagnes/Mer',course:'R5C8',numero:7,statut:'partant',heure:'21:02'}],
+ 'saturday-night':[{date:'2026-12-12',hippodrome:'Deauville',course:'R4C8',numero:13,statut:'partant',heure:'19:46'}]
+};
+assert.equal([...evening].sort((a,b)=>homeContext.compare(a,b,schedule,{}))[0].slug,'myrtille-marboula','La dernière performance est celle de la course la plus tardive');
+assert.equal([...evening].reverse().sort((a,b)=>homeContext.compare(a,b,schedule,{}))[0].slug,'myrtille-marboula','Indépendant de l’ordre du catalogue');
+assert.equal(homeContext.minutes(evening[1],{},schedule),1262,'Repli sur les engagements de référence');
+assert.equal(homeContext.minutes(evening[1],{'myrtille-marboula':[{...schedule['myrtille-marboula'][0],course:'R5C7'}]},{}),-1,'Ne pas reprendre l’heure d’une autre course');
+assert.ok(homeContext.compare(evening[1],{...evening[0],p:{...evening[0].p,date:'2026-12-13'}},schedule,{})>0,'La date reste prioritaire');
+assert.ok(homeSource.includes('past.sort((a,b)=>compareHomePerformances(a,b,editorial.engagements,referenceEngagements))'));
+console.log('[OK] Accueil : dernière performance par date et heure, indépendamment de l’ordre du catalogue');
