@@ -143,6 +143,13 @@ const iso=(n:number)=>new Date(n).toISOString();
 const PMU_PROGRAM = "https://online.turfinfo.api.pmu.fr/rest/client/1";
 const pmuText=(s:unknown)=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
   .toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
+// Alias officiel PMU de Cagnes-sur-Mer. Comparaison des hippodromes uniquement.
+// Ne pas modifier les slugs, les identifiants de livraison ou les noms de chevaux.
+const pmuVenue=(value:unknown):string=>{
+  const normalized=pmuText(value);
+  return ["CAGNES MER","CAGNES SUR MER","HIPPODROME DE CAGNES MER","HIPPODROME DE CAGNES SUR MER"].includes(normalized)
+    ?"CAGNES SUR MER":normalized;
+};
 const pmuNumber=(value:unknown)=> {
   if(typeof value==="number" && Number.isInteger(value) && value>0)return value;
   if(typeof value==="string" && /^\d{1,3}$/.test(value.trim()))return Number(value.trim());
@@ -174,7 +181,7 @@ async function pmuOfficialAlerts(
       if(age>3*3600000 && new Date(now).getUTCMinutes()%5!==0)continue;
       // Les résultats déjà publiés par GitHub sont traités ci-dessous.
       const already=(editorial.performances?.[slug]||[]).some((p:Record<string,unknown>)=>
-        p.date===event.date&&pmuText(p.hippodrome)===pmuText(event.hippodrome)
+        p.date===event.date&&pmuVenue(p.hippodrome)===pmuVenue(event.hippodrome)
         &&(p.officiel===true||p.statut==="officiel"));
       if(already)continue;
       targets.push({slug,event,depart,bib,reunion:Number(m[1]),course:Number(m[2]),
@@ -209,7 +216,7 @@ async function pmuOfficialAlerts(
       const hippodrome=meeting.hippodrome;
       const officialVenue=typeof hippodrome==="string"?hippodrome:
         hippodrome?.libelleCourt||hippodrome?.libelleLong||hippodrome?.libelle||hippodrome?.nom;
-      if(pmuText(officialVenue)!==pmuText(item.event.hippodrome))continue;
+      if(pmuVenue(officialVenue)!==pmuVenue(item.event.hippodrome))continue;
       const race=(meeting.courses||[]).find((c:any)=>
         pmuNumber(c?.numOrdre??c?.numCourse)===item.course);
       if(!race || race.arriveeDefinitive!==true || !Array.isArray(race.ordreArrivee))continue;
@@ -417,7 +424,7 @@ async function pmuPreflight(
         const place=meeting?.hippodrome;
         const venue=typeof place==="string"?place:
           place?.libelleCourt||place?.libelleLong||place?.libelle||place?.nom;
-        if(!reunion || pmuText(venue)!==pmuText(evt.hippodrome))continue;
+        if(!reunion || pmuVenue(venue)!==pmuVenue(evt.hippodrome))continue;
         for(const race of meeting?.courses||[]){
           const number=pmuNumber(race?.numOrdre??race?.numCourse);
           if(!number)continue;
@@ -582,7 +589,7 @@ async function run() {
       }catch{staticFields=[];}
     }
     const code=String(e.course||"").toUpperCase();
-    const matches=(staticFields||[]).filter(c=>c.cheval_slug===slug&&c.date===e.date&&pmuText(c.hippodrome)===pmuText(e.hippodrome)
+    const matches=(staticFields||[]).filter(c=>c.cheval_slug===slug&&c.date===e.date&&pmuVenue(c.hippodrome)===pmuVenue(e.hippodrome)
       &&(!code||code===c.course||(/^C\d+$/.test(c.course)&&code.endsWith(c.course)&&pmuText(c.prix)===pmuText(e.prix)))
       &&containsRunner(c.partants,name,e.numero));
     return matches.length===1;
