@@ -74,7 +74,8 @@ assert.equal(limitedState.state,'failed');assert.equal(limitedState.provider_sta
 await assert.rejects(scenario({writeFails:true}));
 assert.equal((await scenario({receiptFails:true})).sent.length,0,'Aucun envoi sans création de son accusé');
 const known=await scenario({prev:{...sent,state:'failed'},acks:[first]});assert.equal(known.sent.length,0,'Une acceptation prime sur un échec d’écriture ultérieur');
-const retry=await scenario({prev:{...sent,state:'failed'},acks:[]});assert.equal(retry.sent[0].payload.retry,true,'Toute reprise est identifiée côté téléphone');
+const unproven=await scenario({prev:{...sent,state:'failed'},acks:[]});assert.equal(unproven.sent.length,0,'Aucun renvoi sans preuve de rejet ou d’échec d’affichage');
+const retry=await scenario({prev:{...sent,state:'failed'},acks:[{...first,received_at:sent.updated_at,display_error:'display-failed'}]});assert.equal(retry.sent.length,1);assert.equal(retry.sent[0].payload.retry,true,'Toute reprise prouvée est identifiée côté téléphone');
 assert.ok((await scenario()).logs.some(l=>l.ttl>3600),'Le journal conserve le TTL demandé même si le fournisseur ne le renvoie pas');
 const nativeOK=await scenario({native:true,category:'results'});
 assert.equal(nativeOK.nativeSent.length,1,'Appareil pilote explicitement autorisé');
