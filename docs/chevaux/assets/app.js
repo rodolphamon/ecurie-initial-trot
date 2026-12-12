@@ -473,7 +473,7 @@ function catalog(s){
   redraw();
 }
 function info(label,value){return '<div class="info-item"><span>'+esc(label)+'</span><strong>'+esc(value||'—')+'</strong></div>'}
-function stats(label,value){return '<div class="summary-card"><span>'+esc(label)+'</span><strong>'+esc(value||'—')+'</strong></div>'}
+function stats(label,value,id=''){return '<div class="summary-card"><span>'+esc(label)+'</span><strong'+(id?' id="'+esc(id)+'"':'')+'>'+esc(value||'—')+'</strong></div>'}
 function horse(s){
   const id=document.body.dataset.horse||new URLSearchParams(location.search).get('cheval');
   const p=s.profiles.find(x=>x.id===id);
@@ -588,7 +588,7 @@ function horse(s){
           +'</div>'
         +'</div>'
       +'</div>'
-      +'<div class="summary">'+stats(valueLabel,value)+stats('Gains en carrière',gains)+'</div>'
+      +'<div class="summary">'+stats(valueLabel,value)+stats('Gains en carrière',gains,'career-gains')+'</div>'
       +(isGalop&&/obstacle/i.test(p.discipline||'')&&p.value_historique_non_ventilee!=null
         ?'<p style="font-size:12px;color:#76675d;margin-top:6px">Valeur historique non ventilée : '+esc(formatValue(p.value_historique_non_ventilee))+' (plat ou obstacle non précisé).</p>'
         :'')
@@ -793,6 +793,38 @@ const eiNavScript=document.createElement('script');
 eiNavScript.src=base+'../application/nav.js?v=20261209androidnav2';
 document.body.appendChild(eiNavScript);
 
+// Les gains peuvent être actualisés après le résultat, indépendamment de celui-ci.
+// Lire le cumul absolu enregistré : ne jamais ajouter de nouveau l'allocation.
+function updateCareerGains(target,row,horseId){
+  if(!target||!row||row.cheval_slug!==horseId||row.gains===null||row.gains===undefined||row.gains==='')return false;
+  const amount=Number(row.gains);
+  if(!Number.isSafeInteger(amount)||amount<0)return false;
+  target.textContent=money(amount);
+  return true;
+}
+function watchCareerGains(){
+  const horseId=document.body.dataset.horse||new URLSearchParams(location.search).get('cheval');
+  if(!horseId||!document.getElementById('career-gains'))return;
+  let checking=false,lastChecked=0;
+  async function check(force=false){
+    if(document.hidden||checking||(!force&&Date.now()-lastChecked<30000))return;
+    checking=true;lastChecked=Date.now();
+    try{
+      const {createClient}=await bounded(import('/application/supabase-client.js'),4000);
+      const client=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
+      const {data,error}=await bounded(client.from('ei_contributions_gains').select('cheval_slug,gains').eq('cheval_slug',horseId).maybeSingle(),5000);
+      if(!error)updateCareerGains(document.getElementById('career-gains'),data,horseId);
+    }catch(error){console.info('Actualisation des gains différée',error)}
+    finally{checking=false}
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void check(true)});
+  window.addEventListener('pageshow',()=>{void check(true)});
+  window.addEventListener('focus',()=>{void check()});
+  window.addEventListener('online',()=>{void check(true)});
+  setInterval(()=>{void check()},60000);
+  void check(true);
+}
+
 // En PWA, un écran conservé en mémoire ne doit pas garder les anciens résultats.
 function watchFreshResults(state){
   const initialResults=JSON.stringify(state.editor.performances||{});
@@ -826,5 +858,5 @@ function watchFreshResults(state){
   window.addEventListener('online',()=>{void check(true)});
   setInterval(()=>{void check()},60000);
 }
-load().then(async s=>{if(document.body.dataset.page==='fiche'){horse(s);initArrivalScroll();window.EICourseField?.init(document);if(location.hash==='#performances')$('#performances')?.scrollIntoView();}else if(document.body.dataset.page==='resultats')resultsPage(s);else if(document.body.dataset.page==='entraineurs')await trainersPage(s);else catalog(s);watchFreshResults(s)}).catch(err=>{console.error(err);$('#app').innerHTML=header()+'<main class="shell"><div class="error"><h1>Informations temporairement indisponibles</h1><p>Le catalogue n’a pas pu être chargé. Réessayez en actualisant la page.</p><p><a href="https://www.ecurie-initial.com/">Retour au site officiel</a></p></div></main>'+footer()});
+load().then(async s=>{if(document.body.dataset.page==='fiche'){horse(s);watchCareerGains();initArrivalScroll();window.EICourseField?.init(document);if(location.hash==='#performances')$('#performances')?.scrollIntoView();}else if(document.body.dataset.page==='resultats')resultsPage(s);else if(document.body.dataset.page==='entraineurs')await trainersPage(s);else catalog(s);watchFreshResults(s)}).catch(err=>{console.error(err);$('#app').innerHTML=header()+'<main class="shell"><div class="error"><h1>Informations temporairement indisponibles</h1><p>Le catalogue n’a pas pu être chargé. Réessayez en actualisant la page.</p><p><a href="https://www.ecurie-initial.com/">Retour au site officiel</a></p></div></main>'+footer()});
 })();

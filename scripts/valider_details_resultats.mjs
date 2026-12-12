@@ -186,3 +186,19 @@ assert.deepEqual([...chronologyRows].reverse().sort((a,b)=>chronologyContext.com
 assert.equal(chronologyContext.minutes(chronologyState,'myrtille-marboula',{...chronologyRows[1].result,course:'R5C7'}),-1);
 assert.ok(app.includes('performances.sort((a,b)=>compareRecentResults(s,a,b))'));
 console.log('[OK] Derniers résultats : heure de course décroissante, même course par classement');
+
+// Gains de carrière : lecture du cumul absolu et mise à jour sans recharger la fiche.
+const gainContext={money:n=>String(n)+' €'};
+vm.runInNewContext(app.slice(app.indexOf('function updateCareerGains('),app.indexOf('function watchCareerGains('))+'\nthis.update=updateCareerGains;',gainContext);
+const careerTarget={textContent:'72115 €'};
+assert.equal(gainContext.update(careerTarget,{cheval_slug:'myrtille-marboula',gains:73415},'myrtille-marboula'),true);
+assert.equal(careerTarget.textContent,'73415 €');
+assert.equal(gainContext.update(careerTarget,{cheval_slug:'myrtille-marboula',gains:73415},'myrtille-marboula'),true);
+assert.equal(careerTarget.textContent,'73415 €','Deux lectures du même cumul ne doublent pas les gains');
+for(const row of [null,{cheval_slug:'other',gains:1},{cheval_slug:'myrtille-marboula',gains:null},{cheval_slug:'myrtille-marboula',gains:-1}]){
+  assert.equal(gainContext.update(careerTarget,row,'myrtille-marboula'),false);
+  assert.equal(careerTarget.textContent,'73415 €');
+}
+assert.ok(app.includes("stats('Gains en carrière',gains,'career-gains')"));
+assert.ok(app.includes('horse(s);watchCareerGains();'));
+console.log('[OK] Gains de carrière : cumul absolu actualisé séparément et aucune addition répétée');
