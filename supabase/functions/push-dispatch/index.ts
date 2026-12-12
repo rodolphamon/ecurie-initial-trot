@@ -671,6 +671,16 @@ async function run() {
       if(f.native_device_id)displayFailures.add(JSON.stringify([f.alert_id,"native",f.native_device_id]));
     }
   }
+  // Only fresh explicit provider refusals are candidates for a bounded retry.
+  const providerRetries=new Set<string>();
+  const liveIds=(alerts||[]).filter(a=>!a.id.startsWith("admin-test:")).map(a=>a.id);
+  if(liveIds.length){
+    for(const [ch,table,column] of [["web","ei_push_deliveries","subscription_id"],["native","ei_native_push_deliveries","device_id"]] as const){
+      const {data,error}=await sb.from(table).select("alert_id,"+column).in("alert_id",liveIds).eq("state","failed").eq("provider_status",429).eq("attempts",1).lte("retry_after",iso(now)).limit(200);
+      if(error)console.warn("Provider retry lookup unavailable",error.code);
+      else for(const row of (data||[]) as any[])providerRetries.add(JSON.stringify([row.alert_id,ch,row[column]]));
+    }
+  }
   const {data:webSubs,error:subsErr}=await sb.from("ei_push_subscriptions").select("*").limit(1000);
   if(subsErr)throw subsErr;
   const subs=(webSubs||[]).map(s=>({...s,transport:"web"}));
@@ -945,14 +955,35 @@ async function run() {
         if(retryError)console.warn("Course display retry could not be claimed",retryError.code);
         displayRetry=claimed===true;
       }
-      if(actualResult&&!firstResult&&!displayRetry)continue;
+      let providerRetry=false;
+      if(!firstResult&&!displayRetry&&providerRetries.has(JSON.stringify([alert.id,channel,sub.id]))&&transportTTL(alert.expires_at,alert.categorie)>=30){
+        // Re-check the current web device settings before reserving an automatic retry.
+        if(channel==="web"){
+          const {data:current,error}=await sb.from("ei_push_subscriptions").select("id,user_id,updated_at,scope,audience,confirmed,daily,before15,results,withdrawn,private_news,general_news,public_news,last_error,client_info").eq("id",sub.id).maybeSingle();
+          const pref=alert.categorie==="private_comment"?(commentKind==="general"?"general_news":"private_news"):alert.categorie==="preflight_warning"?"results":alert.categorie;
+          if(error||!current||current.user_id!==sub.user_id||current.updated_at!==sub.updated_at||current.scope!==sub.scope||current.audience!==sub.audience||current.last_error==="push-endpoint-gone"||["denied","default"].includes(current.client_info?.permission)||current[pref]!==true)continue;
+          if(sub.user_id){
+            const {data:account,error:accountError}=await sb.from("associes").select("actif,administrateur,type_compte").eq("user_id",sub.user_id).maybeSingle();
+            if(accountError||account?.actif!==true||((member||isComment)&&account.type_compte==="exterieur")||(adminWarning&&!account.administrateur))continue;
+            if(alert.cheval_slug&&(alert.categorie==="private_news"||alert.categorie==="withdrawn"||member&&sub.scope==="mine")){
+              const {data:holding,error:holdingError}=await sb.from("participations_chevaux").select("cheval_slug").eq("user_id",sub.user_id).eq("cheval_slug",alert.cheval_slug).limit(1);
+              if(holdingError||!holding?.length||(alert.categorie==="withdrawn"&&account.type_compte!=="associe"))continue;
+            }
+          }
+        }
+        const {data:claimed,error}=await sb.rpc("ei_claim_provider_retry",claimArgs);
+        if(error)console.warn("Provider retry claim unavailable",error.code);
+        providerRetry=claimed===true;
+      }
+      if(actualResult&&!firstResult&&!displayRetry&&!providerRetry)continue;
       if(channel==="native"){
         // Réservation indépendante du Web. La relance SQL n'accepte qu'un échec explicite.
-        if(!firstResult&&!displayRetry){
+        if(!firstResult&&!displayRetry&&!providerRetry){
           const {error:claimError}=await sb.from("ei_native_push_deliveries").insert({alert_id:alert.id,device_id:sub.id,state:"sending"});
           if(claimError){if(claimError.code!=="23505")console.warn("Native claim failed",claimError.code);continue;}
         }
         let state:"sent"|"gone"|"failed"|"uncertain"="uncertain";
+        let providerStatus:number|null=null,retryAfter:string|null=null;
         try{
           // Recheck current consent, account and time immediately before transport.
           const {data:current,error:currentError}=await sb.from("ei_native_push_devices").select("token,enabled,expires_at,user_id,updated_at,last_error,pilot_authorized_at,private_news,general_news,public_news,results").eq("id",sub.id).maybeSingle();
@@ -976,7 +1007,13 @@ async function run() {
             const {error:linkError}=await sb.from("ei_native_push_deliveries").update({receipt_id:receipt.id})
               .eq("alert_id",alert.id).eq("device_id",sub.id).eq("state","sending");
             if(linkError)throw Error("Native receipt link unavailable");
-            counts.attempts++;state=await nativeSend(current.token,message,resultTag,alert.expires_at,ttl,receipt.id);
+            counts.attempts++;state=await nativeSend(current.token,message,resultTag,alert.expires_at,ttl,receipt.id,(status,header)=>{
+              providerStatus=status;
+              if(status===429){
+                const delay=header&&/^\d+$/.test(header)?Number(header)*1000:header?Date.parse(header)-Date.now():0;
+                retryAfter=iso(Date.now()+Math.max(180000,Number.isFinite(delay)?delay:0));
+              }
+            });
             if(state==="sent"){
               counts.sent++;
               const {error:acceptedError}=await sb.from("ei_push_receipts").update({accepted_at:iso(Date.now())}).eq("id",receipt.id);
@@ -984,13 +1021,13 @@ async function run() {
             }
           }
         }catch{state="uncertain";}
-        const {error:nativeWriteError}=await sb.from("ei_native_push_deliveries").update({state,updated_at:iso(Date.now())}).eq("alert_id",alert.id).eq("device_id",sub.id);
+        const {error:nativeWriteError}=await sb.from("ei_native_push_deliveries").update({state,updated_at:iso(Date.now()),provider_status:providerStatus,retry_after:retryAfter}).eq("alert_id",alert.id).eq("device_id",sub.id);
         if(nativeWriteError)console.warn("Native delivery state not stored",nativeWriteError.code);
         if(state==="gone")await sb.from("ei_native_push_devices").update({enabled:false,last_error:"fcm-unregistered"}).eq("id",sub.id).eq("updated_at",sub.updated_at);
         continue;
       }
       let prev:any=null;
-      if(!actualResult&&!displayRetry){
+      if(!actualResult&&!displayRetry&&!providerRetry){
       const {data:previous,error:prevErr}=await sb.from("ei_push_deliveries")
         .select("state,attempts,updated_at").eq("alert_id",alert.id).eq("subscription_id",sub.id).maybeSingle();
       if(prevErr)throw prevErr;
@@ -1015,7 +1052,7 @@ async function run() {
           continue;
         }
       }
-      if(prev && !retryUnacknowledged && (prev.state!=="failed"||prev.attempts>=3||Date.parse(prev.updated_at)>now-180000))continue;
+      if(prev && !retryUnacknowledged)continue; // Unknown failures are never retried blindly.
       if(prev){
         const {data:claimed,error:e}=await sb.from("ei_push_deliveries").update({state:"sending",attempts:prev.attempts+1,updated_at:iso(now)})
           .eq("alert_id",alert.id).eq("subscription_id",sub.id).eq("state",prev.state).eq("attempts",prev.attempts).select("alert_id").maybeSingle();
@@ -1050,7 +1087,7 @@ async function run() {
           .select("id").single();
         if(receiptError)throw receiptError;
         const measuredMessage={...message,tag:targetedPartant?String(alert.payload.diagnostic_tag||alert.id):resultTag,
-          expires_at:alert.expires_at,retry:displayRetry||!!prev,...(actualResult?{result_date:alert.payload.date,race_departure:alert.payload.race_departure}:{}),...(receipt?.id?{receipt_id:receipt.id}:{})};
+          expires_at:alert.expires_at,retry:displayRetry||providerRetry||!!prev,...(actualResult?{result_date:alert.payload.date,race_departure:alert.payload.race_departure}:{}),...(receipt?.id?{receipt_id:receipt.id}:{})};
         // Contrôle final juste avant l'appel au fournisseur Push. Libérer la réservation
         // si l'heure de silence a commencé pendant les opérations en base.
         if(isSilentPeriodParis() || transportTTL(alert.expires_at,alert.categorie)<1){
@@ -1058,7 +1095,7 @@ async function run() {
             const {error:receiptDeleteError}=await sb.from("ei_push_receipts").delete().eq("id",receipt.id);
             if(receiptDeleteError)throw receiptDeleteError;
           }
-          const release=prev ? sb.from("ei_push_deliveries").update({state:prev.state,attempts:prev.attempts,updated_at:prev.updated_at}) : sb.from("ei_push_deliveries").delete();
+          const release=providerRetry||firstResult ? sb.from("ei_push_deliveries").update({state:"failed",provider_status:null,retry_after:null,updated_at:iso(Date.now())}) : prev ? sb.from("ei_push_deliveries").update({state:prev.state,attempts:prev.attempts,updated_at:prev.updated_at}) : sb.from("ei_push_deliveries").delete();
           const {error:releaseError}=await release.eq("alert_id",alert.id).eq("subscription_id",sub.id).eq("state","sending");
           if(releaseError)throw releaseError;
           counts.attempts--;
@@ -1085,18 +1122,19 @@ async function run() {
           if(goneError)throw goneError;
           console.info(JSON.stringify({event:"push-subscription-inactive",subscription_id:sub.id,reason:"provider-404-or-410"}));
         }else counts.sent++;
-        const {error:deliveryError}=await sb.from("ei_push_deliveries").update({state:delivered?"sent":"gone",updated_at:iso(Date.now())}).eq("alert_id",alert.id).eq("subscription_id",sub.id);
+        const {error:deliveryError}=await sb.from("ei_push_deliveries").update({state:delivered?"sent":"gone",updated_at:iso(Date.now()),provider_status:providerStatus,retry_after:null}).eq("alert_id",alert.id).eq("subscription_id",sub.id);
         if(deliveryError)throw deliveryError;
       }catch(e){
         // Une réponse perdue ne prouve pas un rejet. Garder la réservation
         // incertaine sans renvoi ; un ACK ultérieur la clôturera normalement.
         const accepted=providerAccepted||(providerStatus!==null&&providerStatus>=200&&providerStatus<300);
         const gone=providerStatus===404||providerStatus===410;
-        const uncertain=transportStarted&&providerStatus===null&&!accepted;
+        const uncertain=transportStarted&&(providerStatus===null||providerStatus>=500)&&!accepted;
         const state=accepted?"sent":gone?"gone":uncertain?"sending":"failed";
         const reason=accepted?"post-acceptance-write-failed":gone?"push-endpoint-gone":uncertain?"push-outcome-unknown":"push-rejected-or-not-started";
         console.error(JSON.stringify({event:"push-delivery-error",subscription_id:sub.id,alert_id:alert.id,status:providerStatus,state,reason}));
-        const {error:stateError}=await sb.from("ei_push_deliveries").update({state,updated_at:iso(Date.now())}).eq("alert_id",alert.id).eq("subscription_id",sub.id);
+        const retryAfter=state==="failed"&&providerStatus===429?iso(Date.now()+10*60000):null;
+        const {error:stateError}=await sb.from("ei_push_deliveries").update({state,updated_at:iso(Date.now()),provider_status:providerStatus,retry_after:retryAfter}).eq("alert_id",alert.id).eq("subscription_id",sub.id);
         if(stateError)throw stateError;
         if(!accepted)await sb.from("ei_push_subscriptions").update({last_error:reason}).eq("id",sub.id);
       }
@@ -1121,7 +1159,7 @@ Deno.serve(async req=>{
   if(!(await authorizedCron(req)))
     return Response.json({error:"Non autorisé"},{status:401});
   const body=await req.json().catch(()=>({}));
-  if(body?.watchdog_probe===true)return Response.json({ok:true,atomic_race:true,transport_calls:0});
+  if(body?.watchdog_probe===true)return Response.json({ok:true,atomic_race:true,provider_retry:true,transport_calls:0});
   try{return Response.json({ok:true,...await run()})}
   catch(e){console.error("Push dispatch error",e);return Response.json({error:"Traitement impossible"},{status:500})}
 });
