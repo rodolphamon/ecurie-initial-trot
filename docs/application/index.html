@@ -681,6 +681,9 @@ const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().rep
 const assocAuth=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 
 const countdownEl=document.getElementById('eiPrivateCountdown');
+// Compte à rebours privé réservé à Chrome (navigateur/PWA), jamais à l'APK Android.
+function chromeCountdownAllowed(ua,nativeBridge){return !nativeBridge&&!/EcurieInitialNative\//i.test(ua)&&/(?:Chrome|CriOS)\//i.test(ua)&&!/(?:Edg(?:A|iOS)?|OPR|OPT|SamsungBrowser|YaBrowser|UCBrowser|DuckDuckGo)\//i.test(ua)}
+const showPrivateCountdown=()=>chromeCountdownAllowed(navigator.userAgent,!!window.EINativePush);
 let countdownData=null,countdownOwner=null,countdownGeneration=0;
 function privateCountdownParts(remainingMs){
  const seconds=Math.max(0,Math.ceil(remainingMs/1000));
@@ -701,7 +704,7 @@ function clearPrivateCountdown(){
  countdownEl.querySelectorAll('p,[data-countdown-value]').forEach(p=>{p.textContent=''});
 }
 function renderPrivateCountdown(){
- if(!countdownData||!countdownOwner){countdownEl.hidden=true;return}
+ if(!showPrivateCountdown()||!countdownData||!countdownOwner){countdownEl.hidden=true;return}
  const now=Date.now();
  const today=countdownParisDate.formatToParts(new Date(now));
  const part=type=>today.find(p=>p.type===type)?.value;
@@ -720,6 +723,7 @@ function renderPrivateCountdown(){
 }
 async function loadPrivateCountdown(userId){
  clearPrivateCountdown();
+ if(!showPrivateCountdown())return;
  const generation=countdownGeneration;
  try{
   const {data,error}=await assocAuth.from('ei_private_home_countdowns').select('heading,title,subtitle,starts_on,ends_on').eq('user_id',userId).maybeSingle();
@@ -732,7 +736,7 @@ async function loadPrivateCountdown(userId){
 assocAuth.auth.onAuthStateChange((event,session)=>{
  if(event==='SIGNED_OUT'||(countdownOwner&&session?.user?.id!==countdownOwner))clearPrivateCountdown();
 });
-setInterval(renderPrivateCountdown,1000);
+if(showPrivateCountdown())setInterval(renderPrivateCountdown,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!app.hidden)refreshAssocAccess()});
 
 async function refreshAssocAccess(){
