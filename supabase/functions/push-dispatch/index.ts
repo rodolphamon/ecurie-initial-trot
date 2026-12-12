@@ -766,6 +766,10 @@ async function run() {
     const nativeDiagnostic=diagnostic && ["native","both"].includes(diagnosticChannel);
     const groupNative=!diagnostic && ["public_news","general_news"].includes(alert.categorie) && Date.parse(alert.created_at)>=Date.parse("2026-12-10T09:29:59Z");
     const trainerNative=!diagnostic && alert.categorie==="private_news" && alert.id.startsWith("trainer_news:") && Date.parse(alert.created_at)>=Date.parse("2026-12-09T20:45:00Z");
+    // Open native delivery for ordinary horse publications, starting with the
+    // real ON LOCKDOWN publication of 12 December; do not replay older news.
+    const publicationNative=!diagnostic && alert.categorie==="private_news" && /^private_news:\d+$/.test(alert.id) && Date.parse(alert.created_at)>=Date.parse("2026-12-12T15:26:05Z");
+    const horsePrivateNative=trainerNative||publicationNative;
     if(!diagnostic && alert.categorie==="results" && displayRank(alert.payload?.rang)==="NP")continue;
     const actualResult=!diagnostic&&alert.categorie==="results";
     if(actualResult){
@@ -806,9 +810,9 @@ async function run() {
     }
     for(const sub of subs||[]){
       if(sub.transport==="native"){
-        if((!admins.has(sub.user_id)&&!["baeec6a5-f1d3-45c6-8c3c-9969cdecb173","e6328561-5a56-47de-80d7-7dfc227a97e8","63cc1697-b95f-4ccd-ac37-6477843d433b"].includes(sub.user_id))||(!raceDelivery&&!trainerNative&&!groupNative&&!nativeDiagnostic)||!sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(sub.pilot_authorized_at))continue;
+        if((!admins.has(sub.user_id)&&!["baeec6a5-f1d3-45c6-8c3c-9969cdecb173","e6328561-5a56-47de-80d7-7dfc227a97e8","63cc1697-b95f-4ccd-ac37-6477843d433b"].includes(sub.user_id))||(!raceDelivery&&!horsePrivateNative&&!groupNative&&!nativeDiagnostic)||!sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(sub.pilot_authorized_at))continue;
         sub.scope=nativeAccountScopes.get(sub.user_id)||"mine";
-        if(trainerNative&&sub.private_news!==true)continue;
+        if(horsePrivateNative&&sub.private_news!==true)continue;
       }
       // Garder les preuves d'un endpoint expiré sans le contacter à nouveau.
       if(sub.last_error==='push-endpoint-gone')continue;
@@ -995,11 +999,11 @@ async function run() {
             if(nativeDiagnostic && current.results!==true)throw Error("Diagnostic consent unavailable");
             if(groupNative && (alert.categorie==="general_news"?current.general_news:current.public_news)!==true)throw Error("Group notification authorization unavailable");
             if(groupNative && alert.categorie==="general_news")message={title:"Écurie Initial",body:"Un nouveau message est disponible dans votre espace associé.",url:APP+"/application/mes-chevaux/#nouvelles-privees"};
-            if(trainerNative){
+            if(horsePrivateNative){
               const {data:ownership,error:ownershipError}=await sb.from("participations_chevaux").select("cheval_slug").eq("user_id",sub.user_id).eq("cheval_slug",alert.cheval_slug).limit(1);
               
               if(ownershipError||!ownership?.length||current?.private_news!==true)throw Error("Private notification authorization unavailable");
-              message={title:"Écurie Initial",body:"Un nouveau message de votre entraîneur est disponible.",url:APP+"/application/mes-chevaux/#nouvelles-privees"};
+              message={title:"Écurie Initial",body:trainerNative?"Un nouveau message de votre entraîneur est disponible.":"Une nouvelle information privée est disponible dans votre espace associé.",url:APP+"/application/mes-chevaux/#nouvelles-privees"};
             }
             const {data:receipt,error:receiptError}=await sb.from("ei_push_receipts")
               .insert({subscription_id:null,native_device_id:sub.id,alert_id:alert.id,
