@@ -98,6 +98,9 @@ async function boundedBody(response:Response,limit:number) {
       if(total>limit){await reader.cancel();throw new Fault("report_size");}
       chunks.push(value);
     }
+  }catch(error){
+    if(error instanceof Fault)throw error;
+    throw new Fault("report_network");
   }finally{reader.releaseLock();}
   const bytes=new Uint8Array(total);
   let offset=0;
@@ -167,11 +170,12 @@ export class GitHub {
   }
   async inspect(flow:Flow,r:Run):Promise<Proof> {
     const jobs=await this.json("/runs/"+r.id+"/attempts/"+r.attempt+"/jobs?per_page=5");
-    const job=jobs?.jobs?.find((j:any)=>j.name===(flow==="sync"?"verifier":"discovery"));
+    const job=Array.isArray(jobs?.jobs)?jobs.jobs.find((j:any)=>j.name===(flow==="sync"?"verifier":"discovery")):undefined;
     const at=Date.parse(job?.completed_at),start=Date.parse(job?.started_at);
     if(!at||!start||!validID(job?.id)||at>Date.now()+60000||
       job?.conclusion!=="success"||job.run_id!==r.id)throw new Fault("job_unverified");
-    const good=(prefix:string)=>job.steps?.some((s:any)=>s.name.startsWith(prefix)&&s.conclusion==="success");
+    const good=(prefix:string)=>Array.isArray(job.steps)&&job.steps.some((s:any)=>
+      typeof s?.name==="string"&&s.name.startsWith(prefix)&&s.conclusion==="success");
     const proof={run:r.id,attempt:r.attempt,at,quality:"ok",job:job.id};
     if(flow==="sync"){
       if(!good("Tester les fusions")||!good("Répliquer et relire le fichier publié"))
@@ -214,7 +218,8 @@ export class GitHub {
     if(hop.ok)return boundedBody(hop,downloadLimit);
     const location=hop.headers.get("location");
     await hop.body?.cancel();
-    const url=new URL(location||"about:blank");
+    let url:URL;
+    try {url=new URL(location||"about:blank");}catch{throw new Fault("report_origin");}
     if(url.protocol!=="https:"||url.port||url.username||url.password||
       !/(\.blob\.core\.windows\.net|\.actions\.githubusercontent\.com|\.githubusercontent\.com)$/.test(url.hostname))
       throw new Fault("report_origin");

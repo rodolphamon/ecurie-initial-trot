@@ -32,6 +32,7 @@ async function replicateMetrics(state:State,lease:string,now:number) {
   }
 }
 Deno.serve(async req=>{
+  let step="lease";
   try{
     const c=await start(req);
     if(!c)return new Response(null,{status:401});
@@ -39,23 +40,31 @@ Deno.serve(async req=>{
     const state:State=c.state;
     const checkpoint:Save=(event)=>save(c.lease,state,event);
     const api=new GitHub(env("GITHUB_WATCHDOG_TOKEN").trim(),report);
+    step="github";
     if(c.source==="probe"){
       const copy=structuredClone(state);
       const wouldDispatch:string[]=[];
       api.dispatch=async flow=>{wouldDispatch.push(flow);return 0;};
       await control(api,copy,Date.now(),async()=>{});
       const result={dryRun:true,wouldDispatch,...summary(copy,api.calls)};
+      step="save";
       await save(c.lease,state,null,result);
       return Response.json(result);
     }
     await control(api,state,Date.now(),checkpoint);
+    step="indicateurs";
     await replicateMetrics(state,c.lease,Date.now());
+    step="alerte";
     await alert(state,Date.now(),c.expiry,checkpoint,body=>owner(c.manager,body));
     const out=summary(state,api.calls);
+    step="save";
     await save(c.lease,state,null,out);
     return Response.json(out);
-  }catch{
-    // Do not leak signed URLs, headers, request bodies or device details.
+  }catch(error){
+    // Étape uniquement : les données GitHub et les secrets restent hors des journaux.
+    const code=error instanceof Error&&/^storage_\d{3}$|^expired lease$/.test(error.message)?
+      error.message:"internal";
+    console.error(JSON.stringify({event:"github-watchdog-cycle-failed",step,code}));
     return Response.json({failure:"internal"},{status:500});
   }
 });
