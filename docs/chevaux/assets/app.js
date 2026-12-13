@@ -293,7 +293,13 @@ const verifiedProfessionalNames=Object.freeze({
   "nraimbeaux": "Nicolas RAIMBEAUX",
   "mfavriaux": "Malone FAVRIAUX",
   "ebouclet": "Eva BOUCLET",
-  "ahonore": "Anthony HONORÉ"
+  "ahonore": "Anthony HONORÉ",
+  "aandre": "Antonin ANDRÉ",
+  "lplommee": "Léonard PLOMMÉE",
+  "tblainville": "Thomas BLAINVILLE",
+  "agmaillard": "Arnaud Gilles MAILLARD",
+  "thbellet": "Théo BELLET",
+  "ppacaud": "Patrice PACAUD"
 });
 function personFormatter(s){
  const index=new Map();
