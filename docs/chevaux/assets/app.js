@@ -291,7 +291,9 @@ const verifiedProfessionalNames=Object.freeze({
   "rmangione": "Rosario MANGIONE",
   "sernault": "Sébastien ERNAULT",
   "nraimbeaux": "Nicolas RAIMBEAUX",
-  "mfavriaux": "Malone FAVRIAUX"
+  "mfavriaux": "Malone FAVRIAUX",
+  "ebouclet": "Eva BOUCLET",
+  "ahonore": "Anthony HONORÉ"
 });
 function personFormatter(s){
  const index=new Map();
