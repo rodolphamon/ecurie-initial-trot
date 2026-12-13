@@ -114,7 +114,40 @@ def official_source(performance, event=None, horse=None):
     ))
 
 
+def professional_formatter(horses, editorial):
+    # Reuse the application directory, without guessing ambiguous initials.
+    app = ROOT / "docs/chevaux/assets/app.js"
+    match = re.search(r"const verifiedProfessionalNames=Object\.freeze\((\{.*?\})\);",
+                      app.read_text(encoding="utf-8"), re.S) if app.exists() else None
+    verified = json.loads(match.group(1)) if match else {}
+    key = lambda v: normalized(v).replace(" ", "").lower()
+    candidates = {}
+    def add(value):
+        m = re.fullmatch(r"([^\s.]{2,})\s+([^\.]+)", str(value or "").strip())
+        if m:
+            full = m[1] + " " + m[2].upper()
+            candidates.setdefault(key(m[1][0] + m[2]), {})[key(full)] = full
+    for horse in horses.get("horses", []):
+        add(horse.get("trainer"))
+    for group in ("performances", "engagements"):
+        for rows in editorial.get(group, {}).values():
+            for row in rows:
+                for field in ("jockey", "driver", "entraineur"):
+                    add(row.get(field))
+    def format_name(value):
+        raw = str(value or "").strip()
+        if key(raw) in verified:
+            return verified[key(raw)]
+        if re.match(r"^[^\s.]+\.", raw):
+            matches = candidates.get(key(raw), {})
+            if len(matches) == 1:
+                return next(iter(matches.values()))
+        return raw
+    return format_name
+
+
 def synchronize(editorial, horses, wins, podiums):
+    format_name = professional_formatter(horses, editorial)
     by_id = {item.get("id"): item for item in horses.get("horses", [])
              if isinstance(item, dict) and item.get("id") and item.get("name")}
     base_day = wins.get("date_reference", "")
@@ -161,8 +194,8 @@ def synchronize(editorial, horses, wins, podiums):
                 "date": day, "cheval": horse["name"],
                 "hippodrome": normalized(performance.get("hippodrome")),
                 "discipline": discipline,
-                "jockey": str(jockey).strip(),
-                "entraineur": str(trainer).strip(),
+                "jockey": format_name(jockey),
+                "entraineur": format_name(trainer),
                 "proprietaire": owner,
                 "casaque": casaque,
                 "compteInitial": True,
