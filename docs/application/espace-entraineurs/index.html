@@ -29,7 +29,7 @@ button:disabled{opacity:.55;cursor:wait}.muted{color:#666;font-size:13px}
 <label for="title">Titre</label><input id="title" maxlength="150" minlength="3" required placeholder="Des nouvelles de l'entraînement">
 <label for="message">Information</label><textarea id="message" maxlength="5000" placeholder="Comment se porte le cheval ?"></textarea>
 <label for="visibility">Qui peut voir cette information ?</label><select id="visibility"><option value="associes">Associés du cheval</option><option value="public">Tous les membres de l'application</option></select>
-<label for="media">Photo ou vidéo (facultative, compression automatique si nécessaire)</label><input id="media" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/webm">
+<label for="media">Photo ou vidéo (facultative, compression automatique si nécessaire)</label><input id="media" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,video/webm,video/quicktime,.mov">
 <p class="muted" id="mediaHelp">Les vidéos de plus de 3 Mo sont automatiquement optimisées (540p, son conservé) sur votre téléphone avant l’envoi. Gardez cet écran ouvert pendant la compression.</p><fieldset><legend>🎙️ Message vocal (facultatif, jusqu’à 2 minutes)</legend>
 <div class="voice-controls">
 <button type="button" id="startVoice">🎙️ Enregistrer</button>
@@ -73,7 +73,7 @@ function loadHeicConverter(){
 }
 
 const MAX_MEDIA_BYTES=50*1024*1024;
-const videoMime=file=>{const t=(file.type||'').split(';')[0].toLowerCase();return t==='video/mp4'||t==='video/webm'?t:!t||t==='application/octet-stream'?(/\.mp4$/i.test(file.name)?'video/mp4':/\.webm$/i.test(file.name)?'video/webm':''):'';};
+const videoMime=file=>{const t=(file.type||'').split(';')[0].toLowerCase();return ['video/mp4','video/webm','video/quicktime','video/x-m4v','video/mov','video/x-quicktime'].includes(t)?t:(!t||t==='application/octet-stream'||t==='binary/octet-stream')?(/\.(mp4|m4v|webm|mov)$/i.test(file.name)?'video': ''):'';};
 
 async function convertHeicPhoto(file){
  const converter=await loadHeicConverter();
@@ -238,7 +238,7 @@ $('publish').addEventListener('submit',async e=>{
    }
    const allowed={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','audio/webm':'webm','audio/mp4':'m4a','audio/ogg':'ogg','audio/mpeg':'mp3','audio/aac':'aac'};
    const mime=(file.type||'').split(';')[0];
-   if(!allowed[mime])throw Error('Format non accepté. Choisissez une photo JPEG, PNG, WebP, HEIC/HEIF ou une vidéo MP4/WebM.');
+   if(!allowed[mime])throw Error('Format non accepté. Choisissez une photo JPEG, PNG, WebP, HEIC/HEIF ou une vidéo MP4/WebM/MOV.');
    mediaType=mime.startsWith('image/')?'image':mime.startsWith('audio/')?'audio':'video';
    path=uid+'/'+horse+'/'+crypto.randomUUID()+'.'+allowed[mime];
    const upl=await db.storage.from(bucket).upload(path,file,{contentType:mime,upsert:false});
