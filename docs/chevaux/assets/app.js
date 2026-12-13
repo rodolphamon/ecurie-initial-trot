@@ -287,7 +287,7 @@ const verifiedProfessionalNames=Object.freeze({
   "awiels": "Antoine WIELS",
   "imendizabal": "Ioritz MENDIZABAL",
   "mbarzalona": "Mickaël BARZALONA",
-  "rlamy": "Romain LAMY",
+  "rlamy": "Robin LAMY",
   "rmangione": "Rosario MANGIONE",
   "sernault": "Sébastien ERNAULT",
   "nraimbeaux": "Nicolas RAIMBEAUX",
