@@ -12,7 +12,7 @@ import urllib.request
 import monitor_pmu_results as pmu
 from course_identity import same_start
 from synchroniser_engagements_contributions import (
-    get_rows, identity, merge, merge_values, rank_key, same_race, state,
+    get_rows, identity, merge, merge_values, same_classification, same_race, state,
 )
 
 LETROT = "https://www.letrot.com"
@@ -95,7 +95,7 @@ def match_horse(profiles, runner):
         return None
     horse = matches[0]
     link = re.fullmatch(r"https://(?:www\.)?letrot\.com/stats/chevaux/[^/]+/([A-Za-z0-9]+)/courses/?",
-                        horse.get("horseLink") or "")
+                        horse.get("statsLetrotLink") or horse.get("horseLink") or "")
     return horse if not link or runner.get("id") == link[1] else None
 
 
@@ -287,6 +287,8 @@ def galop_race(body, day, path, profiles, checked_at):
             gains = fields.get("GAIN", "").replace(" ", "")
             event.update(officiel=True, statut="officiel", rang=rank, course_url=FRANCE_GALOP + path,
                          allocation_place=int(gains) if gains.isdigit() else None)
+            if rank.isdecimal():
+                event["classement_reel"] = int(rank)
         projected.append((matching[0]["id"], {k: v for k, v in event.items() if v is not None and v != ""}))
     return projected
 
@@ -348,7 +350,7 @@ def apply_discovered(data, matches, today, issues, now=None):
             results = data["performances"].setdefault(slug, [])
             known = [r for r in results if same_start(r, event)]
             collision = not known and any(identity(r)[:2] == identity(event)[:2] for r in results)
-            if collision or len(known) > 1 or (known and rank_key(known[0].get("rang")) != rank_key(event["rang"])):
+            if collision or len(known) > 1 or (known and not same_classification(known[0], event)):
                 issues.append({"cheval": slug, "date": event["date"], "motif": "résultat officiel à recouper"})
                 continue
             if known:

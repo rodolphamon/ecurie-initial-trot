@@ -1,4 +1,5 @@
 import {venueKey} from "../_shared/hippodromes.ts";
+import {courseNumber} from "../_shared/course-identity.ts";
 const normal = (value: unknown) => String(value || "").toLowerCase().normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const rankKey = (value: unknown) => {
@@ -15,7 +16,7 @@ export function publicPerformance(p: Record<string, any>): Record<string, any> |
   const details = p.performance;
   const sameRace = details && details.officiel === true && details.date === p.date
     && venueKey(details.hippodrome) === venueKey(p.hippodrome) && rankKey(details.rang) === rankKey(p.rang)
-    && (!p.course || String(p.course).toUpperCase() === String(details.course).toUpperCase());
+    && (!p.course || (courseNumber(p)!==null&&courseNumber(p)===courseNumber(details)));
   const source = sameRace ? {...p, ...details} : p;
   const complementaryPage = sameRace && typeof source.source_url === "string"
     && /^https:\/\/www\.ornecourses\.com\/course\.php\?id=\d+$/.test(source.source_url)

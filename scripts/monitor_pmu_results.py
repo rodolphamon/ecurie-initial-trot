@@ -382,7 +382,7 @@ def local_time(day, hour):
     return datetime.fromisoformat(day + "T" + hour).replace(tzinfo=PARIS)
 
 
-def due_events(data, current, early_minutes=0):
+def due_events(data, current, early_minutes=0, archived=False):
     result = []
     for slug, events in data.get("engagements", {}).items():
         if not isinstance(events, list):
@@ -395,7 +395,9 @@ def due_events(data, current, early_minutes=0):
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) or not bib or not (course_number(evt) or evt.get("prix")):
                 continue
             depart = local_time(day, hour)
-            if depart is None or not RESULT_DELAY - timedelta(minutes=early_minutes) <= current - depart <= MAX_LOOKBACK:
+            if depart is None or current-depart < RESULT_DELAY-timedelta(minutes=early_minutes):
+                continue
+            if (current-depart > MAX_LOOKBACK) != archived:
                 continue
             # Ne jamais dupliquer ou remplacer un résultat saisi par l'écurie.
             existing = data.get("performances", {}).get(slug, [])
@@ -414,6 +416,13 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None, include_
     events = due_events(data, current)
     if not include_backlog:
         events = [entry for entry in events if current-local_time(entry[1]["date"], entry[1]["heure"]) <= FAST_WINDOW]
+    elif current.minute % 15 < 5:
+        # Reprendre aussi les dossiers sans arrivée au-delà de 48 heures.
+        # Deux dossiers par tranche, en rotation, pour borner les appels PMU.
+        late = sorted(due_events(data, current, archived=True), key=event_key)
+        if late:
+            pivot = (int(current.timestamp()) // 900 * 2) % len(late)
+            events.extend((late[pivot:] + late[:pivot])[:2])
     # Le moteur de notifications peut publier le résultat avant ce moniteur.
     # Compléter aussi ces arrivées récentes, après les mêmes contrôles PMU.
     yesterday = (current.date() - timedelta(days=1)).isoformat()
@@ -547,7 +556,7 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None, include_
 
 def event_key(item):
     slug, evt, bib = item
-    return slug, evt["date"], venue_key(evt.get("hippodrome")), course_number(evt), normalize(evt.get("prix")), bib
+    return slug, evt["date"], venue_key(evt.get("hippodrome")), course_number(evt) or 0, normalize(evt.get("prix")), bib
 
 
 def poll_results(data, poll_seconds=240, interval_seconds=45, early_minutes=5):

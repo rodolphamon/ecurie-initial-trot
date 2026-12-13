@@ -10,7 +10,7 @@ from course_identity import discipline, same_race
 OUTPUT = pmu.ROOT / "docs/chevaux/data/partants-courses.json"
 
 
-def enrich_rows(rows, references):
+def enrich_rows(rows, references, galop):
     """Compléter seulement le même cheval/numéro, sans reprendre un ancien statut."""
     known = {(pmu.number(p.get('numero')), pmu.normalize(p.get('cheval'))): p
              for p in references if isinstance(p, dict)}
@@ -18,9 +18,12 @@ def enrich_rows(rows, references):
     for row in rows:
         old = known.get((row['numero'], pmu.normalize(row['cheval'])), {})
         new = dict(row)
-        for field in ('corde', 'poids'):
-            if new.get(field) is None and old.get(field) is not None:
-                new[field] = old[field]
+        if galop:
+            for field in ('corde', 'poids'):
+                if new.get(field) is None and old.get(field) is not None:
+                    new[field] = old[field]
+        else:
+            new.pop('corde', None)
         for field in ('jockey', 'driver'):
             actual, previous = pmu.normalize(new.get(field)).split(), pmu.normalize(old.get(field)).split()
             if actual and previous and actual[0][0] == previous[0][0] and actual[1:] == previous[1:]:
@@ -109,9 +112,10 @@ def self_test():
     runner = {'numPmu': 2, 'nom': 'SATURDAY NIGHT', 'driver': 'A.CRASTUS', 'statut': 'PARTANT', 'placeCorde': 11, 'handicapPoids': 600}
     checked = roster('2026-12-02', 'Deauville', 'saturday-night', 'SATURDAY NIGHT', {'course': 'C7', 'numero': 2}, gallop, lambda day, code: [runner])
     assert checked['course'] == 'R1C7' and checked['partants'][0]['corde'] == 11 and checked['partants'][0]['poids'] == 60
-    detailed = enrich_rows(checked['partants'], [{'numero': 2, 'cheval': 'SATURDAY NIGHT', 'jockey': 'Anthony CRASTUS', 'non_partant': True}])
+    detailed = enrich_rows(checked['partants'], [{'numero': 2, 'cheval': 'SATURDAY NIGHT', 'jockey': 'Anthony CRASTUS', 'non_partant': True}], True)
     assert detailed[0]['jockey'] == 'Anthony CRASTUS' and 'non_partant' not in detailed[0]
-    assert enrich_rows([{'numero': 2, 'cheval': 'AUTRE', 'jockey': 'A.CRASTUS'}], detailed)[0]['jockey'] == 'A.CRASTUS'
+    assert enrich_rows([{'numero': 2, 'cheval': 'AUTRE', 'jockey': 'A.CRASTUS'}], detailed, True)[0]['jockey'] == 'A.CRASTUS'
+    assert 'corde' not in enrich_rows(checked['partants'], detailed, False)[0]
     print('[OK] Galop : corde et poids PMU, prénom complet conservé seulement pour la même monte, aucun ancien non-partant recopié')
     print("[OK] Partants : identité, numéro, hippodrome, liste complète et non-partants vérifiés")
 
@@ -150,7 +154,7 @@ def main():
                     old = previous_matching(previous, slug, day, event, names[slug])
                     embedded = event.get('partants') if isinstance(event.get('partants'), list) else []
                     references = [p for c in old for p in c.get('partants', [])] + embedded
-                    result['partants'] = enrich_rows(result['partants'], references)
+                    result['partants'] = enrich_rows(result['partants'], references, discipline(result.get('type')) in ('PLAT','OBSTACLE'))
                     courses.append(result)
                     print(f"[PARTANTS] {slug} {day} {result['course']} : {len(result['partants'])} concurrents vérifiés")
                 else:

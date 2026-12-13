@@ -17,6 +17,7 @@ export type Proof = {
   checked?:number; programmed?:number; roster?:number;
   artifact?:number; job?:number; source?:"artifact"|"logs";
   matches?:number; errors?:number; missing?:number; sourceIssues?:number;
+  unavailableProviders?:string[];
 };
 export class Fault extends Error {
   code:string; until:number;
@@ -60,8 +61,11 @@ export function syncCoverage(sync:any,sources:any) {
     !sources||!Array.isArray(sources.anomalies)||!Array.isArray(sources["écritures"])||
     ![sources["réunions_PMH_LeTROT_lues"],sources.courses_France_Galop_lues]
       .every(n=>Number.isSafeInteger(n)&&n>=0))throw new Fault("report_format");
+  const unavailableProviders=[["LeTROT",sources["réunions_PMH_LeTROT_lues"]],
+    ["France Galop",sources.courses_France_Galop_lues]].filter(([name,pages])=>
+      pages===0&&sources.anomalies.some((issue:any)=>issue?.source===name)).map(([name])=>name as string);
   return {quality:sync.anomalies.length?"partial":"ok",errors:sync.anomalies.length,
-    sourceIssues:sources.anomalies.length,checked:sync.contributions_lues};
+    sourceIssues:sources.anomalies.length,checked:sync.contributions_lues,unavailableProviders};
 }
 
 function logReports(log:string) {
@@ -175,8 +179,14 @@ export class GitHub {
     }else if(!good("Rechercher indépendamment")||!good("Rendre visibles les trous")){
       return {...proof,quality:"missing_scan"};
     }
-    const list=await this.json("/runs/"+r.id+"/artifacts?per_page=30");
-    const art=(list?.artifacts??[]).filter((a:any)=>a.name===reports[flow]&&!a.expired&&
+    let artifacts:any[]=[];
+    try {
+      const list=await this.json("/runs/"+r.id+"/artifacts?per_page=30");
+      if(Array.isArray(list?.artifacts))artifacts=list.artifacts;
+    }catch(error){
+      if(error instanceof Fault&&error.code==="rate_limit")throw error;
+    }
+    const art=artifacts.filter((a:any)=>a.name===reports[flow]&&!a.expired&&
       a.workflow_run?.id===r.id&&timestampInJob(a.created_at,start,at)&&validID(a.id))
       .sort((a:any,b:any)=>Date.parse(b.created_at)-Date.parse(a.created_at)||b.id-a.id)[0];
     if(art&&art.size_in_bytes>0&&art.size_in_bytes<=downloadLimit){

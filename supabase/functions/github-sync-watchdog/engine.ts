@@ -8,10 +8,12 @@ export type Track={
   errors:number; lastError?:string; pause?:number; attempts:number[]; active?:number;
   latest?:Proof; lastAttempt?:{run?:number;conclusion:string}; checked?:number;
   observed?:{run:number;status:string;conclusion:string|null};
+  providers?:Record<string,{since:number;at:number;reports:number}>;
 };
 export type State={
   sync?:Track; discovery?:Track; expires?:number; pause?:number; reason?:string;
   notice?:{incident?:number;expiry?:string;retry?:number;delivery?:string;tries?:number};
+  metrics?:{at:number; status:"ok"|"unavailable"; gains?:number; records?:number};
 };
 export type Event={id:string;workflow:Flow|"notice";run?:number;status:string;conclusion?:string};
 export type Save=(event?:Event)=>Promise<void>;
@@ -43,7 +45,20 @@ async function proof(api:API,t:Track,flow:Flow,r:Run) {
     p=await api.inspect(flow,r);
     t.cache=[p,...t.cache].slice(0,6);
   }
-  if(!t.latest||p.at>=t.latest.at)t.latest=p;
+  if(!t.latest||p.at>=t.latest.at){
+    if(flow==="sync"&&p.unavailableProviders&&(!t.latest?.source||p.at>t.latest.at)){
+      const local=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Paris",hour:"2-digit",
+        minute:"2-digit",hourCycle:"h23"}).format(p.at);
+      const problems:NonNullable<Track["providers"]>={};
+      if(local>="08:00"&&local<"22:30")for(const name of p.unavailableProviders){
+        const previous=t.providers?.[name];
+        problems[name]=previous&&p.at-previous.at<=2*hour?
+          {since:previous.since,at:p.at,reports:previous.reports+1}:{since:p.at,at:p.at,reports:1};
+      }
+      t.providers=problems;
+    }
+    t.latest=p;
+  }
   if(p.quality==="ok"&&(!t.last||p.at>=t.last.at))t.last=p;
   return p;
 }
@@ -187,9 +202,10 @@ export function summary(state:State,calls:number) {
   for(const flow of flows){
     const t=state[flow];
     if(t)out[flow]={status:t.status,success:t.last?.run,at:t.last?.at,active:t.pending?.run||t.active,
-      error:t.lastError,quality:t.latest?.quality,observed:t.observed,report:t.latest};
+      error:t.lastError,quality:t.latest?.quality,observed:t.observed,report:t.latest,providers:t.providers};
   }
   if(state.reason)out.pause=state.reason;
   if(state.expires)out.tokenExpiry=new Date(state.expires).toISOString();
+  if(state.metrics)out.metrics=state.metrics;
   return out;
 }

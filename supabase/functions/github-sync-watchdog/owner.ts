@@ -33,8 +33,9 @@ export async function owner(manager:string,body:string) {
   if(w?.user_id!==manager||["denied","default"].includes(w.client_info?.permission)||ttl()<=30)return "unavailable";
   const dest=new URL(w.endpoint);
   if(dest.protocol!=="https:"||!["fcm.googleapis.com","web.push.apple.com","updates.push.services.mozilla.com"].includes(dest.host))return "blocked";
+  const payload={...message,tag,expires_at:expires};
   const accepted=await sendPushNotification({endpoint:w.endpoint,keys:{p256dh:w.p256dh,auth:w.auth_secret}},
-    {...message,tag,expires_at:expires},
+    payload,
     {publicKey:env("PUSH_VAPID_PUBLIC_KEY"),privateKey:env("PUSH_VAPID_PRIVATE_KEY"),subject:"mailto:contact@ecurie-initial.com"},
     {ttl:ttl(),urgency:"high",timeoutMs:6500});
   return accepted?"web":"unconfirmed";

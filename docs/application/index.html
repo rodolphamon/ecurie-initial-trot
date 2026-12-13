@@ -949,14 +949,19 @@ allowApp().then(open=>{
 function homePerformanceMinutes(item,engagements,referenceEngagements){
  const p=item.p||{},slug=item.slug;
  const minutes=v=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(String(v||""))?Number(v.slice(0,2))*60+Number(v.slice(3)):null;
- const venue=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
- const code=v=>/^R\d+C\d+$/i.test(String(v||""))?String(v).toUpperCase():"";
+ const venue=v=>{
+  const k=String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  if(["cagnes","cagnesmer","cagnessurmer"].includes(k))return "cagnessurmer";
+  if(["bordeaux","bordeauxlebouscat","bordeauxbouscat","lebouscat"].includes(k))return "bordeaux";
+  return k;
+ };
+ const code=e=>Number(String(e.course||"").match(/^(?:R\d+)?C(\d+)$/i)?.[1]||e.numero_course)||null;
  const matching=events=>(Array.isArray(events)?events:[]).filter(e=>{
   if(!e||e.date!==p.date||!["partant","declare","resultat","officiel"].includes(e.statut)||e.reunion_annulee)return false;
   if(e.numero!=null&&p.numero!=null&&String(e.numero)!==String(p.numero))return false;
-  const a=code(e.course),b=code(p.course);
-  if(a&&b)return a===b;
-  return !!venue(p.hippodrome)&&venue(e.hippodrome)===venue(p.hippodrome);
+  if(!venue(p.hippodrome)||venue(e.hippodrome)!==venue(p.hippodrome))return false;
+  const a=code(e),b=code(p);
+  return !a||!b||a===b;
  });
  for(const events of [engagements?.[slug],referenceEngagements?.[slug]]){
   const found=matching(events);

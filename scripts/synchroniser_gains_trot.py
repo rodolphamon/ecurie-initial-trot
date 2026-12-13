@@ -117,7 +117,7 @@ def record_tenths(value):
 
 
 def official_url(horse):
-    url = str(horse.get("horseLink") or "").strip()
+    url = str(horse.get("statsLetrotLink") or horse.get("horseLink") or "").strip()
     try:
         u = urlsplit(url)
     except ValueError:
@@ -168,13 +168,20 @@ def recently_ran(slug, editorial, today):
     return False
 
 
-def reconcile(effectif, profiles, editorial, today, scope, fetch=fetch_page):
+def reconcile(effectif, profiles, editorial, today, scope, fetch=fetch_page, checked_at=None):
     """Modifie uniquement l'objet en mémoire. Retourne (changed, summary)."""
     horses = effectif.get("horses", {})
     names = {p["id"]: p for p in profiles.get("horses", [])
              if isinstance(p, dict) and p.get("id") and p.get("discipline") == "Trot"}
     report = {"checked": 0, "updated": [], "unchanged": [], "pending": [], "ignored": []}
     changed = False
+    verified_at = checked_at or today.isoformat()
+
+    def verified_today(info, field, url):
+        stored = info.get(field + "_verified_at")
+        return (info.get(field + "_source_url") == url and isinstance(stored, str)
+                and stored.startswith(today.isoformat()) and (checked_at is None or "T" in stored))
+
     for slug, info in horses.items():
         if not isinstance(info, dict):
             continue
@@ -201,10 +208,12 @@ def reconcile(effectif, profiles, editorial, today, scope, fetch=fetch_page):
         record = parse_record(html)
         old_record = info.get("record")
         previous_time = record_tenths(old_record)
-        if record and (not old_record or (previous_time and record_tenths(record) < previous_time)):
-            info.update(record=record, record_source_url=url, record_verified_at=today.isoformat())
-            print(f"[RECORD] CONFIRMÉ {slug} : {old_record!r} -> {record}")
-            changed = True
+        if record and (not old_record or (previous_time and record_tenths(record) <= previous_time)):
+            if old_record != record or not verified_today(info, "record", url):
+                info.update(record=record, record_source_url=url, record_verified_at=verified_at)
+                if old_record != record:
+                    print(f"[RECORD] CONFIRMÉ {slug} : {old_record!r} -> {record}")
+                changed = True
         current = info.get("gains")
         if current is not None and (isinstance(current, bool) or not isinstance(current, int) or current < 0):
             report["pending"].append((slug, "Montant local invalide"))
@@ -215,12 +224,15 @@ def reconcile(effectif, profiles, editorial, today, scope, fetch=fetch_page):
             print(f"::warning title=Gains à recouper::{slug} : LeTROT indique {official} € contre {current} € enregistrés ; aucune baisse automatique")
             continue
         if current == official:
+            if info.get("gains_source") != "LeTROT - Gains Totaux" or not verified_today(info, "gains", url):
+                info.update(gains_source_url=url, gains_verified_at=verified_at, gains_source="LeTROT - Gains Totaux")
+                changed = True
             report["unchanged"].append(slug)
             print(f"[GAINS] {slug}: cumul LeTROT inchangé ({official} €)")
             continue
         info["gains"] = official
         info["gains_source_url"] = url
-        info["gains_verified_at"] = today.isoformat()
+        info["gains_verified_at"] = verified_at
         info["gains_source"] = "LeTROT - Gains Totaux"
         changed = True
         report["updated"].append((slug, current, official))
@@ -296,9 +308,10 @@ def main():
     effectif = json.loads(EFFECTIF.read_text(encoding="utf-8"))
     profiles = json.loads(PROFILS.read_text(encoding="utf-8"))
     editorial = json.loads(EDITORIAL.read_text(encoding="utf-8"))
-    today = datetime.now(PARIS).date()
+    checked_at = datetime.now(PARIS)
+    today = checked_at.date()
     changed, report = reconcile(effectif, profiles, editorial, today,
-                                "all" if args.all or not args.recent else "recent")
+                                "all" if args.all or not args.recent else "recent", checked_at=checked_at.isoformat())
     print(f"[GAINS] Bilan : {report['checked']} fiches lues, "
           f"{len(report['updated'])} hausse(s), {len(report['pending'])} en attente")
     if report["pending"]:

@@ -174,6 +174,7 @@ const schedule={
 assert.equal([...evening].sort((a,b)=>homeContext.compare(a,b,schedule,{}))[0].slug,'myrtille-marboula','La dernière performance est celle de la course la plus tardive');
 assert.equal([...evening].reverse().sort((a,b)=>homeContext.compare(a,b,schedule,{}))[0].slug,'myrtille-marboula','Indépendant de l’ordre du catalogue');
 assert.equal(homeContext.minutes(evening[1],{},schedule),1262,'Repli sur les engagements de référence');
+assert.equal(homeContext.minutes(evening[1],{'myrtille-marboula':[{...schedule['myrtille-marboula'][0],course:'R9C8'}]},{}),1262);
 assert.equal(homeContext.minutes(evening[1],{'myrtille-marboula':[{...schedule['myrtille-marboula'][0],course:'R5C7'}]},{}),-1,'Ne pas reprendre l’heure d’une autre course');
 assert.ok(homeContext.compare(evening[1],{...evening[0],p:{...evening[0].p,date:'2026-12-13'}},schedule,{})>0,'La date reste prioritaire');
 assert.ok(homeSource.includes('past.sort((a,b)=>compareHomePerformances(a,b,editorial.engagements,referenceEngagements))'));
@@ -223,5 +224,8 @@ for(const row of [null,{cheval_slug:'other',gains:1},{cheval_slug:'myrtille-marb
   assert.equal(careerTarget.textContent,'73415 €');
 }
 assert.ok(app.includes("stats('Gains en carrière',gains,'career-gains')"));
-assert.ok(app.includes('horse(s);watchCareerGains();'));
+assert.ok(app.includes('horse(s);watchCareerGains(s);'));
+assert.equal(gainContext.update(careerTarget,{cheval_slug:'myrtille-marboula',gains:72115,updated_at:'2026-12-12T10:00:00Z'},
+  'myrtille-marboula','2026-12-12T22:00:00Z'),false);
+assert.equal(careerTarget.textContent,'73415 €');
 console.log('[OK] Gains de carrière : cumul absolu actualisé séparément et aucune addition répétée');

@@ -1,62 +1,96 @@
 {
-  "updated_at": "2026-12-12",
+  "updated_at": "2026-12-13",
   "source": "Contrôle du 11/11/2026 : LORD ON WAY 67 395 € (Zone-Turf https://www.zone-turf.fr/cheval/lord-on-way-2075153/) ; NOSTALGIE DAIRPET 17 980 € (Geny https://www.geny.com/cheval/2863611-nostalgie-dairpet/course/1691905 et Zone-Turf https://www.zone-turf.fr/cheval/nostalgie-dairpet-2117011/). Autres valeurs historiques conservées sans validation nouvelle. ; MEMPHIS BELLE record absolu 1'16\"8 au monté le 11/11/2026 à Graignes vérifié sur Geny https://www.geny.com/cheval/2884884-memphis-belle. Gains MEMPHIS BELLE 6 990 € maintenus faute de cumul post-course explicitement confirmé. ; 13/11/2026 : LORD ON WAY record absolu attelé 1'13\"1 (21/09/2026 La Capelle, 2700m autostart), fiche Geny https://www.geny.com/cheval/2837238-lord-on-way (ancien 1'13\"8). ; 15/11/2026 : MEMPHIS BELLE gains de carrière 7 665 € (ancien 6 990 €), capture fournie par le gérant de la fiche officielle Trotteur Français / LeTROT, rubrique « Gains Totaux » ; record absolu 1'16\"8 inchangé. Provenance : capture utilisateur, non relevé autonome en direct. ; 15/11/2026 : capture fournie par le gérant de l'onglet EFFECTIF du compte propriétaire Écurie INITIAL sur LeTROT (provenance capture utilisateur, non consultation directe) : ISOLÉE DU BOUILLON gains 188 255 € (ancien 187 555 €) ; MANDRAGORA FLEURY gains 51 860 € (ancien 48 780 €) ; NOSTALGIE DAIRPET gains 22 480 € (ancien 17 980 €), record absolu affiché 1'14\"3 (ancien 1'16\"1). ; 17/11/2026 : vérification individuelle des gains de trois trotteurs de Nathalie HAMON. LUCKY DES GAUDINES 43 285 € (ancien 34 600 €, gains antérieurs aux places des 03/10, 25/10 et 30/10) : https://www.geny.com/cheval/2798166-lucky-des-gaudines. MONA LISA STARDUST 21 040 € confirmé : https://www.geny.com/cheval/2822059-mona-lisa-stardust. MYRTILLE MARBOULA 72 115 € confirmé : https://province-courses.fr/fiche_cheval.php?id=22162017A. ; 17/11/2026 : contrôle automatisé réel en lecture seule depuis le runner GitHub, fiche LeTROT LUCKY DES GAUDINES / Gains Totaux = 49 285 € (ancien 43 285 €) ; identité vérifiée, source https://www.letrot.com/stats/chevaux/LUCKY-DES-GAUDINES/ZmN8ZwMFAwoF/courses. ; 17/11/2026 : MONA LISA STARDUST, cumul précédent 21 040 €, allocation de 180 € attribuée à la 7e place de Toulouse (R5C1) le 13/11/2026, montant 21 220 € ; classement/allocations https://chutt.fr/index.php/arrivees-et-rapports/?course=1&date=13_11_2026&reunion=5. Cumul direct de la fiche LeTROT non encore contrôlé (lien officiel manquant). ; 05/12/2026 : NOSTALGIE DAIRPET record absolu 1'13\"7 le 25/11/2026 à Vincennes, confirmé par Geny et Supabase.",
   "horses": {
     "indice-deladou": {
       "record": "1'11\"6",
-      "gains": 274450
+      "gains": 274450,
+      "gains_source_url": "https://www.letrot.com/stats/chevaux/INDICE-DELADOU/ZWpbZwsDBgMV/courses",
+      "gains_verified_at": "2026-12-13T11:24:08.414147+01:00",
+      "gains_source": "LeTROT - Gains Totaux",
+      "record_source_url": "https://www.letrot.com/stats/chevaux/INDICE-DELADOU/ZWpbZwsDBgMV/courses",
+      "record_verified_at": "2026-12-13T11:24:08.414147+01:00"
     },
     "isolee-du-bouillon": {
       "record": "1'12\"1",
-      "gains": 188255
+      "gains": 188255,
+      "gains_source_url": "https://www.letrot.com/stats/chevaux/ISOLEE-DU-BOUILLON/ZWpbZQQJAgMG/courses",
+      "gains_verified_at": "2026-12-13T11:24:08.414147+01:00",
+      "gains_source": "LeTROT - Gains Totaux",
+      "record_source_url": "https://www.letrot.com/stats/chevaux/ISOLEE-DU-BOUILLON/ZWpbZQQJAgMG/courses",
+      "record_verified_at": "2026-12-13T11:24:08.414147+01:00"
     },
     "lord-on-way": {
       "record": "1'13\"1",
       "gains": 67395,
-      "record_source_url": "https://www.geny.com/cheval/2837238-lord-on-way",
-      "record_verified_at": "2026-11-13"
+      "record_source_url": "https://www.letrot.com/stats/chevaux/LORD-ON-WAY/ZmN8ZgYHAQUa/courses",
+      "record_verified_at": "2026-12-13T11:24:08.414147+01:00",
+      "gains_source_url": "https://www.letrot.com/stats/chevaux/LORD-ON-WAY/ZmN8ZgYHAQUa/courses",
+      "gains_verified_at": "2026-12-13T11:24:08.414147+01:00",
+      "gains_source": "LeTROT - Gains Totaux"
     },
     "lucky-des-gaudines": {
       "record": "1'14\"4",
       "gains": 49485,
       "gains_source_url": "https://www.letrot.com/stats/chevaux/LUCKY-DES-GAUDINES/ZmN8ZwMFAwoF/courses",
-      "gains_verified_at": "2026-11-30",
-      "gains_source": "LeTROT - Gains Totaux"
+      "gains_verified_at": "2026-12-13T11:24:08.414147+01:00",
+      "gains_source": "LeTROT - Gains Totaux",
+      "record_source_url": "https://www.letrot.com/stats/chevaux/LUCKY-DES-GAUDINES/ZmN8ZwMFAwoF/courses",
+      "record_verified_at": "2026-12-13T11:24:08.414147+01:00"
     },
     "mandragora-fleury": {
       "record": "1'11\"9",
-      "gains": 51860
+      "gains": 51860,
+      "gains_source_url": "https://www.letrot.com/stats/chevaux/MANDRAGORA-FLEURY/ZmBbYgoHBgQf/courses",
+      "gains_verified_at": "2026-12-13T11:24:08.414147+01:00",
+      "gains_source": "LeTROT - Gains Totaux",
+      "record_source_url": "https://www.letrot.com/stats/chevaux/MANDRAGORA-FLEURY/ZmBbYgoHBgQf/courses",
+      "record_verified_at": "2026-12-13T11:24:08.414147+01:00"
     },
     "memphis-belle": {
       "record": "1'16\"8",
       "gains": 7665,
-      "record_source_url": "https://www.geny.com/cheval/2884884-memphis-belle",
-      "record_verified_at": "2026-11-12"
+      "record_source_url": "https://www.letrot.com/stats/chevaux/memphis-belle/ZmB9ZwMIAQYY/courses",
+      "record_verified_at": "2026-12-13T11:24:08.414147+01:00",
+      "gains_source_url": "https://www.letrot.com/stats/chevaux/memphis-belle/ZmB9ZwMIAQYY/courses",
+      "gains_verified_at": "2026-12-13T11:24:08.414147+01:00",
+      "gains_source": "LeTROT - Gains Totaux"
     },
     "mona-lisa-stardust": {
       "record": "1'16\"6",
       "gains": 21220,
-      "gains_source_url": "https://chutt.fr/index.php/arrivees-et-rapports/?course=1&date=13_11_2026&reunion=5",
-      "gains_verified_at": "2026-11-17",
-      "gains_source": "Cumul précédent 21 040 € + allocation de la 7e place (180 €) à Toulouse le 13/11/2026, confirmé dans les résultats de course ; cumul LeTROT direct encore à vérifier"
+      "gains_source_url": "https://www.letrot.com/stats/chevaux/mona-lisa-stardust/ZmBbbAAFAAUc/courses",
+      "gains_verified_at": "2026-12-13T11:25:34.632699+01:00",
+      "gains_source": "LeTROT - Gains Totaux",
+      "record_source_url": "https://www.letrot.com/stats/chevaux/mona-lisa-stardust/ZmBbbAAFAAUc/courses",
+      "record_verified_at": "2026-12-13T11:25:34.632699+01:00"
     },
     "moondance-okina": {
       "record": "1'11\"8",
       "gains": 36185,
       "gains_source_url": "https://www.letrot.com/stats/chevaux/MOONDANCE-OKINA/ZmBbbAMIAQUc/courses",
-      "gains_verified_at": "2026-12-10",
-      "gains_source": "LeTROT - Gains Totaux"
+      "gains_verified_at": "2026-12-13T11:24:08.414147+01:00",
+      "gains_source": "LeTROT - Gains Totaux",
+      "record_source_url": "https://www.letrot.com/stats/chevaux/MOONDANCE-OKINA/ZmBbbAMIAQUc/courses",
+      "record_verified_at": "2026-12-13T11:24:08.414147+01:00"
     },
     "myrtille-marboula": {
       "record": "1'12\"2",
       "gains": 73415,
       "gains_source_url": "https://www.letrot.com/stats/chevaux/myrtille-marboula/ZmBbYgAAAwQV/courses",
-      "gains_verified_at": "2026-12-12",
-      "gains_source": "Cumul enregistré dans Supabase le 12/12/2026 à 22h22, source LeTROT renseignée"
+      "gains_verified_at": "2026-12-13T11:24:08.414147+01:00",
+      "gains_source": "LeTROT - Gains Totaux",
+      "record_source_url": "https://www.letrot.com/stats/chevaux/myrtille-marboula/ZmBbYgAAAwQV/courses",
+      "record_verified_at": "2026-12-13T11:24:08.414147+01:00"
     },
     "nebraska-fleury": {
       "record": "1'15\"3",
-      "gains": 29550
+      "gains": 29550,
+      "gains_source_url": "https://www.letrot.com/stats/chevaux/NEBRASKA-FLEURY/ZmF8ZQUGBwQB/courses",
+      "gains_verified_at": "2026-12-13T11:24:08.414147+01:00",
+      "gains_source": "LeTROT - Gains Totaux",
+      "record_source_url": "https://www.letrot.com/stats/chevaux/NEBRASKA-FLEURY/ZmF8ZQUGBwQB/courses",
+      "record_verified_at": "2026-12-13T11:24:08.414147+01:00"
     },
     "nelson-star": {
       "record": "1'25\"4",
@@ -64,22 +98,25 @@
     },
     "nostalgie-dairpet": {
       "record": "1'13\"7",
-      "gains": 22480,
-      "record_source_url": "https://www.geny.com/cheval/2863611-nostalgie-dairpet",
-      "record_verified_at": "2026-12-05"
+      "gains": 27120,
+      "record_source_url": "https://www.letrot.com/stats/chevaux/nostalgie-dairpet/ZmF8ZwUAAAcA/courses",
+      "record_verified_at": "2026-12-13T11:25:34.632699+01:00",
+      "gains_source_url": "https://www.letrot.com/stats/chevaux/nostalgie-dairpet/ZmF8ZwUAAAcA/courses",
+      "gains_source": "LeTROT - Gains Totaux",
+      "gains_verified_at": "2026-12-13T11:25:34.632699+01:00"
     },
     "odacieuse-fleury": {
       "record": null,
       "gains": 0,
       "gains_source_url": "https://www.letrot.com/stats/chevaux/ODACIEUSE-FLEURY/ZmZbYgsEBAYG/courses",
-      "gains_verified_at": "2026-11-18",
+      "gains_verified_at": "2026-12-13T11:24:08.414147+01:00",
       "gains_source": "LeTROT - Gains Totaux"
     },
     "olano-de-la-vallee": {
       "record": null,
       "gains": 0,
       "gains_source_url": "https://www.letrot.com/stats/chevaux/OLANO-DE-LA-VALLEE/ZmZbbAIBAwcG/courses",
-      "gains_verified_at": "2026-11-17",
+      "gains_verified_at": "2026-12-13T11:24:08.414147+01:00",
       "gains_source": "LeTROT - Gains Totaux"
     },
     "palazzo-grassi": {

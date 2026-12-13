@@ -10,7 +10,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from monitor_pmu_results import normalize, retry_fetch
 from hippodromes import venue_key
-from course_identity import discipline, same_race, same_start
+from course_identity import course_number, discipline, same_race, same_start
 
 DATA = Path("docs/chevaux/data/editorial.json")
 HORSES = DATA.with_name("chevaux.json")
@@ -211,6 +211,13 @@ def rank_key(rank):
     return int(match[1]) if match else text
 
 
+def same_classification(first, second):
+    a = rank_key(first.get("classement_reel") or first.get("rang"))
+    b = rank_key(second.get("classement_reel") or second.get("rang"))
+    # L'affichage « 0 » n'apporte pas de rang exact au-delà de la 9e place.
+    return a == b or (isinstance(a, int) and isinstance(b, int) and min(a, b) == 0 and max(a, b) > 9)
+
+
 def sync_results(data, results, today, issues):
     """Répliquer les classements officiels déjà publiés par le moteur Supabase."""
     engagements = data["engagements"]
@@ -227,15 +234,20 @@ def sync_results(data, results, today, issues):
                 continue
             known = performances.get(slug, [])
             exact = [i for i, old in enumerate(known) if same_start(old, result)]
-            same_day_venue = any(identity(old)[:2] == identity(result)[:2] for old in known)
+            same_day_venue = [old for old in known if identity(old)[:2] == identity(result)[:2]]
             if len(exact) == 1:
                 i = exact[0]
                 previous = known[i]
-                if rank_key(previous.get("rang")) != rank_key(result["rang"]):
+                if not same_classification(previous, result):
                     issues.append({"cheval": slug, "date": result["date"], "motif": "résultat à recouper"})
                     continue
                 known[i] = merge_values(previous, result, False)
             elif same_day_venue:
+                # D'anciennes notifications n'exposent que la date, le lieu et
+                # le rang. Ne pas dégrader une performance déjà documentée.
+                if (len(same_day_venue) == 1 and not (course_number(result) or result.get("prix") or result.get("numero"))
+                        and same_classification(same_day_venue[0], result)):
+                    continue
                 issues.append({"cheval": slug, "date": result["date"], "motif": "identité du résultat à recouper"})
             elif code(result) and any(
                 same_start(event, result)
@@ -289,6 +301,14 @@ def self_test():
     result = dict(split, officiel=True, rang="1er", allocation_place=10000)
     sync_results(table, {"a": [result]}, "2026-12-03", [])
     assert table["performances"]["a"] == [result]
+    legacy = {key: result[key] for key in ("date","hippodrome","rang","officiel")}
+    issues = []
+    sync_results(table, {"a": [legacy]}, "2026-12-03", issues)
+    assert not issues and table["performances"]["a"] == [result]
+    sync_results(table, {"a": [dict(legacy, rang="3e")]}, "2026-12-03", issues)
+    assert len(issues) == 1 and table["performances"]["a"] == [result]
+    assert same_classification({"rang":"0"}, {"rang":"14"})
+    assert not same_classification({"rang":"0","classement_reel":12},{"rang":"14"})
     sync_results(table, {"a": [dict(result, rang="1", reduction_km="1′13″5")]}, "2026-12-03", [])
     result = dict(result, reduction_km="1′13″5")
     assert table["performances"]["a"] == [result]

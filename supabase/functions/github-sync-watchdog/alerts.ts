@@ -23,6 +23,9 @@ export function due(state:State,now:number,fallback:string):Notice|undefined {
     const cause=state.reason||t.lastError||t.latest?.quality==="partial"&&"partial"||t.status;
     problems.push((key==="sync"?"Synchronisation":"Partants")+" ("+(reasons[cause]||"succès non confirmé")+")");
   }
+  for(const [provider,outage] of Object.entries(state.sync?.providers||{}))
+    if(outage.reports>=2&&outage.at-outage.since>=90*minute&&now-outage.at<=2*hour)
+      problems.push(provider+" (source indisponible sur plusieurs rapports)");
   const texts:string[]=[];
   const incident=!!problems.length && now-(n.incident||0)>=24*hour;
   if(incident)texts.push("Depuis au moins 45 min · "+problems.join(", ")+".");

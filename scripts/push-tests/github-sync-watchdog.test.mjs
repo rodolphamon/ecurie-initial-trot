@@ -47,6 +47,14 @@ assert.equal(syncCoverage(
   { contributions_lues: 21, chevaux_a_synchroniser: [], resultats_a_synchroniser: [], anomalies: [{}] },
   { "réunions_PMH_LeTROT_lues": 6, courses_France_Galop_lues: 100, "écritures": [], anomalies: [] },
 ).quality, "partial");
+const outage = syncCoverage(
+  {contributions_lues:21,chevaux_a_synchroniser:[],resultats_a_synchroniser:[],anomalies:[]},
+  {"réunions_PMH_LeTROT_lues":0,courses_France_Galop_lues:102,"écritures":[],
+    anomalies:[{source:"LeTROT",http_status:403}]},
+);
+assert.deepEqual(outage.unavailableProviders, ["LeTROT"]);
+assert.equal(outage.quality,"ok");
+assert.equal(due({sync:{providers:{LeTROT:{since:now-100*minute,at:now,reports:2}}}},now,"")?.incident,true);
 
 let runs = Object.fromEntries(flows.map(flow => [flow, [run(flow)]]));
 let unavailable = false;

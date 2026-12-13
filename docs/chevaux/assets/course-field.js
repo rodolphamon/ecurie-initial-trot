@@ -2,19 +2,34 @@
 'use strict';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
-const venue=value=>({'PARISLONGCHAMP':'LONGCHAMP','PARIS LONGCHAMP':'LONGCHAMP','DEAUVILLE CLAIREFONTAINE':'CLAIREFONTAINE','ROYAN ATLANTIQUE':'ROYAN LA PALMYRE','TOULOUSE':'LA CEPIERE','TOULOUSE LA CEPIERE':'LA CEPIERE'}[norm(value)]||norm(value));
+const venue=value=>{
+  const key=norm(value).replace(/ /g,'');
+  return ({CAGNES:'CAGNESSURMER',CAGNESMER:'CAGNESSURMER',BORDEAUXLEBOUSCAT:'BORDEAUX',
+    BORDEAUXBOUSCAT:'BORDEAUX',LEBOUSCAT:'BORDEAUX',PARISLONGCHAMP:'LONGCHAMP',
+    DEAUVILLECLAIREFONTAINE:'CLAIREFONTAINE',ROYANATLANTIQUE:'ROYANLAPALMYRE',
+    TOULOUSE:'LACEPIERE',TOULOUSELACEPIERE:'LACEPIERE',PARISVINCENNES:'VINCENNES'})[key]||key;
+};
+const courseNumber=row=>Number(String(row.course||'').match(/^(?:R\d+)?C(\d+)$/i)?.[1]||row.numero_course)||null;
+function courseMatches(a,b){
+  if(a.date!==b.date||!venue(a.hippodrome)||venue(a.hippodrome)!==venue(b.hippodrome))return false;
+  const n=courseNumber(a),m=courseNumber(b);
+  if(n&&m&&n!==m)return false;
+  const x=norm(a.prix),y=norm(b.prix),suffix=/ (?:GR|GROUPE) ([A-Z])$/;
+  const first=x.match(suffix)?.[1],second=y.match(suffix)?.[1];
+  if(x&&y)return x.replace(suffix,'')===y.replace(suffix,'')&&
+    (first===second||(!!n&&!!m&&(!first||!second)));
+  return !!n&&!!m;
+}
 function markup(event,horse,courses,id){
   if(!['declare','partant'].includes(event.statut)||event.reunion_annulee)return '';
   const includesHorse=rows=>Array.isArray(rows)&&rows.length>0&&rows.some(p=>norm(p.cheval)===norm(horse.name)
     &&(!event.numero||Number(event.numero)===Number(p.numero)));
-  const matches=courses.filter(c=>c.cheval_slug===horse.id&&c.date===event.date
-    &&venue(c.hippodrome)===venue(event.hippodrome)
-    &&(!event.course||String(event.course).toUpperCase()===c.course||
-      (/^C\d+$/.test(c.course)&&String(event.course).toUpperCase().endsWith(c.course)&&norm(c.prix)===norm(event.prix)))
-    &&includesHorse(c.partants));
+  const matches=courses.filter(c=>c.cheval_slug===horse.id&&courseMatches(event,c)&&includesHorse(c.partants));
   const course=includesHorse(event.partants)?{partants:event.partants,provisoire:false}:matches.length===1?matches[0]:null;
   const opened=new URLSearchParams(location.search).get('partants')===event.date;
-  const galop=/plat|obstacle|haies|steeple|cross|galop/i.test(String(event.type||event.discipline||'')) || course?.partants.some(p=>p.corde!=null);
+  const discipline=String(event.type||event.discipline||'');
+  const galop=!/attele|monte|trot/i.test(norm(discipline))&&
+    (/plat|obstacle|haies|steeple|cross|galop/i.test(discipline)||course?.partants.some(p=>p.corde!=null));
   const showWeight=galop&&course?.partants.some(p=>p.poids!=null&&p.poids!=='');
   const weight=p=>p.poids==null||p.poids===''?'—':String(p.poids).replace('.',',')+(String(p.poids).includes('kg')?'':' kg');
   const rows=course?course.partants.map(p=>'<tr'+(norm(p.cheval)===norm(horse.name)?' class="ei-field-current"':p.non_partant?' class="ei-field-non-partant"':'')+'><td>'+esc(p.numero)+'</td><td>'+esc(p.cheval)+(p.non_partant?' · Non partant':'')+'</td>'+(galop?'<td>'+esc(p.corde??'—')+'</td>':'')+'<td>'+esc(p.driver||p.jockey||'—')+'</td>'+(showWeight?'<td>'+esc(weight(p))+'</td>':'')+'</tr>').join(''):'';

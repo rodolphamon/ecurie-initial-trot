@@ -7,6 +7,7 @@ const esc=v=>String(v===undefined||v===null?'':v).replace(/[&<>"']/g,c=>({'&':'&
 const absoluteUrl=u=>{try{let v=new URL(u);return v.protocol==='https:'?v.href:''}catch{return ''}};
 const dateFR=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';let [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
 const money=n=>Number.isFinite(n)?formatEuro.format(n)+' €':'—';
+const newerContribution=(verified,updated)=>!Date.parse(verified)||Date.parse(updated)>=Date.parse(verified);
 const formatValue=n=>Number.isFinite(n)?String(n).replace('.',','):'—';
 const currentParis=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).replace(' ','T');
 // En courses françaises, l'âge hippique avance le 1er janvier, sans attendre la date anniversaire.
@@ -31,11 +32,8 @@ function photoMarkup(p,style){let img=p.photoUrl||base+'photos/'+p.id+'.jpg?v='+
 // Une copie GitHub encore en cache ne doit pas effacer les montes déjà vérifiées.
 function mergeArrivalDetails(previous,incoming){
   if(!previous||previous.officiel!==true||incoming.officiel===false
-    ||previous.date!==incoming.date
-    ||normalizeSearch(previous.hippodrome)!==normalizeSearch(incoming.hippodrome)
+    ||!sameStoredStart(previous,incoming)
     ||displayRank(previous.rang)!==displayRank(incoming.rang)
-    ||previous.course&&incoming.course&&previous.course.toUpperCase()!==incoming.course.toUpperCase()
-    ||previous.numero&&incoming.numero&&Number(previous.numero)!==Number(incoming.numero)
     ||!Array.isArray(previous.arrivee))return incoming;
   const key=row=>JSON.stringify([row.rang,row.numero,normalizeSearch(row.cheval)]);
   const known=new Map(previous.arrivee.map(row=>[key(row),row]));
@@ -43,12 +41,22 @@ function mergeArrivalDetails(previous,incoming){
     ?incoming.arrivee.map(row=>({...known.get(key(row)),...row})):previous.arrivee};
 }
 
+function sameStoredStart(a,b){
+  const venue=v=>{
+    const key=normalizeSearch(v).replace(/[^a-z0-9]/g,'');
+    if(['cagnes','cagnesmer','cagnessurmer'].includes(key))return 'cagnessurmer';
+    if(['bordeaux','bordeauxlebouscat','bordeauxbouscat','lebouscat'].includes(key))return 'bordeaux';
+    return ({parislongchamp:'longchamp',parisvincennes:'vincennes',deauvilleclairefontaine:'clairefontaine',
+      royanatlantique:'royanlapalmyre',toulouse:'lacepiere',toulouselacepiere:'lacepiere'})[key]||key;
+  };
+  const number=r=>Number(String(r.course||'').match(/^(?:R\d+)?C(\d+)$/i)?.[1]||r.numero_course);
+  const x=number(a),y=number(b);
+  return a.date===b.date&&!!venue(a.hippodrome)&&venue(a.hippodrome)===venue(b.hippodrome)
+    &&(!x||!y||x===y)&&(!a.numero||!b.numero||Number(a.numero)===Number(b.numero));
+}
+
 // Résultats officiels déjà enregistrés par le moteur push, sans attendre GitHub Pages.
 async function freshPerformances(editor){
-  const venueKey=value=>{
-    const key=normalizeSearch(value).replace(/[^a-z0-9]/g,'');
-    return ['bordeaux','bordeauxlebouscat','lebouscat'].includes(key)?'bordeaux':key;
-  };
   const merged={...(editor.performances||{})};
   const directJob=fetch('https://yeecwaaizmvrhwobukfa.supabase.co/functions/v1/public-race-results',{cache:'no-store',signal:AbortSignal.timeout(4500)}).then(response=>({response}),error=>({error}));
   try{
@@ -58,10 +66,8 @@ async function freshPerformances(editor){
       for(const [slug,rows] of Object.entries(data.performances||{})){
         if(!Array.isArray(rows))continue;
         const previous=merged[slug]||[];
-        merged[slug]=rows.map(row=>mergeArrivalDetails(previous.find(p=>p.date===row.date
-          &&venueKey(p.hippodrome)===venueKey(row.hippodrome)),row));
-        for(const row of previous)if(!merged[slug].some(p=>p.date===row.date
-          &&venueKey(p.hippodrome)===venueKey(row.hippodrome)))merged[slug].push(row);
+        merged[slug]=rows.map(row=>mergeArrivalDetails(previous.find(p=>sameStoredStart(p,row)),row));
+        for(const row of previous)if(!merged[slug].some(p=>sameStoredStart(p,row)))merged[slug].push(row);
       }
     }
   }catch(e){console.info('Source GitHub directe indisponible',e)}
@@ -73,7 +79,7 @@ async function freshPerformances(editor){
       if(!Array.isArray(rows))continue;
       const list=[...(merged[slug]||[])];
       for(const row of rows){
-        const index=list.findIndex(p=>p.date===row.date&&venueKey(p.hippodrome)===venueKey(row.hippodrome));
+        const index=list.findIndex(p=>sameStoredStart(p,row));
         if(index<0)list.push(row);
         else if(list[index].officiel!==true&&list[index].statut!=='officiel')list[index]={...list[index],...row};
         else list[index]=mergeArrivalDetails(row,list[index]);
@@ -99,7 +105,7 @@ function loadCourseFieldAssets(){
   const css=document.createElement('link');
   css.rel='stylesheet';css.href=base+'assets/course-field.css?v=20261211partants5';document.head.appendChild(css);
   return new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src=base+'assets/course-field.js?v=20261130partants4';
+    const script=document.createElement('script');script.src=base+'assets/course-field.js?v=20261213courses';
     script.onload=resolve;script.onerror=reject;document.head.appendChild(script);
   });
 }
@@ -118,9 +124,9 @@ try{
  const client=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
  const [en,ga,va,re,st,ef,ph]=await bounded(Promise.all([
    client.from('ei_contributions_engagements').select('cheval_slug,engagements'),
-   client.from('ei_contributions_gains').select('cheval_slug,gains'),
+   client.from('ei_contributions_gains').select('cheval_slug,gains,updated_at'),
    client.from('ei_contributions_valeurs').select('cheval_slug,discipline_valeur,valeur'),
-   client.from('ei_contributions_records').select('cheval_slug,chrono'),
+   client.from('ei_contributions_records').select('cheval_slug,chrono,updated_at'),
    client.from('ei_statuts_chevaux').select('cheval_slug,au_repos'),
    client.from('ei_effectif_gestion').select('cheval_slug,nom,discipline,casaque,entraineur,lien_officiel,nouveau,actif,date_sortie,annee_naissance,sexe,pere,mere,pere_de_mere'),
    client.from('ei_photos_chevaux').select('cheval_slug,photo_url')
@@ -131,9 +137,12 @@ try{
  for(const p of all.horses||[])if(Object.hasOwn(restStatuses,p.id)){p.status=restStatuses[p.id]?'au repos':'';if(gallop.has(p.id))gallop.set(p.id,{...gallop.get(p.id),status:p.status});}
  editor.engagements=editor.engagements||{};
  for(const row of ga.data||[]){
-   if(!valid.has(row.cheval_slug)||!Number.isSafeInteger(Number(row.gains)))continue;
-   if(gallop.has(row.cheval_slug))gallop.set(row.cheval_slug,{...gallop.get(row.cheval_slug),gains:Number(row.gains)});
-   else if(trot.horses?.[row.cheval_slug])trot.horses[row.cheval_slug].gains=Number(row.gains);
+   if(!valid.has(row.cheval_slug)||row.gains==null||!Number.isSafeInteger(Number(row.gains))||Number(row.gains)<0)continue;
+   const h=gallop.get(row.cheval_slug)||trot.horses?.[row.cheval_slug];
+   if(h&&newerContribution(h.gains_verified_at,row.updated_at)){
+     h.gains=Number(row.gains);
+     h.gains_verified_at=row.updated_at||h.gains_verified_at;
+   }
  }
  for(const row of va.data||[]){
    const n=Number(row.valeur);
@@ -182,7 +191,8 @@ try{
  all.horses=[...known.values()];
  for(const row of re.data||[]){
    if(!valid.has(row.cheval_slug)||!trot.horses?.[row.cheval_slug]||!/^\d{1,2}'[0-5]\d"\d$/.test(row.chrono||''))continue;
-   trot.horses[row.cheval_slug].record=row.chrono;
+   const h=trot.horses[row.cheval_slug];
+   if(newerContribution(h.record_verified_at,row.updated_at))h.record=row.chrono;
  }
 }catch(error){console.warn('Contributions en direct indisponibles, affichage des données de référence',error)}
 try{const item=await replayJob;if(item.error)throw item.error;let response=item.response;if(response.ok){let data=await response.json();for(const replay of data.replays||[]){let url=absoluteUrl(replay.url);
@@ -870,16 +880,18 @@ document.body.appendChild(eiNavScript);
 
 // Les gains peuvent être actualisés après le résultat, indépendamment de celui-ci.
 // Lire le cumul absolu enregistré : ne jamais ajouter de nouveau l'allocation.
-function updateCareerGains(target,row,horseId){
+function updateCareerGains(target,row,horseId,verifiedAt){
   if(!target||!row||row.cheval_slug!==horseId||row.gains===null||row.gains===undefined||row.gains==='')return false;
   const amount=Number(row.gains);
-  if(!Number.isSafeInteger(amount)||amount<0)return false;
+  if(!Number.isSafeInteger(amount)||amount<0||(Date.parse(verifiedAt)&&!(Date.parse(row.updated_at)>=Date.parse(verifiedAt))))return false;
   target.textContent=money(amount);
   return true;
 }
-function watchCareerGains(){
+function watchCareerGains(state){
   const horseId=document.body.dataset.horse||new URLSearchParams(location.search).get('cheval');
   if(!horseId||!document.getElementById('career-gains'))return;
+  const profile=state.profiles.find(p=>p.id===horseId);
+  let verifiedAt=profile&&currentData(profile,state).gains_verified_at;
   let checking=false,lastChecked=0;
   async function check(force=false){
     if(document.hidden||checking||(!force&&Date.now()-lastChecked<30000))return;
@@ -887,8 +899,9 @@ function watchCareerGains(){
     try{
       const {createClient}=await bounded(import('/application/supabase-client.js'),4000);
       const client=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
-      const {data,error}=await bounded(client.from('ei_contributions_gains').select('cheval_slug,gains').eq('cheval_slug',horseId).maybeSingle(),5000);
-      if(!error)updateCareerGains(document.getElementById('career-gains'),data,horseId);
+      const {data,error}=await bounded(client.from('ei_contributions_gains').select('cheval_slug,gains,updated_at').eq('cheval_slug',horseId).maybeSingle(),5000);
+      if(!error&&updateCareerGains(document.getElementById('career-gains'),data,horseId,verifiedAt))
+        verifiedAt=data.updated_at||verifiedAt;
     }catch(error){console.info('Actualisation des gains différée',error)}
     finally{checking=false}
   }
@@ -933,5 +946,5 @@ function watchFreshResults(state){
   window.addEventListener('online',()=>{void check(true)});
   setInterval(()=>{void check()},60000);
 }
-load().then(async s=>{if(document.body.dataset.page==='fiche'){horse(s);watchCareerGains();initArrivalScroll();window.EICourseField?.init(document);if(location.hash==='#performances')$('#performances')?.scrollIntoView();}else if(document.body.dataset.page==='resultats')resultsPage(s);else if(document.body.dataset.page==='entraineurs')await trainersPage(s);else catalog(s);watchFreshResults(s)}).catch(err=>{console.error(err);$('#app').innerHTML=header()+'<main class="shell"><div class="error"><h1>Informations temporairement indisponibles</h1><p>Le catalogue n’a pas pu être chargé. Réessayez en actualisant la page.</p><p><a href="https://www.ecurie-initial.com/">Retour au site officiel</a></p></div></main>'+footer()});
+load().then(async s=>{if(document.body.dataset.page==='fiche'){horse(s);watchCareerGains(s);initArrivalScroll();window.EICourseField?.init(document);if(location.hash==='#performances')$('#performances')?.scrollIntoView();}else if(document.body.dataset.page==='resultats')resultsPage(s);else if(document.body.dataset.page==='entraineurs')await trainersPage(s);else catalog(s);watchFreshResults(s)}).catch(err=>{console.error(err);$('#app').innerHTML=header()+'<main class="shell"><div class="error"><h1>Informations temporairement indisponibles</h1><p>Le catalogue n’a pas pu être chargé. Réessayez en actualisant la page.</p><p><a href="https://www.ecurie-initial.com/">Retour au site officiel</a></p></div></main>'+footer()});
 })();

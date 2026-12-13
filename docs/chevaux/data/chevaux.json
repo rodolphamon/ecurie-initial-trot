@@ -205,7 +205,8 @@
         "mere": "GLORIA STARDUST",
         "pere_de_mere": "PASSWORD"
       },
-      "sex": "F"
+      "sex": "F",
+      "statsLetrotLink": "https://www.letrot.com/stats/chevaux/mona-lisa-stardust/ZmBbbAAFAAUc/courses"
     },
     {
       "id": "moondance-okina",
@@ -284,7 +285,8 @@
         "pere_de_mere": "QUAKER JET"
       },
       "birth_year": 2023,
-      "sex": "F"
+      "sex": "F",
+      "statsLetrotLink": "https://www.letrot.com/stats/chevaux/nostalgie-dairpet/ZmF8ZwUAAAcA/courses"
     },
     {
       "id": "odacieuse-fleury",
