@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node results-idempotency.test.mjs && node device-test.test.mjs && node reliability.test.mjs && node dispatch.test.mjs && node tribune.test.mjs && node complementary-results.test.mjs && node media-file.test.mjs && node auth-client.test.mjs && node github-sync-watchdog.test.mjs && node trot-metrics.test.mjs"
+    "test": "node results-idempotency.test.mjs && node device-test.test.mjs && node reliability.test.mjs && node dispatch.test.mjs && node tribune.test.mjs && node complementary-results.test.mjs && node media-file.test.mjs && node auth-client.test.mjs && node github-sync-watchdog.test.mjs && node trot-metrics.test.mjs && node video-compression.test.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",
