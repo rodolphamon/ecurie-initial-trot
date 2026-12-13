@@ -290,7 +290,8 @@ const verifiedProfessionalNames=Object.freeze({
   "rlamy": "Romain LAMY",
   "rmangione": "Rosario MANGIONE",
   "sernault": "Sébastien ERNAULT",
-  "nraimbeaux": "Nicolas RAIMBEAUX"
+  "nraimbeaux": "Nicolas RAIMBEAUX",
+  "mfavriaux": "Malone FAVRIAUX"
 });
 function personFormatter(s){
  const index=new Map();
