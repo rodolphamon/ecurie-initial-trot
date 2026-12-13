@@ -269,13 +269,29 @@ const verifiedProfessionalNames=Object.freeze({
   "mgrandin": "Marvin GRANDIN",
   "mguyon": "Maxime GUYON",
   "mvelon": "Marie VELON",
-  
   "tbachelot": "Théo BACHELOT",
   "thbriand": "Théo BRIAND",
   "ylebourgeois": "Yoann LEBOURGEOIS",
   "fchappets": "Fabrice CHAPPET",
   "vsaussaye": "Victor SAUSSAYE",
-  "eallard": "Emmanuel ALLARD"
+  "eallard": "Emmanuel ALLARD",
+  "aangot": "Alexandre ANGOT",
+  "abourgointimbert": "Amaury BOURGOIN-TIMBERT",
+  "afouassier": "Adrien FOUASSIER",
+  "cescuder": "Christophe ESCUDER",
+  "fguyaders": "Florian GUYADER",
+  "jboisnards": "Joël BOISNARD",
+  "jpcarvalho": "Jean-Pierre CARVALHO",
+  "chheslouin": "Charley HESLOUIN",
+  "pldesaunette": "Pierre-Louis DESAUNETTE",
+  "awiels": "Antoine WIELS",
+  "imendizabal": "Ioritz MENDIZABAL",
+  "mbarzalona": "Mickaël BARZALONA",
+  "rlamy": "Romain LAMY",
+  "rmangione": "Rosario MANGIONE",
+  "sernault": "Sébastien ERNAULT",
+  "nraimbeaux": "Nicolas RAIMBEAUX",
+  "aandre": "Anthony ANDRÉ"
 });
 function personFormatter(s){
  const index=new Map();
