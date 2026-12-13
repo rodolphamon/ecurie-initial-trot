@@ -45,7 +45,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <textarea id="body" maxlength="6000" placeholder="Compte rendu de l'entraîneur, nouvelles du cheval, informations aux associés…"></textarea>
     <div id="mediaBox"><label for="media" id="mediaLabel">Ajouter une photo ou une vidéo (facultatif)</label>
     <input id="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
-    <div class="muted" id="mediaHelp">Formats : JPG, PNG, WEBP, MP4, WEBM ou MOV. Photo 12 Mo maximum, vidéo 45 Mo maximum. Un fichier par publication.</div><button type="button" id="removeMedia" hidden style="background:#fff;border:1px solid #d5cec8;margin-top:8px">Retirer le fichier</button>
+    <div class="muted" id="mediaHelp">Formats : JPG, PNG, WEBP, MP4, WEBM ou MOV. Photo 12 Mo maximum. Vidéos de plus de 3 Mo optimisées automatiquement avant envoi (540p, son conservé). Gardez cet écran ouvert. Un fichier par publication.</div><button type="button" id="removeMedia" hidden style="background:#fff;border:1px solid #d5cec8;margin-top:8px">Retirer le fichier</button>
     <div id="preview"></div></div>
     <p class="checkline"><input type="checkbox" id="notify" checked><label for="notify">🔔 <strong id="notifyTitle">Prévenir toute la communauté</strong><span id="notifyHelp" class="muted" style="display:block">Appareils inscrits aux annonces publiques de l’Écurie.</span></label></p>
     <button type="submit" id="send">📣 Publier le message</button>
@@ -68,6 +68,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <script type="module">
 import {createClient} from '/application/supabase-client.js';
 import {normalizePublicationMedia} from '../../media-file.js';
+import {compressPublicationVideo,needsVideoCompression,MAX_SOURCE_VIDEO_BYTES} from '../../video-compression.js?v=20261213video1';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const $=id=>document.getElementById(id);
 const types={'image/jpeg':{kind:'image',ext:'jpg',max:12*1024*1024},'image/png':{kind:'image',ext:'png',max:12*1024*1024},'image/webp':{kind:'image',ext:'webp',max:12*1024*1024},'video/mp4':{kind:'video',ext:'mp4',max:45*1024*1024},'video/webm':{kind:'video',ext:'webm',max:45*1024*1024},'video/quicktime':{kind:'video',ext:'mov',max:45*1024*1024}};
@@ -83,7 +84,7 @@ function chooseAudience(){
  $('mediaBox').hidden=false;
  $('mediaLabel').textContent=everybody?'📷 Ajouter une photo (facultatif)':'Ajouter une photo ou une vidéo (facultatif)';
  $('media').accept=everybody?'image/jpeg,image/png,image/webp':'image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime';
- $('mediaHelp').textContent=everybody?'JPG, PNG ou WEBP, 12 Mo maximum. La photo sera publique, même sans connexion.':'Formats : JPG, PNG, WEBP, MP4, WEBM ou MOV. Photo 12 Mo maximum, vidéo 45 Mo maximum. Un fichier par publication.';
+ $('mediaHelp').textContent=everybody?'JPG, PNG ou WEBP, 12 Mo maximum. La photo sera publique, même sans connexion.':'Formats : JPG, PNG, WEBP, MP4, WEBM ou MOV. Photo 12 Mo maximum. Vidéos de plus de 3 Mo optimisées automatiquement avant envoi (540p, son conservé). Gardez cet écran ouvert. Un fichier par publication.';
  $('notifyTitle').textContent=everybody?'Prévenir toute la communauté':horse?'Prévenir les propriétaires du cheval':'Prévenir tous les associés';
  $('notifyHelp').textContent=everybody
   ?'Notification publique aux appareils inscrits aux annonces de l’Écurie, y compris les membres extérieurs. Le texte et la photo sont visibles sans connexion.'
@@ -101,7 +102,7 @@ $('media').addEventListener('change',async()=>{
  const normalized=await normalizePublicationMedia(file);
  if($('media').files?.[0]!==file)return;
  const type=types[normalized.type];
- if(!type||file.size>type.max||($('audience').value==='public'&&type.kind!=='image'))throw Error('Format non autorisé ou fichier trop volumineux.');
+ if(!type||file.size>(type.kind==='video'?MAX_SOURCE_VIDEO_BYTES:type.max)||($('audience').value==='public'&&type.kind!=='image'))throw Error('Format non autorisé ou fichier trop volumineux.');
  objectURL=URL.createObjectURL(normalized);
  const media=document.createElement(type.kind==='image'?'img':'video');
  media.src=objectURL;
@@ -173,7 +174,13 @@ $('form').addEventListener('submit',async e=>{
    if(horse&&!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))throw Error('Sélectionnez un cheval.');
    const body=$('body').value.trim();
    const selected=$('media').files?.[0]||null;
-   const file=selected?await normalizePublicationMedia(selected):null;
+   let file=selected?await normalizePublicationMedia(selected):null;
+   if(file&&file.type.startsWith('video/')&&!everyone&&needsVideoCompression(file)){
+     const originalSize=file.size;
+     status('Préparation de la compression vidéo…');
+     file=await compressPublicationVideo(file,p=>status('Compression vidéo : '+p+' % — gardez cet écran ouvert.'));
+     status('Vidéo optimisée : '+(originalSize/1000000).toFixed(1)+' → '+(file.size/1000000).toFixed(1)+' Mo. Envoi en cours…');
+   }
    if(!body&&(!file||everyone))throw Error('Rédigez une information.');
    const type=file?types[file.type]:null;
    if(file&&(!type||file.size>type.max||(everyone&&type.kind!=='image')))throw Error('Le format ou la taille du fichier est incorrect.');
