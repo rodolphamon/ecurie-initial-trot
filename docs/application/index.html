@@ -73,8 +73,12 @@ body.ei-prelaunch{padding-bottom:0!important}
 #appContent #homeInstallLink{background:#f47721;padding:18px 14px;font-size:19px}
 #appContent .home-install-link:focus-visible{outline:3px solid #171717;outline-offset:3px}
 #appContent .home-install-link span{display:block;font-size:13px;font-weight:500;margin-top:3px}
-#appContent #homeTrainerShortcut{background:#171717;color:#fff;border-color:#f47721}
-#appContent #homeTrainerShortcut span{color:#fff2e7}
+#appContent #homeTrainerShortcut{display:flex;align-items:center;gap:12px;background:#f47721;color:#171717;border:2px solid #171717;border-radius:14px;padding:17px 15px;margin:0 0 14px;text-align:left;box-shadow:0 3px 10px #17171726}
+#appContent #homeTrainerShortcut .trainer-shortcut-icon{flex:0 0 auto;font-size:30px;line-height:1;margin:0}
+#appContent #homeTrainerShortcut .trainer-shortcut-copy{flex:1;min-width:0;margin:0}
+#appContent #homeTrainerShortcut strong{display:block;font-size:clamp(18px,4.7vw,23px);line-height:1.2;font-weight:900}
+#appContent #homeTrainerShortcut .trainer-shortcut-description{font-size:13px;font-weight:600;color:#171717;margin-top:5px}
+#appContent #homeTrainerShortcut .trainer-shortcut-arrow{flex:0 0 auto;font-size:29px;font-weight:900;line-height:1;margin:0}
 #appContent #homeTrainerShortcut[hidden]{display:none!important}
 @media(max-width:600px){#prelaunch .prelaunch-box{padding:24px 15px}#prelaunch .install-spot{padding:14px}#prelaunch .install-spot h2{font-size:21px}}
 
@@ -659,11 +663,12 @@ body.ei-assoc-view #appContent{padding-top:10px}
 .ei-private-countdown .pc-started{font-size:26px;font-weight:850;color:#d9650c}
 .ei-private-countdown hr{border:0;border-top:1px solid #ebd6bf;margin:3px 0}
 </style><link rel="apple-touch-icon" href="icon-ei-original-192.png?v=20261201logo"></head><body class="ei-prelaunch"><header><div class="brand"><img src="icon-ei-original-192.png?v=20261201logo" alt="Emblème officiel Écurie Initial"><div class="brand-copy"><strong>ÉCURIE <span class="brand-initial"><span class="brand-initial-i">I</span>NITIAL</span></strong></div><a class="brand-slogan" href="notre-histoire/" aria-label="Découvrir notre histoire depuis 2011" style="text-decoration:none"><span class="brand-slogan-line">PARTAGEONS NOTRE PASSION</span><span class="brand-slogan-date">DEPUIS 2011 <span aria-hidden="true">›</span></span></a></div></header><div id="prelaunch" hidden><div class="prelaunch-box"><h1>🐎 Bientôt votre espace Écurie Initial</h1><p><strong>Ouverture officielle le mardi 1er décembre 2026.</strong></p><p>Vous pouvez installer l’application dès aujourd’hui. Les invités peuvent confirmer leur compte et les visiteurs extérieurs peuvent demander leur inscription sans invitation. L’accès privé reste soumis à validation, avec ouverture générale le 1er décembre.</p><p>Les comptes inscrits et confirmés peuvent déjà se connecter. Les informations privées restent réservées aux comptes autorisés.</p><div class="install-spot"><h2>📲 Installez l'application sur votre téléphone</h2><p>Retrouvez facilement l'Écurie Initial depuis votre écran d'accueil.</p><a href="installation/">📲 Installer l'application — voir les étapes</a><p style="font-size:15px;margin:10px 0 0">Android ou iPhone : suivez les instructions en gros caractères.</p></div><p class="access-spot">Pour accéder à votre compte :</p><a href="connexion/">🔑 Me connecter ou activer mon invitation</a> <a href="inscription/" style="margin-left:8px">Créer mon compte</a></div><p class="prelaunch-hint"><a href="../chevaux/entraineurs.html">👥 Découvrir nos entraîneurs</a></p><p class="prelaunch-hint">Notre site public reste accessible sur <a href="https://www.ecurie-initial.com/" style="background:none;color:#a54c0b;padding:0;font:inherit;text-decoration:underline">www.ecurie-initial.com</a>.</p></div><main id="appContent" hidden>
+<a id="homeTrainerShortcut" class="home-install-link" href="espace-entraineurs/" hidden><span class="trainer-shortcut-icon" aria-hidden="true">🐎</span><span class="trainer-shortcut-copy"><strong>MON ESPACE ENTRAÎNEUR</strong><span class="trainer-shortcut-description">Mes chevaux · Nouvelles · Débriefings</span></span><span class="trainer-shortcut-arrow" aria-hidden="true">›</span></a>
 <div class="home-welcome" role="note">La vie de l’Écurie, course après course.</div>
 <section id="eiPrivateCountdown" class="ei-private-countdown" hidden aria-label="Compte à rebours privé"><p class="pc-heading"></p><p class="pc-title"></p><p class="pc-subtitle"></p><hr><div class="pc-counter" aria-label="Temps restant" role="timer" aria-live="off"><div class="pc-unit"><strong data-countdown-value="0"></strong><small>JOURS</small></div><div class="pc-unit"><strong data-countdown-value="1"></strong><small>HEURES</small></div><div class="pc-unit"><strong data-countdown-value="2"></strong><small>MIN</small></div><div class="pc-unit"><strong data-countdown-value="3"></strong><small>SEC</small></div></div><p class="pc-started" hidden></p></section>
 
 <a id="homeInstallLink" class="home-install-link" href="installation/">📲 Étape 1 — Installer l'application sur mon téléphone<span>Gratuit • Retrouvez notre logo sur votre écran d'accueil, puis activez vos notifications.</span></a>
-<a id="homeTrainerProfiles" class="home-install-link" href="fiches-entraineurs.html" hidden>Fiches entraîneurs<span>Compléter et gérer les fiches</span></a><a id="homeTrainerShortcut" class="home-install-link" href="espace-entraineurs/" hidden>🐎 Mon espace entraîneur<span>Mes chevaux, actualités et débriefings</span></a>
+<a id="homeTrainerProfiles" class="home-install-link" href="fiches-entraineurs.html" hidden>Fiches entraîneurs<span>Compléter et gérer les fiches</span></a>
 <div id="publicArea">
 <h2 class="home-title"><span class="orange-dot" aria-hidden="true"></span>En ce moment</h2>
 <div class="home-dashboard" aria-label="Actualité de l'écurie">
@@ -828,25 +833,18 @@ async function refreshAssocAccess(){
   panel.classList.add('is-connected');
   adminLink.hidden=member.administrateur!==true;
  if(trainerLink){trainerLink.href='equipe/';trainerLink.hidden=false;}
+ // Vérifier en priorité l'accès entraîneur, avant les accès secondaires aux fiches.
+ const {data:trainerRole,error:trainerError}=await assocAuth.from('ei_entraineurs').select('actif').eq('user_id',user.id).maybeSingle();
+ if(!trainerError&&trainerRole?.actif===true){
+  if(homeTrainerLink)homeTrainerLink.hidden=false;
+  note.textContent='Votre accès entraîneur est actif.';
+ }
  const profileAccess=await assocAuth.rpc('ei_gestion_fiches_autorisee');
  const ownProfile=await assocAuth.from('ei_entraineurs_repertoire').select('entraineur_nom').eq('compte_user_id',user.id).limit(1);
  const managementLink=document.getElementById('homeTrainerProfiles');
  managementLink.hidden=member.administrateur===true||!(profileAccess.data===true||ownProfile.data?.length);
  if(profileAccess.data===true&&!member.administrateur){managementLink.href='gestion-ecurie.html';managementLink.innerHTML='Gestion de l’Écurie<span>Gestion sportive et fiches entraîneurs</span>';}else{managementLink.href='fiches-entraineurs.html';managementLink.innerHTML='Fiches entraîneurs<span>Compléter et gérer les fiches</span>';}
-  // L'accès entraîneur dépend exclusivement du rôle actif vérifié dans Supabase.
-  // Le raccourci d'accueil est visible uniquement après cette vérification.
-  if(trainerLink||homeTrainerLink){
-   if(trainerLink&&member.administrateur!==true&&member.type_compte==='observateur'){
-    trainerLink.href='equipe/';trainerLink.hidden=false;
-   }
-   const {data:trainerRole,error:trainerError}=await assocAuth.from('ei_entraineurs').select('actif').eq('user_id',user.id).maybeSingle();
-   if(!trainerError&&trainerRole?.actif===true){
-    if(homeTrainerLink)homeTrainerLink.hidden=false;
-    note.textContent='Votre accès entraîneur est actif.';
-    if(trainerLink&&member.administrateur!==true){trainerLink.href='equipe/';trainerLink.hidden=false;}
-   }
-  }
- }catch(error){console.info('État de connexion indisponible',error?.message||error)}
+  }catch(error){console.info('État de connexion indisponible',error?.message||error)}
 }
 async function suspendNativeBeforeAccountChange(){
  if(!/EcurieInitialNative\/3/.test(navigator.userAgent))return;
