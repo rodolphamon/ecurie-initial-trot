@@ -11400,7 +11400,14 @@
             "cheval": "LA CHARMETTE",
             "jockey": "M.FAVRIAUX"
           }
-        ]
+        ],
+        "heure": "15:32",
+        "numero_course": 1,
+        "code_programme": "1302",
+        "source_officielle": "https://www.france-galop.com/fr/course/detail/2026/P/OWVCSDdlRDNJRWJKVlBEb1EvWmdBUT09",
+        "source_cheval": "VICTORIA SECRET",
+        "verification_officielle_le": "2026-12-13T11:26:45.704959+01:00",
+        "classement_reel": 13
       },
       {
         "date": "2026-11-13",
