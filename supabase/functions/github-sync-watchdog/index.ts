@@ -7,9 +7,10 @@ import {alert} from "./alerts.ts";
 import {owner} from "./owner.ts";
 
 function report(bytes:Uint8Array) {
-  const filename="partants-discovery.json";
-  const files=unzipSync(bytes,{filter:f=>f.name===filename && f.originalSize<=1048576});
-  return JSON.parse(new TextDecoder().decode(files[filename]));
+  const names=["partants-discovery.json","coherence-partants.json","coherence-sources.json"];
+  const files=unzipSync(bytes,{filter:f=>names.includes(f.name)&&f.originalSize<=1048576});
+  const decoder=new TextDecoder();
+  return Object.fromEntries(Object.entries(files).map(([name,value])=>[name,JSON.parse(decoder.decode(value))]));
 }
 Deno.serve(async req=>{
   try{

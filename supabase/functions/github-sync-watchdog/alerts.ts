@@ -10,7 +10,8 @@ export type Notice={incident:boolean;expiry?:string;body:string};
 const reasons:Record<string,string>={
   authentication:"jeton refusé",permission:"droits GitHub insuffisants",missing_token:"jeton absent",
   rate_limit:"quota GitHub",github_unavailable:"GitHub indisponible",network:"réseau indisponible",
-  partial:"couverture PMU partielle",running:"exécution en attente",cooldown:"relances suspendues"
+  partial:"rapport hippique incomplet",failed:"exécution échouée",blocked:"exécution bloquée",
+  running:"exécution en attente",cooldown:"relances suspendues"
 };
 export function due(state:State,now:number,fallback:string):Notice|undefined {
   const n=state.notice||{};

@@ -3,15 +3,20 @@ export type Flow = "sync" | "discovery";
 export const flows: Flow[] = ["sync", "discovery"];
 const api = "https://api.github.com/repos/rodolphamon/ecurie-initial-trot/actions";
 const workflows = {sync:"verifier-partants-pmu.yml", discovery:"decouvrir-partants-pmu.yml"};
+const reports = {sync:"coherence-github-supabase", discovery:"PMU-entire-roster-discovery"};
 const base = (flow:Flow) => "/workflows/" + workflows[flow];
 const validID = (id:unknown) => Number.isSafeInteger(id) && Number(id)>0;
+const downloadLimit=262144;
+const decoder=new TextDecoder();
 export type Run = {
   id:number; attempt:number; event:string; created:number; updated:number;
   status:string; conclusion:string|null; branch:string; path:string;
 };
 export type Proof = {
   run:number; attempt:number; at:number; quality:string;
-  checked?:number; programmed?:number; roster?:number
+  checked?:number; programmed?:number; roster?:number;
+  artifact?:number; job?:number; source?:"artifact"|"logs";
+  matches?:number; errors?:number; missing?:number; sourceIssues?:number;
 };
 export class Fault extends Error {
   code:string; until:number;
@@ -28,12 +33,72 @@ export function production(flow:Flow,r:Run) {
   return r.branch==="main" && r.path===".github/workflows/"+workflows[flow] &&
     ["schedule","workflow_dispatch","push"].includes(r.event);
 }
-export function coverage(doc:any) {
+export function coverage(doc:any, start=0, end=0, legacyLog=false) {
+  if(!doc||typeof doc.complete!=="boolean"||!Array.isArray(doc.errors)||!Array.isArray(doc.matches))
+    throw new Fault("report_format");
   const {checked_races:checked,programmed_races:programmed,roster_count:roster}=doc;
-  if(![checked,programmed,roster].every(n=>Number.isSafeInteger(n)&&n>=0))throw new Fault("report_format");
-  const full=doc.complete===true && checked>0 && checked===programmed && roster>0 &&
-    doc.days>=3 && Array.isArray(doc.errors) && doc.errors.length===0;
-  return {quality:full?"ok":"partial",checked,programmed,roster};
+  if(![checked,programmed,roster].every(n=>Number.isSafeInteger(n)&&n>=0)||checked>programmed||
+    doc.matches.some((m:any)=>!m||typeof m.slug!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(m.date)||
+      !/^R\d+C\d+$/.test(m.course)||!validID(m.numero)||typeof m.known!=="boolean"))
+    throw new Fault("report_format");
+  if(!legacyLog && (!Number.isSafeInteger(doc.days)||!timestampInJob(doc.checked_at,start,end)))
+    throw new Fault("report_timestamp");
+  const full=doc.complete && checked>0 && checked===programmed && roster>0 &&
+    (legacyLog||doc.days>=3) && doc.errors.length===0;
+  return {quality:full?"ok":"partial",checked,programmed,roster,matches:doc.matches.length,
+    errors:doc.errors.length,missing:doc.matches.filter((m:any)=>!m.known).length};
+}
+
+function timestampInJob(value:string,start:number,end:number) {
+  const at=Date.parse(value);
+  return !!at && at>=start-5000 && at<=end+60000;
+}
+
+export function syncCoverage(sync:any,sources:any) {
+  if(!sync||!validID(sync.contributions_lues)||!Array.isArray(sync.chevaux_a_synchroniser)||
+    !Array.isArray(sync.resultats_a_synchroniser)||!Array.isArray(sync.anomalies)||
+    !sources||!Array.isArray(sources.anomalies)||!Array.isArray(sources["écritures"])||
+    ![sources["réunions_PMH_LeTROT_lues"],sources.courses_France_Galop_lues]
+      .every(n=>Number.isSafeInteger(n)&&n>=0))throw new Fault("report_format");
+  return {quality:sync.anomalies.length?"partial":"ok",errors:sync.anomalies.length,
+    sourceIssues:sources.anomalies.length,checked:sync.contributions_lues};
+}
+
+function logReports(log:string) {
+  const docs: Record<string,any>={};
+  for(const entry of log.split("\n")){
+    const match=entry.match(/^(\S+) (?:EI_DISCOVERY_REPORT )?(\{.*\})\s*$/);
+    if(!match||!Date.parse(match[1]))continue;
+    try{
+      const doc=JSON.parse(match[2]);
+      if("roster_count" in doc)docs.discovery={...doc,log_at:match[1]};
+      if("contributions_lues" in doc)docs.sync=doc;
+      if("courses_France_Galop_lues" in doc)docs.sources=doc;
+    }catch{ /* Une ligne tronquée ne prouve rien. */ }
+  }
+  return docs;
+}
+
+async function boundedBody(response:Response,limit:number) {
+  if(Number(response.headers.get("content-length"))>limit||!response.body){
+    await response.body?.cancel();
+    throw new Fault("report_size");
+  }
+  const reader=response.body.getReader(), chunks:Uint8Array[]=[];
+  let total=0;
+  try{
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      total+=value.length;
+      if(total>limit){await reader.cancel();throw new Fault("report_size");}
+      chunks.push(value);
+    }
+  }finally{reader.releaseLock();}
+  const bytes=new Uint8Array(total);
+  let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
+  return bytes;
 }
 
 export function httpFault(response:Response, now:number, message="") {
@@ -65,7 +130,7 @@ export class GitHub {
     const exp=Date.parse((h.get("github-authentication-token-expiration")||"").replace(" UTC","Z").replace(" ","T"));
     if(exp)this.expires=exp;
     if(h.get("x-ratelimit-remaining")==="0")this.limitUntil=(Number(h.get("x-ratelimit-reset"))*1000||Date.now()+60000)+10000;
-    if(!res.ok&&!(res.status===302&&path.endsWith("/zip"))) {
+    if(!res.ok&&!(res.status===302&&/\/(?:zip|logs)$/.test(path))) {
       const msg=res.status===403?await res.text().catch(()=>""):"";
       if(res.status!==403)await res.body?.cancel();
       throw httpFault(res,Date.now(),msg);
@@ -85,7 +150,7 @@ export class GitHub {
   // Only on a stale workflow. Also catch an older run hidden below the recent page.
   async busy(flow:Flow) {
     for(const status of ["waiting","pending","requested","queued","in_progress"]) {
-      const [run]=await this.list(flow,"&status="+status,1);
+      const [run]=await this.list(flow,"&branch=main&status="+status,1);
       if(run)return run;
     }
   }
@@ -99,31 +164,52 @@ export class GitHub {
   async inspect(flow:Flow,r:Run):Promise<Proof> {
     const jobs=await this.json("/runs/"+r.id+"/attempts/"+r.attempt+"/jobs?per_page=5");
     const job=jobs?.jobs?.find((j:any)=>j.name===(flow==="sync"?"verifier":"discovery"));
-    const at=Date.parse(job?.completed_at);
-    if(!at||at>Date.now()+60000||job?.conclusion!=="success"||job.run_id!==r.id)throw new Fault("job_unverified");
+    const at=Date.parse(job?.completed_at),start=Date.parse(job?.started_at);
+    if(!at||!start||!validID(job?.id)||at>Date.now()+60000||
+      job?.conclusion!=="success"||job.run_id!==r.id)throw new Fault("job_unverified");
     const good=(prefix:string)=>job.steps?.some((s:any)=>s.name.startsWith(prefix)&&s.conclusion==="success");
-    const proof={run:r.id,attempt:r.attempt,at,quality:"ok"};
+    const proof={run:r.id,attempt:r.attempt,at,quality:"ok",job:job.id};
     if(flow==="sync"){
-      if(!good("Tester les fusions")||!good("Répliquer et relire le fichier publié"))proof.quality="missing_sync";
-      return proof;
+      if(!good("Tester les fusions")||!good("Répliquer et relire le fichier publié"))
+        return {...proof,quality:"missing_sync"};
+    }else if(!good("Rechercher indépendamment")||!good("Rendre visibles les trous")){
+      return {...proof,quality:"missing_scan"};
     }
-    if(!good("Rechercher indépendamment")||!good("Rendre visibles les trous"))return {...proof,quality:"missing_scan"};
-    // The scan accepts a partial PMU response. Read only the small, new discovery
-    // artifact once, never synchronization archives, logs or arbitrary redirect URLs.
-    const list=await this.json("/runs/"+r.id+"/artifacts?name=PMU-entire-roster-discovery&per_page=5");
-    const art=list?.artifacts?.find((a:any)=>a.name==="PMU-entire-roster-discovery"&&!a.expired&&
-      a.workflow_run?.id===r.id&&Date.parse(a.created_at)>=Date.parse(job.started_at)-5000);
-    if(!art||!validID(art.id)||!(art.size_in_bytes>0&&art.size_in_bytes<=262144))throw new Fault("report_missing");
-    const hop=await this.request("/artifacts/"+art.id+"/zip");
-    const url=new URL(hop.headers.get("location")||"about:blank");
+    const list=await this.json("/runs/"+r.id+"/artifacts?per_page=30");
+    const art=(list?.artifacts??[]).filter((a:any)=>a.name===reports[flow]&&!a.expired&&
+      a.workflow_run?.id===r.id&&timestampInJob(a.created_at,start,at)&&validID(a.id))
+      .sort((a:any,b:any)=>Date.parse(b.created_at)-Date.parse(a.created_at)||b.id-a.id)[0];
+    if(art&&art.size_in_bytes>0&&art.size_in_bytes<=downloadLimit){
+      try{
+        const bytes=await this.download("/artifacts/"+art.id+"/zip");
+        if(bytes.length!==art.size_in_bytes)throw new Fault("report_size");
+        const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),n=>n.toString(16).padStart(2,"0")).join("");
+        if(art.digest!=="sha256:"+hash)throw new Fault("report_digest");
+        const docs=this.unzip(bytes);
+        const details=flow==="discovery"?coverage(docs["partants-discovery.json"],start,at):
+          syncCoverage(docs["coherence-partants.json"],docs["coherence-sources.json"]);
+        return {...proof,...details,source:"artifact",artifact:art.id};
+      }catch(error){
+        if(error instanceof Fault&&error.code==="rate_limit")throw error;
+      }
+    }
+    const docs=logReports(decoder.decode(await this.download("/jobs/"+job.id+"/logs")));
+    if(flow==="sync")return {...proof,...syncCoverage(docs.sync,docs.sources),source:"logs"};
+    if(!timestampInJob(docs.discovery?.log_at,start,at))throw new Fault("report_timestamp");
+    return {...proof,...coverage(docs.discovery,start,at,!docs.discovery.checked_at),source:"logs"};
+  }
+
+  async download(path:string) {
+    const hop=await this.request(path);
+    if(hop.ok)return boundedBody(hop,downloadLimit);
+    const location=hop.headers.get("location");
     await hop.body?.cancel();
-    if(url.protocol!=="https:"||!/(\.blob\.core\.windows\.net|\.actions\.githubusercontent\.com|\.githubusercontent\.com)$/.test(url.hostname))throw new Fault("report_origin");
+    const url=new URL(location||"about:blank");
+    if(url.protocol!=="https:"||url.port||url.username||url.password||
+      !/(\.blob\.core\.windows\.net|\.actions\.githubusercontent\.com|\.githubusercontent\.com)$/.test(url.hostname))
+      throw new Fault("report_origin");
     const res=await fetch(url,{redirect:"error",signal:AbortSignal.timeout(7000)}).catch(()=>{throw new Fault("report_network")});
-    if(!res.ok||Number(res.headers.get("content-length"))>262144)throw new Fault("report_download");
-    const bytes=new Uint8Array(await res.arrayBuffer());
-    if(bytes.length!==art.size_in_bytes)throw new Fault("report_size");
-    const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),n=>n.toString(16).padStart(2,"0")).join("");
-    if(art.digest!=="sha256:"+hash)throw new Fault("report_digest");
-    try{return {...proof,...coverage(this.unzip(bytes))};}catch{throw new Fault("report_format");}
+    if(!res.ok){await res.body?.cancel();throw new Fault("report_download");}
+    return boundedBody(res,downloadLimit);
   }
 }

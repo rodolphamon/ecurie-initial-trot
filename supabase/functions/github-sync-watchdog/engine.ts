@@ -7,6 +7,7 @@ export type Track={
   last?:Proof; cache:Proof[]; pending?:Intent; status:string; since?:number;
   errors:number; lastError?:string; pause?:number; attempts:number[]; active?:number;
   latest?:Proof; lastAttempt?:{run?:number;conclusion:string}; checked?:number;
+  observed?:{run:number;status:string;conclusion:string|null};
 };
 export type State={
   sync?:Track; discovery?:Track; expires?:number; pause?:number; reason?:string;
@@ -15,8 +16,14 @@ export type State={
 export type Event={id:string;workflow:Flow|"notice";run?:number;status:string;conclusion?:string};
 export type Save=(event?:Event)=>Promise<void>;
 export type API=Pick<GitHub,"list"|"get"|"inspect"|"busy"|"dispatch"|"expires"|"limitUntil">;
-export function fresh(p:Proof|undefined,now:number) {return !!p&&p.quality==="ok"&&now-p.at<=hour;}
+// Le contrôle de cohérence est planifié à :43 et :53, avec un trou normal
+// de 50 minutes. La découverte est pilotée à l'heure par ce superviseur.
+export function fresh(p:Proof|undefined,now:number,flow:Flow="discovery") {
+  const maxAge=flow==="sync"?65*minute:hour;
+  return !!p&&p.quality==="ok"&&now-p.at<=maxAge;
+}
 const green=(r:Run)=>r.status==="completed"&&r.conclusion==="success";
+const failed=(r:Run)=>r.status==="completed"&&["failure","timed_out","startup_failure","action_required"].includes(r.conclusion||"");
 const cooldown=(count:number)=>[15,30,60,120][Math.min(3,Math.max(0,count-1))]*minute;
 const auth=(code:string)=>["authentication","permission","missing_token"].includes(code);
 
@@ -31,7 +38,7 @@ function healthy(t:Track) {
   delete t.lastError; delete t.since; delete t.pause;
 }
 async function proof(api:API,t:Track,flow:Flow,r:Run) {
-  let p=t.cache.find(p=>p.run===r.id&&p.attempt===r.attempt);
+  let p=t.cache.find(p=>p.run===r.id&&p.attempt===r.attempt&&p.source);
   if(!p){
     p=await api.inspect(flow,r);
     t.cache=[p,...t.cache].slice(0,6);
@@ -69,7 +76,7 @@ async function follow(api:API,t:Track,list:Run[],now:number,save:Save) {
   }
   if(!production(flow,r)||r.id!==intent.run||r.event!=="workflow_dispatch")throw new Fault("run_mismatch");
   if(r.status!=="completed"){
-    t.active=r.id; t.status="running";
+    t.active=r.id; t.status=now-r.created>30*minute?"blocked":"running";
     await save({id:intent.id,workflow:flow,run:r.id,status:r.status});return;
   }
   let result=r.conclusion||"unknown";
@@ -88,10 +95,13 @@ async function follow(api:API,t:Track,list:Run[],now:number,save:Save) {
 
 async function check(api:API,flow:Flow,t:Track,now:number,save:Save) {
   t.checked=now; delete t.active;
-  const list=await api.list(flow);
+  const list=(await api.list(flow,"&branch=main")).filter(r=>production(flow,r))
+    .sort((a,b)=>b.created-a.created||b.id-a.id);
+  const newest=list[0];
+  if(newest)t.observed={run:newest.id,status:newest.status,conclusion:newest.conclusion};
   if(t.pending)await follow(api,t,list,now,save);
   const completed=list.filter(r=>production(flow,r)&&green(r));
-  if(!completed.length&&!fresh(t.last,now)){
+  if(!completed.length&&!fresh(t.last,now,flow)){
     const older=await api.list(flow,"&branch=main&status=success",3);
     completed.push(...older.filter(r=>production(flow,r)&&green(r)));
   }
@@ -108,14 +118,20 @@ async function check(api:API,flow:Flow,t:Track,now:number,save:Save) {
     }
   }
   const busy=list.find(r=>r.status!=="completed");
-  if(fresh(t.last,now)){
+  const failure=newest&&failed(newest)&&newest.updated>=(t.last?.at||0);
+  const partial=t.latest&&t.latest.quality!=="ok"&&t.latest.at>=(t.last?.at||0);
+  if(fresh(t.last,now,flow)&&!failure&&!partial){
     healthy(t);
     if(t.pending)t.status="following";
     return;
   }
   t.since??=now;
   if(t.pending)return;
-  if(busy){t.status="running";t.active=busy.id;return;}
+  if(busy){t.status=now-busy.created>30*minute?"blocked":"running";t.active=busy.id;return;}
+  if((failure||partial)&&now-(failure?newest.updated:t.latest!.at)<15*minute){
+    t.status=failure?"failed":"partial";
+    return;
+  }
   // Rolling window independent of API retry delays. After 3 starts cool off until
   // a slot actually frees up. A verified success immediately closes the incident.
   t.attempts=t.attempts.filter(at=>now-at<3*hour);
@@ -124,7 +140,7 @@ async function check(api:API,flow:Flow,t:Track,now:number,save:Save) {
     t.status="backoff";return;
   }
   const hidden=await api.busy(flow);
-  if(hidden){t.active=hidden.id;t.status="running";return;}
+  if(hidden){t.active=hidden.id;t.status=now-hidden.created>30*minute?"blocked":"running";return;}
   const intent:Intent={id:crypto.randomUUID(),workflow:flow,sent:now,before:Math.max(0,...list.map(r=>r.id))};
   t.status="dispatching";t.pending=intent;t.attempts.push(now);
   await save({id:intent.id,workflow:flow,status:"reserved"});
@@ -171,8 +187,9 @@ export function summary(state:State,calls:number) {
   for(const flow of flows){
     const t=state[flow];
     if(t)out[flow]={status:t.status,success:t.last?.run,at:t.last?.at,active:t.pending?.run||t.active,
-      error:t.lastError,quality:t.latest?.quality};
+      error:t.lastError,quality:t.latest?.quality,observed:t.observed,report:t.latest};
   }
   if(state.reason)out.pause=state.reason;
+  if(state.expires)out.tokenExpiry=new Date(state.expires).toISOString();
   return out;
 }
