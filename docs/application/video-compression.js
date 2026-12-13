@@ -3,7 +3,7 @@ export const VIDEO_THRESHOLD_BYTES=3*1000*1000;
 const MAX_MEDIA_BYTES=40*1024*1024;
 const VIDEO_TARGET_BYTES=35*1024*1024;
 export const MAX_SOURCE_VIDEO_BYTES=500*1024*1024;
-export const needsVideoCompression=file=>!!file&&file.size>VIDEO_THRESHOLD_BYTES;
+export const needsVideoCompression=file=>!!file&&(file.size>VIDEO_THRESHOLD_BYTES||file.type==='video/quicktime');
 export function videoSettings(width,height,duration){
  if(![width,height,duration].every(n=>Number.isFinite(n)&&n>0)||duration>600)throw Error('Dimensions ou durée vidéo incorrectes.');
  const scale=Math.min(1,960/Math.max(width,height),540/Math.min(width,height));
@@ -14,7 +14,7 @@ export async function compressPublicationVideo(file,report=()=>{}){
  const Audio=window.AudioContext||window.webkitAudioContext;
  const canvas=document.createElement('canvas');
  if(!Audio||!window.MediaRecorder||!canvas.captureStream)throw Error('Compression vidéo non disponible sur ce navigateur. Ouvrez l’application dans Chrome ou Safari à jour, ou envoyez une vidéo déjà optimisée de 3 Mo maximum.');
- if(file.size>500*1024*1024)throw Error('Vidéo source de plus de 500 Mo. Réduisez sa définition avant l’envoi.');
+ if(file.size>MAX_SOURCE_VIDEO_BYTES)throw Error('Vidéo source de plus de 500 Mo. Réduisez sa définition avant l’envoi.');
  const video=document.createElement('video');video.playsInline=true;video.preload='auto';
  video.style.cssText='position:fixed;left:-10px;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none';
  const url=URL.createObjectURL(file);let audio,stream,rec,raf,timer,metadataTimer,source,dest,interrupt;
@@ -68,7 +68,7 @@ export async function compressPublicationVideo(file,report=()=>{}){
    try{rec.start(1000);video.play().then(draw).catch(()=>fail('Lecture vidéo bloquée. Réessayez.'));}catch(_){fail('Impossible de démarrer la compression.');}
   });
   // Ne jamais augmenter le poids ni envoyer un original dépassant la limite.
-  const optimized=result.size<file.size?result:file;
+  const optimized=result.size<file.size||file.type==='video/quicktime'?result:file;
   if(optimized.size>MAX_MEDIA_BYTES)throw Error('Vidéo encore trop lourde après compression. Envoyez une séquence plus courte.');
   report(100);
   return optimized;
