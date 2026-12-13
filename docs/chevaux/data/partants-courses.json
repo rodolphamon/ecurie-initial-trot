@@ -5,6 +5,8 @@
       "date": "2026-12-13",
       "hippodrome": "Cherbourg",
       "course": "R10C3",
+      "prix": "PRIX UNE TEMPETE DANS MA TETE (GR A)",
+      "type": "ATTELE",
       "cheval_slug": "memphis-belle",
       "partants": [
         {
@@ -84,6 +86,8 @@
       "date": "2026-12-14",
       "hippodrome": "Chantilly",
       "course": "R1C9",
+      "prix": "PRIX DE LA PELOUSE AUX YEARLINGS",
+      "type": "PLAT",
       "cheval_slug": "master-pat",
       "partants": [
         {
