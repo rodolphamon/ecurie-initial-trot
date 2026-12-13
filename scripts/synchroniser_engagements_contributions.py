@@ -10,6 +10,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from monitor_pmu_results import normalize, retry_fetch
 from hippodromes import venue_key
+from course_identity import discipline, same_race, same_start
 
 DATA = Path("docs/chevaux/data/editorial.json")
 HORSES = DATA.with_name("chevaux.json")
@@ -52,44 +53,25 @@ def identity(event):
     return event.get("date"), venue, normalize(event.get("prix"))
 
 
+def parse_timestamp(value):
+    try:
+        timestamp = datetime.fromisoformat(value)
+    except (ValueError, TypeError):
+        return None
+    return timestamp if timestamp.tzinfo else None
+
+
 def official_time(event):
     url = str(event.get("source_pmu") or event.get("non_partant_source") or "")
     host = urllib.parse.urlsplit(url).hostname
     if host not in ("offline.turfinfo.api.pmu.fr", "online.turfinfo.api.pmu.fr", "www.pmu.fr"):
         return None
-    for field in ("non_partant_verifie_le", "verification_pmu_le"):
-        try:
-            timestamp = datetime.fromisoformat(event.get(field, ""))
-        except (ValueError, TypeError):
-            continue
-        if timestamp.tzinfo:
-            return timestamp
-    return None
+    return parse_timestamp(event.get("non_partant_verifie_le")) or parse_timestamp(event.get("verification_pmu_le"))
 
 
 def code(event):
     value = str(event.get("course") or "").upper()
     return value if re.fullmatch(r"R\d+C\d+", value) else ""
-
-
-def same_race(previous, incoming):
-    old_key, new_key = identity(previous), identity(incoming)
-    if old_key[0] and old_key[0] == new_key[0] and code(previous) and code(previous) == code(incoming):
-        old_id, new_id = previous.get("id_course_pmu"), incoming.get("id_course_pmu")
-        return not (old_id and new_id and old_id != new_id)
-    if old_key[:2] != new_key[:2] or not all(old_key[:2]):
-        return False
-    old_id, new_id = previous.get("id_course_pmu"), incoming.get("id_course_pmu")
-    if old_id and new_id:
-        return old_id == new_id
-    if old_key[2] and old_key[2] == new_key[2]:
-        return True
-    if code(previous) and code(previous) == code(incoming):
-        return not all((old_key[2], new_key[2])) or (
-            re.sub(r" (?:GR|GROUPE) [A-Z]$", "", old_key[2]) ==
-            re.sub(r" (?:GR|GROUPE) [A-Z]$", "", new_key[2])
-        )
-    return False
 
 
 def split_from(previous, confirmed):
@@ -135,7 +117,7 @@ def merge_values(previous, incoming, prefer_incoming):
     return merged
 
 
-def reconcile(previous, incoming):
+def reconcile(previous, incoming, publication=None):
     old_state, new_state = state(previous), state(incoming)
     if new_state == "unknown":
         return previous
@@ -157,6 +139,10 @@ def reconcile(previous, incoming):
                                                    "verification_pmu_le", "source_pmu", "partants",
                                                    "partants_source")}, False)
     old_time, new_time = official_time(previous), official_time(incoming)
+    if old_time and new_state != old_state:
+        evidence = new_time or parse_timestamp(incoming.get("saisi_ecurie_le")) or publication
+        if not evidence or evidence < old_time:
+            return previous
     prefer_incoming = not old_time or bool(new_time and new_time >= old_time)
     merged = merge_values(previous, incoming, prefer_incoming)
     if new_state != old_state:
@@ -170,6 +156,10 @@ def clean_status(event):
     if state(event) in ("forfait", "elimine"):
         for field in ("driver", "jockey", "monte", "numero", "corde"):
             event.pop(field, None)
+    if discipline(event.get("type") or event.get("discipline")) in ("ATTELE", "MONTE", "TROT"):
+        event.pop("corde", None)
+        if isinstance(event.get("partants"), list):
+            event["partants"] = [{k: v for k, v in p.items() if k != "corde"} for p in event["partants"]]
     return event
 
 
@@ -203,7 +193,7 @@ def merge(data, rows, today, issues=None):
             ):
                 continue
             if prior:
-                merged = reconcile(prior, event)
+                merged = reconcile(prior, event, parse_timestamp(row.get("updated_at")))
                 if state(merged) != state(event) and state(prior) != state(event):
                     issues.append({"cheval": slug, "date": event["date"], "prix": event["prix"],
                                    "motif": "statut protégé"})
@@ -236,20 +226,19 @@ def sync_results(data, results, today, issues):
             if not re.fullmatch(r"(?:\d{1,2}(?:er|re|e)?|D|DAI|DA|DI|DM|T|A|NC)", str(result.get("rang", "")), re.I):
                 continue
             known = performances.get(slug, [])
-            candidates = [i for i, old in enumerate(known) if same_race(old, result) or identity(old)[:2] == identity(result)[:2]]
-            exact = [i for i in candidates if same_race(known[i], result)]
-            if exact or len(candidates) == 1:
-                if len(exact or candidates) != 1:
-                    continue
-                i = (exact or candidates)[0]
+            exact = [i for i, old in enumerate(known) if same_start(old, result)]
+            same_day_venue = any(identity(old)[:2] == identity(result)[:2] for old in known)
+            if len(exact) == 1:
+                i = exact[0]
                 previous = known[i]
-                if (rank_key(previous.get("rang")) != rank_key(result["rang"])
-                        or (code(previous) and code(result) and code(previous) != code(result))):
+                if rank_key(previous.get("rang")) != rank_key(result["rang"]):
                     issues.append({"cheval": slug, "date": result["date"], "motif": "résultat à recouper"})
                     continue
                 known[i] = merge_values(previous, result, False)
-            elif not candidates and code(result) and any(
-                code(event) == code(result) and same_race(event, result)
+            elif same_day_venue:
+                issues.append({"cheval": slug, "date": result["date"], "motif": "identité du résultat à recouper"})
+            elif code(result) and any(
+                same_start(event, result)
                 and state(event) in ("declare", "partant")
                 and event.get("numero") and str(event["numero"]) == str(result.get("numero"))
                 for event in engagements[slug]
@@ -283,6 +272,9 @@ def self_test():
     runner = dict(e, statut="partant", source_pmu="https://offline.turfinfo.api.pmu.fr/participants",
                   verification_pmu_le="2026-12-01T10:00:00+00:00", numero=2)
     assert reconcile(runner, dict(e, statut="engage", numero=None)) == runner
+    forfait = dict(e, statut="forfait")
+    assert reconcile(runner, forfait, parse_timestamp("2026-12-01T09:00:00+00:00")) == runner
+    assert state(reconcile(runner, forfait, parse_timestamp("2026-12-01T11:00:00+00:00"))) == "forfait"
     assert reconcile(dict(runner, corde=4, jockey="Dorian PROVOST"),
                      dict(runner, corde=None, jockey="D. PROVOST"))["jockey"] == "Dorian PROVOST"
     declaration = dict(e, code_programme="13", source_description="Déclaration d'origine")
@@ -375,7 +367,7 @@ def main():
         sync_new_profiles(catalogue, roster, rows)
         assert len(catalogue["horses"]) == 1 and catalogue["horses"][0]["newHorse"]
         return
-    rows = get_rows("ei_contributions_engagements?select=cheval_slug,engagements&order=cheval_slug")
+    rows = get_rows("ei_contributions_engagements?select=cheval_slug,engagements,updated_at&order=cheval_slug")
     if not rows:
         raise ValueError("Aucune contribution disponible")
     data = json.loads(DATA.read_text(encoding="utf-8"))
@@ -404,7 +396,7 @@ def main():
                        if results != before.get("performances", {}).get(slug, [])]
     report = {"contributions_lues": len(rows), "chevaux_a_synchroniser": changed,
               "resultats_a_synchroniser": results_changed, "anomalies": issues}
-    print(json.dumps(report, ensure_ascii=False))
+    print(json.dumps(report, ensure_ascii=False), flush=True)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -18,9 +18,10 @@ from pathlib import Path
 
 from monitor_pmu_results import (
     ROOT, DATA, HORSES, PARIS, STATUSES,
-    fetch_programme, fetch_participants, meetings, pmu_partants_published,
-    normalize, number, label, venue_key,
+    fetch_programme, fetch_participants, pmu_partants_published,
+    normalize, number, venue_key, pmu_candidates, programme_races,
 )
+from course_identity import compatible_discipline
 
 EARLY = timedelta(hours=48)
 LATE = timedelta(minutes=10)
@@ -35,37 +36,32 @@ def official_time(race):
     return None
 
 
-def race_candidates(programme, day, venue, hour):
+def race_candidates(programme, day, venue, hour, event=None):
+    event = {**(event or {}), "date": day, "hippodrome": venue}
+    identified = list(pmu_candidates(programme, event))
+    for code, race in identified:
+        yield code, race, official_time(race)
+    if identified or event.get("prix"):
+        return
     expected = datetime.fromisoformat(day + "T" + hour).replace(tzinfo=PARIS)
-    for meeting in meetings(programme):
-        if not isinstance(meeting, dict):
-            continue
-        num_r = number(meeting.get("numOfficiel") or meeting.get("numReunion") or meeting.get("numOrdre"))
-        if not num_r or venue_key(label(meeting.get("hippodrome"))) != venue_key(venue):
-            continue
-        for race in meeting.get("courses", []):
-            if not isinstance(race, dict):
-                continue
-            num_c = number(race.get("numOrdre") or race.get("numCourse"))
-            if not num_c:
-                continue
-            when = official_time(race)
-            # Ne pas associer un cheval à la mauvaise course de la réunion.
-            if when is not None and abs((when - expected).total_seconds()) > 15 * 60:
-                continue
-            yield f"R{num_r}C{num_c}", race, when
+    for code, location, _, race in programme_races(programme):
+        when = official_time(race)
+        if (when and abs((when - expected).total_seconds()) <= 5 * 60
+                and venue_key(location) == venue_key(venue)
+                and compatible_discipline(event, {"type": race.get("discipline")})):
+            yield code, race, when
 
 
-def propose(day, venue, hour, horse_name, programme, fetch=fetch_participants):
+def propose(day, venue, hour, horse_name, programme, fetch=fetch_participants, event=None):
     matches = []
     checked = []
-    for code, race, when in race_candidates(programme, day, venue, hour):
+    for code, race, when in race_candidates(programme, day, venue, hour, event):
         checked.append(code)
         try:
             entries = fetch(day, code)
         except Exception as exc:
             print(f"::warning title=Précontrôle PMU::{horse_name}: partants de {code} indisponibles ({type(exc).__name__})")
-            continue
+            return [], checked
         exact = [p for p in entries if isinstance(p, dict)
                  and normalize(p.get("nom")) == normalize(horse_name) and number(p.get("numPmu"))]
         if len(exact) == 1:
@@ -104,7 +100,15 @@ def check(data, profiles, current, fetch_program=fetch_programme, fetch=fetch_pa
             if cache[day] is None:
                 problems.append((slug, "Programme PMU indisponible"))
                 continue
-            matches, codes_examined = propose(day, venue, hour, names[slug], cache[day], fetch)
+            matches, codes_examined = propose(day, venue, hour, names[slug], cache[day], fetch, event)
+            if not matches and not event.get("prix") and event.get("course"):
+                # Ancienne saisie avec un numéro erroné et sans prix. La seule
+                # alternative est un horaire à cinq minutes et l'identité PMU.
+                matches, fallback = propose(
+                    day, venue, hour, names[slug], cache[day], fetch,
+                    {k: v for k, v in event.items() if k not in ("course", "numero_course")},
+                )
+                codes_examined.extend(fallback)
             if len(matches) != 1:
                 note = ("Cheval introuvable" if not matches else "Cheval présent dans plusieurs courses")
                 problems.append((slug, f"{note}, {day} {venue} {hour} (candidates: {','.join(codes_examined)})"))
@@ -116,8 +120,12 @@ def check(data, profiles, current, fetch_program=fetch_programme, fetch=fetch_pa
                 continue
             checked += 1
             if new_code != old_code or new_bib != old_bib:
+                if old_code and new_code != old_code:
+                    event.setdefault("course_declaree", old_code)
                 event["course"] = new_code
                 event["numero"] = new_bib
+                reunion, course = re.fullmatch(r"R(\d+)C(\d+)", new_code).groups()
+                event["reunion"], event["numero_course"] = int(reunion), int(course)
                 changes.append((slug, day, old_code, old_bib, new_code, new_bib))
                 print(f"[AVANT-COURSE] CORRECTION {slug} {day}: {old_code or '-'} n°{old_bib or '-'} -> {new_code} n°{new_bib} (identité PMU vérifiée)")
             else:

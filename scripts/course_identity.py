@@ -1,0 +1,73 @@
+"""Identité d'une course et références dans un programme fournisseur."""
+import re
+
+from hippodromes import normalize_venue as normalize, venue_key
+
+
+def number(value):
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if value > 0 else None
+    if isinstance(value, str) and re.fullmatch(r"\s*\d{1,3}\s*", value):
+        return int(value) or None
+    return None
+
+
+def course_number(event):
+    code = re.fullmatch(r"(?:R\d+)?C(\d+)", str(event.get("course") or "").strip(), re.I)
+    return (number(code[1]) if code else None) or number(event.get("numero_course"))
+
+
+def title(value):
+    name = normalize(value)
+    group = re.search(r" (?:GR|GROUPE) ([A-Z])$", name)
+    return (name[:group.start()], group[1]) if group else (name, "")
+
+
+def discipline(value):
+    name = normalize(value).removeprefix("TROT ").removeprefix("GALOP ")
+    if name in ("HAIE", "HAIES", "STEEPLE CHASE", "STEEPLECHASE", "STEEPLE", "CROSS", "CROSS COUNTRY"):
+        return "OBSTACLE"
+    return name if name in ("ATTELE", "MONTE", "PLAT", "OBSTACLE", "TROT", "GALOP") else ""
+
+
+def compatible_discipline(left, right):
+    a = discipline(left.get("type") or left.get("discipline"))
+    b = discipline(right.get("type") or right.get("discipline"))
+    return (not a or not b or a == b or
+            {a, b} in ({"TROT", "ATTELE"}, {"TROT", "MONTE"}, {"GALOP", "PLAT"}, {"GALOP", "OBSTACLE"}))
+
+
+def same_race(left, right):
+    """Compare une course connue pour le même cheval, quel que soit le numéro de réunion."""
+    if (not left.get("date") or left["date"] != right.get("date")
+            or not venue_key(left.get("hippodrome"))
+            or venue_key(left.get("hippodrome")) != venue_key(right.get("hippodrome"))
+            or not compatible_discipline(left, right)):
+        return False
+    a, b = course_number(left), course_number(right)
+    if a and b and a != b:
+        return False
+    same_id = False
+    for field in ("id_course_pmu", "id_course_letrot", "id_course_france_galop"):
+        first, second = left.get(field), right.get(field)
+        if first and second:
+            if str(first) != str(second):
+                return False
+            same_id = True
+    first, first_group = title(left.get("prix"))
+    second, second_group = title(right.get("prix"))
+    if first and second:
+        if first != second or (first_group and second_group and first_group != second_group):
+            return False
+        # Un prix dédoublé sans numéro comparable reste ambigu.
+        return first_group == second_group or bool(a and b) or same_id
+    return bool(a and b) or same_id
+
+
+def same_start(left, right):
+    if not same_race(left, right):
+        return False
+    a, b = number(left.get("numero")), number(right.get("numero"))
+    return not a or not b or a == b

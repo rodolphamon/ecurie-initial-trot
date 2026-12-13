@@ -14,6 +14,7 @@ import re
 import unicodedata
 from pathlib import Path
 from hippodromes import venue_key
+from course_identity import same_start
 
 ROOT = Path(__file__).resolve().parents[1]
 EDITORIAL = ROOT / "docs/chevaux/data/editorial.json"
@@ -36,8 +37,8 @@ def entry_key(value):
 
 def rank(value):
     value = normalized(value).replace(" ", "")
-    return {"1ER": 1, "1E": 1, "2E": 2, "2EME": 2,
-            "3E": 3, "3EME": 3}.get(value)
+    return {"1": 1, "1ER": 1, "1RE": 1, "1E": 1, "2": 2, "2E": 2, "2EME": 2,
+            "3": 3, "3E": 3, "3EME": 3}.get(value)
 
 
 def racing_type(horse, engagement):
@@ -80,15 +81,21 @@ def ownership(horse, engagement, discipline):
 
 
 def valid_engagement(data, slug, performance):
-    for event in data.get("engagements", {}).get(slug, []):
-        if not isinstance(event, dict):
-            continue
-        if (event.get("date") == performance.get("date")
-                and venue_key(event.get("hippodrome")) == venue_key(performance.get("hippodrome"))
-                and normalized(event.get("course")) == normalized(performance.get("course"))
-                and str(event.get("numero", "")) == str(performance.get("numero", ""))):
-            return event
-    return None
+    matches = [event for event in data.get("engagements", {}).get(slug, [])
+               if isinstance(event, dict) and same_start(event, performance)
+               and str(event.get("numero") or "") == str(performance.get("numero") or "")
+               and event.get("numero")]
+    return matches[0] if len(matches) == 1 else None
+
+
+def official_source(performance):
+    pmu = str(performance.get("source_api") or performance.get("details_source_api") or "")
+    source = str(performance.get("source_officielle") or performance.get("source_url") or "")
+    return pmu.startswith(PMU_SOURCE) or bool(re.fullmatch(
+        r"https://(?:www\.letrot\.com/courses/\d{4}-\d{2}-\d{2}/\d+/\d+"
+        r"|www\.france-galop\.com/fr/course/detail/[^\s]+"
+        r"|www\.ornecourses\.com/course\.php\?id=\d+)", source
+    ))
 
 
 def synchronize(editorial, horses, wins, podiums):
@@ -113,7 +120,7 @@ def synchronize(editorial, horses, wins, podiums):
             if (not isinstance(day, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day)
                     or day <= base_day or placing is None
                     or performance.get("officiel") is not True
-                    or not str(performance.get("source_api", "")).startswith(PMU_SOURCE)):
+                    or not official_source(performance)):
                 continue
             event = valid_engagement(editorial, slug, performance)
             if not event:

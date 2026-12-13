@@ -10,6 +10,7 @@ import re
 import urllib.request
 
 import monitor_pmu_results as pmu
+from course_identity import same_start
 from synchroniser_engagements_contributions import (
     get_rows, identity, merge, merge_values, rank_key, same_race, state,
 )
@@ -17,6 +18,13 @@ from synchroniser_engagements_contributions import (
 LETROT = "https://www.letrot.com"
 FRANCE_GALOP = "https://www.france-galop.com"
 TROT = {"TROT", "ATTELE", "MONTE"}
+
+
+def source_issue(source, day, error, **context):
+    issue = {"source": source, "date": day, "motif": type(error).__name__, **context}
+    if isinstance(getattr(error, "code", None), int):
+        issue["http_status"] = error.code
+    return issue
 
 
 class SourceData(HTMLParser):
@@ -170,7 +178,7 @@ def discover(profiles, now, fetch=source):
                         and re.fullmatch(r"\d+", str(item.get("numHippodrome")))):
                     meetings.append((day, item["numHippodrome"]))
         except (OSError, ValueError) as error:
-            errors.append({"source": "LeTROT", "date": day, "motif": type(error).__name__})
+            errors.append(source_issue("LeTROT", day, error))
     checked = 0
     with ThreadPoolExecutor(max_workers=2) as pool:
         tasks = {pool.submit(pmu.retry_fetch, fetch, f"{LETROT}/courses/programme/{day}/{venue}",
@@ -184,7 +192,7 @@ def discover(profiles, now, fetch=source):
                 found.extend(project_meeting(payload, day, profiles, now.isoformat()))
                 checked += 1
             except (OSError, ValueError) as error:
-                errors.append({"source": "LeTROT", "date": day, "hippodrome": venue, "motif": type(error).__name__})
+                errors.append(source_issue("LeTROT", day, error, hippodrome=venue))
     return sorted(found, key=lambda x: (x[1]["date"], x[0], x[1]["prix"])), errors, checked
 
 
@@ -298,7 +306,7 @@ def discover_galop(profiles, now, fetch=source_html):
                 raise ValueError("Programme France Galop sans réunions lisibles")
             meetings.extend((day, path) for path in paths)
         except (OSError, ValueError) as error:
-            errors.append({"source": "France Galop", "date": day, "motif": type(error).__name__})
+            errors.append(source_issue("France Galop", day, error))
     pages = {}
     with ThreadPoolExecutor(max_workers=2) as pool:
         jobs = {pool.submit(pmu.retry_fetch, fetch, FRANCE_GALOP + path, FRANCE_GALOP): (day, path)
@@ -314,7 +322,7 @@ def discover_galop(profiles, now, fetch=source_html):
                 for race in galop_links(table[0], r"/fr/course/detail/\d{4}/[PO]/[A-Za-z0-9]+"):
                     pages[race] = day
             except (OSError, ValueError) as error:
-                errors.append({"source": "France Galop", "date": day, "motif": type(error).__name__})
+                errors.append(source_issue("France Galop", day, error, reunion=path))
         queue = sorted(pages.items())
         if queue:
             pivot = (int(now.timestamp()) // 3600 * 20) % len(queue)
@@ -328,8 +336,7 @@ def discover_galop(profiles, now, fetch=source_html):
                 found.extend(galop_race(job.result(), day, path, profiles, now.isoformat()))
                 checked += 1
             except (OSError, ValueError) as error:
-                errors.append({"source": "France Galop", "date": day, "course": path,
-                               "motif": type(error).__name__})
+                errors.append(source_issue("France Galop", day, error, course=path))
     return sorted(found, key=lambda x: (x[1]["date"], x[0], x[1]["prix"])), errors, checked
 
 
@@ -339,8 +346,9 @@ def apply_discovered(data, matches, today, issues, now=None):
         rows = data["engagements"].get(slug, [])
         if event.get("officiel") is True:
             results = data["performances"].setdefault(slug, [])
-            known = [r for r in results if same_race(r, event) or identity(r)[:2] == identity(event)[:2]]
-            if len(known) > 1 or (known and rank_key(known[0].get("rang")) != rank_key(event["rang"])):
+            known = [r for r in results if same_start(r, event)]
+            collision = not known and any(identity(r)[:2] == identity(event)[:2] for r in results)
+            if collision or len(known) > 1 or (known and rank_key(known[0].get("rang")) != rank_key(event["rang"])):
                 issues.append({"cheval": slug, "date": event["date"], "motif": "résultat officiel à recouper"})
                 continue
             if known:

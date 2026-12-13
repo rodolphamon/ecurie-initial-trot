@@ -67,9 +67,10 @@ export function pmuPerformance(event: Record<string, any>, race: Record<string, 
   const incident = text(runner.incident);
   const disqualified = trot && runner.statut !== "NON_PARTANT" &&
     /^(?:DISQUALIFIE|DISQUALIFIEE|DISQUALIFIE POUR ALLURES? IRREGULIERES?|DISQUALIFIEE POUR ALLURES? IRREGULIERES?|DISQUALIFIE AU POTEAU|DISQUALIFIEE AU POTEAU|DAI|DA)$/.test(incident);
-  if (!target && !disqualified) return null;
-  if (target && disqualified) return null;
-  const rank = target ? String(target.rang) : "DAI";
+  const explicitRank: Record<string, string> = {TOMBE:"T", TOMBEE:"T", ARRETE:"A", ARRETEE:"A"};
+  const code = disqualified ? "DAI" : explicitRank[incident];
+  if (runner.statut === "NON_PARTANT" || (!target && !code) || (target && code)) return null;
+  const rank = target ? String(target.rang) : code;
   const course = event.course.toUpperCase();
   const url = "https://www.equidia.fr/courses/" + event.date + "/" + course.replace("C", "/C");
   const result: Record<string, any> = {
@@ -100,7 +101,7 @@ export function pmuPerformance(event: Record<string, any>, race: Record<string, 
   if (target && chrono) values.reduction_km = Math.floor(chrono / 60000) + "′" + String(Math.floor(chrono / 1000) % 60).padStart(2, "0") + "″" + Math.floor(chrono / 100) % 10;
   if (target && arrivee.filter(row => row.rang === target.rang).length === 1)
     values.allocation_place = pmuAllocation(race, target.rang);
-  if (!target && disqualified) values.allocation_place = 0;
+  if (!target && code) values.allocation_place = 0;
   for (const [key, value] of Object.entries(values)) if (value !== null && value !== undefined && value !== "") result[key] = value;
   return result;
 }

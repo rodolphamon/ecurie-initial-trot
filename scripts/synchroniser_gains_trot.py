@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contrôle automatique des gains de carrière sur les fiches publiques LeTROT.
+"""Contrôle automatique des gains de carrière et records sur les fiches publiques LeTROT.
 
 Ne recalcule JAMAIS les gains à partir des allocations ou des places : seul le
 cumul « Gains Totaux » de la fiche officielle du bon cheval fait foi.
@@ -32,6 +32,7 @@ EDITORIAL = ROOT / "docs/chevaux/data/editorial.json"
 PARIS = ZoneInfo("Europe/Paris")
 RECENT_DAYS = 14
 MAX_GAINS = 20_000_000
+TIME = r"""([1-2])\s*['′’]\s*([0-5]?\d)\s*(?:''|′′|["″”])\s*(\d)"""
 
 
 def normalized(value):
@@ -94,6 +95,25 @@ def parse_gains_totaux(html, expected_name):
     if not 0 <= amount <= MAX_GAINS:
         raise ValueError("Montant LeTROT hors limites")
     return amount
+
+
+def parse_record(html):
+    parser = VisibleText()
+    parser.feed(html)
+    records = re.findall(r"\bRecord\s+absolu\s*:?\s*" + TIME + r"\b",
+                         " ".join(parser.parts), flags=re.I)
+    if len(records) != 1:
+        return None
+    minute, seconds, tenth = map(int, records[0])
+    return f"{minute}'{seconds:02}\"{tenth}"
+
+
+def record_tenths(value):
+    match = re.fullmatch(TIME, str(value or "").strip())
+    if not match:
+        return None
+    minute, seconds, tenth = map(int, match.groups())
+    return minute * 600 + seconds * 10 + tenth
 
 
 def official_url(horse):
@@ -178,6 +198,13 @@ def reconcile(effectif, profiles, editorial, today, scope, fetch=fetch_page):
             print(f"::warning title=Gains non vérifiés::{slug} : LeTROT inaccessible ou non exploitable ({type(exc).__name__})")
             continue
         report["checked"] += 1
+        record = parse_record(html)
+        old_record = info.get("record")
+        previous_time = record_tenths(old_record)
+        if record and (not old_record or (previous_time and record_tenths(record) < previous_time)):
+            info.update(record=record, record_source_url=url, record_verified_at=today.isoformat())
+            print(f"[RECORD] CONFIRMÉ {slug} : {old_record!r} -> {record}")
+            changed = True
         current = info.get("gains")
         if current is not None and (isinstance(current, bool) or not isinstance(current, int) or current < 0):
             report["pending"].append((slug, "Montant local invalide"))
@@ -202,8 +229,12 @@ def reconcile(effectif, profiles, editorial, today, scope, fetch=fetch_page):
 
 
 def tests():
-    html = '<html><h1>LUCKY DES GAUDINES</h1><div>Gains Totaux</div><strong>43 285</strong><div>Record absolu</div></html>'
+    html = """<html><h1>LUCKY DES GAUDINES</h1><div>Gains Totaux</div><strong>43 285</strong>
+<div>Record absolu</div><strong>1&#039;12&#039;&#039;2</strong></html>"""
     assert parse_gains_totaux(html, "LUCKY DES GAUDINES") == 43285
+    assert parse_record(html) == '1\'12"2'
+    assert record_tenths("1′12″2") == 722
+    assert parse_record(html + html) is None
     for sample, name in (
         (html, "MYRTILLE MARBOULA"),
         ('<h1>LUCKY DES GAUDINES</h1><div>Record</div><b>43285</b>', "LUCKY DES GAUDINES"),
@@ -234,6 +265,7 @@ def tests():
         return page["lucky" if "LUCKY" in url else "myrtille"]
     changed, rep = reconcile(rows, profiles, editorial, date(2026, 11, 17), "recent", mock_fetch)
     assert changed and rep["updated"] == [("lucky", 34600, 43285)]
+    assert rows["horses"]["lucky"]["record"] == '1\'12"2'
     assert rows["horses"]["myrtille"]["gains"] == 72115
     assert len(rep["pending"]) == 1 and rep["pending"][0][0] == "mona"
     changed, rep = reconcile(rows, profiles, editorial, date(2026, 11, 17), "all", mock_fetch)

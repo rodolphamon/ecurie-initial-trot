@@ -1,4 +1,6 @@
 import {venueKey as pmuVenue} from "../_shared/hippodromes.ts";
+import {compatibleDiscipline,courseDiscipline,courseNumber,courseText as pmuText} from "../_shared/course-identity.ts";
+import {pmuCandidates,programmeNumber as pmuNumber,programmeRaces,sameRace,sameStart} from "../_shared/course-identity.ts";
 // Écurie Initial — moteur Push. Exécution CRON toutes les minutes (Europe/Paris).
 // Aucun envoi sans abonnement volontaire ; aucune notification de simple engagement.
 // Résultat officiel : exige "officiel": true sur la performance vérifiée.
@@ -23,7 +25,7 @@ const NON_PARTANT = new Set(["non-partant", "np"]);
 // Seul le statut explicitement validé « Partant confirmé » déclenche les alertes.
 // « declare » peut résulter d’une simple déclaration de monte, sans partant officiel.
 const CONFIRMED = new Set(["partant"]);
-type Event = { numero?: unknown; partants?: any[]; type?: string; discipline?: string; date: string; hippodrome?: string; heure?: string; statut?: string; prix?: string; course?: string; reunion_annulee?: boolean };
+type Event = { numero?: unknown; partants?: any[]; type?: string; discipline?: string; date: string; hippodrome?: string; heure?: string; statut?: string; prix?: string; course?: string; numero_course?: unknown; reunion?: number; corde?: number; course_declaree?: string; reunion_annulee?: boolean };
 // La réunion d'Amiens du 18/11 est annulée. Le partant reste visible dans l'app,
 // mais ne doit jamais générer de rappel ni de recherche automatique de résultat.
 const cancelledRace = (slug: string, e: Event): boolean =>
@@ -142,13 +144,6 @@ const iso=(n:number)=>new Date(n).toISOString();
 // définitives à partir de H+12 min, uniquement pour les chevaux/n°/courses
 // déclarés. Aucune place non classée n'est déduite.
 const PMU_PROGRAM = "https://online.turfinfo.api.pmu.fr/rest/client/1";
-const pmuText=(s:unknown)=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
-  .toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
-const pmuNumber=(value:unknown)=> {
-  if(typeof value==="number" && Number.isInteger(value) && value>0)return value;
-  if(typeof value==="string" && /^\d{1,3}$/.test(value.trim()))return Number(value.trim());
-  return null;
-};
 async function pmuJSON(url:string) {
   const response=await fetch(url,{
     cache:"no-store",signal:AbortSignal.timeout(3500),
@@ -161,24 +156,23 @@ async function pmuJSON(url:string) {
 async function pmuOfficialAlerts(
   editorial:Record<string,any>, horseNames:Record<string,string>, now:number,
 ):Promise<number> {
-  const targets: {slug:string;event:Event & {numero?:unknown};depart:number;bib:number;reunion:number;course:number;id:string}[]=[];
+  const targets: {slug:string;event:Event & {numero?:unknown};depart:number;bib:number;id:string}[]=[];
   for(const [slug,entries] of Object.entries(editorial.engagements||{})){
     if(!Array.isArray(entries) || !horseNames[slug])continue;
     for(const event of entries as (Event & {numero?:unknown})[]){
       if(!event || cancelledRace(slug,event) || !CONFIRMED.has(String(event.statut||"").toLowerCase()))continue;
       if(!/^\d{4}-\d{2}-\d{2}$/.test(event.date||""))continue;
-      const m=String(event.course||"").match(/^R(\d+)C(\d+)$/i);
       const bib=pmuNumber(event.numero),departure=parisDeparture(event.date,event.heure);
-      if(!m || !bib || !departure || !event.hippodrome)continue;
+      if(!bib || !departure || !event.hippodrome || !(courseNumber(event)||event.prix))continue;
       const depart=Date.parse(departure),age=now-depart;
       if(age<12*60000 || age>12*3600000)continue;
       if(age>3*3600000 && new Date(now).getUTCMinutes()%5!==0)continue;
       // Les résultats déjà publiés par GitHub sont traités ci-dessous.
       const already=(editorial.performances?.[slug]||[]).some((p:Record<string,unknown>)=>
-        p.date===event.date&&pmuVenue(p.hippodrome)===pmuVenue(event.hippodrome)
-        &&(p.officiel===true||p.statut==="officiel"));
+        (p.officiel===true||p.statut==="officiel")&&(sameStart(p,event)||
+          (!courseNumber(p)&&!p.prix&&p.date===event.date&&pmuVenue(p.hippodrome)===pmuVenue(event.hippodrome))));
       if(already)continue;
-      targets.push({slug,event,depart,bib,reunion:Number(m[1]),course:Number(m[2]),
+      targets.push({slug,event,depart,bib,
         id:"results:"+slug+"|"+event.date+"|"+esc(event.hippodrome).toLowerCase()});
     }
   }
@@ -194,7 +188,8 @@ async function pmuOfficialAlerts(
       const {data:exists,error:existsError}=await sb.from("ei_push_alerts")
         .select("id,payload").eq("id",item.id).maybeSingle();
       if(existsError)throw existsError;
-      if(exists?.payload?.official===true && (exists.payload.source!=="PMU - arrivée définitive" || exists.payload.rang==="DAI" || exists.payload.performance?.arrivee?.length))continue;
+      if(exists?.payload?.official===true && exists.payload.source==="PMU - arrivée définitive"
+        && (exists.payload.rang==="DAI" || exists.payload.performance?.arrivee?.length))continue;
       const day=item.event.date;
       let payload=programmeCache.get(day);
       if(!payload){
@@ -202,49 +197,29 @@ async function pmuOfficialAlerts(
         payload=await pmuJSON(PMU_PROGRAM+"/programme/"+ymd);
         programmeCache.set(day,payload);
       }
-      const meetings=payload?.programme?.reunions??payload?.reunions;
-      if(!Array.isArray(meetings))continue;
-      const meeting=meetings.find((m:any)=>
-        pmuNumber(m?.numOfficiel??m?.numReunion??m?.numOrdre)===item.reunion);
-      if(!meeting)continue;
-      const hippodrome=meeting.hippodrome;
-      const officialVenue=typeof hippodrome==="string"?hippodrome:
-        hippodrome?.libelleCourt||hippodrome?.libelleLong||hippodrome?.libelle||hippodrome?.nom;
-      if(pmuVenue(officialVenue)!==pmuVenue(item.event.hippodrome))continue;
-      const race=(meeting.courses||[]).find((c:any)=>
-        pmuNumber(c?.numOrdre??c?.numCourse)===item.course);
-      if(!race || race.arriveeDefinitive!==true || !Array.isArray(race.ordreArrivee))continue;
-      let rank=0,offset=0,valid=true;
-      for(const group of race.ordreArrivee){
-        const entries=Array.isArray(group)?group:[group];
-        const numbers=entries.map(pmuNumber);
-        if(!numbers.length||numbers.some(n=>n===null)){valid=false;break}
-        if(numbers.includes(item.bib)){rank=offset+1;break}
-        offset+=numbers.length;
-      }
-      if(!valid)continue;
+      const candidates=pmuCandidates(payload,item.event);
+      // En cas d'ambiguïté, toutes les listes candidates doivent être lisibles.
+      // Le code utilisé dans l'URL est celui du programme PMU courant.
       const ymd=day.slice(8,10)+day.slice(5,7)+day.slice(0,4);
-      const participants=await pmuJSON(PMU_PROGRAM+"/programme/"+ymd+
-        "/R"+item.reunion+"/C"+item.course+"/participants");
-      if(!Array.isArray(participants?.participants))continue;
-      const horseMatches=participants.participants.filter((p:any)=>
-        pmuNumber(p?.numPmu)===item.bib);
-      if(horseMatches.length!==1 ||
-         pmuText(horseMatches[0].nom)!==pmuText(horseNames[item.slug]))continue;
-      const performance=pmuPerformance(item.event,race,participants.participants,item.bib,horseNames[item.slug]);
+      const verified:{code:string;race:Record<string,any>;rows:Record<string,any>[]}[]=[];
+      for(const {code,race} of candidates){
+        const {participants:rows}=await pmuJSON(PMU_PROGRAM+"/programme/"+ymd+"/"+code.replace("C","/C")+"/participants");
+        if(!Array.isArray(rows))throw Error("Liste PMU illisible");
+        const matching=rows.filter(p=>pmuText(p?.nom)===pmuText(horseNames[item.slug]));
+        if(matching.length===1 && pmuNumber(matching[0].numPmu)===item.bib)verified.push({code,race,rows});
+      }
+      if(verified.length!==1)continue;
+      const {code,race,rows}=verified[0];
+      const performance=pmuPerformance({...item.event,course:code},race,rows,item.bib,horseNames[item.slug]);
       if(!performance)continue;
       const alert:Alert={id:item.id,categorie:"results",cheval_slug:item.slug,payload:{
         nom:horseNames[item.slug],hippodrome:item.event.hippodrome,
         date:day,race_departure:iso(item.depart),rang:displayRank(performance.rang),official:true,pilotTest:false,
         source:"PMU - arrivée définitive",performance,
       },expires_at:iso(now+36*3600_000)};
-      if(exists){
-        // Compléter l'alerte en place : son ID et ses livraisons restent identiques.
-        const {error}=await sb.from("ei_push_alerts").update({payload:alert.payload}).eq("id",item.id);
-        if(error)throw error;
-      }else await saveAlert(alert);
+      await saveAlert(alert);
       console.log("[PMU-PUSH] Arrivée officielle vérifiée : "+item.slug+
-        " R"+item.reunion+"C"+item.course+" n°"+item.bib+" "+performance.rang);
+        " "+code+" n°"+item.bib+" "+performance.rang);
       added++;
     }catch(error){
       console.warn("[PMU-PUSH] Vérification différée : "+item.slug+" "+
@@ -330,6 +305,7 @@ function projectField(rows:any[],previous:any[]=[],discipline=""):any[]|null {
     // empêche le robot SQL et le précontrôle de réécrire la même monte.
     delete row.driver;delete row.jockey;
     if(who)row[galop?"jockey":"driver"]=who;
+    if(!galop)delete row.corde;
     if(galop){
       const corde=pmuNumber(p.placeCorde),poids=pmuNumber(p.handicapPoids);
       if(corde!==null&&corde>0)row.corde=corde;
@@ -400,7 +376,6 @@ async function pmuPreflight(
     const expectedCode=String(evt.course||"").toUpperCase();
     const expectedBib=pmuNumber(evt.numero);
     const hasHour=!!parisDeparture(evt.date,evt.heure);
-    const expectedTitle=pmuText(evt.prix);
     const remainingMinutes=hasHour?(departure-now)/60000:Infinity;
     try{
       const day=evt.date,ymd=day.slice(8,10)+day.slice(5,7)+day.slice(0,4);
@@ -409,58 +384,47 @@ async function pmuPreflight(
         programme=await pmuJSON(PMU_PROGRAM+"/programme/"+ymd);
         cache.set(day,programme);
       }
-      const meetings=programme?.programme?.reunions??programme?.reunions;
-      if(!Array.isArray(meetings))continue;
-      const matches:{code:string;bib:number;start:number|null;nonPartant:boolean;partants:any[]|null}[]=[];
-      const races:{code:string;race:Record<string,unknown>;start:number|null}[]=[];
-      for(const meeting of meetings){
-        const reunion=pmuNumber(meeting?.numOfficiel??meeting?.numReunion??meeting?.numOrdre);
-        const place=meeting?.hippodrome;
-        const venue=typeof place==="string"?place:
-          place?.libelleCourt||place?.libelleLong||place?.libelle||place?.nom;
-        if(!reunion || pmuVenue(venue)!==pmuVenue(evt.hippodrome))continue;
-        for(const race of meeting?.courses||[]){
-          const number=pmuNumber(race?.numOrdre??race?.numCourse);
-          if(!number)continue;
+      let candidates=pmuCandidates(programme,evt);
+      // Les anciennes déclarations sans prix ni référence exploitable
+      // demandent une heure officielle à cinq minutes près.
+      if(!evt.prix && hasHour){
+        const close=programmeRaces(programme).filter(({venue,race})=>{
           const start=pmuRaceStart(race);
-          const code="R"+reunion+"C"+number;
-          const titleMatch=!!expectedTitle && [race.libelle,race.libelleCourt,race.libelleLong,race.nomPrix].some(v=>pmuText(v)===expectedTitle);
-          const codeMatch=code===expectedCode;
-          // Identité par intitulé ou code exact ; pour les anciens dossiers,
-          // proximité horaire seulement si une heure existe déjà.
-          const near=hasHour && start!==null && Math.abs(start-departure)<=15*60000;
-          if(!titleMatch && !codeMatch && !near)continue;
-          races.push({code,race,start});
-        }
+          return pmuVenue(venue)===pmuVenue(evt.hippodrome)&&compatibleDiscipline(evt,{type:race.discipline})
+            &&start!==null&&Math.abs(start-departure)<=5*60000;
+        });
+        if(close.length)candidates=close;
       }
-      // Quand l'heure n'est pas connue dans la réponse PMU, privilégier
-      // le code complet déclaré ; sinon ne sonder que quelques courses.
-      races.sort((a,b)=>{
-        const aMatch=a.code===expectedCode?0:1,bMatch=b.code===expectedCode?0:1;
-        if(aMatch!==bMatch)return aMatch-bMatch;
-        const titleMatch=(r:typeof a)=>!!expectedTitle && [r.race.libelle,r.race.libelleCourt,r.race.libelleLong,r.race.nomPrix].some(v=>pmuText(v)===expectedTitle);
-        if(titleMatch(a)!==titleMatch(b))return titleMatch(a)?-1:1;
-        return (a.start===null?3600000:Math.abs(a.start-departure))
-             -(b.start===null?3600000:Math.abs(b.start-departure));
-      });
-      for(const candidate of races.slice(0,7)){
+      if(!candidates.length)continue;
+      const matches:{code:string;bib:number;start:number|null;nonPartant:boolean;partants:any[]|null;corde:number|null}[]=[];
+      let unavailable=false;
+      for(const candidate of candidates){
         try{
           const participants=await pmuJSON(PMU_PROGRAM+"/programme/"+ymd+"/"
             +candidate.code.slice(0,candidate.code.indexOf("C"))+"/"
             +candidate.code.slice(candidate.code.indexOf("C"))+"/participants");
-          if(!Array.isArray(participants?.participants))continue;
-          const same=participants.participants.filter((p:any)=>
-            pmuText(p?.nom)===targetName && pmuNumber(p?.numPmu)!==null);
-          if(same.length===1)matches.push({
-            code:candidate.code,bib:pmuNumber(same[0].numPmu)!,start:candidate.start,
-            nonPartant:same[0].statut==="NON_PARTANT",
-            partants:projectField(participants.participants,evt.partants,evt.type||evt.discipline||""),
-          });
+          if(!Array.isArray(participants?.participants)||!participants.participants.length){
+            unavailable=true;break;
+          }
+          const same=participants.participants.filter((p:any)=>pmuText(p?.nom)===targetName);
+          const bib=pmuNumber(same[0]?.numPmu);
+          if(same.length===1&&bib&&["PARTANT","NON_PARTANT"].includes(same[0].statut)){
+            const discipline=courseDiscipline(candidate.race.discipline);
+            matches.push({
+              code:candidate.code,bib,start:pmuRaceStart(candidate.race),
+              nonPartant:same[0].statut==="NON_PARTANT",
+              partants:projectField(participants.participants,evt.partants,discipline),
+              corde:["PLAT","OBSTACLE"].includes(discipline)?pmuNumber(same[0].placeCorde):null,
+            });
+          }
         }catch(err){
+          unavailable=true;
           console.warn("[AVANT-COURSE] Partants indisponibles "+slug+" "+candidate.code+" "
             +(err instanceof Error?err.name:"PMU"));
+          break;
         }
       }
+      if(unavailable)continue;
       if(matches.length!==1){
         if(remainingMinutes>=0&&remainingMinutes<=90){
           await saveAlert({id:"preflight:"+slug+"|"+day+"|"+pmuText(evt.hippodrome),
@@ -479,10 +443,15 @@ async function pmuPreflight(
       const matchClock=match.start===null?null:parisNow(new Date(match.start));
       const verifiedHour=matchClock?.date===day?String(matchClock.hour).padStart(2,"0")+":"+String(matchClock.minute).padStart(2,"0"):null;
       confirmed++;
-      const signature=(rows:any[]|undefined)=>JSON.stringify((rows||[]).map(p=>[p.numero,p.cheval,p.driver||"",p.jockey||"",!!p.non_partant]));
+      const signature=(rows:any[]|undefined)=>JSON.stringify((rows||[]).map(p=>
+        [p.numero,p.cheval,p.driver||"",p.jockey||"",!!p.non_partant,p.corde??null,p.poids??null,p.ferrure??null]));
       const fieldChanged=!!match.partants && signature(match.partants)!==signature(evt.partants);
-      if(match.code===expectedCode && match.bib===expectedBib&&!match.nonPartant&&(!verifiedHour||verifiedHour===evt.heure)&&!fieldChanged)continue;
-      const change={course:match.code,numero:match.bib,...(match.partants?{partants:match.partants,partants_source:PMU_PROGRAM+"/programme/"+ymd+"/"+match.code.replace("C","/C")+"/participants"}:{}),...(verifiedHour?{heure:verifiedHour,heure_source:PMU_PROGRAM+"/programme/"+ymd+"/"+match.code.replace("C","/C")} : {}),...(match.nonPartant?{
+      const cordeChanged=!!match.corde&&match.corde!==pmuNumber(evt.corde);
+      if(match.code===expectedCode && match.bib===expectedBib&&!match.nonPartant&&(!verifiedHour||verifiedHour===evt.heure)&&!fieldChanged&&!cordeChanged)continue;
+      const change={course:match.code,numero:match.bib,numero_course:courseNumber({course:match.code}),
+        reunion:Number(match.code.match(/^R(\d+)/)?.[1]),
+        ...(expectedCode&&expectedCode!==match.code?{course_declaree:evt.course_declaree||evt.course}:{}),
+        ...(cordeChanged?{corde:match.corde}:{}),...(match.partants?{partants:match.partants,partants_source:PMU_PROGRAM+"/programme/"+ymd+"/"+match.code.replace("C","/C")+"/participants"}:{}),...(verifiedHour?{heure:verifiedHour,heure_source:PMU_PROGRAM+"/programme/"+ymd+"/"+match.code.replace("C","/C")} : {}),...(match.nonPartant?{
         statut:"non-partant",non_partant_verifie_le:iso(now),
         non_partant_source:PMU_PROGRAM+"/programme/"+ymd+"/"+match.code.replace("C","/C")+"/participants",
       }:{})};
@@ -512,7 +481,7 @@ async function pmuPreflight(
           (expectedCode||"-")+" n°"+(expectedBib||"-")+" -> "+
           match.code+" n°"+match.bib);
       }else{
-        if(fieldChanged || match.nonPartant || (verifiedHour && verifiedHour!==evt.heure)){
+        if(fieldChanged || cordeChanged || match.nonPartant || (verifiedHour && verifiedHour!==evt.heure)){
           const updated=editorial.engagements[slug].map((e:any,i:number)=>i===index?{...e,...change}:e);
           const {error}=await sb.from("ei_contributions_engagements")
             .insert({cheval_slug:slug,engagements:updated});
@@ -582,10 +551,7 @@ async function run() {
         staticFields=Array.isArray(data.courses)?data.courses:[];
       }catch{staticFields=[];}
     }
-    const code=String(e.course||"").toUpperCase();
-    const matches=(staticFields||[]).filter(c=>c.cheval_slug===slug&&c.date===e.date&&pmuVenue(c.hippodrome)===pmuVenue(e.hippodrome)
-      &&(!code||code===c.course||(/^C\d+$/.test(c.course)&&code.endsWith(c.course)&&pmuText(c.prix)===pmuText(e.prix)))
-      &&containsRunner(c.partants,name,e.numero));
+    const matches=(staticFields||[]).filter(c=>c.cheval_slug===slug&&sameRace(c,e)&&containsRunner(c.partants,name,e.numero));
     return matches.length===1;
   }
   for (const [slug,events] of Object.entries(ed.engagements||{})) {
@@ -647,7 +613,7 @@ async function run() {
         nom:horseNames[slug]||slug.replace(/-/g," ").toUpperCase(),
         hippodrome:esc(p.hippodrome),rang:displayRank(p.rang||p.classement||"Résultat disponible"),date,
         official,pilotTest:pilotValidated,performance:official?p:undefined,
-        race_departure:(ed.engagements?.[slug]||[]).filter((e:Event)=>e.date===date&&resultVenue(e.hippodrome)===resultVenue(p.hippodrome)).map((e:Event)=>parisDeparture(e.date,e.heure)).find(Boolean)
+        race_departure:(ed.engagements?.[slug]||[]).filter((e:Event)=>sameStart(e,p)).map((e:Event)=>parisDeparture(e.date,e.heure)).find(Boolean)
       },expires_at:iso(now+36*3600_000)});counts.alerts++;
     }
   }

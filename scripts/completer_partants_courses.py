@@ -5,7 +5,7 @@ import json
 from datetime import datetime, timedelta
 
 import monitor_pmu_results as pmu
-from completer_arrivees_historiques import venue_key
+from course_identity import discipline, same_race
 
 OUTPUT = pmu.ROOT / "docs/chevaux/data/partants-courses.json"
 
@@ -31,70 +31,59 @@ def enrich_rows(rows, references):
 
 def roster(day, venue, slug, name, event, programme, fetch=pmu.fetch_participants):
     matches = []
-    for meeting in pmu.meetings(programme):
-        if venue_key(pmu.label(meeting.get("hippodrome"))) != venue_key(venue):
+    for code, race in pmu.pmu_candidates(programme, {**event, "date": day, "hippodrome": venue}):
+        entries = fetch(day, code)
+        own = [p for p in entries if pmu.normalize(p.get("nom")) == pmu.normalize(name)]
+        if len(own) != 1 or not pmu.number(own[0].get("numPmu")):
             continue
-        for race in meeting.get("courses", []):
-            code = f"R{pmu.number(meeting.get('numOfficiel'))}C{pmu.number(race.get('numOrdre'))}"
-            known = str(event.get("course") or "").strip().upper()
-            # France Galop peut fournir C7 sans numéro de réunion. Le cheval,
-            # son numéro et l’hippodrome doivent toujours identifier une seule course.
-            if known and known != code and known != f"C{pmu.number(race.get('numOrdre'))}":
+        if event.get("numero") and pmu.number(event["numero"]) != pmu.number(own[0]["numPmu"]):
+            continue
+        if own[0].get("statut") not in ("PARTANT",):
+            continue
+        key = "driver" if pmu.normalize(race.get("discipline")) == "ATTELE" else "jockey"
+        galop = discipline(race.get('discipline')) in ('PLAT', 'OBSTACLE')
+        rows = []
+        for p in entries:
+            if not pmu.number(p.get("numPmu")) or not p.get("nom"):
                 continue
-            entries = fetch(day, code)
-            own = [p for p in entries if pmu.normalize(p.get("nom")) == pmu.normalize(name)]
-            if len(own) != 1 or not pmu.number(own[0].get("numPmu")):
-                continue
-            if event.get("numero") and pmu.number(event["numero"]) != pmu.number(own[0]["numPmu"]):
-                continue
-            if own[0].get("statut") not in ("PARTANT",):
-                continue
-            key = "driver" if pmu.normalize(race.get("discipline")) == "ATTELE" else "jockey"
-            galop = pmu.normalize(race.get('discipline')) in ('PLAT', 'HAIE', 'STEEPLE CHASE', 'CROSS')
-            rows = []
-            for p in entries:
-                if not pmu.number(p.get("numPmu")) or not p.get("nom"):
-                    continue
-                row = {"numero": pmu.number(p["numPmu"]), "cheval": p["nom"]}
-                person = pmu.label(p.get("driver") or p.get("jockey")).strip()
-                if person:
-                    row[key] = person
-                if galop:
-                    if pmu.number(p.get('placeCorde')):
-                        row['corde'] = pmu.number(p['placeCorde'])
-                    weight = p.get('handicapPoids')
-                    if isinstance(weight, (int, float)) and not isinstance(weight, bool) and 100 <= weight <= 1000:
-                        row['poids'] = weight / 10
-                if p.get("statut") == "NON_PARTANT":
-                    row["non_partant"] = True
-                rows.append(row)
-            expected = pmu.number(race.get("nombreDeclaresPartants"))
-            if expected and len(rows) < expected:
-                continue
-            matches.append({"date": day, "hippodrome": venue, "course": code,
-                            "cheval_slug": slug, "partants": sorted(rows, key=lambda p: p["numero"]),
-                            "source_api": f"{pmu.PMU}/programme/{day[8:10]}{day[5:7]}{day[:4]}/{code.replace('C','/C')}/participants"})
+            row = {"numero": pmu.number(p["numPmu"]), "cheval": p["nom"]}
+            person = pmu.label(p.get("driver") or p.get("jockey")).strip()
+            if person:
+                row[key] = person
+            if galop:
+                if pmu.number(p.get('placeCorde')):
+                    row['corde'] = pmu.number(p['placeCorde'])
+                weight = p.get('handicapPoids')
+                if isinstance(weight, (int, float)) and not isinstance(weight, bool) and 100 <= weight <= 1000:
+                    row['poids'] = weight / 10
+            if p.get("statut") == "NON_PARTANT":
+                row["non_partant"] = True
+            rows.append(row)
+        expected = pmu.number(race.get("nombreDeclaresPartants"))
+        if expected and len(rows) < expected:
+            continue
+        matches.append({"date": day, "hippodrome": venue, "course": code,
+                        "prix": race.get("libelle") or event.get("prix"),
+                        "type": race.get("discipline"),
+                        "cheval_slug": slug, "partants": sorted(rows, key=lambda p: p["numero"]),
+                        "source_api": f"{pmu.PMU}/programme/{day[8:10]}{day[5:7]}{day[:4]}/{code.replace('C','/C')}/participants"})
     return matches[0] if len(matches) == 1 else None
 
 
 def previous_matching(previous, slug, day, event, name):
     """Conserver la dernière liste identifiée tant que le PMU ne fournit pas de remplacement."""
-    code = str(event.get("course") or "").upper()
     bib = pmu.number(event.get("numero"))
     matches = [
         c for c in previous.get("courses", [])
         if c.get("cheval_slug") == slug and c.get("date") == day
-        and venue_key(c.get("hippodrome", "")) == venue_key(event.get("hippodrome", ""))
-        and (not code or c.get("course") == code or
-             (str(c.get("course", "")).startswith("C") and code.endswith(str(c["course"]))))
+        and same_race(c, {**event, "date": day})
         and any(pmu.normalize(p.get("cheval")) == pmu.normalize(name)
                 and (not bib or pmu.number(p.get("numero")) == bib)
                 for p in c.get("partants", []))
     ]
     if len(matches) != 1:
         return []
-    row = matches[0]
-    return [{**row, "course": code}] if code else matches
+    return matches
 
 
 def self_test():
@@ -113,7 +102,7 @@ def self_test():
     assert roster("2026-11-26", "Mauquenchy", "moondance-okina", "MOONDANCE OKINA", {}, programme, lambda d,c: entries[:1]) is None
     manual = {**row, "course": "C4"}
     saved = {"courses": [manual]}
-    assert previous_matching(saved, "moondance-okina", "2026-11-26", {"hippodrome": "Mauquenchy", "course": "R4C4", "numero": 12}, "MOONDANCE OKINA")[0]["course"] == "R4C4"
+    assert previous_matching(saved, "moondance-okina", "2026-11-26", {"hippodrome": "Mauquenchy", "course": "R4C4", "numero": 12}, "MOONDANCE OKINA")[0]["course"] == "C4"
     assert not previous_matching(saved, "moondance-okina", "2026-11-26", {"hippodrome": "Mauquenchy", "course": "R4C5", "numero": 12}, "MOONDANCE OKINA")
     gallop = {'reunions': [{'numOfficiel': 1, 'hippodrome': {'libelleCourt': 'DEAUVILLE'},
                            'courses': [{'numOrdre': 7, 'discipline': 'PLAT', 'nombreDeclaresPartants': 1}]}]}

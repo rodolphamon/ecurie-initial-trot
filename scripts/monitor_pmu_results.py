@@ -2,9 +2,8 @@
 """Surveille uniquement les arrivées définitives PMU de partants connus de l'Écurie Initial.
 
 Lecture : docs/chevaux/data/editorial.json
-Écriture : même fichier, seulement si le n° du cheval est dans l'ordre d'arrivée
-d'une course explicitement marquée arriveeDefinitive=true par le PMU.
-Aucune publication de non-classé/disqualifié par déduction.
+Écriture : même fichier, après vérification de l'arrivée définitive, du cheval
+et de son rang ou d'un incident explicite du PMU.
 """
 from __future__ import annotations
 
@@ -14,13 +13,13 @@ import os
 import re
 import sys
 import time
-import unicodedata
 import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from hippodromes import venue_key
+from course_identity import course_number, normalize, number, same_race, same_start
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs/chevaux/data/editorial.json"
@@ -30,25 +29,7 @@ STATUSES = {"partant", "declare"}
 PARIS = ZoneInfo("Europe/Paris")
 RESULT_DELAY = timedelta(minutes=12)
 FAST_WINDOW = timedelta(minutes=90)
-MAX_LOOKBACK = timedelta(hours=12)
-
-
-def normalize(value):
-    text = unicodedata.normalize("NFD", str(value or "").upper())
-    return re.sub(r"[^A-Z0-9]+", " ", "".join(ch for ch in text if not unicodedata.combining(ch))).strip()
-
-
-
-
-def number(value):
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, int):
-        return value if value > 0 else None
-    if isinstance(value, str) and re.fullmatch(r"\s*\d{1,3}\s*", value):
-        n = int(value)
-        return n if n > 0 else None
-    return None
+MAX_LOOKBACK = timedelta(hours=48)
 
 
 def label(value):
@@ -71,27 +52,48 @@ def meetings(raw):
     return items
 
 
-def find_race(payload, code, venue):
-    m = re.fullmatch(r"R(\d+)C(\d+)", str(code or "").upper().replace(" ", ""))
-    if not m:
-        return None, "Code PMU RnCm absent"
-    r_num, c_num = map(int, m.groups())
+def programme_races(payload):
     for meeting in meetings(payload):
         if not isinstance(meeting, dict):
             continue
         num_r = number(meeting.get("numOfficiel") or meeting.get("numReunion") or meeting.get("numOrdre"))
-        if num_r != r_num:
+        raw_venue = meeting.get("hippodrome")
+        venue = label(raw_venue)
+        if not num_r or not venue:
             continue
-        actual_venue = label(meeting.get("hippodrome"))
-        if venue_key(venue) != venue_key(actual_venue):
-            return None, "Hippodrome différent (PMU : " + actual_venue + ")"
         for race in meeting.get("courses", []):
             if not isinstance(race, dict):
                 continue
             num_c = number(race.get("numOrdre") or race.get("numCourse"))
-            if num_c == c_num:
-                return race, None
-    return None, "Course absente du programme PMU"
+            if num_c:
+                venue_code = raw_venue.get("code") if isinstance(raw_venue, dict) else None
+                yield f"R{num_r}C{num_c}", venue, venue_code, race
+
+
+def pmu_candidates(payload, event):
+    for code, venue, venue_code, race in programme_races(payload):
+        candidate = {"date": event["date"], "hippodrome": venue, "course": code,
+                     "type": race.get("discipline")}
+        if venue_code and number(race.get("numSocieteMere")):
+            candidate["id_course_pmu"] = "|".join(map(str, (event["date"], venue_code, race["numSocieteMere"])))
+        candidate["prix"] = next(filter(None, (label(race.get(k)) for k in
+                                                ("libelle", "libelleLong", "nomPrix", "libelleCourt"))), "")
+        if same_race(event, candidate):
+            yield code, race
+
+
+def find_race(payload, code, venue):
+    matches = list(pmu_candidates(payload, {"date": "programme", "course": code, "hippodrome": venue}))
+    return (matches[0][1], None) if len(matches) == 1 else (None, "Course PMU absente ou ambiguë")
+
+
+def resolve_race(payload, event, bib, name, fetch=None):
+    verified = []
+    for code, race in pmu_candidates(payload, event):
+        runner, _ = verified_participant(event["date"], code, bib, name, fetch=fetch)
+        if runner is not None:
+            verified.append((code, race, runner))
+    return verified[0] if len(verified) == 1 else None
 
 
 def rank_in_arrival(race, target):
@@ -168,8 +170,8 @@ def fetch_participants(day, code):
     return data["participants"]
 
 
-def verified_participant(day, code, bib, expected_name):
-    runners = fetch_participants(day, code)
+def verified_participant(day, code, bib, expected_name, fetch=None):
+    runners = (fetch or fetch_participants)(day, code)
     matches = [runner for runner in runners
                if isinstance(runner, dict) and number(runner.get("numPmu")) == bib]
     if len(matches) != 1:
@@ -177,7 +179,8 @@ def verified_participant(day, code, bib, expected_name):
     remote = normalize(matches[0].get("nom", ""))
     expected = normalize(expected_name)
     # La correspondance du nom est impérative : ne jamais déduire l'identité du seul dossard.
-    if not remote or remote != expected:
+    if not remote or remote != expected or sum(
+            normalize(p.get("nom")) == expected for p in runners if isinstance(p, dict)) != 1:
         return None, f"Nom différent pour le n° {bib} : PMU={remote}; écurie={expected}"
     return {**matches[0], "_participants": runners}, None
 
@@ -185,6 +188,19 @@ def verified_participant(day, code, bib, expected_name):
 def verify_identity(day, code, bib, expected_name):
     runner, error = verified_participant(day, code, bib, expected_name)
     return runner is not None, error
+
+
+def explicit_incident(race, runner):
+    if race.get("arriveeDefinitive") is not True:
+        return None
+    status = normalize(runner.get("statut"))
+    incident = normalize(runner.get("incident"))
+    if status == "NON PARTANT":
+        return "NP"
+    if normalize(race.get("discipline")) in ("ATTELE", "MONTE") and re.fullmatch(
+            r"DAI|DA|DISQUALIFIEE?(?: POUR ALLURES? IRREGULIERES?| AU POTEAU)?", incident):
+        return "DAI"
+    return {"TOMBE": "T", "TOMBEE": "T", "ARRETE": "A", "ARRETEE": "A"}.get(incident)
 
 
 def allocation_at_rank(race, rank):
@@ -312,9 +328,7 @@ def complete_performance(perf, event):
     """Complète une arrivée sans écraser la monte ni un replay déjà validés."""
     before = dict(perf)
     if (perf.get("officiel") is not True and perf.get("statut") != "officiel"
-            or perf.get("date") != event.get("date")
-            or venue_key(perf.get("hippodrome")) != venue_key(event.get("hippodrome"))
-            or str(perf.get("course", "")).upper() != str(event.get("course", "")).upper()
+            or not same_start(perf, event)
             or not number(perf.get("numero"))
             or number(perf.get("numero")) != number(event.get("numero"))):
         return False
@@ -377,26 +391,29 @@ def due_events(data, current, early_minutes=0):
             if not isinstance(evt, dict) or evt.get("statut", "").lower() not in STATUSES:
                 continue
             day, hour = evt.get("date", ""), evt.get("heure", "")
-            code, bib = evt.get("course", ""), number(evt.get("numero"))
-            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) or not re.fullmatch(r"R\d+C\d+", str(code), re.I) or not bib:
+            bib = number(evt.get("numero"))
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) or not bib or not (course_number(evt) or evt.get("prix")):
                 continue
             depart = local_time(day, hour)
             if depart is None or not RESULT_DELAY - timedelta(minutes=early_minutes) <= current - depart <= MAX_LOOKBACK:
                 continue
             # Ne jamais dupliquer ou remplacer un résultat saisi par l'écurie.
             existing = data.get("performances", {}).get(slug, [])
-            if any(isinstance(p, dict) and p.get("date") == day
-                   and (str(p.get("course", "")).upper() == str(code).upper()
-                        or venue_key(p.get("hippodrome")) == venue_key(evt.get("hippodrome"))) for p in existing):
+            if any(isinstance(p, dict) and (same_start(p, evt) or (
+                    not course_number(p) and not p.get("prix") and p.get("date") == day
+                    and venue_key(p.get("hippodrome")) == venue_key(evt.get("hippodrome"))
+                    and p.get("rang"))) for p in existing):
                 continue
             result.append((slug, evt, bib))
     return result
 
 
-def apply(data, current, is_dry_run=False, probe=False, finalized=None):
+def apply(data, current, is_dry_run=False, probe=False, finalized=None, include_backlog=True):
     horses = json.loads(HORSES.read_text(encoding='utf-8')).get('horses', [])
     horse_names = {h['id']: h['name'] for h in horses if isinstance(h, dict) and h.get('id') and h.get('name')}
     events = due_events(data, current)
+    if not include_backlog:
+        events = [entry for entry in events if current-local_time(entry[1]["date"], entry[1]["heure"]) <= FAST_WINDOW]
     # Le moteur de notifications peut publier le résultat avant ce moniteur.
     # Compléter aussi ces arrivées récentes, après les mêmes contrôles PMU.
     yesterday = (current.date() - timedelta(days=1)).isoformat()
@@ -407,7 +424,7 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None):
                    not any(place.get(k) for k in ("driver", "jockey", "monte"))
                    for place in row["arrivee"] if isinstance(place, dict)))
                and yesterday <= row.get("date", "") <= today
-               and re.fullmatch(r"R\d+C\d+", str(row.get("course") or ""), re.I)
+               and (course_number(row) or row.get("prix"))
                and number(row.get("numero")) and slug in horse_names]
     days = sorted({evt["date"] for _, evt, _ in events} | {row["date"] for _, row in catchup})
     if probe and not days:
@@ -435,15 +452,11 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None):
                     bib = number(e.get("numero"))
                     if not bib:
                         continue
-                    race, race_error = find_race(future_payload, e.get("course", ""), e.get("hippodrome", ""))
-                    if race_error:
-                        print(f"[PMU] Vérification demain {slug} : {race_error}")
-                        continue
                     expected = horse_names.get(slug, "")
                     try:
-                        valid, error = verify_identity(tomorrow, e["course"], bib, expected)
-                        print(f"[PMU] Vérification demain {slug}, {e['course']}, n°{bib} : "
-                              + ("NOM ET COURSE CONFIRMÉS" if valid else f"NON CONFIRMÉ : {error}"))
+                        resolved = resolve_race(future_payload, e, bib, expected)
+                        print(f"[PMU] Vérification demain {slug}, n°{bib} : "
+                              + (f"NOM ET COURSE CONFIRMÉS {resolved[0]}" if resolved else "COURSE NON CONFIRMÉE"))
                     except (ValueError, OSError, urllib.error.URLError, TimeoutError) as exc:
                         print(f"[PMU] Vérification demain {slug} : participants indisponibles ({type(exc).__name__})", file=sys.stderr)
     for slug, evt, bib in events:
@@ -452,40 +465,31 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None):
             continue
         payload, url = cache[day]
         try:
-            race, err = find_race(payload, evt["course"], evt["hippodrome"])
-            if err:
-                print(f"[PMU] {slug} : {err}")
+            resolved = resolve_race(payload, evt, bib, horse_names.get(slug, ""))
+            if not resolved:
+                print(f"[PMU] {slug} : course et cheval non vérifiés de façon unique")
                 continue
-            if race.get("arriveeDefinitive") is True and finalized is not None:
-                # Fin de surveillance rapide après officialisation, même si le
-                # cheval n'est pas classé (ne jamais en inventer le rang).
-                finalized.add((slug, day, evt["course"], bib))
+            code, race, runner = resolved
             rank, err = rank_in_arrival(race, bib)
-            if err:
+            incident = explicit_incident(race, runner)
+            if not rank and not incident:
                 print(f"[PMU] {slug} : {err}")
                 continue
-            expected_name = horse_names.get(slug)
-            if not expected_name:
-                print(f"[PMU] {slug} : nom de cheval non présent dans notre effectif")
+            if rank and incident:
+                print(f"[PMU] {slug} : classement et incident contradictoires")
                 continue
-            try:
-                runner, error = verified_participant(day, evt["course"], bib, expected_name)
-            except (ValueError, OSError, urllib.error.URLError, TimeoutError) as exc:
-                print(f"[PMU] {slug} : identité non vérifiable : {type(exc).__name__} {str(exc)[:140]}", file=sys.stderr)
-                continue
-            if runner is None:
-                print(f"[PMU] {slug} : {error}")
-                continue
-            val = ("1er" if rank == 1 else f"{rank}e")
+            if finalized is not None:
+                finalized.add(event_key((slug, evt, bib)))
+            val = incident or ("1er" if rank == 1 else f"{rank}e")
             # Lien créé au même instant que la performance officielle ;
             # le replay Equidia peut apparaître sur cette page plus tard.
-            equidia_url = equidia_course_url(day, evt["course"])
+            equidia_url = equidia_course_url(day, code)
             perf = {
                 "date": day, "hippodrome": evt["hippodrome"],
                 "rang": val, "officiel": True, "statut": "officiel",
-                "source_description": f"PMU : arrivée définitive {evt['course']}, cheval n°{bib}",
+                "source_description": f"PMU : arrivée définitive {code}, cheval n°{bib}",
                 "source_url": "https://www.pmu.fr/turf/",
-                "source_api": url, "course": evt["course"], "numero": bib,
+                "source_api": url, "course": code, "numero": bib,
                 "video_url": equidia_url,
                 "course_url": equidia_url,
                 "video_source": "equidia_course",
@@ -495,16 +499,20 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None):
             # dont date + réunion/course + numéro + identité ont été contrôlés.
             # Pas de nom inventé si la déclaration ne l'indique pas.
             complete_performance(perf, evt)
-            add_official_details(perf, race, runner, rank)
+            if rank:
+                add_official_details(perf, race, runner, rank)
+            elif incident != "NP":
+                perf["allocation_place"] = 0
             # Le participant officiel prévaut sur la déclaration si le nom est disponible.
             official_trainer = runner.get("entraineur")
             if isinstance(official_trainer, str) and official_trainer.strip():
                 perf["entraineur"] = official_trainer.strip()
             if not perf.get("entraineur"):
                 print(f"[PMU] {slug} : entraîneur manquant, enrichissement à reprendre", file=sys.stderr)
-            updates.append((slug, perf))
-            print(f"[PMU] CONFIRMÉ : {slug}, {evt['course']}, n°{bib}, {val}")
-        except (ValueError, TypeError, KeyError) as exc:
+            if not any(other == slug and same_start(saved, perf) for other, saved in updates):
+                updates.append((slug, perf))
+            print(f"[PMU] CONFIRMÉ : {slug}, {code}, n°{bib}, {val}")
+        except (ValueError, TypeError, KeyError, OSError) as exc:
             print(f"[PMU] {slug} : donnée non exploitable : {str(exc)[:180]}", file=sys.stderr)
     if is_dry_run:
         print(f"[PMU] Essai à blanc : {len(updates)} performance(s) repérée(s), aucune écriture")
@@ -514,16 +522,15 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None):
         if row["date"] not in cache:
             continue
         try:
-            race, err = find_race(cache[row["date"]][0], row["course"], row["hippodrome"])
-            if err:
-                continue
             bib = number(row["numero"])
+            resolved = resolve_race(cache[row["date"]][0], row, bib, horse_names[slug])
+            if not resolved:
+                continue
+            _, race, runner = resolved
             rank, _ = rank_in_arrival(race, bib)
             if not rank or not re.fullmatch(fr"{rank}(?:er|re|e)?", str(row.get("rang", "")), re.I):
                 continue
-            runner, _ = verified_participant(row["date"], row["course"], bib, horse_names[slug])
-            if runner is not None:
-                enriched |= add_official_details(row, race, runner, rank)
+            enriched |= add_official_details(row, race, runner, rank)
         except (ValueError, OSError, urllib.error.URLError) as exc:
             print(f"[PMU] Détails indisponibles pour {slug} : {exc}", file=sys.stderr)
     if not updates and not enriched:
@@ -540,7 +547,7 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None):
 
 def event_key(item):
     slug, evt, bib = item
-    return slug, evt["date"], evt["course"], bib
+    return slug, evt["date"], venue_key(evt.get("hippodrome")), course_number(evt), normalize(evt.get("prix")), bib
 
 
 def poll_results(data, poll_seconds=240, interval_seconds=45, early_minutes=5):
@@ -574,7 +581,7 @@ def poll_results(data, poll_seconds=240, interval_seconds=45, early_minutes=5):
             break
         if active:
             cycles += 1
-            changed_any |= apply(data, current, finalized=finalized)
+            changed_any |= apply(data, current, finalized=finalized, include_backlog=cycles == 1)
         else:
             print("[PMU] Partant identifié : début de recherche à H+12 min")
         remaining = deadline - time.monotonic()
@@ -628,6 +635,27 @@ def self_test():
     perf["video_url"] = "https://example.org/replay-valide"
     assert not complete_performance(perf, event)
     assert not complete_performance({**perf, "numero": 4}, event)
+    cherbourg = {"date": "2026-12-13", "hippodrome": "Cherbourg", "course": "R9C3",
+                 "prix": "Prix Une Tempête Dans Ma Tête", "type": "Attelé", "numero": 11}
+    pmu_race = {"numOrdre": 3, "libelle": "PRIX UNE TEMPETE DANS MA TETE (GR A)",
+                "discipline": "ATTELE", "arriveeDefinitive": True, "ordreArrivee": [[1], [2]]}
+    program = {"reunions": [{"numOfficiel": 10, "hippodrome": {"libelleCourt": "CHERBOURG"},
+                             "courses": [pmu_race]}]}
+    references = []
+
+    def participants(day, code):
+        references.append((day, code))
+        return [{"nom": "MEMPHIS BELLE", "numPmu": 11, "statut": "PARTANT", "incident": "DAI"}]
+
+    resolved = resolve_race(program, cherbourg, 11, "Memphis Belle", participants)
+    assert resolved and references == [("2026-12-13", "R10C3")]
+    assert explicit_incident(pmu_race, resolved[2]) == "DAI"
+    assert resolve_race(program, {**cherbourg, "course": "R9C4"}, 11, "Memphis Belle", participants) is None
+    assert resolve_race(program, cherbourg, 12, "Memphis Belle", participants) is None
+    assert resolve_race(program, cherbourg, 11, "Autre cheval", participants) is None
+    program["reunions"].append({**program["reunions"][0], "numOfficiel": 11})
+    assert resolve_race(program, cherbourg, 11, "Memphis Belle", participants) is None
+    assert same_start(cherbourg, {**cherbourg, "course": "R10C3", "prix": pmu_race["libelle"]})
     print("[PMU] Tests internes réussis : ex aequo, provisoire, lieu, non classé et enrichissement")
 
 
@@ -643,6 +671,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.self_test:
         self_test()
+        if not args.apply and not args.probe:
+            sys.exit(0)
     if not DATA.is_file():
         sys.exit("editorial.json absent")
     original = json.loads(DATA.read_text(encoding="utf-8"))

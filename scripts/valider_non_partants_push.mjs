@@ -1,4 +1,6 @@
 import {venueKey as pmuVenue,deliveryVenue} from "../supabase/functions/_shared/hippodromes.ts";
+import {compatibleDiscipline,courseDiscipline,courseNumber,courseText as pmuText,
+  pmuCandidates,programmeNumber as pmuNumber,programmeRaces,sameRace,sameStart} from "../supabase/functions/_shared/course-identity.ts";
 // Tests isolés : aucune requête réseau et aucun envoi Push.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -17,10 +19,10 @@ const start=Date.parse('2026-11-26T17:50:00Z');
 const before=Date.parse('2026-11-26T17:45:00Z');
 const names={'moondance-okina':'MOONDANCE OKINA'};
 
-function runtime({entries=[own],conflict=false,ambiguous=false}={}){
+function runtime({entries=[own],conflict=false,ambiguous=false,discipline}={}){
   const writes=[],alerts=[],requests=[];
   const programme={reunions:[{numOfficiel:4,hippodrome:{libelleCourt:'MAUQUENCHY'},courses:[
-    {numOrdre:4,heureDepart:start},...(ambiguous?[{numOrdre:5,heureDepart:start}]:[])
+    {numOrdre:4,heureDepart:start,discipline},...(ambiguous?[{numOrdre:5,heureDepart:start,discipline}]:[])
   ]}]};
   const db={from(table){
     assert.ok(['ei_contributions_engagements','ei_push_alerts'].includes(table),'Table inattendue : '+table);
@@ -39,7 +41,8 @@ function runtime({entries=[own],conflict=false,ambiguous=false}={}){
       async upsert(row){alerts.push(row);return {error:null};},
     };return query;
   }};
-  const context={pmuVenue,deliveryVenue,Date,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
+  const context={pmuVenue,deliveryVenue,compatibleDiscipline,courseDiscipline,courseNumber,pmuText,
+    pmuCandidates,pmuNumber,programmeRaces,sameRace,sameStart,Date,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get(){return '';}},serve(){}},
     createClient(){return db;},
@@ -63,9 +66,10 @@ function fixture(){
 
 {
   const entries=[{...own,statut:'PARTANT',driver:'D.PROVOST',placeCorde:11,handicapPoids:555}];
-  const r=runtime({entries}),f=fixture();
+  const r=runtime({entries,discipline:"PLAT"}),f=fixture();
   const rich=[{numero:12,cheval:own.nom,jockey:'Dorian PROVOST',corde:11,poids:55.5,note_manuelle:'Conserver'}];
-  for(const rows of [f.editorial.engagements['moondance-okina'],f.overrides[0].engagements])rows[0].partants=structuredClone(rich);
+  for(const rows of [f.editorial.engagements['moondance-okina'],f.overrides[0].engagements])
+    Object.assign(rows[0],{partants:structuredClone(rich),corde:11});
   await r.hooks.pmuPreflight(f.editorial,names,f.overrides,before);
   assert.equal(r.writes.length,0,'Une monte PMU abrégée dans driver ne remplace pas le jockey complet ni la liste enrichie');
 
@@ -78,6 +82,17 @@ function fixture(){
   await r.hooks.pmuPreflight(f.editorial,names,f.overrides,before);
   assert.equal(r.writes.length,1,'Le second passage reste idempotent après fusion');
   console.log('[OK] Précontrôle : jockey canonique, nom complet, corde/poids/champs manuels conservés, vraie modification et second passage idempotent');
+}
+{
+  const rows=[{...own,statut:"PARTANT",placeCorde:11}];
+  for(const discipline of ["PLAT","ATTELE"]){
+    const r=runtime({entries:rows,discipline}),f=fixture();
+    await r.hooks.pmuPreflight(f.editorial,names,f.overrides,before);
+    const checked=f.editorial.engagements["moondance-okina"][0];
+    assert.equal(checked.numero,12);
+    assert.equal(checked.corde,discipline==="PLAT"?11:undefined);
+    assert.equal(checked.partants[0].corde,discipline==="PLAT"?11:undefined);
+  }
 }
 
 {
@@ -222,7 +237,7 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
     }
     return query;
   }
-  const context={pmuVenue,deliveryVenue,Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
+  const context={pmuVenue,deliveryVenue,compatibleDiscipline,courseDiscipline,courseNumber,pmuText,pmuCandidates,pmuNumber,programmeRaces,sameRace,sameStart,Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get:key=>key==='FCM_NATIVE_PILOT_ENABLED'?'false':key.includes('VAPID')?'test-only':''},serve(){}},
     createClient:()=>({from,rpc:async(name,args)=>{
@@ -373,7 +388,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
       }).then(resolve,reject);},
     };return query;
   }
-  const context={pmuVenue,deliveryVenue,Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
+  const context={pmuVenue,deliveryVenue,compatibleDiscipline,courseDiscipline,courseNumber,pmuText,pmuCandidates,pmuNumber,programmeRaces,sameRace,sameStart,Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get:key=>key==='FCM_NATIVE_PILOT_ENABLED'?'false':key.includes('VAPID')?'test-only':''},serve(){}},
     createClient:()=>({from,rpc:async(name,args)=>{

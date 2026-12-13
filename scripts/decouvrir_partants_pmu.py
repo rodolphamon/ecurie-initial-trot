@@ -11,11 +11,12 @@ import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import monitor_pmu_results as pmu
+from course_identity import same_start
 
 ROOT = Path(__file__).resolve().parents[1]
 SEX = {'F': 'FEMELLES', 'H': 'HONGRES', 'M': 'MALES'}
 TROT = {'ATTELE', 'MONTE'}
-GALOP = {'PLAT', 'HAIE', 'STEEPLE CHASE', 'CROSS', 'CROSS COUNTRY'}
+GALOP = {'PLAT', 'HAIE', 'STEEPLE CHASE', 'STEEPLECHASE', 'CROSS', 'CROSS COUNTRY'}
 
 
 def identify(profiles, day, race, rows):
@@ -45,11 +46,8 @@ def identify(profiles, day, race, rows):
 
 
 def is_known(events, match):
-    return any(e.get('date') == match['date']
-               and (str(e.get('course', '')).upper() == match['course']
-                    or (pmu.venue_key(e.get('hippodrome')) == pmu.venue_key(match['hippodrome'])
-                        and pmu.normalize(e.get('prix')) == pmu.normalize(match['prix'])))
-               for e in events)
+    return any(same_start(e, match) and pmu.normalize(e.get('statut')) == pmu.normalize(match['statut'])
+               for e in events if isinstance(e, dict))
 
 
 def error_details(error):
@@ -70,15 +68,9 @@ def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_program
             meetings = pmu.meetings(programme)
             if not meetings:
                 raise ValueError('Programme vide ou non publié')
-            for meeting in meetings:
-                number = pmu.number(meeting.get('numOfficiel'))
-                venue = pmu.label(meeting.get('hippodrome'))
-                if not number or not venue:
-                    continue
-                for race in meeting.get('courses', []):
-                    count = pmu.number(race.get('numOrdre'))
-                    if count and pmu.normalize(race.get('discipline')) in TROT | GALOP:
-                        races.append((day, f'R{number}C{count}', venue, race))
+            for code, venue, _, race in pmu.programme_races(programme):
+                if pmu.normalize(race.get('discipline')) in TROT | GALOP:
+                    races.append((day, code, venue, race))
         except (ValueError, OSError) as error:
             errors.append({'date': day, **error_details(error), 'stage': 'programme'})
     completed = 0
@@ -93,11 +85,14 @@ def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_program
                 completed += 1
                 for match in identify(profiles, day, race, rows):
                     match.update(date=day, course=code, hippodrome=venue, prix=race.get('libelle', ''),
+                                 type=race.get('discipline'),
                                  source_api=f'{pmu.PMU}/programme/{day[8:10]}{day[5:7]}{day[:4]}/{code.replace("C", "/C")}/participants')
                     match['known'] = is_known(editorial.get('engagements', {}).get(match['slug'], []), match)
                     matches.append(match)
             except (ValueError, OSError) as error:
                 errors.append({'date': day, 'course': code, **error_details(error), 'stage': 'participants'})
+    if not races and not pending and not errors:
+        errors.append({'stage': 'programme', 'kind': 'Aucune course couverte'})
     return {'checked_at': datetime.now(ZoneInfo('Europe/Paris')).isoformat(), 'source': 'PMU',
             'roster_count': len(profiles), 'from': start.isoformat(), 'days': days,
             'programmed_races': len(races), 'checked_races': completed, 'complete': not errors,
@@ -118,7 +113,10 @@ def self_test():
     programme = {'reunions': [{'numOfficiel': 4, 'hippodrome': {'libelleCourt': 'LYON LA SOIE'}, 'courses': [{**race, 'numOrdre': 1, 'libelle': 'PRIX AUDIT'}]}]}
     report = discover([horse], {'engagements': {}}, date(2026, 12, 9), 1, lambda d: (programme, ''), lambda d, c: [runner])
     assert report['complete'] and len(report['matches']) == 1 and not report['matches'][0]['known']
-    assert is_known([{'date': '2026-12-09', 'course': 'R4C1'}], report['matches'][0])
+    assert is_known([{'date': '2026-12-09', 'course': 'R5C1', 'hippodrome': 'Lyon La Soie',
+                      'statut': 'partant'}], report['matches'][0])
+    assert not is_known([{'date': '2026-12-09', 'course': 'R4C2', 'hippodrome': 'Lyon La Soie',
+                          'statut': 'partant'}], report['matches'][0])
     def failure(*args):
         raise OSError('Source unavailable')
     assert not discover([horse], {}, date(2026, 12, 9), 1, failure)['complete']
@@ -154,7 +152,7 @@ def main():
     report = discover(profiles, editorial, args.start or datetime.now(ZoneInfo('Europe/Paris')).date(), args.days)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
-    print(json.dumps({k: report[k] for k in ('roster_count', 'programmed_races', 'checked_races', 'complete', 'matches', 'errors')}, ensure_ascii=False))
+    print("EI_DISCOVERY_REPORT " + json.dumps(report, ensure_ascii=False), flush=True)
     return 0 if report['complete'] else 2
 
 
