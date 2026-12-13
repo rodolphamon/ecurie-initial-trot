@@ -5,6 +5,93 @@
   "performances": {
     "memphis-belle": [
       {
+        "date": "2026-12-13",
+        "hippodrome": "Cherbourg",
+        "rang": "3",
+        "officiel": true,
+        "statut": "officiel",
+        "source_description": "Résultat officiel — Écurie Initial",
+        "course": "R10C3",
+        "course_url": "https://www.equidia.fr/courses/2026-12-13/R10/C3",
+        "video_url": "https://www.equidia.fr/courses/2026-12-13/R10/C3",
+        "video_source": "equidia_course",
+        "driver": "R. MARTY",
+        "entraineur": "L. BARASSIN",
+        "type": "Trot attelé",
+        "prix": "PRIX UNE TEMPETE DANS MA TETE (GR A)",
+        "type_course": "Course G",
+        "surface": "Sable",
+        "ferrure": "D4",
+        "reduction_km": "1′15″8",
+        "numero": 11,
+        "distance": 2625,
+        "partants": 14,
+        "allocation": 13500,
+        "allocation_place": 1890,
+        "arrivee": [
+          {
+            "rang": 1,
+            "numero": 13,
+            "cheval": "MEGANE DE VALMONT",
+            "driver": "A. WIELS"
+          },
+          {
+            "rang": 2,
+            "numero": 14,
+            "cheval": "MISI DESJY",
+            "driver": "W. BOURDON"
+          },
+          {
+            "rang": 3,
+            "numero": 11,
+            "cheval": "MEMPHIS BELLE",
+            "driver": "R. MARTY"
+          },
+          {
+            "rang": 4,
+            "numero": 6,
+            "cheval": "MERVEILLE DE FLEUR",
+            "driver": "M. LEBREC"
+          },
+          {
+            "rang": 5,
+            "numero": 2,
+            "cheval": "MISS ELENA",
+            "driver": "ARNAUD DESMOTTES"
+          },
+          {
+            "rang": 6,
+            "numero": 4,
+            "cheval": "MISS DES HAYES",
+            "driver": "M.G. BARON"
+          },
+          {
+            "rang": 7,
+            "numero": 9,
+            "cheval": "MARNIE",
+            "driver": "J. GASTINEAU"
+          },
+          {
+            "rang": 8,
+            "numero": 12,
+            "cheval": "MISS DE VISAIS",
+            "driver": "S. OLIVIER"
+          },
+          {
+            "rang": 9,
+            "numero": 7,
+            "cheval": "MAGIE DES LANDES",
+            "driver": "B. HARDY"
+          },
+          {
+            "rang": 10,
+            "numero": 10,
+            "cheval": "MOUSSON DU RIB",
+            "driver": "M. CHOLLOUX"
+          }
+        ]
+      },
+      {
         "date": "2026-11-29",
         "hippodrome": "Reims",
         "rang": "DAI",
@@ -12902,7 +12989,7 @@
         "partants": [
           {
             "corde": 2,
-            "poids": 60,
+            "poids": 60.0,
             "cheval": "COKTAIL",
             "jockey": "T.ROMAN",
             "numero": 1,
@@ -12942,7 +13029,7 @@
           },
           {
             "corde": 4,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "SAXON VILLAGE",
             "jockey": "L.BOISSEAU",
             "numero": 6,
@@ -12950,7 +13037,7 @@
           },
           {
             "corde": 1,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "FOU FURIEUX",
             "jockey": "C.LECOEUVRE",
             "numero": 7,
@@ -12958,7 +13045,7 @@
           },
           {
             "corde": 7,
-            "poids": 58,
+            "poids": 58.0,
             "cheval": "HAYEJOHN",
             "jockey": "D.SANTIAGO",
             "numero": 8,
