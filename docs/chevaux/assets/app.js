@@ -256,6 +256,26 @@ function searchScore(p,query){
    le même editorial.json que les fiches chevaux et l'application. */
 // Compléter le résultat depuis la déclaration de la même course, sans écraser les données validées.
 // Resolve abbreviated names only against unambiguous full names in the loaded data.
+const verifiedProfessionalNames=Object.freeze({
+  "mchampenois": "Mathis CHAMPENOIS",
+  "rmarty": "Romain MARTY",
+  "alemaitre": "Aurélien LEMAITRE",
+  "clecoeuvre": "Clément LECOEUVRE",
+  "cdemuro": "Cristian DEMURO",
+  "flagadeuc": "François LAGADEUC",
+  "ggelormini": "Gabriele GELORMINI",
+  "hlebouc": "Hugo LEBOUC",
+  "mgrandin": "Marvin GRANDIN",
+  "mguyon": "Maxime GUYON",
+  "mvelon": "Marie VELON",
+  "sepasquier": "Stéphane PASQUIER",
+  "tbachelot": "Théo BACHELOT",
+  "thbriand": "Théo BRIAND",
+  "ylebourgeois": "Yoann LEBOURGEOIS",
+  "fchappets": "Fabrice CHAPPET",
+  "vsaussaye": "Victor SAUSSAYE",
+  "eallard": "Emmanuel ALLARD"
+});
 function personFormatter(s){
  const index=new Map();
  const key=v=>normalizeSearch(v).replace(/[^a-z0-9]/g,'');
@@ -273,6 +293,8 @@ function personFormatter(s){
  return v=>{
   const raw=String(v||'').trim();
   if(!raw)return raw;
+  const verified=verifiedProfessionalNames[key(raw)];
+  if(verified)return verified;
   const m=raw.match(/^([\p{L}])\.\s*(.+)$/u);
   if(m){const matches=index.get(key(m[1]+m[2]));return matches?.size===1?[...matches.values()][0]:raw;}
   const full=raw.match(/^([\p{L}][\p{L}'’-]+)\s+(.+)$/u);
