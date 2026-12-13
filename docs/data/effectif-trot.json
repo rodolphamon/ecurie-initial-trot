@@ -48,13 +48,18 @@
       "record_verified_at": "2026-12-13T11:24:08.414147+01:00"
     },
     "memphis-belle": {
-      "record": "1'16\"8",
-      "gains": 7665,
+      "record": "1'15\"8",
+      "gains": 9555,
       "record_source_url": "https://www.letrot.com/stats/chevaux/memphis-belle/ZmB9ZwMIAQYY/courses",
-      "record_verified_at": "2026-12-13T11:24:08.414147+01:00",
-      "gains_source_url": "https://www.letrot.com/stats/chevaux/memphis-belle/ZmB9ZwMIAQYY/courses",
-      "gains_verified_at": "2026-12-13T11:24:08.414147+01:00",
-      "gains_source": "LeTROT - Gains Totaux"
+      "record_verified_at": "2026-12-13T13:50:05.508378+00:00",
+      "gains_source_url": "https://www.letrot.com/courses/2026-12-13/5006/3",
+      "gains_verified_at": "2026-12-13T20:49:20.473893+01:00",
+      "gains_source": "EI - Cumul calcule sur allocations officielles",
+      "gains_race_base": {
+        "gains": 7665,
+        "at": "2026-12-13T11:24:08.414147+01:00",
+        "url": "https://www.letrot.com/stats/chevaux/memphis-belle/ZmB9ZwMIAQYY/courses"
+      }
     },
     "mona-lisa-stardust": {
       "record": "1'16\"6",
