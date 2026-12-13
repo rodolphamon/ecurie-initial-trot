@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "scripts/monitor_pmu_results.py"
+      - "scripts/calculer_gains_records_trot.py"
       - "scripts/synchroniser_palmares_resultats.py"
       - "docs/chevaux/data/editorial.json"
       - "docs/chevaux/data/chevaux.json"
@@ -41,16 +42,10 @@ jobs:
       - name: Chercher les classements définitifs (écriture si confirmés)
         if: github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: python scripts/monitor_pmu_results.py --apply --poll --poll-seconds 240 --interval-seconds 45
-      - name: Contrôler les gains LeTROT après nouvelle arrivée
-        if: github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        run: |
-          if git diff --quiet -- docs/chevaux/data/editorial.json; then
-            echo "Aucun nouveau résultat publié : contrôle quotidien séparé des gains."
-          else
-            # Le cumul officiel peut paraître après la publication de l'arrivée.
-            # Le contrôle quotidien recontrôlera les montants les jours suivants.
-            python scripts/synchroniser_gains_trot.py --apply --recent
-          fi
+      - name: Tester le calcul des gains et records sans doublons
+        run: python scripts/calculer_gains_records_trot.py --self-test
+      - name: Calculer les gains et records depuis les résultats officiels
+        run: python scripts/calculer_gains_records_trot.py --apply
       - name: Synchroniser automatiquement victoires et podiums officiels
         if: github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: python scripts/synchroniser_palmares_resultats.py --apply
