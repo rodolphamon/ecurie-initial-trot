@@ -257,6 +257,7 @@ function searchScore(p,query){
 // Compléter le résultat depuis la déclaration de la même course, sans écraser les données validées.
 // Resolve abbreviated names only against unambiguous full names in the loaded data.
 const verifiedProfessionalNames=Object.freeze({
+  "sepasquier": "Sébastien Emmanuel PASQUIER",
   "mchampenois": "Mathis CHAMPENOIS",
   "rmarty": "Romain MARTY",
   "alemaitre": "Aurélien LEMAITRE",
