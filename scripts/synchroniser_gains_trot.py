@@ -303,6 +303,9 @@ def main():
         tests()
         if not (args.apply or args.recent or args.all):
             return
+    # Direct LeTROT access suspended pending official API (manager, 2026-12-13).
+    print('[GAINS] LeTROT suspendu en attente API officielle ; données conservées')
+    return
     if not EFFECTIF.is_file() or not PROFILS.is_file() or not EDITORIAL.is_file():
         sys.exit("Fichier source des chevaux manquant")
     effectif = json.loads(EFFECTIF.read_text(encoding="utf-8"))
