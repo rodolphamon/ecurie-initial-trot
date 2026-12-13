@@ -88,9 +88,25 @@ def valid_engagement(data, slug, performance):
     return matches[0] if len(matches) == 1 else None
 
 
-def official_source(performance):
+def official_source(performance, event=None, horse=None):
     pmu = str(performance.get("source_api") or performance.get("details_source_api") or "")
     source = str(performance.get("source_officielle") or performance.get("source_url") or "")
+    # Les résultats officiels synchronisés depuis Supabase peuvent perdre
+    # source_api. Exiger alors la déclaration PMU et une arrivée concordante.
+    if event and horse and performance.get("statut") == "officiel":
+        declaration = str(event.get("source_pmu") or event.get("partants_source") or "")
+        day = str(performance.get("date", ""))
+        course = re.fullmatch(r"R(\d+)C(\d+)", str(event.get("course", "")))
+        if course and re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            stamp = day[8:10] + day[5:7] + day[:4]
+            expected = f"/programme/{stamp}/R{course[1]}/C{course[2]}/participants"
+            if (re.match(r"https://(?:online|offline)\.turfinfo\.api\.pmu\.fr/rest/client/\d+/", declaration)
+                    and declaration.endswith(expected)
+                    and any(normalized(a.get("cheval")) == normalized(horse["name"])
+                            and str(a.get("numero")) == str(performance.get("numero"))
+                            and rank(a.get("rang")) == rank(performance.get("rang"))
+                            for a in performance.get("arrivee", []) if isinstance(a, dict))):
+                return True
     return pmu.startswith(PMU_SOURCE) or bool(re.fullmatch(
         r"https://(?:www\.letrot\.com/courses/\d{4}-\d{2}-\d{2}/\d+/\d+"
         r"|www\.france-galop\.com/fr/course/detail/[^\s]+"
@@ -119,11 +135,10 @@ def synchronize(editorial, horses, wins, podiums):
             placing = rank(performance.get("rang"))
             if (not isinstance(day, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day)
                     or day <= base_day or placing is None
-                    or performance.get("officiel") is not True
-                    or not official_source(performance)):
+                    or performance.get("officiel") is not True):
                 continue
             event = valid_engagement(editorial, slug, performance)
-            if not event:
+            if not event or not official_source(performance, event, horse):
                 continue
             discipline = racing_type(horse, event)
             if not discipline:
