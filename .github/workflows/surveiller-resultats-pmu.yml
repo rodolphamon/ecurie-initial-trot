@@ -45,7 +45,10 @@ jobs:
       - name: Tester le calcul des gains et records sans doublons
         run: python scripts/calculer_gains_records_trot.py --self-test
       - name: Calculer les gains et records depuis les résultats officiels
-        run: python scripts/calculer_gains_records_trot.py --apply
+        run: |
+          python scripts/calculer_gains_records_trot.py --apply || {
+            echo '::warning::Gains et records non recalculés ce cycle ; les résultats restent publiés et le calcul sera repris au prochain cycle.'
+          }
       - name: Synchroniser automatiquement victoires et podiums officiels
         if: github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: python scripts/synchroniser_palmares_resultats.py --apply
