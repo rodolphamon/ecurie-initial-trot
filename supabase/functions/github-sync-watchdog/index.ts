@@ -13,7 +13,7 @@ function report(bytes:Uint8Array) {
   return Object.fromEntries(Object.entries(files).map(([name,value])=>[name,JSON.parse(decoder.decode(value))]));
 }
 async function replicateMetrics(state:State,lease:string,now:number) {
-  if(state.metrics?.status==="ok"&&now-state.metrics.at<hour)return;
+  if(state.metrics?.status==="ok"&&now-state.metrics.at<hour/6)return;
   try{
     const url="https://raw.githubusercontent.com/rodolphamon/ecurie-initial-trot/main/docs/data/effectif-trot.json";
     const response=await fetch(url,{cache:"no-store",redirect:"error",signal:AbortSignal.timeout(4500)});
