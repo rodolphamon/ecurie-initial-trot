@@ -13039,7 +13039,7 @@
             "cheval": "SAXON VILLAGE",
             "jockey": "L.BOISSEAU",
             "numero": 6,
-            "non_partant": false
+            "non_partant": true
           },
           {
             "corde": 1,
@@ -13127,7 +13127,7 @@
         "id_course_pmu": "2026-12-14|CHA|1311",
         "numero_course": 9,
         "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/14122026/R1/C9/participants",
-        "verification_pmu_le": "2026-12-11T17:39:01.675493+00:00"
+        "verification_pmu_le": "2026-12-13T18:36:00.602577+00:00"
       }
     ],
     "nostalgie-dairpet": [

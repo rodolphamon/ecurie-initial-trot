@@ -130,7 +130,8 @@
           "cheval": "SAXON VILLAGE",
           "jockey": "L.BOISSEAU",
           "corde": 4,
-          "poids": 59.0
+          "poids": 59.0,
+          "non_partant": true
         },
         {
           "numero": 7,
