@@ -89,7 +89,13 @@
             "cheval": "MOUSSON DU RIB",
             "driver": "M. CHOLLOUX"
           }
-        ]
+        ],
+        "numero_course": 3,
+        "reunion": 10,
+        "heure": "13:40",
+        "source_officielle": "https://www.letrot.com/courses/2026-12-13/5006/3",
+        "verification_officielle_le": "2026-12-13T15:10:34.672844+01:00",
+        "source_cheval": "MEMPHIS BELLE"
       },
       {
         "date": "2026-11-29",
