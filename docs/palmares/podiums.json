@@ -1,6 +1,19 @@
 {
   "podiums": [
     {
+      "date": "2026-12-13",
+      "cheval": "MEMPHIS BELLE",
+      "hippodrome": "CHERBOURG",
+      "discipline": "attele",
+      "jockey": "R. MARTY",
+      "entraineur": "L. BARASSIN",
+      "proprietaire": "Écurie Initial",
+      "casaque": "blanche",
+      "compteInitial": true,
+      "source_officielle": "https://www.equidia.fr/courses/2026-12-13/R10/C3",
+      "classement": 3
+    },
+    {
       "date": "2026-11-16",
       "cheval": "ZARTOP",
       "hippodrome": "LE MANS",
