@@ -299,7 +299,9 @@ const verifiedProfessionalNames=Object.freeze({
   "tblainville": "Thomas BLAINVILLE",
   "agmaillard": "Arnaud Gilles MAILLARD",
   "thbellet": "Théo BELLET",
-  "ppacaud": "Patrice PACAUD"
+  "ppacaud": "Patrice PACAUD",
+  "lquesnel": "Lou QUESNEL",
+  "louquesnel": "Lou QUESNEL"
 });
 function personFormatter(s){
  const index=new Map();
