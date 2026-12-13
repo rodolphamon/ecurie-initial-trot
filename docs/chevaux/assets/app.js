@@ -268,7 +268,7 @@ const verifiedProfessionalNames=Object.freeze({
   "mgrandin": "Marvin GRANDIN",
   "mguyon": "Maxime GUYON",
   "mvelon": "Marie VELON",
-  "sepasquier": "Stéphane PASQUIER",
+  
   "tbachelot": "Théo BACHELOT",
   "thbriand": "Théo BRIAND",
   "ylebourgeois": "Yoann LEBOURGEOIS",
