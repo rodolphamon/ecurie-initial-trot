@@ -300,8 +300,9 @@ const verifiedProfessionalNames=Object.freeze({
   "agmaillard": "Arnaud Gilles MAILLARD",
   "thbellet": "Théo BELLET",
   "ppacaud": "Patrice PACAUD",
-  "lquesnel": "Lou QUESNEL",
-  "louquesnel": "Lou QUESNEL"
+  "lquesnel": "Louis QUESNEL",
+  "louquesnel": "Louis QUESNEL",
+  "quesnellou": "Louis QUESNEL"
 });
 function personFormatter(s){
  const index=new Map();
