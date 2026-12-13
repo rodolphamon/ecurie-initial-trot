@@ -255,6 +255,30 @@ function searchScore(p,query){
 /* Sept dernières courses, toutes disciplines confondues. Source unique :
    le même editorial.json que les fiches chevaux et l'application. */
 // Compléter le résultat depuis la déclaration de la même course, sans écraser les données validées.
+// Resolve abbreviated names only against unambiguous full names in the loaded data.
+function personFormatter(s){
+ const index=new Map();
+ const key=v=>normalizeSearch(v).replace(/[^a-z0-9]/g,'');
+ const add=v=>{
+  const m=String(v||'').trim().match(/^([\p{L}][\p{L}'’-]+)\s+(.+)$/u);
+  if(!m||m[2].includes('.'))return;
+  const k=key(m[1][0]+m[2]), full=m[1]+' '+m[2].toLocaleUpperCase('fr-FR');
+  if(!index.has(k))index.set(k,new Map());
+  index.get(k).set(key(full),full);
+ };
+ for(const p of s.profiles||[])add(p.trainer);
+ for(const group of [s.editor.performances,s.editor.engagements])
+  for(const rows of Object.values(group||{}))for(const row of rows||[])
+   for(const f of ['driver','jockey','monte','entraineur'])add(row[f]);
+ return v=>{
+  const raw=String(v||'').trim();
+  if(!raw)return raw;
+  const m=raw.match(/^([\p{L}])\.\s*(.+)$/u);
+  if(m){const matches=index.get(key(m[1]+m[2]));return matches?.size===1?[...matches.values()][0]:raw;}
+  const full=raw.match(/^([\p{L}][\p{L}'’-]+)\s+(.+)$/u);
+  return full?full[1]+' '+full[2].toLocaleUpperCase('fr-FR'):raw;
+ };
+}
 function resultDetails(s,slug,row){
   const candidates=(s.editor.engagements?.[slug]||[]).filter(e=>
     e&&e.date===row.date&&normalizeSearch(e.hippodrome)===normalizeSearch(row.hippodrome)
@@ -527,7 +551,8 @@ function horse(s){
         ?' <small>sur '+esc(x.partants)+' partants</small>':'';
       const distance=Number.isFinite(x.distance)?formatEuro.format(x.distance)+' m':x.distance;
       const specs=[x.type,distance,x.type_course,x.surface].filter(Boolean).join(' · ');
-      const people=[['Monte',x.driver||x.jockey],['Entraîneur',x.entraineur]];
+      const formatPerson=personFormatter(s);
+      const people=[['Monte',formatPerson(x.driver||x.jockey)],['Entraîneur',formatPerson(x.entraineur)]];
       const details=[
         ['Réduction kilométrique',!isGalop&&x.reduction_km],
         [isGalop?'Gains obtenus (hors primes)':'Gains obtenus',Number.isFinite(x.allocation_place)&&money(x.allocation_place)],
@@ -564,7 +589,7 @@ function horse(s){
       return '<tr style="background:'+(index%2?'#fffaf6':'#fff')+'"><td class="ei-engagement-date-cell"><span class="ei-engagement-date">'+esc(dateFR(x.date))+'</span>'+badge+'</td><td>'+esc(x.hippodrome)+'</td>'
         +(hasDeclared?'<td><span class="rank">'+esc(declared?(x.heure||'—'):'—')+'</span></td>':'')
         +'<td>'+(cancelled?'<strong style="color:#b42318">RÉUNION ANNULÉE</strong> · ':'')+esc([x.course,x.prix||x.type,x.type_course,x.surface,ferrure?'Ferrure : '+ferrure:''].filter(Boolean).join(' · ')||'Course')+'</td>'
-        +(hasDeclared?'<td>'+esc(declared?(x.driver||x.jockey||x.monte||'—'):'—')+'</td>':'')+'</tr>'+fieldRow;
+        +(hasDeclared?'<td>'+esc(declared?personFormatter(s)(x.driver||x.jockey||x.monte||'—'):'—')+'</td>':'')+'</tr>'+fieldRow;
     }).join('')+'</tbody></table></div>'
     :'<div class="empty">Aucun prochain engagement renseigné.</div>';
   document.title=p.name+' | Écurie Initial';
