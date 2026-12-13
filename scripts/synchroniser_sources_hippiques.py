@@ -458,16 +458,16 @@ def main():
     else:
         profiles = get_catalogue()
         with ThreadPoolExecutor(max_workers=2) as pool:
-            trot = pool.submit(discover, profiles, now)
+            # LeTROT direct access suspended by manager on 2026-12-13 pending official API.
             galop = pool.submit(discover_galop, profiles, now)
-            matches, errors, checked = trot.result()
+            matches, errors, checked = [], [], 0
             gallop_matches, gallop_errors, gallop_checked = galop.result()
         matches.extend(gallop_matches)
         errors.extend(gallop_errors)
         if args.observations:
             args.observations.write_text(json.dumps((matches, errors, checked, gallop_checked), ensure_ascii=False))
     changed = apply_discovered(data, matches, now.date().isoformat(), errors, now)
-    report = {"réunions_PMH_LeTROT_lues": checked, "courses_France_Galop_lues": gallop_checked, "écritures": changed,
+    report = {"LeTROT_statut": "suspendu_en_attente_API", "réunions_PMH_LeTROT_lues": checked, "courses_France_Galop_lues": gallop_checked, "écritures": changed,
               "anomalies": errors}
     print(json.dumps(report, ensure_ascii=False))
     if args.report:
