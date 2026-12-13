@@ -786,6 +786,12 @@ async function run() {
       if(!alertKey||!NON_PARTANT.has(expectedStatus)||
          currentRaceStates.get(alertKey)!==expectedStatus)continue;
     }
+    // Lecture groupée par alerte : les états terminaux n'ont pas besoin
+    // d'être relus pour chaque téléphone. En cas d'erreur ou de limite,
+    // revenir au chemin individuel. Les réservations atomiques sont conservées.
+    let webDeliverySnapshot:Map<string,any>|null|undefined;
+    let nativeDeliverySnapshot:Set<string>|null|undefined;
+    let shownReceiptSnapshot:Set<string>|null|undefined;
     for(const sub of subs||[]){
       if(sub.transport==="native"){
         if((!admins.has(sub.user_id)&&!["baeec6a5-f1d3-45c6-8c3c-9969cdecb173","e6328561-5a56-47de-80d7-7dfc227a97e8","63cc1697-b95f-4ccd-ac37-6477843d433b"].includes(sub.user_id))||(!raceDelivery&&!horsePrivateNative&&!groupNative&&!nativeDiagnostic)||!sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(sub.pilot_authorized_at))continue;
@@ -962,8 +968,17 @@ async function run() {
       if(channel==="native"){
         // Réservation indépendante du Web. La relance SQL n'accepte qu'un échec explicite.
         if(!firstResult&&!displayRetry&&!providerRetry){
-          const {error:claimError}=await sb.from("ei_native_push_deliveries").insert({alert_id:alert.id,device_id:sub.id,state:"sending"});
+          if(nativeDeliverySnapshot===undefined){
+            const {data,error}=await sb.from("ei_native_push_deliveries").select("device_id").eq("alert_id",alert.id).limit(1000);
+            nativeDeliverySnapshot=!error&&data&&data.length<1000?new Set(data.map(x=>x.device_id)):null;
+          }
+          if(nativeDeliverySnapshot?.has(sub.id))continue;
+          // Une insertion concurrente est ignorée, mais seul un INSERT réel
+          // autorise le transport : un conflit ne peut jamais renvoyer le push.
+          const {data:claimed,error:claimError}=await sb.from("ei_native_push_deliveries").upsert({alert_id:alert.id,device_id:sub.id,state:"sending"},{onConflict:"alert_id,device_id",ignoreDuplicates:true}).select("device_id").maybeSingle();
           if(claimError){if(claimError.code!=="23505")console.warn("Native claim failed",claimError.code);continue;}
+          if(!claimed)continue;
+          nativeDeliverySnapshot?.add(sub.id);
         }
         let state:"sent"|"gone"|"failed"|"uncertain"="uncertain";
         let providerStatus:number|null=null,retryAfter:string|null=null;
@@ -1011,10 +1026,32 @@ async function run() {
       }
       let prev:any=null;
       if(!actualResult&&!displayRetry&&!providerRetry){
-      const {data:previous,error:prevErr}=await sb.from("ei_push_deliveries")
-        .select("state,attempts,updated_at").eq("alert_id",alert.id).eq("subscription_id",sub.id).maybeSingle();
-      if(prevErr)throw prevErr;
-      prev=previous;
+      if(webDeliverySnapshot===undefined){
+        const {data,error}=await sb.from("ei_push_deliveries").select("subscription_id,state,attempts,updated_at").eq("alert_id",alert.id).limit(1000);
+        webDeliverySnapshot=!error&&data&&data.length<1000?new Map(data.map(x=>[x.subscription_id,x])):null;
+      }
+      const cached=webDeliverySnapshot?.get(sub.id);
+      if(cached){
+        if(Date.parse(cached.updated_at)<RELIABILITY_START||cached.state==="gone")continue;
+        if(cached.state==="sent"){
+          if(diagnostic||raceDelivery||!mobileWithDedupe(sub)||cached.attempts>=3)continue;
+          if(shownReceiptSnapshot===undefined){
+            const {data,error}=await sb.from("ei_push_receipts").select("subscription_id").eq("alert_id",alert.id).not("subscription_id","is",null).or("shown_at.not.is.null,duplicate_at.not.is.null").limit(1000);
+            shownReceiptSnapshot=!error&&data&&data.length<1000?new Set(data.map(x=>x.subscription_id)):null;
+          }
+          // shouldRetry refuse déjà toute relance si un affichage/doublon
+          // est prouvé. Les cas non conclusifs gardent les lectures fraîches.
+          if(shownReceiptSnapshot?.has(sub.id))continue;
+        }
+      }
+      if(webDeliverySnapshot&& !cached){
+        prev=null; // L'INSERT unique reste l'arbitre en cas de concurrence.
+      }else{
+        const {data:previous,error:prevErr}=await sb.from("ei_push_deliveries")
+          .select("state,attempts,updated_at").eq("alert_id",alert.id).eq("subscription_id",sub.id).maybeSingle();
+        if(prevErr)throw prevErr;
+        prev=previous;
+      }
       // Ce correctif n'est pas une campagne de rattrapage des anciennes alertes,
       // y compris celles dont le transport avait échoué avant son déploiement.
       if(prev && Date.parse(prev.updated_at)<RELIABILITY_START)continue;
@@ -1022,7 +1059,8 @@ async function run() {
       // Aucune reprise historique ni diagnostic, aucune modification d'abonnement.
       let retryUnacknowledged=false;
       const staleSending=prev?.state==="sending"&&Date.now()-Date.parse(prev.updated_at)>=120000;
-      if((prev?.state==="sent"||prev?.state==="failed"||staleSending) && !diagnostic){
+      if((prev?.state==="sent"||prev?.state==="failed"||staleSending) && !diagnostic
+        && !(prev?.state==="sent"&&(raceDelivery||!mobileWithDedupe(sub)||prev.attempts>=3))){
         const {data:acks,error:ackError}=await sb.from("ei_push_receipts")
           .select("created_at,accepted_at,received_at,shown_at,duplicate_at,display_error,retry_safe").eq("alert_id",alert.id).eq("subscription_id",sub.id);
         if(ackError)throw ackError;
