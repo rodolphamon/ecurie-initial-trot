@@ -59,7 +59,17 @@ def same_race(left, right):
     first, first_group = title(left.get("prix"))
     second, second_group = title(right.get("prix"))
     if first and second:
-        if first != second or (first_group and second_group and first_group != second_group):
+        # Prix commercial suivi du nom officiel entre parenthèses (PMU).
+        # Un identifiant fournisseur identique est également une preuve forte.
+        alias_left = re.search(r"\(([^()]+)\)\s*$", str(left.get("prix") or ""))
+        alias_right = re.search(r"\(([^()]+)\)\s*$", str(right.get("prix") or ""))
+        alias_match = not first_group and not second_group and (
+            (alias_left and normalize(alias_left[1]) == second)
+            or (alias_right and normalize(alias_right[1]) == first)
+        )
+        if same_id:
+            return True
+        if first != second and not alias_match or (first_group and second_group and first_group != second_group):
             return False
         # Un prix dédoublé sans numéro comparable reste ambigu.
         return first_group == second_group or bool(a and b) or same_id
@@ -71,3 +81,14 @@ def same_start(left, right):
         return False
     a, b = number(left.get("numero")), number(right.get("numero"))
     return not a or not b or a == b
+
+
+if __name__ == "__main__":
+    old = {"date": "2026-12-16", "hippodrome": "Pornichet", "prix": "Prix du Bois Joli", "type": "Plat"}
+    new = {**old, "prix": "Prix La P'tite Casquette La Turballe (Prix du Bois Joli)", "course": "R4C5"}
+    assert same_race(old, new) and same_race(new, old)
+    assert not same_race({**old, "course": "R4C4"}, new)
+    assert not same_race({**old, "prix": "Prix différent"}, new)
+    assert not same_race({**old, "date": "2026-12-17"}, new)
+    assert not same_race({**old, "id_course_pmu": "different"}, {**new, "id_course_pmu": "official"})
+    print("[OK] Alias commercial, date, course et identifiants contradictoires")
