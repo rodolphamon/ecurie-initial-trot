@@ -110,6 +110,10 @@ function loadCourseFieldAssets(){
   });
 }
 async function load(){let paths=[base+'data/chevaux.json',base+'data/editorial.json',base+'../data/effectif-trot.json',base+'../data/effectif-galop.json'];let requests=await Promise.all(paths.map(async p=>{let r=await pageFetch(p+(p.endsWith('/data/editorial.json')?'?v='+Date.now():''),{cache:'no-store'});if(!r.ok)throw Error('Impossible de charger '+p);return r.json()}));let [all,editor,trot,galop]=requests;const freshJob=bounded(freshPerformances(editor),5000).catch(()=>editor.performances||{});
+// Historique individuel uniquement, jamais injecté dans editor.performances.
+const historyBeforeEntry=document.body.dataset.page==='fiche'
+  ?pageFetch(base+'data/avant-arrivee.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))
+  :Promise.resolve({});
 const fieldsJob=document.body.dataset.page==='fiche'?bounded(loadCourseFields(),5000).catch(()=>[]):Promise.resolve([]);
 const assetsJob=document.body.dataset.page==='fiche'?bounded(loadCourseFieldAssets(),3000).catch(error=>console.warn('Affichage de la liste des partants indisponible',error)):Promise.resolve();
 const replayJob=pageFetch(base+'../palmares/replays.json',{cache:'no-store'}).then(response=>({response}),error=>({error}));
@@ -136,25 +140,6 @@ try{
  const restStatuses=Object.fromEntries((st.data||[]).filter(row=>valid.has(row.cheval_slug)).map(row=>[row.cheval_slug,row.au_repos]));
  for(const p of all.horses||[])if(Object.hasOwn(restStatuses,p.id)){p.status=restStatuses[p.id]?'au repos':'';if(gallop.has(p.id))gallop.set(p.id,{...gallop.get(p.id),status:p.status});}
  editor.engagements=editor.engagements||{};
- for(const row of ga.data||[]){
-   if(!valid.has(row.cheval_slug)||row.gains==null||!Number.isSafeInteger(Number(row.gains))||Number(row.gains)<0)continue;
-   const h=gallop.get(row.cheval_slug)||trot.horses?.[row.cheval_slug];
-   if(h&&newerContribution(h.gains_verified_at,row.updated_at)){
-     h.gains=Number(row.gains);
-     h.gains_verified_at=row.updated_at||h.gains_verified_at;
-   }
- }
- for(const row of va.data||[]){
-   const n=Number(row.valeur);
-   if(!valid.has(row.cheval_slug)||!gallop.has(row.cheval_slug)||!Number.isFinite(n))continue;
-   const h=gallop.get(row.cheval_slug);
-   if(/obstacle/i.test(h.discipline||'')){
-     if(row.discipline_valeur==='plat')gallop.set(row.cheval_slug,{...h,value_plat:n,value_historique_non_ventilee:null});
-     if(row.discipline_valeur==='obstacle')gallop.set(row.cheval_slug,{...h,value_obstacle:n,value_historique_non_ventilee:null});
-   }else if(row.discipline_valeur==='plat'){
-     gallop.set(row.cheval_slug,{...h,value:n});
-   }
- }
  // Changements d'effectif : la base historique conserve les chevaux vendus.
  // Les achats récents sont des profils dynamiques, et les entraîneurs sont actualisés ici.
  const known=new Map((all.horses||[]).map(h=>[h.id,h]));
@@ -182,6 +167,25 @@ try{
      trot.horses[row.cheval_slug]={};
    }
    }
+ for(const row of ga.data||[]){
+   if(!valid.has(row.cheval_slug)||row.gains==null||!Number.isSafeInteger(Number(row.gains))||Number(row.gains)<0)continue;
+   const h=gallop.get(row.cheval_slug)||trot.horses?.[row.cheval_slug];
+   if(h&&newerContribution(h.gains_verified_at,row.updated_at)){
+     h.gains=Number(row.gains);
+     h.gains_verified_at=row.updated_at||h.gains_verified_at;
+   }
+ }
+ for(const row of va.data||[]){
+   const n=Number(row.valeur);
+   if(!valid.has(row.cheval_slug)||!gallop.has(row.cheval_slug)||!Number.isFinite(n))continue;
+   const h=gallop.get(row.cheval_slug);
+   if(/obstacle/i.test(h.discipline||'')){
+     if(row.discipline_valeur==='plat')gallop.set(row.cheval_slug,{...h,value_plat:n,value_historique_non_ventilee:null});
+     if(row.discipline_valeur==='obstacle')gallop.set(row.cheval_slug,{...h,value_obstacle:n,value_historique_non_ventilee:null});
+   }else if(row.discipline_valeur==='plat'){
+     gallop.set(row.cheval_slug,{...h,value:n});
+   }
+ }
  for(const row of en.data||[])if(valid.has(row.cheval_slug)&&Array.isArray(row.engagements))
    editor.engagements[row.cheval_slug]=row.engagements;
  for(const row of ef.data||[])if(!row.actif)editor.engagements[row.cheval_slug]=[];
@@ -206,7 +210,7 @@ if(url&&replay.date&&replay.cheval){
     url:direct?url:replayLetrot?(sourceLetrot||url):ficheLetrot?resultatLetrot:url,
     kind:direct?'video':replayLetrot?'letrot':ficheLetrot?'letrot_result':replay.verification_replay_2026_11_16?.statut==='page_course_avec_rubrique_replay'?'replay_page':/equidia\.fr/i.test(url)?'equidia':'course'
   };
-}}}}catch(error){console.warn('Liens vidéo temporairement indisponibles',error)}editor.performances=await freshJob;editor.courseFields=await fieldsJob;await assetsJob;return {profiles:all.horses.map(p=>({...p,...(gallop.get(p.id)||{}),trainer:p.trainer,sex:p.sex||gallop.get(p.id)?.sex||null,active:p.active,newHorse:p.newHorse,dateSortie:p.dateSortie})),editor,trot:trot.horses||{},gallop,replayIndex,updates:{trot:trot.updated_at,galop:galop.updated_at}}}
+}}}}catch(error){console.warn('Liens vidéo temporairement indisponibles',error)}editor.performances=await freshJob;editor.courseFields=await fieldsJob;await assetsJob;return {beforeEntry:await historyBeforeEntry,profiles:all.horses.map(p=>({...p,...(gallop.get(p.id)||{}),trainer:p.trainer,sex:p.sex||gallop.get(p.id)?.sex||null,active:p.active,newHorse:p.newHorse,dateSortie:p.dateSortie})),editor,trot:trot.horses||{},gallop,replayIndex,updates:{trot:trot.updated_at,galop:galop.updated_at}}}
 const installedApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if(installedApp) document.documentElement.classList.add('ei-app-installed');
 function header(){return '<header class="top"><div class="shell top-inner"><a class="wordmark" href="'+base+'index.html"><img class="wordmark-logo" src="'+base+'assets/embleme-ei.png?v=20261201logo" alt="Écurie Initial" width="46" height="46"><span class="wordmark-copy"><span class="wordmark-title">ÉCURIE <span class="wordmark-initial"><span class="wordmark-initial-i">'+(installedApp?'ı':'I')+'</span>NITIAL</span></span><small>PARTAGEONS NOTRE PASSION DEPUIS 2011</small></span></a>'+(installedApp?'<span class="wordmark-slogan"><span class="wordmark-slogan-line">PARTAGEONS NOTRE PASSION</span><span class="wordmark-slogan-date">DEPUIS 2011</span></span>':'<nav class="top-nav"><a href="'+base+'index.html">Nos chevaux</a><a href="'+base+'entraineurs.html">Nos entraîneurs</a><a href="https://www.ecurie-initial.com/nos-chevaux/trotteurs/" target="_blank" rel="noopener noreferrer">Trot</a><a href="https://www.ecurie-initial.com/nos-chevaux/galopeurs/" target="_blank" rel="noopener noreferrer">Galop</a><a href="https://www.ecurie-initial.com/" target="_blank" rel="noopener noreferrer">Site officiel</a></nav>')+'</div></header>'}
@@ -558,6 +562,18 @@ function catalog(s){
 }
 function info(label,value){return '<div class="info-item"><span>'+esc(label)+'</span><strong>'+esc(value||'—')+'</strong></div>'}
 function stats(label,value,id=''){return '<div class="summary-card"><span>'+esc(label)+'</span><strong'+(id?' id="'+esc(id)+'"':'')+'>'+esc(value||'—')+'</strong></div>'}
+function beforeEntryMarkup(rows){
+  if(!Array.isArray(rows)||!rows.length)return '';
+  return '<h3>Avant l’arrivée à l’Écurie Initial</h3>'
+    +'<p class="ei-result-meta">Courses sous d’autres couleurs, exclues du palmarès et des statistiques de l’écurie.</p>'
+    +'<ul class="ei-result-list">'+rows.map(x=>
+      '<li class="ei-result-card"><div class="ei-result-top"><span class="ei-result-date">'+esc(dateFR(x.date)+' · '+x.hippodrome)+'</span>'
+      +'<span class="ei-result-rank">'+esc(x.rang)+(x.rang===1?'er':'e')+' <small>sur '+esc(x.partants)+' partants</small></span></div>'
+      +'<div class="ei-result-race">'+esc(x.prix)+'</div>'
+      +'<div class="ei-result-meta">'+esc(formatEuro.format(x.distance)+' m · '+x.surface)+'</div>'
+      +'<dl class="ei-result-fields"><div><dt>Monte</dt><dd>'+esc(x.jockey)+'</dd></div><div><dt>Entraîneur</dt><dd>'+esc(x.entraineur)+'</dd></div></dl></li>'
+    ).join('')+'</ul>';
+}
 function horse(s){
   const id=document.body.dataset.horse||new URLSearchParams(location.search).get('cheval');
   const p=s.profiles.find(x=>x.id===id);
@@ -572,6 +588,7 @@ function horse(s){
   const value=metric(p,d);
   const valueLabel=isGalop?(/obstacle/i.test(p.discipline||'')?'Valeurs handicap plat / obstacle':'Valeur handicap'):'Record';
   const gains=money(d.gains);
+  const prior=beforeEntryMarkup(s.beforeEntry?.[id]);
   const perf=(s.editor.performances[id]||[]).filter(x=>x&&!/^(?:np$|non\s*partant|forfait|annul|report)/.test(normalizeSearch(x.rang))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(x=>resultDetails(s,id,x));
   // Les forfaits restent visibles jusqu'à J-3, puis disparaissent dès J-2.
   const today=currentParis().slice(0,10);
@@ -680,7 +697,7 @@ function horse(s){
       +(p.origines?'<section class="section"><h2 class="section-title">Origines</h2><div class="paper info-grid">'+(p.birth_year?info('Année de naissance',String(p.birth_year)):'')+info('Père',p.origines.pere)+info('Mère',p.origines.mere)+info('Père de mère',p.origines.pere_de_mere)+'</div></section>':'')
       +'<section class="section" id="performances">'
         +'<h2 class="section-title">Dernières performances</h2>'
-        +'<div class="paper">'+tr+'</div>'
+        +'<div class="paper">'+(perf.length||!prior?tr:'')+prior+'</div>'
       +'</section>'
       +(s.editor.qualifications&&s.editor.qualifications[id]&&absoluteUrl(s.editor.qualifications[id].url)
         ?'<section class="section"><h2 class="section-title">Qualification</h2><div class="paper ei-qualification"><span class="ei-qualification-label">'+esc(s.editor.qualifications[id].hippodrome)+' · '+esc(dateFR(s.editor.qualifications[id].date))+' · lot n°'+esc(s.editor.qualifications[id].lot)+(s.editor.qualifications[id].chrono?' · '+esc(s.editor.qualifications[id].chrono):'')+'</span><a class="ei-video-link" href="'+esc(absoluteUrl(s.editor.qualifications[id].url))+'" target="_blank" rel="noopener noreferrer" aria-label="Voir la qualification de '+esc(p.name)+'">▶ Replay</a></div></section>'
