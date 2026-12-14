@@ -564,9 +564,7 @@ function info(label,value){return '<div class="info-item"><span>'+esc(label)+'</
 function stats(label,value,id=''){return '<div class="summary-card"><span>'+esc(label)+'</span><strong'+(id?' id="'+esc(id)+'"':'')+'>'+esc(value||'—')+'</strong></div>'}
 function beforeEntryMarkup(rows){
   if(!Array.isArray(rows)||!rows.length)return '';
-  return '<h3>Avant l’arrivée à l’Écurie Initial</h3>'
-    +'<p class="ei-result-meta">Courses sous d’autres couleurs, exclues du palmarès et des statistiques de l’écurie.</p>'
-    +'<ul class="ei-result-list">'+rows.map(x=>
+  return '<ul class="ei-result-list">'+rows.map(x=>
       '<li class="ei-result-card"><div class="ei-result-top"><span class="ei-result-date">'+esc(dateFR(x.date)+' · '+x.hippodrome)+'</span>'
       +'<span class="ei-result-rank">'+esc(x.rang)+(x.rang===1?'er':'e')+' <small>sur '+esc(x.partants)+' partants</small></span></div>'
       +'<div class="ei-result-race">'+esc(x.prix)+'</div>'
