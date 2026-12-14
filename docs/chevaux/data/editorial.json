@@ -12995,7 +12995,7 @@
         "partants": [
           {
             "corde": 2,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "COKTAIL",
             "jockey": "H. BOUTIN",
             "numero": 1,
@@ -13035,7 +13035,7 @@
           },
           {
             "corde": 4,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "SAXON VILLAGE",
             "jockey": "L.BOISSEAU",
             "numero": 6,
@@ -13043,7 +13043,7 @@
           },
           {
             "corde": 1,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "FOU FURIEUX",
             "jockey": "C.LECOEUVRE",
             "numero": 7,
@@ -13051,7 +13051,7 @@
           },
           {
             "corde": 7,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "HAYEJOHN",
             "jockey": "D.SANTIAGO",
             "numero": 8,
@@ -13302,16 +13302,109 @@
         "date": "2026-12-16",
         "hippodrome": "Pornichet",
         "prix": "Prix du Bois Joli",
-        "distance": "1700 m",
+        "distance": "1700m",
         "allocation": 15600,
         "code_programme": "6216",
         "part": "A (20 %)",
         "type_course": "Maiden",
         "type": "Plat",
-        "statut": "engage",
+        "statut": "partant",
         "entraineur": "Gilles PANNIER",
         "source_description": "Capture France Galop communiquée par le gérant le 09/12/2026",
-        "surface": "PSF"
+        "surface": "PSF",
+        "corde": 7,
+        "heure": "18:30",
+        "course": "R4C5",
+        "jockey": "H.LEBOUC",
+        "numero": 1,
+        "reunion": 4,
+        "partants": [
+          {
+            "corde": 7,
+            "poids": 58,
+            "cheval": "ANDRESY",
+            "jockey": "H.LEBOUC",
+            "numero": 1,
+            "non_partant": false
+          },
+          {
+            "corde": 2,
+            "poids": 58,
+            "cheval": "VATICAN",
+            "jockey": "M.GRANDIN",
+            "numero": 2,
+            "non_partant": false
+          },
+          {
+            "corde": 4,
+            "poids": 56.5,
+            "cheval": "BLUE DAHLIA",
+            "jockey": "R.MANGIONE",
+            "numero": 3,
+            "non_partant": false
+          },
+          {
+            "corde": 8,
+            "poids": 56.5,
+            "cheval": "DREAM D'ARMOR",
+            "jockey": "L.ROUSSEL",
+            "numero": 4,
+            "non_partant": false
+          },
+          {
+            "corde": 5,
+            "poids": 56.5,
+            "cheval": "MORGANA GOLD",
+            "jockey": "H.JOURNIAC",
+            "numero": 5,
+            "non_partant": false
+          },
+          {
+            "corde": 10,
+            "poids": 56.5,
+            "cheval": "PEGGY DEUX",
+            "jockey": "Y.ROUSSET",
+            "numero": 6,
+            "non_partant": false
+          },
+          {
+            "corde": 9,
+            "poids": 56.5,
+            "cheval": "MISS DYA",
+            "jockey": "C.BELMONT",
+            "numero": 7,
+            "non_partant": false
+          },
+          {
+            "corde": 6,
+            "poids": 56.5,
+            "cheval": "WHY AM I BEAUTIFUL",
+            "jockey": "A.MOLINS",
+            "numero": 8,
+            "non_partant": false
+          },
+          {
+            "corde": 1,
+            "poids": 56.5,
+            "cheval": "MOON BE STILL",
+            "jockey": "S.TISON",
+            "numero": 9,
+            "non_partant": false
+          },
+          {
+            "corde": 3,
+            "poids": 54.5,
+            "cheval": "ROMAN SONG",
+            "jockey": "E.CRUBLET",
+            "numero": 10,
+            "non_partant": false
+          }
+        ],
+        "source_pmu": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/16122026/R4/C5/participants",
+        "id_course_pmu": "2026-12-16|PLB|6216",
+        "numero_course": 5,
+        "partants_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/16122026/R4/C5/participants",
+        "verification_pmu_le": "2026-12-14T15:26:56.210506+00:00"
       }
     ],
     "giorgiana": [
