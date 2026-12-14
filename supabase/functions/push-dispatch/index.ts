@@ -50,6 +50,16 @@ function parisDeparture(date: string, heure?: string): string|null {
   const off=match ? (match[1]==="+"?1:-1)*Number(match[2]):1;
   return new Date(Date.parse(date+"T"+heure+":00Z")-off*3600000).toISOString();
 }
+// Conserver les mots et les emoji entiers dans les aperçus des annonces.
+function newsPreview(value:unknown, limit:number):string {
+  const full=String(value??"").trim();
+  if(full.length<=limit)return full;
+  const prefix=full.slice(0,limit-1);
+  const words=/\s/u.test(full[limit-1])?prefix:prefix.replace(/\S+$/u,"");
+  const clean=words.trimEnd().replace(/[\s,;:…–—-]+$/u,"");
+  if(!clean)return "…";
+  return /[.!?]$/u.test(clean)?clean:clean+"…";
+}
 const esc=(s:unknown)=>String(s||"").slice(0,240);
 // Résultats : chiffres 1 à 9, puis 0 au-delà ; codes hippiques conservés.
 const displayRank=(value:unknown):string=>{
@@ -894,8 +904,8 @@ async function run() {
           :{title:rank.icon+(p.official===true?" Résultat officiel · ":" Résultat de l’écurie · ")+esc(p.nom),body:rank.label+" à "+esc(p.hippodrome),url:APP+"/chevaux/"+alert.cheval_slug+"/"};
       }else if(alert.categorie==="public_news"){
         message={
-          title:"📣 "+(esc(p.titre).slice(0,85)||"Message de l’Écurie"),
-          body:esc(p.contenu).slice(0,190),
+          title:"📣 "+(newsPreview(p.titre,85)||"Message de l’Écurie"),
+          body:newsPreview(p.contenu,190),
           url:APP+"/application/actualites/?id="+encodeURIComponent(String(p.id))
         };
       }else if(alert.categorie==="general_news"){
