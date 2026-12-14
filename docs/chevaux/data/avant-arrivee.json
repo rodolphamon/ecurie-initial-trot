@@ -1,0 +1,76 @@
+{
+  "grand-chelem": [
+    {
+      "date": "2026-12-14",
+      "hippodrome": "Chantilly",
+      "prix": "Prix du Marais de la Troublerie",
+      "distance": 1900,
+      "surface": "PSF",
+      "rang": 2,
+      "partants": 9,
+      "jockey": "A. HAMELIN",
+      "entraineur": "Mme P. MENGES",
+      "source": "https://online.turfinfo.api.pmu.fr/rest/client/7/programme/14122026/R1/C1/participants"
+    },
+    {
+      "date": "2026-11-12",
+      "hippodrome": "Chantilly",
+      "prix": "Prix de la Remise des Lilas",
+      "distance": 1900,
+      "surface": "PSF",
+      "rang": 3,
+      "partants": 10,
+      "jockey": "A. HAMELIN",
+      "entraineur": "Mme P. MENGES",
+      "source": "https://online.turfinfo.api.pmu.fr/rest/client/7/programme/12112026/R3/C6/participants"
+    },
+    {
+      "date": "2026-10-27",
+      "hippodrome": "Deauville",
+      "prix": "Prix d’Audrieu",
+      "distance": 1900,
+      "surface": "PSF",
+      "rang": 2,
+      "partants": 10,
+      "jockey": "G. SIAS",
+      "entraineur": "Mme P. MENGES",
+      "source": "https://online.turfinfo.api.pmu.fr/rest/client/7/programme/27102026/R1/C4/participants"
+    },
+    {
+      "date": "2026-09-29",
+      "hippodrome": "Chantilly",
+      "prix": "Prix du Salon Violet",
+      "distance": 1900,
+      "surface": "PSF",
+      "rang": 15,
+      "partants": 15,
+      "jockey": "C. SOUMILLON",
+      "entraineur": "Mme P. MENGES",
+      "source": "https://online.turfinfo.api.pmu.fr/rest/client/7/programme/29092026/R1/C7/participants"
+    },
+    {
+      "date": "2026-09-14",
+      "hippodrome": "Chantilly",
+      "prix": "Prix Jean Deforge",
+      "distance": 1900,
+      "surface": "PSF",
+      "rang": 12,
+      "partants": 15,
+      "jockey": "M. CALBRIX",
+      "entraineur": "Mme P. MENGES",
+      "source": "https://online.turfinfo.api.pmu.fr/rest/client/7/programme/14092026/R4/C8/participants"
+    },
+    {
+      "date": "2026-09-04",
+      "hippodrome": "Chantilly",
+      "prix": "Prix de Verderonne",
+      "distance": 1800,
+      "surface": "Gazon",
+      "rang": 3,
+      "partants": 13,
+      "jockey": "M. CALBRIX",
+      "entraineur": "Mme P. MENGES",
+      "source": "https://online.turfinfo.api.pmu.fr/rest/client/7/programme/04092026/R4/C8/participants"
+    }
+  ]
+}
