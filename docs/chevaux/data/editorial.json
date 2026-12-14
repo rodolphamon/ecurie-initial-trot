@@ -14108,7 +14108,8 @@
         "surface": "Sable",
         "distance": "2950m",
         "hippodrome": "Toulouse",
-        "type_course": "Course E"
+        "type_course": "Course E",
+        "source_description": "LeTROT — espace professionnel, capture officielle transmise par le gérant Écurie Initial le 14/12/2026"
       },
       {
         "date": "2027-01-11",
@@ -14116,7 +14117,7 @@
         "prix": "Prix Quatty des Bourbes",
         "type": "Attelé",
         "statut": "engage",
-        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026",
+        "source_description": "LeTROT — espace professionnel, capture officielle transmise par le gérant Écurie Initial le 14/12/2026",
         "surface": "Sable",
         "distance": "2700m",
         "type_course": "Course F"
@@ -14127,7 +14128,7 @@
         "prix": "Prix Galopin du Ravary",
         "type": "Attelé",
         "statut": "engage",
-        "source_description": "Programme transmis par le gérant Écurie Initial le 14/12/2026 ; engagement à confirmer officiellement"
+        "source_description": "LeTROT — espace professionnel, capture officielle transmise par le gérant Écurie Initial le 14/12/2026"
       },
       {
         "date": "2027-01-31",
@@ -14135,7 +14136,7 @@
         "prix": "Prix Ilster d'Espiens",
         "type": "Attelé",
         "statut": "engage",
-        "source_description": "Programme transmis par le gérant Écurie Initial le 14/12/2026 ; engagement à confirmer officiellement"
+        "source_description": "LeTROT — espace professionnel, capture officielle transmise par le gérant Écurie Initial le 14/12/2026"
       },
       {
         "date": "2027-02-15",
@@ -14143,7 +14144,7 @@
         "prix": "Prix d'Aubiac",
         "type": "Attelé",
         "statut": "engage",
-        "source_description": "Programme transmis par le gérant Écurie Initial le 14/12/2026 ; engagement à confirmer officiellement"
+        "source_description": "LeTROT — espace professionnel, capture officielle transmise par le gérant Écurie Initial le 14/12/2026"
       }
     ],
     "myrtille-marboula": [
