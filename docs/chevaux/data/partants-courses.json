@@ -125,6 +125,87 @@
         }
       ],
       "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/14122026/R1/C9/participants"
+    },
+    {
+      "date": "2026-12-16",
+      "hippodrome": "Pornichet",
+      "course": "R4C5",
+      "prix": "PRIX LA P'TITE CASQUETTE LA TURBALLE (PRIX DU BOIS JOLI)",
+      "type": "PLAT",
+      "cheval_slug": "andresy",
+      "partants": [
+        {
+          "numero": 1,
+          "cheval": "ANDRESY",
+          "jockey": "H.LEBOUC",
+          "corde": 7,
+          "poids": 58.0
+        },
+        {
+          "numero": 2,
+          "cheval": "VATICAN",
+          "jockey": "M.GRANDIN",
+          "corde": 2,
+          "poids": 58.0
+        },
+        {
+          "numero": 3,
+          "cheval": "BLUE DAHLIA",
+          "jockey": "R.MANGIONE",
+          "corde": 4,
+          "poids": 56.5
+        },
+        {
+          "numero": 4,
+          "cheval": "DREAM D'ARMOR",
+          "jockey": "L.ROUSSEL",
+          "corde": 8,
+          "poids": 56.5
+        },
+        {
+          "numero": 5,
+          "cheval": "MORGANA GOLD",
+          "jockey": "H.JOURNIAC",
+          "corde": 5,
+          "poids": 56.5
+        },
+        {
+          "numero": 6,
+          "cheval": "PEGGY DEUX",
+          "jockey": "Y.ROUSSET",
+          "corde": 10,
+          "poids": 56.5
+        },
+        {
+          "numero": 7,
+          "cheval": "MISS DYA",
+          "jockey": "C.BELMONT",
+          "corde": 9,
+          "poids": 56.5
+        },
+        {
+          "numero": 8,
+          "cheval": "WHY AM I BEAUTIFUL",
+          "jockey": "A.MOLINS",
+          "corde": 6,
+          "poids": 56.5
+        },
+        {
+          "numero": 9,
+          "cheval": "MOON BE STILL",
+          "jockey": "S.TISON",
+          "corde": 1,
+          "poids": 56.5
+        },
+        {
+          "numero": 10,
+          "cheval": "ROMAN SONG",
+          "jockey": "E.CRUBLET",
+          "corde": 3,
+          "poids": 54.5
+        }
+      ],
+      "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/16122026/R4/C5/participants"
     }
   ]
 }
