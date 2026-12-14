@@ -18,21 +18,21 @@ label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}input,sele
 <div class="card"><label for="horse">Cheval concerné</label><select id="horse"><option value="">Sélectionner un cheval…</option></select><p id="horsehint" class="muted"></p></div>
 <div class="tabs"><button type="button" id="tabEng" class="on">📅 Engagements</button><button type="button" id="tabGain">💰 Gains et performances</button><button type="button" id="tabValue" hidden>📊 Valeur handicap (galop)</button><button type="button" id="tabRecord" hidden>⏱️ Record absolu (trot)</button></div>
 <div id="engSection" class="card"><h2>Engagements du cheval</h2><p class="muted">Ajouter un engagement, le modifier ou l’enlever. Précisez le type de course (handicap, réclamer…) et la surface (PSF, gazon, herbe ou sable) si connus. En cas d’heure ou de jockey inconnu, laissez le champ vide. Seuls les engagements du jour et à venir sont affichés ici. Les courses passées restent conservées dans l’historique.</p><div id="events"></div><div class="flex"><button type="button" class="outline" id="add">+ Ajouter un engagement</button><button type="button" id="saveEng">Publier les engagements</button></div></div>
-<div id="gainSection" class="card" hidden><h2>Gains et performances</h2><p id="currentGain" class="muted"></p><form id="gainForm"><label for="gain">Gains totaux de carrière (€)</label><input id="gain" type="number" min="0" max="1000000000" step="1"><label for="source">Lien de vérification (facultatif)</label><input id="source" type="url" placeholder="https://..." pattern="https://.*"><p class="muted">Ne pas confondre les gains totaux du cheval avec les gains de l’année ou les allocations d’une course.</p><div id="combinedGalop" hidden><h3>📊 Valeur handicap</h3><label for="combinedPlat">Valeur handicap — Plat</label><input id="combinedPlat" type="number" min="0" max="120" step="0.1"><label for="combinedPlatSource">Lien de vérification plat (facultatif)</label><input id="combinedPlatSource" type="url" placeholder="https://..."><div id="combinedObstacle" hidden><label for="combinedObstacleValue">Valeur handicap — Obstacle</label><input id="combinedObstacleValue" type="number" min="0" max="120" step="0.1"><label for="combinedObstacleSource">Lien de vérification obstacle (facultatif)</label><input id="combinedObstacleSource" type="url" placeholder="https://..."></div></div><div id="combinedTrot" hidden><h3>⏱️ Record absolu</h3><label for="combinedRecord">Record personnel</label><input id="combinedRecord" type="text" placeholder="1'12&quot;4"><label for="combinedRecordSource">Lien de vérification record (facultatif)</label><input id="combinedRecordSource" type="url" placeholder="https://..."></div><div id="combinedStatus" hidden><h3>🐴 Statut du cheval</h3><label for="restStatus">Situation actuelle</label><select id="restStatus"><option value="false">En activité</option><option value="true">Au repos</option></select><p class="muted">Seule la mention « Au repos » apparaît sur la fiche publique. En activité : aucune mention.</p></div><button id="combinedSave" type="submit">Enregistrer les modifications</button></form></div>
+<div id="gainSection" class="card" hidden><h2>Gains et performances</h2><p id="currentGain" class="muted"></p><form id="gainForm"><label for="gain">Gains totaux de carrière (€)</label><input id="gain" type="number" min="0" max="1000000000" step="1"><label for="source">Lien de vérification (facultatif)</label><input id="source" type="url" placeholder="https://..." pattern="https://.*"><p class="muted">Ne pas confondre les gains totaux du cheval avec les gains de l’année ou les allocations d’une course.</p><div id="combinedGalop" hidden><h3>📊 Valeur handicap</h3><p class="muted">À partir de 15, par pas de 0,5.</p><label for="combinedPlat">Valeur handicap — Plat</label><input id="combinedPlat" type="number" min="15" max="120" step="0.5"><label for="combinedPlatSource">Lien de vérification plat (facultatif)</label><input id="combinedPlatSource" type="url" placeholder="https://..."><div id="combinedObstacle" hidden><label for="combinedObstacleValue">Valeur handicap — Obstacle</label><input id="combinedObstacleValue" type="number" min="15" max="120" step="0.5"><label for="combinedObstacleSource">Lien de vérification obstacle (facultatif)</label><input id="combinedObstacleSource" type="url" placeholder="https://..."></div></div><div id="combinedTrot" hidden><h3>⏱️ Record absolu</h3><label for="combinedRecord">Record personnel</label><input id="combinedRecord" type="text" placeholder="1'12&quot;4"><label for="combinedRecordSource">Lien de vérification record (facultatif)</label><input id="combinedRecordSource" type="url" placeholder="https://..."></div><div id="combinedStatus" hidden><h3>🐴 Statut du cheval</h3><label for="restStatus">Situation actuelle</label><select id="restStatus"><option value="false">En activité</option><option value="true">Au repos</option></select><p class="muted">Seule la mention « Au repos » apparaît sur la fiche publique. En activité : aucune mention.</p></div><button id="combinedSave" type="submit">Enregistrer les modifications</button></form></div>
 <div id="valueSection" class="card" hidden>
 <h2>Valeurs handicap — galop et obstacle</h2>
 <p class="muted">Chaque discipline possède sa propre valeur. Une modification de l’obstacle ne modifie jamais le plat.</p>
 <p id="legacyValue" class="notice" hidden></p>
 <form id="valueForm">
 <h3>Valeur plat</h3><p id="currentValue" class="muted"></p>
-<label for="value">Valeur handicap plat</label><input id="value" type="number" min="0" max="120" step="0.1" placeholder="Ex. 31,5" required>
+<label for="value">Valeur handicap plat</label><input id="value" type="number" min="15" max="120" step="0.5" placeholder="Ex. 31,5" required>
 <label for="valueSource">Lien de vérification (facultatif)</label><input id="valueSource" type="url" placeholder="https://..." pattern="https://.*">
 <button type="submit">Publier la valeur plat</button>
 </form>
 <div id="obstacleValueBlock" hidden>
 <form id="obstacleValueForm">
 <h3>Valeur obstacle</h3><p id="currentObstacleValue" class="muted"></p>
-<label for="obstacleValue">Valeur handicap obstacle</label><input id="obstacleValue" type="number" min="0" max="120" step="0.1" placeholder="Ex. 55,2" required>
+<label for="obstacleValue">Valeur handicap obstacle</label><input id="obstacleValue" type="number" min="15" max="120" step="0.5" placeholder="Ex. 55,5" required>
 <label for="obstacleValueSource">Lien de vérification (facultatif)</label><input id="obstacleValueSource" type="url" placeholder="https://..." pattern="https://.*">
 <button type="submit">Publier la valeur obstacle</button>
 </form>
@@ -47,6 +47,7 @@ label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}input,sele
 import {createClient} from '/application/supabase-client.js';
 import {normalizeEngagement,supportsShoeing} from './engagement-rules.js';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
+const validHandicap=n=>n>=15&&n<=120&&Number.isInteger(n*2);
 const $=s=>document.getElementById(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let profiles=[],editor={},trot={},galop={},liveEng={},liveGains={},liveValues={},liveRecords={},liveStatuses={},canStatus=false,canEng=false,canGain=false,canValue=false,canRecord=false,active='eng',events=[],horseId='';
@@ -155,6 +156,14 @@ function selectHorse(){
   $('combinedGalop').hidden=!isGalop||!canValue;$('combinedTrot').hidden=isGalop||!canRecord;$('combinedObstacle').hidden=!isObstacle;
   const vals={combinedPlat:platValue,combinedObstacleValue:obstacleValue,combinedRecord:currentRec,combinedPlatSource:platEntry?.source_url||'',combinedObstacleSource:obstacleEntry?.source_url||'',combinedRecordSource:liveRecords[horseId]?.source_url||''};
   for(const [id,v] of Object.entries(vals)){$(id).value=v==null?'':String(v);$(id).dataset.original=$(id).value}
+  for(const id of ['combinedPlat','combinedObstacleValue']){
+    const field=$(id);
+    field.placeholder='';
+    if(field.value && !validHandicap(field.valueAsNumber)){
+      field.placeholder='Valeur conservée : '+field.value.replace('.',',');
+      field.value=field.dataset.original='';
+    }
+  }
   for(const id of ['gain','source'])$(id).dataset.original=$(id).value;
   $('gain').disabled=!canGain;$('source').disabled=!canGain;$('combinedSave').disabled=!horseId||!(canGain||(isGalop?canValue:canRecord)||canStatus);
   $('obstacleValueBlock').hidden=!isObstacle;
@@ -228,7 +237,7 @@ $('gainForm').onsubmit=async e=>{
  const jobs=[];
  try{
   if(canGain&&(changed('gain')||changed('source'))){const raw=$('gain').value.trim(),gains=Number(raw);if(!raw||!Number.isSafeInteger(gains)||gains<0||gains>1000000000)throw Error('Montant de gains incorrect.');jobs.push(['gains','ei_contributions_gains',{cheval_slug:horseId,gains,source_url:url('source')},'cheval_slug']);}
-  if(isGalop&&canValue){for(const [kind,id,src] of [['plat','combinedPlat','combinedPlatSource'],...(/obstacle|steeple|cross/i.test(p.discipline||'')?[['obstacle','combinedObstacleValue','combinedObstacleSource']]:[])]){if(!changed(id)&&!changed(src))continue;const raw=$(id).value.trim(),valeur=Number(raw);if(!raw||!Number.isFinite(valeur)||valeur<0||valeur>120||Math.abs(valeur*10-Math.round(valeur*10))>0.000001)throw Error('Valeur '+kind+' incorrecte.');jobs.push(['valeur '+kind,'ei_contributions_valeurs',{cheval_slug:horseId,discipline_valeur:kind,valeur,source_url:url(src)},'cheval_slug,discipline_valeur']);}}
+  if(isGalop&&canValue){for(const [kind,id,src] of [['plat','combinedPlat','combinedPlatSource'],...(/obstacle|steeple|cross/i.test(p.discipline||'')?[['obstacle','combinedObstacleValue','combinedObstacleSource']]:[])]){if(!changed(id)&&!changed(src))continue;const raw=$(id).value.trim(),valeur=Number(raw);if(!raw||!validHandicap(valeur))throw Error('Valeur '+kind+' incorrecte. Saisissez de 15 à 120 par pas de 0,5.');jobs.push(['valeur '+kind,'ei_contributions_valeurs',{cheval_slug:horseId,discipline_valeur:kind,valeur,source_url:url(src)},'cheval_slug,discipline_valeur']);}}
   if(canStatus&&changed('restStatus'))jobs.push(['statut','ei_statuts_chevaux',{cheval_slug:horseId,au_repos:$('restStatus').value==='true',updated_at:new Date().toISOString()},'cheval_slug']);
   if(!isGalop&&canRecord&&(changed('combinedRecord')||changed('combinedRecordSource'))){const chrono=$('combinedRecord').value.trim().replace(/[’‘]/g,String.fromCharCode(39)).replace(/[″”]/g,String.fromCharCode(34));if(!new RegExp('^[0-9]{1,2}\\x27[0-5][0-9]\\x22[0-9]$').test(chrono))throw Error('Record incorrect (format 1 min 12 s 4).');jobs.push(['record','ei_contributions_records',{cheval_slug:horseId,chrono,source_url:url('combinedRecordSource')},'cheval_slug']);}
  }catch(err){msg(err.message,true);return}
@@ -249,7 +258,7 @@ async function publishHandicap(e,kind){
  const raw=$(inputId).value.trim();
  if(!raw){msg('Indiquez la valeur handicap '+kind+'.',true);return}
  const valeur=Number(raw.replace(',','.')),source_url=$(sourceId).value.trim();
- if(!Number.isFinite(valeur)||valeur<0||valeur>120||Math.abs(Math.round(valeur*10)-valeur*10)>0.000001){msg('Valeur handicap invalide (une décimale maximum).',true);return}
+ if(!validHandicap(valeur)){msg('Valeur handicap invalide (de 15 à 120 par pas de 0,5).',true);return}
  if(source_url){try{if(new URL(source_url).protocol!=='https:')throw Error()}catch{msg('Le lien facultatif doit commencer par https://.',true);return}}
  const btn=$(formId).querySelector('button');btn.disabled=true;msg('Publication de la valeur '+kind+'…');
  try{
