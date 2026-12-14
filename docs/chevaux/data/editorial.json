@@ -9646,7 +9646,8 @@
         "distance": 1600,
         "partants": 16,
         "allocation": 25900,
-        "allocation_place": 0
+        "allocation_place": 0,
+        "surface": "PSF"
       },
       {
         "date": "2026-11-17",
@@ -13105,7 +13106,7 @@
         "partants": [
           {
             "corde": 2,
-            "poids": 60,
+            "poids": 60.0,
             "cheval": "COKTAIL",
             "jockey": "H. BOUTIN",
             "numero": 1,
@@ -13145,7 +13146,7 @@
           },
           {
             "corde": 4,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "SAXON VILLAGE",
             "jockey": "L.BOISSEAU",
             "numero": 6,
@@ -13153,7 +13154,7 @@
           },
           {
             "corde": 1,
-            "poids": 59,
+            "poids": 59.0,
             "cheval": "FOU FURIEUX",
             "jockey": "C.LECOEUVRE",
             "numero": 7,
@@ -13161,7 +13162,7 @@
           },
           {
             "corde": 7,
-            "poids": 58,
+            "poids": 58.0,
             "cheval": "HAYEJOHN",
             "jockey": "D.SANTIAGO",
             "numero": 8,
@@ -13431,7 +13432,7 @@
         "partants": [
           {
             "corde": 7,
-            "poids": 58,
+            "poids": 58.0,
             "cheval": "ANDRESY",
             "jockey": "H.LEBOUC",
             "numero": 1,
@@ -13439,7 +13440,7 @@
           },
           {
             "corde": 2,
-            "poids": 58,
+            "poids": 58.0,
             "cheval": "VATICAN",
             "jockey": "M.GRANDIN",
             "numero": 2,
