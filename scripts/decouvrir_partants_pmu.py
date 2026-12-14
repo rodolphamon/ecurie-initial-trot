@@ -3,6 +3,7 @@
 Only public PMU programmes/participants and public contributions are read.
 A failed or missing source is never presented as an absence of engagements.
 No result, account, alert or engagement is modified by this script.
+The handoff mode publishes bounded hints; Supabase rechecks the official PMU programme and participants before writing.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -85,7 +86,7 @@ def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_program
                 completed += 1
                 for match in identify(profiles, day, race, rows):
                     match.update(date=day, course=code, hippodrome=venue, prix=race.get('libelle', ''),
-                                 type=race.get('discipline'),
+                                 type=race.get('discipline'), departure_ms=race.get('heureDepart'),
                                  source_api=f'{pmu.PMU}/programme/{day[8:10]}{day[5:7]}{day[:4]}/{code.replace("C", "/C")}/participants')
                     match['known'] = is_known(editorial.get('engagements', {}).get(match['slug'], []), match)
                     matches.append(match)
@@ -98,6 +99,48 @@ def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_program
             'programmed_races': len(races), 'checked_races': completed, 'complete': not errors,
             'coverage': 'Listes PMU publiées seulement ; engagements LeTROT/France Galop et couverture exhaustive PMH non garantis',
             'pending_days': pending, 'matches': sorted(matches, key=lambda m: (m['date'], m['course'], m['slug'])), 'errors': errors}
+
+
+def handoff(report, editorial, contributions, now):
+    """Only queue future official detections missing from either database.
+    Hints never authorize a status change: the existing Supabase scanner
+    resolves the programme and participant identity again.
+    """
+    import re
+    today = now.date().isoformat()
+    end = (now.date() + timedelta(days=3)).isoformat()
+    previous = editorial.get('pmu_discovery_hints', [])
+    if not isinstance(previous, list):
+        previous = []
+    hints = {(h['slug'], h['date'], h['course']): h for h in previous
+             if isinstance(h, dict) and all(isinstance(h.get(k), str) for k in ('slug', 'date', 'course'))
+             and today <= h['date'] <= end and re.fullmatch(r'R[0-9]+C[0-9]+', h['course'])}
+    pending = []
+    for match in report['matches']:
+        slug, day, course = match['slug'], match['date'], match['course']
+        if not (today <= day <= end and re.fullmatch(r'R[0-9]+C[0-9]+', course)):
+            continue
+        if slug == 'grand-chelem' and day < '2026-12-15':
+            continue
+        departure = match.get('departure_ms')
+        if not isinstance(departure, (int, float)) or isinstance(departure, bool):
+            if day == today:
+                continue
+        elif departure / 1000 <= now.timestamp():
+            continue
+        key = (slug, day, course)
+        gh = is_known(editorial.get('engagements', {}).get(slug, []), match)
+        sb = is_known(contributions.get(slug, []), match)
+        if gh and sb:
+            hints.pop(key, None)
+        else:
+            pending.append({'slug': slug, 'date': day, 'course': course, 'github': gh, 'supabase': sb})
+            hints[key] = {'slug': slug, 'date': day, 'course': course,
+                          'observed_at': report['checked_at']}
+    new_hints = sorted(hints.values(), key=lambda h: (h['date'], h['course'], h['slug']))[:100]
+    if new_hints or 'pmu_discovery_hints' in editorial:
+        editorial['pmu_discovery_hints'] = new_hints
+    return pending
 
 
 def self_test():
@@ -117,6 +160,19 @@ def self_test():
                       'statut': 'partant'}], report['matches'][0])
     assert not is_known([{'date': '2026-12-09', 'course': 'R4C2', 'hippodrome': 'Lyon La Soie',
                           'statut': 'partant'}], report['matches'][0])
+    # Handoff is a hint, never a fabricated engagement or a notification.
+    now = datetime(2026, 12, 9, 12, tzinfo=ZoneInfo('Europe/Paris'))
+    sample = {**report, 'checked_at': now.isoformat(), 'matches': [
+        {**report['matches'][0], 'date': '2026-12-10', 'departure_ms': None}]}
+    data = {'engagements': {}}
+    assert len(handoff(sample, data, {}, now)) == 1
+    assert len(data['pmu_discovery_hints']) == 1 and not data['engagements']
+    assert len(handoff(sample, data, {}, now)) == 1 and len(data['pmu_discovery_hints']) == 1
+    confirmed = sample['matches'][0]
+    data['engagements']['audit'] = [confirmed]
+    assert not handoff(sample, data, {'audit': [confirmed]}, now)
+    assert not data['pmu_discovery_hints']
+    assert handoff(sample, data, {}, now)[0]['supabase'] is False
     def failure(*args):
         raise OSError('Source unavailable')
     assert not discover([horse], {}, date(2026, 12, 9), 1, failure)['complete']
@@ -127,6 +183,7 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--self-test', action='store_true')
+    parser.add_argument('--handoff', action='store_true', help='Vérifier GitHub/Supabase et transmettre les références PMU manquantes')
     parser.add_argument('--start', type=date.fromisoformat)
     parser.add_argument('--days', type=int, default=3, choices=range(1, 5))
     parser.add_argument('--output', type=Path, default=Path('test-results/partants-discovery.json'))
@@ -134,6 +191,20 @@ def main():
     if args.self_test:
         return self_test()
     from synchroniser_engagements_contributions import get_rows
+    if args.handoff:
+        editorial_path = ROOT / 'docs/chevaux/data/editorial.json'
+        editorial = json.loads(editorial_path.read_text())
+        old = json.dumps(editorial, sort_keys=True)
+        report = json.loads(args.output.read_text())
+        contributions = {r['cheval_slug']: r['engagements'] for r in get_rows(
+            'ei_contributions_engagements?select=cheval_slug,engagements')}
+        pending = handoff(report, editorial, contributions, datetime.now(ZoneInfo('Europe/Paris')))
+        report['handoff_pending'] = pending
+        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+        if json.dumps(editorial, sort_keys=True) != old:
+            editorial_path.write_text(json.dumps(editorial, ensure_ascii=False, indent=2) + '\n')
+        print('EI_HANDOFF_PENDING ' + json.dumps(pending, ensure_ascii=False))
+        return 3 if pending else 0
 
     profiles = {h['id']: h for h in json.loads(pmu.HORSES.read_text())['horses']
                 if h.get('active', True)}
