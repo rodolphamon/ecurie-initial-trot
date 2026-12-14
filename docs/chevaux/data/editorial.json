@@ -13511,11 +13511,11 @@
             "non_partant": false
           }
         ],
-        "source_pmu": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/16122026/R4/C5/participants",
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/16122026/R4/C5/participants",
         "id_course_pmu": "2026-12-16|PLB|6216",
         "numero_course": 5,
-        "partants_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/16122026/R4/C5/participants",
-        "verification_pmu_le": "2026-12-14T15:26:56.210506+00:00"
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/16122026/R4/C5/participants",
+        "verification_pmu_le": "2026-12-14T15:46:00.093804+00:00"
       }
     ],
     "giorgiana": [
