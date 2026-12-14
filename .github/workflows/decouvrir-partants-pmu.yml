@@ -14,6 +14,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   discovery:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -22,7 +24,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Tester les identités et les pannes sans réseau
-        run: python scripts/decouvrir_partants_pmu.py --self-test
+        run: |
+          python scripts/course_identity.py
+          python scripts/decouvrir_partants_pmu.py --self-test
       - name: Rechercher indépendamment des engagements déjà saisis
         if: github.event_name != 'pull_request'
         id: scan
@@ -43,7 +47,7 @@ jobs:
               print('::warning::Couverture PMU partielle. Consulter les sources manquantes dans le rapport ; ne pas conclure à une absence d’engagement.')
           missing=[x for x in report['matches'] if not x['known']]
           print(f"Effectif : {report['roster_count']} ; courses lues : {report['checked_races']}/{report['programmed_races']} ; candidats absents du fichier : {len(missing)}")
-          print('Ce contrôle est en lecture seule et ne garantit pas les engagements LeTROT/France Galop ni tous les PMH.')
+          print('La remise au moteur Supabase est effectuée dans le job de transmission ; aucune déclaration LeTROT/France Galop n’est supposée.')
           PY
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name != 'pull_request'
@@ -51,4 +55,57 @@ jobs:
           name: PMU-entire-roster-discovery
           path: test-results/partants-discovery.json
           if-no-files-found: error
+          retention-days: 30
+
+  handoff:
+    needs: discovery
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: PMU-entire-roster-discovery
+          path: test-results
+      - name: Vérifier les deux bases, transmettre les références manquantes et relire le commit
+        run: |
+          set -euo pipefail
+          git config user.name "Écurie Initial · découverte PMU"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin main
+            git reset --hard FETCH_HEAD
+            status=0
+            python scripts/decouvrir_partants_pmu.py --handoff || status=$?
+            if [[ "$status" != 0 && "$status" != 3 ]]; then exit "$status"; fi
+            if ! git diff --quiet -- docs/chevaux/data/editorial.json; then
+              git add docs/chevaux/data/editorial.json
+              git commit -m "Transmettre les références PMU à recontrôler par Supabase"
+              expected=$(git rev-parse HEAD)
+              if ! git push origin HEAD:main; then sleep 3; continue; fi
+              git fetch --no-tags origin main
+              if ! git merge-base --is-ancestor "$expected" FETCH_HEAD; then sleep 3; continue; fi
+            fi
+            if [[ "$status" == 3 ]]; then
+              echo "::error::Partant détecté mais non répliqué dans les deux bases ; référence transmise au moteur Supabase existant."
+              exit 3
+            fi
+            python -c "import json; r=json.load(open('test-results/partants-discovery.json')); assert r['complete'], 'Couverture PMU incomplète'"
+            exit 0
+          done
+          echo "::error::Transmission GitHub non confirmée après trois tentatives"
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: PMU-handoff-verification
+          path: test-results/partants-discovery.json
           retention-days: 30
