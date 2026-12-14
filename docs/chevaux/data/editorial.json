@@ -12846,14 +12846,14 @@
         "part": "A (20 %)",
         "prix": "Prix de Sainte-Mère-Église",
         "type": "Plat",
-        "statut": "engage",
+        "statut": "forfait",
         "distance": "1900 m",
         "allocation": 52800,
         "entraineur": "Gilles PANNIER",
         "hippodrome": "Deauville",
         "type_course": "Handicap",
         "code_programme": "1323",
-        "source_description": "Capture France Galop du 11/12/2026",
+        "source_description": "Forfait communiqué par le gérant Écurie Initial le 14/12/2026",
         "surface": "PSF"
       }
     ],
@@ -13022,14 +13022,14 @@
         "part": "A (25 %)",
         "prix": "Prix de Bourgeauville",
         "type": "Plat",
-        "statut": "engage",
+        "statut": "forfait",
         "distance": "1400 m",
         "allocation": 18200,
         "entraineur": "Gilles PANNIER",
         "hippodrome": "Deauville",
         "type_course": "Réclamer Classe 3",
         "code_programme": "1327",
-        "source_description": "Capture France Galop du 11/12/2026",
+        "source_description": "Forfait communiqué par le gérant Écurie Initial le 14/12/2026",
         "surface": "PSF"
       }
     ],
@@ -13106,7 +13106,7 @@
         "partants": [
           {
             "corde": 2,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "COKTAIL",
             "jockey": "H. BOUTIN",
             "numero": 1,
@@ -13146,7 +13146,7 @@
           },
           {
             "corde": 4,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "SAXON VILLAGE",
             "jockey": "L.BOISSEAU",
             "numero": 6,
@@ -13154,7 +13154,7 @@
           },
           {
             "corde": 1,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "FOU FURIEUX",
             "jockey": "C.LECOEUVRE",
             "numero": 7,
@@ -13162,7 +13162,7 @@
           },
           {
             "corde": 7,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "HAYEJOHN",
             "jockey": "D.SANTIAGO",
             "numero": 8,
@@ -13432,7 +13432,7 @@
         "partants": [
           {
             "corde": 7,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "ANDRESY",
             "jockey": "H.LEBOUC",
             "numero": 1,
@@ -13440,7 +13440,7 @@
           },
           {
             "corde": 2,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "VATICAN",
             "jockey": "M.GRANDIN",
             "numero": 2,
@@ -14101,6 +14101,16 @@
         "course": "R5C5"
       },
       {
+        "date": "2027-01-08",
+        "prix": "Prix de Rangueil",
+        "type": "Attelé",
+        "statut": "engage",
+        "surface": "Sable",
+        "distance": "2950m",
+        "hippodrome": "Toulouse",
+        "type_course": "Course E"
+      },
+      {
         "date": "2027-01-11",
         "hippodrome": "Toulouse",
         "prix": "Prix Quatty des Bourbes",
@@ -14112,14 +14122,28 @@
         "type_course": "Course F"
       },
       {
-        "date": "2027-01-08",
-        "prix": "Prix de Rangueil",
+        "date": "2027-01-31",
+        "hippodrome": "Grenade-sur-Garonne",
+        "prix": "Prix Galopin du Ravary",
         "type": "Attelé",
         "statut": "engage",
-        "surface": "Sable",
-        "distance": "2950m",
-        "hippodrome": "Toulouse",
-        "type_course": "Course E"
+        "source_description": "Programme transmis par le gérant Écurie Initial le 14/12/2026 ; engagement à confirmer officiellement"
+      },
+      {
+        "date": "2027-01-31",
+        "hippodrome": "Grenade-sur-Garonne",
+        "prix": "Prix Ilster d'Espiens",
+        "type": "Attelé",
+        "statut": "engage",
+        "source_description": "Programme transmis par le gérant Écurie Initial le 14/12/2026 ; engagement à confirmer officiellement"
+      },
+      {
+        "date": "2027-02-15",
+        "hippodrome": "Agen-La Garenne",
+        "prix": "Prix d'Aubiac",
+        "type": "Attelé",
+        "statut": "engage",
+        "source_description": "Programme transmis par le gérant Écurie Initial le 14/12/2026 ; engagement à confirmer officiellement"
       }
     ],
     "myrtille-marboula": [
