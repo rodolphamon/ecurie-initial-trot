@@ -81,6 +81,122 @@
         }
       ],
       "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/16122026/R4/C5/participants"
+    },
+    {
+      "date": "2026-12-17",
+      "hippodrome": "Deauville",
+      "course": "R4C2",
+      "prix": "PRIX DU PARC DES AIGLES",
+      "type": "PLAT",
+      "cheval_slug": "zartop",
+      "partants": [
+        {
+          "numero": 1,
+          "cheval": "LOUIS DEUX",
+          "jockey": "H.LEBOUC",
+          "corde": 6,
+          "poids": 60.0
+        },
+        {
+          "numero": 2,
+          "cheval": "IN THE ARMY NOW",
+          "jockey": "L.BOISSEAU",
+          "corde": 11,
+          "poids": 60.0
+        },
+        {
+          "numero": 3,
+          "cheval": "CATHERINE'S GIFT",
+          "jockey": "A.LEMAITRE",
+          "corde": 14,
+          "poids": 60.0
+        },
+        {
+          "numero": 4,
+          "cheval": "FLAMBOYANTE",
+          "jockey": "T.BACHELOT",
+          "corde": 15,
+          "poids": 60.0
+        },
+        {
+          "numero": 5,
+          "cheval": "MISS BRESIL DELF",
+          "jockey": "D.PROVOST",
+          "corde": 4,
+          "poids": 60.0
+        },
+        {
+          "numero": 6,
+          "cheval": "SIN CITY",
+          "jockey": "J.MOUTARD",
+          "corde": 9,
+          "poids": 60.0
+        },
+        {
+          "numero": 7,
+          "cheval": "BIALYSTOK",
+          "jockey": "S.PASQUIER",
+          "corde": 8,
+          "poids": 60.0
+        },
+        {
+          "numero": 8,
+          "cheval": "ZARTOP",
+          "jockey": "L.ROUSSEL",
+          "corde": 5,
+          "poids": 59.5
+        },
+        {
+          "numero": 9,
+          "cheval": "ZODD",
+          "jockey": "M.GRANDIN",
+          "corde": 7,
+          "poids": 59.5
+        },
+        {
+          "numero": 10,
+          "cheval": "ANNA MANDARA",
+          "jockey": "J.GUILLOCHON",
+          "corde": 3,
+          "poids": 59.0
+        },
+        {
+          "numero": 11,
+          "cheval": "LE GARDOLOT",
+          "jockey": "A.MOLINS",
+          "corde": 2,
+          "poids": 59.0
+        },
+        {
+          "numero": 12,
+          "cheval": "LOU MARINA",
+          "jockey": "C.GROSBOIS",
+          "corde": 12,
+          "poids": 59.0
+        },
+        {
+          "numero": 13,
+          "cheval": "LOOK OF CECCA",
+          "jockey": "F.VALLE SKAR",
+          "corde": 13,
+          "poids": 59.0
+        },
+        {
+          "numero": 14,
+          "cheval": "ZILCOVER",
+          "jockey": "H.TABET",
+          "corde": 10,
+          "poids": 58.5
+        },
+        {
+          "numero": 15,
+          "cheval": "MAHJOUBA",
+          "jockey": "E.CORALLO",
+          "corde": 1,
+          "poids": 58.5
+        }
+      ],
+      "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/17122026/R4/C2/participants"
     }
   ]
 }
