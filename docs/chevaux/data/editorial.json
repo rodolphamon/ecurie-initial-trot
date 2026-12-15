@@ -14805,12 +14805,5 @@
       }
     ]
   },
-  "pmu_discovery_hints": [
-    {
-      "slug": "zartop",
-      "date": "2026-12-17",
-      "course": "R4C2",
-      "observed_at": "2026-12-15T14:40:39.078445+01:00"
-    }
-  ]
+  "pmu_discovery_hints": []
 }
