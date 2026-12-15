@@ -190,15 +190,25 @@ def main():
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    from synchroniser_engagements_contributions import get_rows
+    from synchroniser_engagements_contributions import get_rows, merge
     if args.handoff:
         editorial_path = ROOT / 'docs/chevaux/data/editorial.json'
         editorial = json.loads(editorial_path.read_text())
         old = json.dumps(editorial, sort_keys=True)
         report = json.loads(args.output.read_text())
-        contributions = {r['cheval_slug']: r['engagements'] for r in get_rows(
-            'ei_contributions_engagements?select=cheval_slug,engagements')}
-        pending = handoff(report, editorial, contributions, datetime.now(ZoneInfo('Europe/Paris')))
+        rows = get_rows('ei_contributions_engagements?select=cheval_slug,engagements,updated_at')
+        contributions = {r['cheval_slug']: r['engagements'] for r in rows}
+        # Reuse the normal protected merge for already confirmed contributions.
+        now = datetime.now(ZoneInfo('Europe/Paris'))
+        issues = []
+        for row in rows:
+            slug = row['cheval_slug']
+            candidates = [m for m in report['matches'] if m['slug'] == slug and m['date'] >= now.date().isoformat() and not (slug == 'grand-chelem' and m['date'] < '2026-12-15')]
+            confirmed = [e for e in row['engagements'] if isinstance(e, dict) and any(is_known([e], m) for m in candidates)]
+            if confirmed:
+                merge(editorial, [{**row, 'engagements': confirmed}], now.date().isoformat(), issues)
+        print('EI_HANDOFF_MERGE_ISSUES ' + json.dumps(issues, ensure_ascii=False))
+        pending = handoff(report, editorial, contributions, now)
         report['handoff_pending'] = pending
         args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
         if json.dumps(editorial, sort_keys=True) != old:
