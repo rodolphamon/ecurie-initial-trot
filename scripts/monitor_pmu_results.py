@@ -52,13 +52,18 @@ def meetings(raw):
     return items
 
 
-def programme_races(payload):
+def programme_races(payload, expected_venue=None):
     for meeting in meetings(payload):
         if not isinstance(meeting, dict):
             continue
         num_r = number(meeting.get("numOfficiel") or meeting.get("numReunion") or meeting.get("numOrdre"))
         raw_venue = meeting.get("hippodrome")
         venue = label(raw_venue)
+        if expected_venue and isinstance(raw_venue, dict):
+            for name in (raw_venue.get('libelleCourt'), raw_venue.get('libelleLong'), raw_venue.get('libelle'), raw_venue.get('nom')):
+                if isinstance(name, str) and venue_key(name) == venue_key(expected_venue):
+                    venue = name
+                    break
         if not num_r or not venue:
             continue
         for race in meeting.get("courses", []):
@@ -71,7 +76,7 @@ def programme_races(payload):
 
 
 def pmu_candidates(payload, event):
-    for code, venue, venue_code, race in programme_races(payload):
+    for code, venue, venue_code, race in programme_races(payload, expected_venue=event.get('hippodrome')):
         candidate = {"date": event["date"], "hippodrome": venue, "course": code,
                      "type": race.get("discipline")}
         if venue_code and number(race.get("numSocieteMere")):
@@ -665,6 +670,16 @@ def self_test():
     program["reunions"].append({**program["reunions"][0], "numOfficiel": 11})
     assert resolve_race(program, cherbourg, 11, "Memphis Belle", participants) is None
     assert same_start(cherbourg, {**cherbourg, "course": "R10C3", "prix": pmu_race["libelle"]})
+    sponsored = {"date": "2026-12-16", "hippodrome": "Pornichet", "course": "R4C5",
+                 "type": "Plat", "prix": "Prix du Bois Joli", "id_course_pmu": "2026-12-16|PLB|6216"}
+    sponsored_program = {"reunions": [{"numOfficiel": 4,
+        "hippodrome": {"code": "PLB", "libelleCourt": "PORNICHET", "libelleLong": "HIPPODROME DE PORNICHET"},
+        "courses": [{"numOrdre": 5, "numSocieteMere": 6216, "discipline": "PLAT",
+                     "libelle": "PRIX LA P'TITE CASQUETTE LA TURBALLE (PRIX DU BOIS JOLI)"}]}]}
+    assert len(list(pmu_candidates(sponsored_program, sponsored))) == 1
+    assert len(list(pmu_candidates(sponsored_program, {**sponsored, "hippodrome": "HIPPODROME DE PORNICHET"}))) == 1
+    assert not list(pmu_candidates(sponsored_program, {**sponsored, "hippodrome": "Deauville"}))
+    assert not list(pmu_candidates(sponsored_program, {**sponsored, "id_course_pmu": "2026-12-16|PLB|6217"}))
     print("[PMU] Tests internes réussis : ex aequo, provisoire, lieu, non classé et enrichissement")
 
 

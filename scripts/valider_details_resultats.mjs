@@ -121,7 +121,7 @@ console.log('[OK] Arrivée enrichie malgré une copie GitHub déjà officielle o
 
 // Vérifier l'intégration des deux producteurs et l'ordre avant sauvegarde/livraison.
 const dispatch=readFileSync(new URL('../supabase/functions/push-dispatch/index.ts',import.meta.url),'utf8');
-const pmu=dispatch.slice(dispatch.indexOf('async function pmuOfficialAlerts('),dispatch.indexOf('// Précontrôle avant les départs.'));
+const pmu=dispatch.slice(dispatch.indexOf('const RESULT_PMU_BASES='),dispatch.indexOf('// Précontrôle avant les départs.'));
 const identity=await load('../supabase/functions/_shared/course-identity.ts');
 const pmuVenue=(await load('../supabase/functions/_shared/hippodromes.ts')).venueKey;
 const alerts=new Map(), pmuQueries=[];
@@ -129,11 +129,13 @@ const producer={...identity,pmuVenue,pmuPerformance,pmuNumber:identity.programme
   Date,Map,console:{log(){},warn(){}},CONFIRMED:new Set(['partant']),cancelledRace:()=>false,esc:String,
   displayRank:String,iso:value=>new Date(value).toISOString(),
   parisDeparture:()=>event.date+'T17:50:00Z',PMU_PROGRAM:'https://pmu.invalid',
-  async pmuJSON(url){
+  AbortSignal,
+  async fetch(url){
     pmuQueries.push(url);
-    if(url.endsWith('/R10/C4/participants'))return {participants:runners};
+    // Le même producteur utilise désormais fetch directement pour le secours résultats.
+    if(url.endsWith('/R10/C4/participants'))return {ok:true,json:async()=>({participants:runners})};
     assert.ok(url.endsWith('/programme/26112026'));
-    return {reunions:[{numOfficiel:10,hippodrome:{libelleCourt:'MAUQUENCHY'},courses:[{...race,numOrdre:4}]}]};
+    return {ok:true,json:async()=>({reunions:[{numOfficiel:10,hippodrome:{libelleCourt:'MAUQUENCHY'},courses:[{...race,numOrdre:4}]}]})};
   },
   sb:{from(){return {select(){return this;},eq(_,id){return {async maybeSingle(){return {data:alerts.get(id)};}};}};}},
   async saveAlert(alert){alerts.set(alert.id,alert);},
@@ -150,6 +152,20 @@ assert.equal(await producer.scan(declarations,{test:'MOONDANCE OKINA'},checkAt+6
 assert.equal(alerts.size,1);
 assert.ok(dispatch.includes('performance:official?p:undefined'));
 console.log('[OK] Un résultat PMU sans alerte est enregistré avec gains et chrono, malgré un numéro de réunion divergent, une seule fois');
+
+// Le secours offline doit être essayé quand online échoue, sans double notification.
+alerts.clear();pmuQueries.length=0;
+const availableFetch=producer.fetch;
+producer.fetch=async url=>{
+  if(url.startsWith('https://pmu.invalid')){pmuQueries.push(url);return {ok:false,status:503};}
+  return availableFetch(url);
+};
+assert.equal(await producer.scan(declarations,{test:'MOONDANCE OKINA'},checkAt),1);
+assert.ok(pmuQueries.some(url=>url.startsWith('https://offline.turfinfo.api.pmu.fr/rest/client/7')));
+assert.equal(alerts.size,1);
+assert.equal(await producer.scan(declarations,{test:'MOONDANCE OKINA'},checkAt+60000),0);
+producer.fetch=availableFetch;
+
 
 context.fetch=async url=>({ok:true,json:async()=>({performances:{mona:[...(url.includes('raw.githubusercontent')?[{date:'2026-12-07',hippodrome:'Bordeaux-Le Bouscat',rang:'0',officiel:true,reduction_km:'1:17.3'}]:[{date:'2026-12-07',hippodrome:'Bordeaux-Le Bouscat',rang:'0',officiel:true},{date:'2026-12-07',hippodrome:'Bordeaux',rang:'0',officiel:true}])]}})});
 const unique=await context.fresh({performances:{mona:[{date:'2026-12-07',hippodrome:'Bordeaux',rang:'0',officiel:true}]}});

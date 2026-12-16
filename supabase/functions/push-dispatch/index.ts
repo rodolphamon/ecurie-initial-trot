@@ -171,23 +171,6 @@ async function resultPMUJSON(url:string){
  if(!response.ok)throw Error("HTTP "+response.status+" "+url);
  return await response.json();
 }
-function resultCandidates(programme:any,event:Event){
- const exact=pmuCandidates(programme,event);
- if(exact.length)return exact;
- // Un titre sponsorisé ne peut être reconnu que par l'identifiant officiel
- // complet déjà vérifié, le numéro de course, le lieu et la discipline.
- const ref=String((event as any).id_course_pmu||"");
- if(!ref||!courseNumber(event)||!event.prix)return [];
- return programmeRaces(programme).filter(({code,venue,venueCode,race})=>{
-  const id=[event.date,venueCode,race.numSocieteMere].join("|");
-  const title=String(race.libelle||race.libelleLong||race.nomPrix||"");
-  const aliases=Array.from(title.matchAll(/\(([^()]+)\)/g),m=>pmuText(m[1]));
-  return !!venueCode&&!!pmuNumber(race.numSocieteMere)&&ref===id&&
-   courseNumber(event)===courseNumber({course:code})&&pmuVenue(venue)===pmuVenue(event.hippodrome)&&
-   compatibleDiscipline(event,{type:race.discipline})&&
-   aliases.includes(pmuText(event.prix));
- });
-}
 async function pmuOfficialAlerts(
   editorial:Record<string,any>, horseNames:Record<string,string>, now:number,
 ):Promise<number> {
@@ -233,7 +216,7 @@ async function pmuOfficialAlerts(
           const cacheKey=base+"|"+day;
           let payload=programmeCache.get(cacheKey);
           if(!payload){payload=await resultPMUJSON(base+"/programme/"+ymd);programmeCache.set(cacheKey,payload);}
-          const candidates=resultCandidates(payload,item.event);
+          const candidates=pmuCandidates(payload,item.event);
           if(!candidates.length)throw Error("no matching race (title/id/venue/discipline)");
           const verified:{code:string;race:Record<string,any>;rows:Record<string,any>[]}[]=[];
           for(const candidate of candidates){
@@ -260,7 +243,9 @@ async function pmuOfficialAlerts(
           if(!performance)throw Error("performance rejected: definitive="+String(race.arriveeDefinitive)+" arrival="+JSON.stringify(race.ordreArrivee??null)+" bib="+item.bib);
           // Conserver le nom canonique pour la synchronisation avec l'engagement.
           performance.prix=item.event.prix||performance.prix;
-          performance.id_course_pmu=(item.event as any).id_course_pmu;
+          const selected=candidates.find(c=>c.code===v.code);
+          if(selected?.venueCode&&pmuNumber(race.numSocieteMere))performance.id_course_pmu=[day,selected.venueCode,race.numSocieteMere].join("|");
+          else if((item.event as any).id_course_pmu)performance.id_course_pmu=(item.event as any).id_course_pmu;
           performance.source_description+="; "+base+"; "+String(race.libelle||"");
           code=v.code;sourceBase=base;break;
         }catch(error){console.warn(JSON.stringify({event:"pmu-result-rejected",horse:item.slug,date:day,source:base,reason:error instanceof Error?error.message:String(error)}));}
