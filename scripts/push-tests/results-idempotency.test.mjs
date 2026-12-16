@@ -6,6 +6,28 @@ import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
 import {resultVenue,resultDeadline} from '../../supabase/functions/push-dispatch/delivery-policy.ts';
 import {venueKey} from '../../supabase/functions/_shared/hippodromes.ts';
+import {sameRace,sameStart,pmuCandidates} from '../../supabase/functions/_shared/course-identity.ts';
+
+// Régressions réelles : sponsor, alias hippodrome, identifiants et groupes contradictoires.
+const oldRace={date:'2026-12-16',hippodrome:'Pornichet',prix:'Prix du Bois Joli',course:'R4C5',type:'Plat',numero:1};
+const sponsored={...oldRace,prix:"PRIX LA P'TITE CASQUETTE LA TURBALLE (PRIX DU BOIS JOLI)"};
+assert.equal(sameRace(oldRace,sponsored),true);
+assert.equal(sameRace(sponsored,oldRace),true);
+assert.equal(sameRace(oldRace,{...sponsored,course:'R4C4'}),false);
+assert.equal(sameRace(oldRace,{...sponsored,date:'2026-12-17'}),false);
+assert.equal(sameRace(oldRace,{...sponsored,hippodrome:'Deauville'}),false);
+assert.equal(sameRace(oldRace,{...sponsored,type:'Attelé'}),false);
+assert.equal(sameRace({...oldRace,id_course_pmu:'2026-12-16|PLB|6216'},{...sponsored,id_course_pmu:'2026-12-16|PLB|6217'}),false);
+assert.equal(sameRace({...oldRace,prix:'Autre nom',id_course_pmu:'2026-12-16|PLB|6216'},{...sponsored,id_course_pmu:'2026-12-16|PLB|6216'}),true);
+assert.equal(sameRace({...oldRace,prix:'Prix X (Gr A)',id_course_pmu:'id'},{...oldRace,prix:'Prix X (Gr B)',id_course_pmu:'id'}),false);
+assert.equal(sameStart(oldRace,{...sponsored,numero:2}),false);
+assert.equal(sameRace({...oldRace,hippodrome:'Bordeaux'},{...sponsored,hippodrome:'Bordeaux-Le Bouscat'}),true);
+assert.equal(sameRace({...oldRace,hippodrome:'Lyon La Soie'},{...sponsored,hippodrome:'Lyon Parilly'}),false);
+const programFixture={reunions:[{numOfficiel:4,hippodrome:{code:'PLB',libelleCourt:'PORNICHET',libelleLong:'HIPPODROME DE PORNICHET'},courses:[{numOrdre:5,numSocieteMere:6216,discipline:'PLAT',libelle:sponsored.prix}]}]};
+assert.equal(pmuCandidates(programFixture,oldRace).length,1);
+assert.equal(pmuCandidates(programFixture,{...oldRace,hippodrome:'HIPPODROME DE PORNICHET'}).length,1);
+assert.equal(pmuCandidates(programFixture,{...oldRace,hippodrome:'Deauville'}).length,0);
+
 const venueGroups=JSON.parse(readFileSync(new URL('../../supabase/functions/_shared/hippodromes.json',import.meta.url),'utf8'));
 const at=Date.parse('2026-12-09T08:00:00Z');
 assert.equal(resultVenue('Bordeaux-Le Bouscat'),resultVenue('Bordeaux'));

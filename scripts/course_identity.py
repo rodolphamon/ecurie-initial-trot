@@ -67,9 +67,11 @@ def same_race(left, right):
             (alias_left and normalize(alias_left[1]) == second)
             or (alias_right and normalize(alias_right[1]) == first)
         )
+        if first_group and second_group and first_group != second_group:
+            return False
         if same_id:
             return True
-        if first != second and not alias_match or (first_group and second_group and first_group != second_group):
+        if first != second and not alias_match:
             return False
         # Un prix dédoublé sans numéro comparable reste ambigu.
         return first_group == second_group or bool(a and b) or same_id
@@ -91,4 +93,7 @@ if __name__ == "__main__":
     assert not same_race({**old, "prix": "Prix différent"}, new)
     assert not same_race({**old, "date": "2026-12-17"}, new)
     assert not same_race({**old, "id_course_pmu": "different"}, {**new, "id_course_pmu": "official"})
+    assert not same_race({**old, "prix": "Prix X (Gr A)", "id_course_pmu": "id"}, {**new, "prix": "Prix X (Gr B)", "id_course_pmu": "id"})
+    assert same_race({**old, "prix": "Prix X", "id_course_pmu": "id"}, {**new, "prix": "Prix Y", "id_course_pmu": "id"})
+    assert not same_race({**old, "hippodrome": "Deauville", "id_course_pmu": "id"}, {**new, "id_course_pmu": "id"})
     print("[OK] Alias commercial, date, course et identifiants contradictoires")

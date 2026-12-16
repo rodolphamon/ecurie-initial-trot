@@ -54,8 +54,15 @@ export function sameRace(left: RaceRef, right: RaceRef) {
   }
   const [first, groupA] = courseTitle(left.prix), [second, groupB] = courseTitle(right.prix);
   if (first && second) {
-    if (first !== second || (groupA && groupB && groupA !== groupB)) return false;
-    return groupA === groupB || Boolean(a && b) || sameId;
+    // Des groupes explicitement différents restent incompatibles, même si une
+    // référence fournisseur a été mal saisie. Les noms commerciaux ne sont pas des identifiants.
+    if (groupA && groupB && groupA !== groupB) return false;
+    if (sameId) return true;
+    const alias = (v: unknown) => courseText(String(v || "").match(/\(([^()]+)\)\s*$/)?.[1]);
+    const aliasMatch = !groupA && !groupB &&
+      (alias(left.prix) === second || alias(right.prix) === first);
+    if (first !== second && !aliasMatch) return false;
+    return groupA === groupB || Boolean(a && b);
   }
   return Boolean(a && b) || sameId;
 }
@@ -65,7 +72,7 @@ export function sameStart(left: RaceRef, right: RaceRef) {
   return sameRace(left, right) && (!a || !b || a === b);
 }
 
-type PMUCandidate = { code: string; venue: string; venueCode?: string; race: Record<string, any> };
+type PMUCandidate = { code: string; venue: string; venueCode?: string; venueLabels?: string[]; race: Record<string, any> };
 export function programmeRaces(programme: any): PMUCandidate[] {
   const meetings = programme?.programme?.reunions ?? programme?.reunions;
   if (!Array.isArray(meetings)) return [];
@@ -79,15 +86,15 @@ export function programmeRaces(programme: any): PMUCandidate[] {
     if (!r || !venue || !Array.isArray(meeting.courses)) continue;
     for (const race of meeting.courses) {
       const c = programmeNumber(race?.numOrdre) || programmeNumber(race?.numCourse);
-      if (c) found.push({ code: "R" + r + "C" + c, venue, venueCode: place?.code, race });
+      if (c) found.push({ code: "R" + r + "C" + c, venue, venueCode: place?.code, venueLabels: typeof place === "string" ? [place] : [place?.libelleCourt, place?.libelleLong, place?.libelle, place?.nom].filter((v): v is string => typeof v === "string" && !!v.trim()), race });
     }
   }
   return found;
 }
 
 export function pmuCandidates(programme: any, event: RaceRef) {
-  return programmeRaces(programme).filter(({ code, venue, venueCode, race }) => sameRace(event, {
-    date: event.date, course: code, hippodrome: venue, type: race.discipline,
+  return programmeRaces(programme).filter(({ code, venue, venueCode, venueLabels, race }) => sameRace(event, {
+    date: event.date, course: code, hippodrome: (venueLabels || []).find(v => venueKey(v) === venueKey(event.hippodrome)) || venue, type: race.discipline,
     id_course_pmu: venueCode && programmeNumber(race.numSocieteMere) ?
       [event.date, venueCode, race.numSocieteMere].join("|") : undefined,
     prix: race.libelle || race.libelleLong || race.nomPrix || race.libelleCourt,
