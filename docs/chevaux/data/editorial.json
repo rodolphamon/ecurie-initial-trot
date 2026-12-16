@@ -13914,14 +13914,99 @@
         "date": "2026-12-18",
         "hippodrome": "Cabourg",
         "type": "Attelé",
-        "statut": "declare",
+        "statut": "partant",
         "source_description": "Capture Infonet LeTROT transmise par Écurie Initial le 15/12/2026 : DEC, 2725 m, M. LEGROS, D4",
         "prix": "Prix des Orties",
         "surface": "Sable",
-        "distance": "2725m",
+        "distance": "2725m Autostart",
         "type_course": "Course E",
         "driver": "Matthias LEGROS",
-        "ferrure": "D4"
+        "ferrure": "D4",
+        "heure": "15:45",
+        "course": "R4C1",
+        "numero": 5,
+        "reunion": 4,
+        "partants": [
+          {
+            "cheval": "MAYWENN DU GUERET",
+            "driver": "A. COLLETTE",
+            "numero": 1,
+            "ferrure": "P4",
+            "non_partant": false
+          },
+          {
+            "cheval": "MISS GRAIGNES",
+            "driver": "F. LAGADEUC",
+            "numero": 2,
+            "ferrure": "PADP",
+            "non_partant": false
+          },
+          {
+            "cheval": "MAMZELLE DREAM",
+            "driver": "K. DAVID",
+            "numero": 3,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "MAUNY DE PLAY",
+            "driver": "M. ABRIVARD",
+            "numero": 4,
+            "ferrure": "PA",
+            "non_partant": false
+          },
+          {
+            "cheval": "MOONDANCE OKINA",
+            "driver": "M. LEGROS",
+            "numero": 5,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "MACOE",
+            "driver": "R. LAMY",
+            "numero": 6,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "MA BIMBO",
+            "driver": "J.G. VAN EECKHAUTE",
+            "numero": 7,
+            "non_partant": false
+          },
+          {
+            "cheval": "MAYA DE LA FYE",
+            "driver": "F. COPPYN",
+            "numero": 8,
+            "ferrure": "PA",
+            "non_partant": false
+          },
+          {
+            "cheval": "MONALYSA DU ROEN",
+            "driver": "B. HARDY",
+            "numero": 9,
+            "non_partant": false
+          },
+          {
+            "cheval": "MURCIELAGO MIJO",
+            "driver": "D. THOMAIN",
+            "numero": 10,
+            "non_partant": false
+          },
+          {
+            "cheval": "MINIE DE TOUCHYVON",
+            "driver": "Y. LEBOURGEOIS",
+            "numero": 11,
+            "ferrure": "D4",
+            "non_partant": false
+          }
+        ],
+        "entraineur": "B. MARIE",
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/18122026/R4/C1/participants",
+        "numero_course": 1,
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/18122026/R4/C1/participants",
+        "verification_pmu_le": "2026-12-16T13:16:00.101347+00:00"
       },
       {
         "date": "2026-12-21",
