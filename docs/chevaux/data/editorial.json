@@ -1,6 +1,6 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-16",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
@@ -7455,6 +7455,97 @@
     ],
     "andresy": [
       {
+        "date": "2026-12-16",
+        "prix": "Prix du Bois Joli",
+        "rang": "10e",
+        "type": "Plat",
+        "course": "R4C5",
+        "jockey": "H.LEBOUC",
+        "numero": 1,
+        "statut": "officiel",
+        "arrivee": [
+          {
+            "rang": 1,
+            "cheval": "MORGANA GOLD",
+            "jockey": "H.JOURNIAC",
+            "numero": 5
+          },
+          {
+            "rang": 2,
+            "cheval": "MOON BE STILL",
+            "jockey": "S.TISON",
+            "numero": 9
+          },
+          {
+            "rang": 3,
+            "cheval": "VATICAN",
+            "jockey": "M.GRANDIN",
+            "numero": 2
+          },
+          {
+            "rang": 4,
+            "cheval": "WHY AM I BEAUTIFUL",
+            "jockey": "A.MOLINS",
+            "numero": 8
+          },
+          {
+            "rang": 5,
+            "cheval": "BLUE DAHLIA",
+            "jockey": "R.MANGIONE",
+            "numero": 3
+          },
+          {
+            "rang": 6,
+            "cheval": "DREAM D'ARMOR",
+            "jockey": "L.ROUSSEL",
+            "numero": 4
+          },
+          {
+            "rang": 7,
+            "cheval": "MISS DYA",
+            "jockey": "C.BELMONT",
+            "numero": 7
+          },
+          {
+            "rang": 8,
+            "cheval": "PEGGY DEUX",
+            "jockey": "Y.ROUSSET",
+            "numero": 6
+          },
+          {
+            "rang": 9,
+            "cheval": "ROMAN SONG",
+            "jockey": "E.CRUBLET",
+            "numero": 10
+          },
+          {
+            "rang": 10,
+            "cheval": "ANDRESY",
+            "jockey": "H.LEBOUC",
+            "numero": 1
+          }
+        ],
+        "surface": "PSF",
+        "distance": 1700,
+        "officiel": true,
+        "partants": 10,
+        "video_url": "https://www.equidia.fr/courses/2026-12-16/R4/C5",
+        "allocation": 15600,
+        "course_url": "https://www.equidia.fr/courses/2026-12-16/R4/C5",
+        "entraineur": "G.PANNIER",
+        "hippodrome": "Pornichet",
+        "type_course": "Maiden",
+        "video_source": "equidia_course",
+        "id_course_pmu": "2026-12-16|PLB|6216",
+        "allocation_place": 0,
+        "source_description": "PMU : arrivée définitive R4C5, cheval n°1; https://online.turfinfo.api.pmu.fr/rest/client/1; PRIX LA P'TITE CASQUETTE LA TURBALLE (PRIX DU BOIS JOLI)",
+        "source_url": "https://www.pmu.fr/turf/16122026/r4/c5/",
+        "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/16122026",
+        "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/16122026/R4/C5/participants",
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/16122026/R4/C5",
+        "allocation_place_verification": "Arrivée définitive, 10e sur 10, hors places rémunérées"
+      },
+      {
         "date": "2026-11-05",
         "hippodrome": "Chantilly",
         "rang": "12e",
@@ -13057,7 +13148,7 @@
         "partants": [
           {
             "corde": 6,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "LOUIS DEUX",
             "jockey": "H.LEBOUC",
             "numero": 1,
@@ -13065,7 +13156,7 @@
           },
           {
             "corde": 11,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "IN THE ARMY NOW",
             "jockey": "L.BOISSEAU",
             "numero": 2,
@@ -13073,7 +13164,7 @@
           },
           {
             "corde": 14,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "CATHERINE'S GIFT",
             "jockey": "A.LEMAITRE",
             "numero": 3,
@@ -13081,7 +13172,7 @@
           },
           {
             "corde": 15,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "FLAMBOYANTE",
             "jockey": "T.BACHELOT",
             "numero": 4,
@@ -13089,7 +13180,7 @@
           },
           {
             "corde": 4,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "MISS BRESIL DELF",
             "jockey": "D.PROVOST",
             "numero": 5,
@@ -13097,7 +13188,7 @@
           },
           {
             "corde": 9,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "SIN CITY",
             "jockey": "J.MOUTARD",
             "numero": 6,
@@ -13105,7 +13196,7 @@
           },
           {
             "corde": 8,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "BIALYSTOK",
             "jockey": "S.PASQUIER",
             "numero": 7,
@@ -13129,7 +13220,7 @@
           },
           {
             "corde": 3,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "ANNA MANDARA",
             "jockey": "J.GUILLOCHON",
             "numero": 10,
@@ -13137,7 +13228,7 @@
           },
           {
             "corde": 2,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "LE GARDOLOT",
             "jockey": "A.MOLINS",
             "numero": 11,
@@ -13145,7 +13236,7 @@
           },
           {
             "corde": 12,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "LOU MARINA",
             "jockey": "C.GROSBOIS",
             "numero": 12,
@@ -13153,7 +13244,7 @@
           },
           {
             "corde": 13,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "LOOK OF CECCA",
             "jockey": "F.VALLE SKAR",
             "numero": 13,
@@ -13565,7 +13656,7 @@
         "partants": [
           {
             "corde": 7,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "ANDRESY",
             "jockey": "H.LEBOUC",
             "numero": 1,
@@ -13573,7 +13664,7 @@
           },
           {
             "corde": 2,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "VATICAN",
             "jockey": "M.GRANDIN",
             "numero": 2,
