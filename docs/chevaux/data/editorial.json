@@ -1509,7 +1509,15 @@
             "cheval": "LOUIS DEUX",
             "jockey": "H.LEBOUC"
           }
-        ]
+        ],
+        "heure": "17:07",
+        "numero_course": 2,
+        "code_programme": "1321",
+        "id_course_france_galop": "SnZJRzR3bkRVSENkcGN2SGQ5anQzQT09",
+        "source_officielle": "https://www.france-galop.com/fr/course/detail/2026/P/SnZJRzR3bkRVSENkcGN2SGQ5anQzQT09",
+        "source_cheval": "ZARTOP",
+        "verification_officielle_le": "2026-12-18T22:19:41.150831+01:00",
+        "classement_reel": 5
       },
       {
         "date": "2026-11-16",
