@@ -14129,7 +14129,7 @@
         "type_course": "Course E",
         "driver": "Matthias LEGROS",
         "ferrure": "D4",
-        "heure": "15:45",
+        "heure": "15:47",
         "course": "R4C1",
         "numero": 5,
         "reunion": 4,
@@ -14212,8 +14212,9 @@
         "entraineur": "B. MARIE",
         "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/18122026/R4/C1/participants",
         "numero_course": 1,
-        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/18122026/R4/C1/participants",
-        "verification_pmu_le": "2026-12-16T13:16:00.101347+00:00"
+        "partants_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18122026/R4/C1/participants",
+        "verification_pmu_le": "2026-12-16T13:16:00.101347+00:00",
+        "heure_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18122026/R4/C1"
       },
       {
         "date": "2026-12-21",
