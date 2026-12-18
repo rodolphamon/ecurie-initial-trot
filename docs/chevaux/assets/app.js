@@ -711,12 +711,49 @@ function horse(s){
     +'</main>'+footer();
 }
 
-async function trainersPage(s){
+async function loadTrainerDirectory(){
+   const response=await pageFetch(base+'data/chevaux.json');
+   if(!response.ok)throw Error('Effectif indisponible');
+   const data=await response.json();
+   return {profiles:data.horses||[]};
+ }
+ async function trainersPage(s){
  // Contourner le cache CDN des archives sportives, indépendamment du compteur officiel.
  const historyVersion=Math.floor(Date.now()/60000);
  const historyUrl=file=>base+'../palmares/'+file+'?v='+historyVersion;
  const historyJobs=['index.html','victoires-a-ajouter.json','podiums.json'].map(file=>pageFetch(historyUrl(file),{cache:'no-store'}).then(response=>({response}),error=>({error})));
- let published=[];const publishedJob=(async()=>{let published=[];try{const {createClient}=await bounded(import('/application/supabase-client.js'),4000);const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');const {data}=await bounded(db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom,contenu'),5000);published=data||[];}catch(e){console.warn(e)}return published;})();
+ const selected=new URLSearchParams(location.search).get('entraineur');
+ const directory=!selected,cacheKey='ei-trainer-portraits-v1';
+ let published=[],profileFailed=false;
+ if(directory){try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(Array.isArray(cached))published=cached.filter(row=>typeof row?.entraineur_nom==='string'&&typeof row?.contenu?.portrait==='string');}catch(e){console.info('Cache portraits indisponible',e);}}
+ const dbJob=bounded(import('/application/supabase-client.js'),6000).then(({createClient})=>createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3'));
+ const publishedJob=(async()=>{
+   try{
+     const db=await dbJob;
+     const request=async(query)=>{const {data,error}=await query.abortSignal(AbortSignal.timeout(15000));if(error)throw error;return data||[];};
+     if(directory){
+       const query=()=>db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom,portrait:contenu->>portrait');
+       let rows;try{rows=await request(query());}catch(e){rows=await request(query());}
+       const result=rows.map(row=>({entraineur_nom:row.entraineur_nom,contenu:{portrait:row.portrait||''}}));
+       try{localStorage.setItem(cacheKey,JSON.stringify(result));}catch(e){console.info('Cache portraits indisponible',e);}
+       return result;
+     }
+     let rows=await request(db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom,contenu').eq('entraineur_nom',selected));
+     if(!rows.length){
+       const names=await request(db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom'));
+       const match=names.find(row=>trainerKey(row.entraineur_nom)===trainerKey(selected));
+       if(match)rows=await request(db.from('ei_fiches_entraineurs_publiques').select('entraineur_nom,contenu').eq('entraineur_nom',match.entraineur_nom));
+     }
+     return rows;
+   }catch(e){console.warn('Fiches entraîneurs temporairement indisponibles',e);profileFailed=true;return null;}
+ })();
+ const liveProfilesJob=directory?dbJob.then(async db=>{
+   const {data,error}=await db.from('ei_effectif_gestion').select('cheval_slug,entraineur,actif').abortSignal(AbortSignal.timeout(10000));
+   if(error)throw error;
+   const known=new Map(s.profiles.map(p=>[p.id,p]));
+   for(const row of data||[])known.set(row.cheval_slug,{...known.get(row.cheval_slug),id:row.cheval_slug,trainer:row.entraineur,active:row.actif});
+   return [...known.values()];
+ }).catch(e=>{console.warn('Effectif en direct indisponible',e);return null;}):Promise.resolve(null);
  let wins=null;
  try{const [a,b]=await Promise.all(historyJobs.slice(0,2)).then(items=>items.map(item=>{if(item.error)throw item.error;return item.response;}));if(!a.ok||!b.ok)throw Error('Palmarès indisponible');const html=await a.text(),extra=await b.json();const match=html.match(/const results\s*=\s*(\[.*?\]);/s);if(!match)throw Error('Historique indisponible');const all=[...JSON.parse(match[1]),...(extra.victoires||[])];const unique=new Map();for(const v of all){if(v.classement&&v.classement!==1)continue;if(!v.date||!v.cheval||!v.hippodrome)continue;unique.set(normalizeSearch([v.date,v.cheval,v.hippodrome].join('|')),v)}wins=[...unique.values()];}catch(e){console.warn(e)}
  const trainerAliases=Object.freeze({bmarie:'brunomarie',gpannier:'gillespannier',chheslouin:'charleyheslouin',mdaougabel:'mathieudaougabel',vhebert:'vincenthebert',lbarassin:'laurentbarassin',mhanquier:'michelhanquier',aripollrigo:'antonioripollrigo',pldesaunette:'pierrelouisdesaunette'});
@@ -772,7 +809,7 @@ async function trainersPage(s){
    };
    const sorted=[...list].sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date));
    const raceKey=v=>normalizeSearch([v.date,v.cheval,v.hippodrome].join('|'));
-   let manual=[];try{const stored=published.find(x=>x.entraineur_nom===n)?.contenu?.succes_marquants;const parsed=Array.isArray(stored)?stored:JSON.parse(stored||'[]');if(Array.isArray(parsed))manual=parsed;}catch(e){}
+   let manual=[];try{const stored=published.find(x=>trainerKey(x.entraineur_nom)===trainerKey(n))?.contenu?.succes_marquants;const parsed=Array.isArray(stored)?stored:JSON.parse(stored||'[]');if(Array.isArray(parsed))manual=parsed;}catch(e){}
    const selected=[],seen=new Set();
    const add=v=>{if(v&&!selected.includes(v)){selected.push(v);seen.add(nameKey(v.cheval));}};
    for(const v of sorted)if(officialLabel(v))add(v);
@@ -786,7 +823,7 @@ async function trainersPage(s){
    return trainerHeading("Plus beaux succès","Avec les chevaux de l’Écurie Initial")+'<div class="paper tr-honours">'+selected.map(v=>'<div class="tr-race-row"><span class="tr-honour-icon" aria-hidden="true">🏆</span><div class="tr-race-copy"><strong>'+esc(v.cheval)+'</strong>'+(courseName(v)?'<span class="tr-race-meta">'+esc(courseName(v))+'</span>':'')+'<span class="tr-race-meta">'+esc(dateFR(v.date))+' · '+esc(v.hippodrome)+(category(v)&&!officialLabel(v)?' · '+esc(category(v)):'')+'</span></div>'+(officialLabel(v)?'<span class="tr-race-badge tr-race-gold">'+esc(officialLabel(v))+'</span>':'')+'</div>').join('')+'</div>';
 
  };
- published=await publishedJob;
+ if(!directory)published=(await publishedJob)||[];
  const safeUrl=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
  const imageUrl=v=>typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v)?v:safeUrl(v);
 
@@ -807,25 +844,26 @@ async function trainersPage(s){
    }
    return '<video class="tr-installations-video" controls playsinline preload="none" src="'+esc(url)+'" aria-label="Vidéo des installations"></video>';
  };
- const profile=n=>{const p=published.find(x=>x.entraineur_nom===n)?.contenu||{},list=trainerWins(n),portrait=imageUrl(p.portrait),photos=String(p.photos||'').split(/\n/).filter(imageUrl),video=safeUrl(p.video_installations);const stat=(v,label)=>'<div class="tr-stat"><strong>'+esc(String(v))+'</strong><span>'+esc(label)+'</span></div>';
+ const profile=n=>{const p=published.find(x=>trainerKey(x.entraineur_nom)===trainerKey(n))?.contenu||{},list=trainerWins(n),portrait=imageUrl(p.portrait),photos=String(p.photos||'').split(/\n/).filter(imageUrl),video=safeUrl(p.video_installations);const stat=(v,label)=>'<div class="tr-stat"><strong>'+esc(String(v))+'</strong><span>'+esc(label)+'</span></div>';
  const hasCareer=p.victoires_carriere!==undefined&&p.victoires_carriere!==null&&p.victoires_carriere!=='';
  return '<section class="tr-hero"><div class="tr-identity">'+(portrait?'<img class="tr-portrait" src="'+esc(portrait)+'" alt="Portrait de '+esc(n)+'">':'<div class="tr-portrait tr-portrait-placeholder" aria-label="Portrait non disponible">👤</div>')+'<div class="tr-intro"><h1>'+esc(n)+'</h1>'+(p.localisation?'<p class="tr-location">'+esc(p.localisation)+'</p>':'')+(p.annee?'<p class="tr-since">Installé depuis '+esc(String(p.annee))+'</p>':'')+'</div></div>'+(hasCareer?'<div class="tr-career"><strong>'+esc(String(p.victoires_carriere))+'</strong><span>Victoires en carrière</span></div>':'')+'</section><section class="tr-record" aria-label="Palmarès avec les chevaux de l’Écurie Initial"><h2>Avec les chevaux de l’Écurie Initial</h2><div class="tr-stats">'+stat(list?.length??'—','Victoires')+stat(trainerPodiums(n)??'—','Podiums')+'</div></section>'+(p.presentation?'<section class="tr-panel"><h2>Présentation &amp; parcours</h2><div class="tr-bio">'+esc(p.presentation)+'</div></section>':'')+teamSection(p)+([p.site,...String(p.reseaux||'').split(/\n/)].filter(safeUrl).map(u=>'<a class="tr-link" href="'+esc(safeUrl(u))+'" rel="noopener noreferrer">'+esc(new URL(u).hostname)+'</a>').join(''))+(photos.length||video?'<section class="tr-panel"><h2>Les installations</h2>'+installationsVideo(video)+'<div class="tr-gallery">'+photos.map((u,i)=>'<button type="button" class="tr-photo" aria-label="Agrandir la photo '+(i+1)+'"><img loading="lazy" src="'+esc(u)+'" alt="Installations '+(i+1)+'"></button>').join('')+'</div></section>':'');};
  const groups=new Map();
- for(const p of s.profiles.filter(p=>p.active!==false&&p.trainer)){if(!groups.has(p.trainer))groups.set(p.trainer,[]);groups.get(p.trainer).push(p);}
- for(const row of published)if(!groups.has(row.entraineur_nom))groups.set(row.entraineur_nom,[]);
- // Classement dynamique selon le palmarès de l'Écurie Initial.
- const trainerRanking=new Map([...groups.keys()].map(n=>[n,{wins:trainerWins(n)?.length??-1,podiums:trainerPodiums(n)??-1}]));
- const names=[...groups.keys()].sort((a,b)=>{
-   const x=trainerRanking.get(a),y=trainerRanking.get(b);
-   return y.wins-x.wins||y.podiums-x.podiums||a.localeCompare(b,'fr');
- });
- const selected=new URLSearchParams(location.search).get('entraineur');
+ const rebuildGroups=()=>{
+   groups.clear();
+   for(const p of s.profiles.filter(p=>p.active!==false&&p.trainer)){if(!groups.has(p.trainer))groups.set(p.trainer,[]);groups.get(p.trainer).push(p);}
+   for(const row of published)if(![...groups.keys()].some(n=>trainerKey(n)===trainerKey(row.entraineur_nom)))groups.set(row.entraineur_nom,[]);
+ };
+ rebuildGroups();
  const link=p=>base+(p.newHorse?'fiche/?cheval='+encodeURIComponent(p.id):encodeURIComponent(p.id)+'/');
  const trainerLink=n=>base+'entraineurs.html?entraineur='+encodeURIComponent(n);
- const cards=names.map(n=>{const p=published.find(x=>trainerKey(x.entraineur_nom)===trainerKey(n))?.contenu||{},portrait=imageUrl(p.portrait),v=trainerWins(n),podiums=trainerPodiums(n);return '<a class="paper tr-list-card" href="'+esc(trainerLink(n))+'"><div class="tr-list-copy"><strong>'+esc(n)+'</strong><div class="tr-list-metric">🏆 Victoires : <b>'+esc(v?String(v.length):'—')+'</b></div><div class="tr-list-metric">🥇 Podiums : <b>'+esc(podiums===null?'—':String(podiums))+'</b></div></div>'+(portrait?'<img class="tr-list-photo" loading="lazy" src="'+esc(portrait)+'" alt="Portrait de '+esc(n)+'">':'<span class="tr-list-photo tr-list-placeholder" aria-label="Portrait non disponible">👤</span>')+'</a>';}).join('');
+ const renderCards=()=>{
+   const trainerRanking=new Map([...groups.keys()].map(n=>[n,{wins:trainerWins(n)?.length??-1,podiums:trainerPodiums(n)??-1}]));
+   const names=[...groups.keys()].sort((a,b)=>{const x=trainerRanking.get(a),y=trainerRanking.get(b);return y.wins-x.wins||y.podiums-x.podiums||a.localeCompare(b,'fr');});
+   return names.map(n=>{const p=published.find(x=>trainerKey(x.entraineur_nom)===trainerKey(n))?.contenu||{},portrait=imageUrl(p.portrait),v=trainerWins(n),podiums=trainerPodiums(n);return '<a class="paper tr-list-card" href="'+esc(trainerLink(n))+'"><div class="tr-list-copy"><strong>'+esc(n)+'</strong><div class="tr-list-metric">🏆 Victoires : <b>'+esc(v?String(v.length):'—')+'</b></div><div class="tr-list-metric">🥇 Podiums : <b>'+esc(podiums===null?'—':String(podiums))+'</b></div></div>'+(portrait?'<img class="tr-list-photo" loading="lazy" decoding="async" src="'+esc(portrait)+'" alt="Portrait de '+esc(n)+'">':'<span class="tr-list-photo tr-list-placeholder" aria-label="Portrait non disponible">👤</span>')+'</a>';}).join('');
+ };
  let detail='';
- if(groups.has(selected)||(selected&&s.profiles.some(p=>p.trainer===selected))){
- const horses=(groups.get(selected)||[]).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+ if(selected&&(groups.has(selected)||[...groups.keys()].some(n=>trainerKey(n)===trainerKey(selected))||s.profiles.some(p=>trainerKey(p.trainer)===trainerKey(selected)))){
+ const horses=(groups.get(selected)||[...groups].find(([n])=>trainerKey(n)===trainerKey(selected))?.[1]||[]).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
  const rows=(key)=>horses.flatMap(p=>(s.editor[key]?.[p.id]||[]).map(x=>({p,x})));
  const upcoming=rows('engagements').filter(({p,x})=>x.date>=currentParis().slice(0,10)&&!x.reunion_annulee&&!(s.editor.performances?.[p.id]||[]).some(result=>result.date===x.date&&normalizeSearch(result.hippodrome)===normalizeSearch(x.hippodrome)&&normalizeSearch(result.rang)&&!/^(?:qualifi|report)/.test(normalizeSearch(result.rang)))&&!['forfait','elimine','eliminee','nonpartant','nonpartante','annule','annulee'].includes(normalizeSearch(x.statut||x.status||'').replace(/\s+/g,''))).sort((a,b)=>a.x.date.localeCompare(b.x.date));
  const recent=s.profiles.flatMap(p=>(s.editor.performances?.[p.id]||[]).map(x=>({p,x}))).filter(({x})=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=currentParis().slice(0,10)&&normalizeSearch(x.rang)&&!/^(?:np$|non\s*partant|forfait|annul|report|qualifi)/.test(normalizeSearch(x.rang))).map(({p,x})=>({p,x:trainerResult(p,x)})).filter(({x})=>x.entraineur&&trainerKey(x.entraineur)===trainerKey(selected)).sort((a,b)=>(b.x.date+(b.x.heure||'')).localeCompare(a.x.date+(a.x.heure||''))).slice(0,10);
@@ -843,9 +881,20 @@ async function trainersPage(s){
    if(items.length<=5)return content;
    return '<div class="tr-race-view"><div class="tr-race-scroll" tabindex="0" role="region" aria-label="'+esc(result?'Derniers résultats : faire défiler verticalement':'Prochains engagements : faire défiler verticalement')+'">'+content+'</div><div class="tr-race-track" aria-hidden="true"><span></span></div></div>';
  };
- detail='<p><a href="'+base+'entraineurs.html">← Tous les entraîneurs</a></p>'+profile(selected)+highlights(selected)+trainerHeading("Chevaux de l’Écurie Initial",[...new Set(horses.map(p=>p.discipline).filter(Boolean))].join(" · "))+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px">'+horses.map(p=>'<a class="horse-card" href="'+esc(link(p))+'">'+photoMarkup(p,'card')+'<div style="padding:12px"><strong>'+esc(p.name)+'</strong></div></a>').join('')+'</div>'+trainerHeading("Prochains engagements","Avec l’Écurie Initial")+'<div class="paper">'+raceRows(upcoming,false)+'</div>'+trainerHeading("Derniers résultats","Avec l’Écurie Initial")+'<div class="paper">'+raceRows(recent,true)+'</div>';
+ detail='<p><a href="'+base+'entraineurs.html">← Tous les entraîneurs</a></p>'+profile(selected)+(profileFailed?'<p role="status">La fiche détaillée est temporairement indisponible. <a href="'+esc(trainerLink(selected))+'">Réessayer</a></p>':'')+highlights(selected)+trainerHeading("Chevaux de l’Écurie Initial",[...new Set(horses.map(p=>p.discipline).filter(Boolean))].join(" · "))+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px">'+horses.map(p=>'<a class="horse-card" href="'+esc(link(p))+'">'+photoMarkup(p,'card')+'<div style="padding:12px"><strong>'+esc(p.name)+'</strong></div></a>').join('')+'</div>'+trainerHeading("Prochains engagements","Avec l’Écurie Initial")+'<div class="paper">'+raceRows(upcoming,false)+'</div>'+trainerHeading("Derniers résultats","Avec l’Écurie Initial")+'<div class="paper">'+raceRows(recent,true)+'</div>';
  }
- $('#app').innerHTML=header()+'<main class="shell'+(detail?'':' tr-directory')+'" style="padding-top:'+(detail?'24':'14')+'px;padding-bottom:32px">'+(detail||'<div class="tr-directory-intro"><a class="tr-link" href="/application/equipe/">← Équipe Initial</a><h1>Nos entraîneurs</h1><p><span class="tr-directory-lead">Victoires et podiums</span><span class="tr-directory-context">Avec les chevaux de l’Écurie&nbsp;Initial.</span></p></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">'+cards+'</div>')+'</main>'+footer();
+ $('#app').innerHTML=header()+'<main class="shell'+(detail?'':' tr-directory')+'" style="padding-top:'+(detail?'24':'14')+'px;padding-bottom:32px">'+(detail||'<div class="tr-directory-intro"><a class="tr-link" href="/application/equipe/">← Équipe Initial</a><h1>Nos entraîneurs</h1><p><span class="tr-directory-lead">Victoires et podiums</span><span class="tr-directory-context">Avec les chevaux de l’Écurie&nbsp;Initial.</span></p></div><div id="tr-directory-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">'+renderCards()+'</div>')+'</main>'+footer();
+ if(directory){
+   const refreshCards=()=>{const grid=$('#tr-directory-cards');if(!grid)return;rebuildGroups();const markup=renderCards();grid.innerHTML=markup;};
+   void publishedJob.then(rows=>{if(rows!==null){published=rows;refreshCards();}});
+   void liveProfilesJob.then(rows=>{if(rows!==null){s.profiles=rows;refreshCards();}});
+   // Actualiser la page lors du retour au premier plan après une absence prolongée.
+   const openedAt=Date.now();
+   const resume=()=>{if(!document.hidden&&Date.now()-openedAt>60000)location.reload();};
+   document.addEventListener('visibilitychange',resume);
+   window.addEventListener('pageshow',event=>{if(event.persisted)resume();});
+   return;
+ }
  for(const view of document.querySelectorAll('.tr-race-view')){
    const scroller=view.querySelector('.tr-race-scroll'),track=view.querySelector('.tr-race-track'),thumb=track.querySelector('span');
    const sync=()=>{
@@ -961,5 +1010,6 @@ function watchFreshResults(state){
   window.addEventListener('online',()=>{void check(true)});
   setInterval(()=>{void check()},60000);
 }
-load().then(async s=>{if(document.body.dataset.page==='fiche'){horse(s);watchCareerGains(s);initArrivalScroll();window.EICourseField?.init(document);if(location.hash==='#performances')$('#performances')?.scrollIntoView();}else if(document.body.dataset.page==='resultats')resultsPage(s);else if(document.body.dataset.page==='entraineurs')await trainersPage(s);else catalog(s);watchFreshResults(s)}).catch(err=>{console.error(err);$('#app').innerHTML=header()+'<main class="shell"><div class="error"><h1>Informations temporairement indisponibles</h1><p>Le catalogue n’a pas pu être chargé. Réessayez en actualisant la page.</p><p><a href="https://www.ecurie-initial.com/">Retour au site officiel</a></p></div></main>'+footer()});
+const isTrainerDirectory=document.body.dataset.page==='entraineurs'&&!new URLSearchParams(location.search).get('entraineur');
+(isTrainerDirectory?loadTrainerDirectory():load()).then(async s=>{if(document.body.dataset.page==='fiche'){horse(s);watchCareerGains(s);initArrivalScroll();window.EICourseField?.init(document);if(location.hash==='#performances')$('#performances')?.scrollIntoView();}else if(document.body.dataset.page==='resultats')resultsPage(s);else if(document.body.dataset.page==='entraineurs')await trainersPage(s);else catalog(s);if(!isTrainerDirectory)watchFreshResults(s)}).catch(err=>{console.error(err);$('#app').innerHTML=header()+'<main class="shell"><div class="error"><h1>Informations temporairement indisponibles</h1><p>Le catalogue n’a pas pu être chargé. Réessayez en actualisant la page.</p><p><a href="https://www.ecurie-initial.com/">Retour au site officiel</a></p></div></main>'+footer()});
 })();
