@@ -129,7 +129,7 @@ try{const q=await pageFetch(base+'data/qualifications.json',{cache:'no-store'});
 try{
  const {createClient}=await bounded(import('/application/supabase-client.js'),4000);
  const client=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
- const [en,ga,va,re,st,ef,ph]=await bounded(Promise.all([
+ const [en,ga,va,re,st,ef,ph]=await Promise.all([
    client.from('ei_contributions_engagements').select('cheval_slug,engagements'),
    client.from('ei_contributions_gains').select('cheval_slug,gains,updated_at'),
    client.from('ei_contributions_valeurs').select('cheval_slug,discipline_valeur,valeur'),
@@ -137,9 +137,8 @@ try{
    client.from('ei_statuts_chevaux').select('cheval_slug,au_repos'),
    client.from('ei_effectif_gestion').select('cheval_slug,nom,discipline,casaque,entraineur,lien_officiel,nouveau,actif,date_sortie,annee_naissance,sexe,pere,mere,pere_de_mere'),
    client.from('ei_photos_chevaux').select('cheval_slug,photo_url')
- ]),5000);
+ ].map(query=>bounded(Promise.resolve(query),8000).then(result=>{if(result.error){console.warn('Contribution indisponible',result.error);return {data:[]};}return result;}).catch(error=>{console.warn('Contribution différée',error);return {data:[]};})));
  await freshJob;
- if(en.error||ga.error||va.error||re.error||st.error||ef.error||ph.error)throw Error('Source des contributions indisponible');
  const valid=new Set((all.horses||[]).map(h=>h.id));
  const restStatuses=Object.fromEntries((st.data||[]).filter(row=>valid.has(row.cheval_slug)).map(row=>[row.cheval_slug,row.au_repos]));
  for(const p of all.horses||[])if(Object.hasOwn(restStatuses,p.id)){p.status=restStatuses[p.id]?'au repos':'';if(gallop.has(p.id))gallop.set(p.id,{...gallop.get(p.id),status:p.status});}
@@ -190,9 +189,11 @@ try{
      gallop.set(row.cheval_slug,{...h,value:n});
    }
  }
- const {mergeEngagements}=await import(base+'assets/engagements-merge.js?v=20261218');
- for(const row of en.data||[])if(valid.has(row.cheval_slug)&&Array.isArray(row.engagements))
-   editor.engagements[row.cheval_slug]=mergeEngagements(editor.engagements[row.cheval_slug],row.engagements);
+ try{
+   const {mergeEngagements}=await import(base+'assets/engagements-merge.js?v=20261218');
+   for(const row of en.data||[])if(valid.has(row.cheval_slug)&&Array.isArray(row.engagements))
+     editor.engagements[row.cheval_slug]=mergeEngagements(editor.engagements[row.cheval_slug],row.engagements);
+ }catch(error){console.warn('Fusion des engagements différée',error);}
  for(const row of ef.data||[])if(!row.actif)editor.engagements[row.cheval_slug]=[];
  for(const row of ph.data||[]){
    const p=known.get(row.cheval_slug);if(p)known.set(row.cheval_slug,{...p,photoUrl:row.photo_url});
