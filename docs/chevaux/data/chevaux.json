@@ -332,6 +332,24 @@
       "sex": "H"
     },
     {
+      "id": "orya",
+      "name": "ORYA",
+      "discipline": "Plat",
+      "trainer": "Gilles PANNIER",
+      "casaque": "galop",
+      "horseLink": null,
+      "birth_year": 2023,
+      "sex": "F",
+      "active": true,
+      "newHorse": true,
+      "photoUrl": "https://yeecwaaizmvrhwobukfa.supabase.co/storage/v1/object/public/ei-photos-chevaux/orya/f13a71dc-9226-4287-ada7-6894428e8954.png",
+      "origines": {
+        "pere": "CITY LIGHT",
+        "mere": "HIORT",
+        "pere_de_mere": "RIP VAN WINKLE"
+      }
+    },
+    {
       "id": "palazzo-grassi",
       "name": "PALAZZO GRASSI",
       "discipline": "Trot",
