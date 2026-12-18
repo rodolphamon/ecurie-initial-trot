@@ -1,6 +1,6 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-18",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
@@ -5463,6 +5463,94 @@
       }
     ],
     "moondance-okina": [
+      {
+        "date": "2026-12-18",
+        "hippodrome": "Cabourg",
+        "rang": "8e",
+        "officiel": true,
+        "statut": "officiel",
+        "source_description": "PMU : arrivée définitive R4C1, cheval n°5",
+        "source_url": "https://www.pmu.fr/turf/",
+        "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18122026",
+        "course": "R4C1",
+        "numero": 5,
+        "video_url": "https://www.equidia.fr/courses/2026-12-18/R4/C1",
+        "course_url": "https://www.equidia.fr/courses/2026-12-18/R4/C1",
+        "video_source": "equidia_course",
+        "driver": "Matthias LEGROS",
+        "entraineur": "B. MARIE",
+        "arrivee": [
+          {
+            "rang": 1,
+            "numero": 2,
+            "cheval": "MISS GRAIGNES",
+            "driver": "F. LAGADEUC"
+          },
+          {
+            "rang": 2,
+            "numero": 10,
+            "cheval": "MURCIELAGO MIJO",
+            "driver": "D. THOMAIN"
+          },
+          {
+            "rang": 3,
+            "numero": 4,
+            "cheval": "MAUNY DE PLAY",
+            "driver": "M. ABRIVARD"
+          },
+          {
+            "rang": 4,
+            "numero": 6,
+            "cheval": "MACOE",
+            "driver": "R. LAMY"
+          },
+          {
+            "rang": 5,
+            "numero": 8,
+            "cheval": "MAYA DE LA FYE",
+            "driver": "F. COPPYN"
+          },
+          {
+            "rang": 6,
+            "numero": 7,
+            "cheval": "MA BIMBO",
+            "driver": "J.G. VAN EECKHAUTE"
+          },
+          {
+            "rang": 7,
+            "numero": 9,
+            "cheval": "MONALYSA DU ROEN",
+            "driver": "B. HARDY"
+          },
+          {
+            "rang": 8,
+            "numero": 5,
+            "cheval": "MOONDANCE OKINA",
+            "driver": "M. LEGROS"
+          },
+          {
+            "rang": 9,
+            "numero": 3,
+            "cheval": "MAMZELLE DREAM",
+            "driver": "K. DAVID"
+          },
+          {
+            "rang": 10,
+            "numero": 1,
+            "cheval": "MAYWENN DU GUERET",
+            "driver": "A. COLLETTE"
+          }
+        ],
+        "prix": "Prix des orties",
+        "type": "Trot attelé",
+        "type_course": "Autostart",
+        "distance": 2725,
+        "partants": 11,
+        "allocation": 22000,
+        "allocation_place": 0,
+        "reduction_km": "1′16″3",
+        "ferrure": "D4"
+      },
       {
         "date": "2026-12-09",
         "hippodrome": "Lyon (La Soie)",
