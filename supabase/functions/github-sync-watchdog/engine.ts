@@ -25,7 +25,7 @@ export function fresh(p:Proof|undefined,now:number,flow:Flow="discovery") {
   return !!p&&p.quality==="ok"&&now-p.at<=maxAge;
 }
 const green=(r:Run)=>r.status==="completed"&&r.conclusion==="success";
-const failed=(r:Run)=>r.status==="completed"&&["failure","timed_out","startup_failure","action_required"].includes(r.conclusion||"");
+const failed=(r:Run)=>r.status==="completed"&&["failure","timed_out","startup_failure","action_required","cancelled","stale"].includes(r.conclusion||"");
 const cooldown=(count:number)=>[15,30,60,120][Math.min(3,Math.max(0,count-1))]*minute;
 const auth=(code:string)=>["authentication","permission","missing_token"].includes(code);
 

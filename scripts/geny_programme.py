@@ -120,7 +120,13 @@ def race_details(body, ref):
         if key["numero_course"] != ref["numero_course"] or key["type"] != ref["type"]:
             continue
         if isinstance(race.get("participants"), list) and race["participants"]:
-            matches[json.dumps(race, sort_keys=True)] = race
+            signature = [race.get("etatCourse"), key["heure"], race.get("nombrePartants"), [
+                (runner_name(row), row.get("numero"), row.get("etatParticipation"), row.get("rang"),
+                 row.get("incident"), row.get("age"), row.get("sexe"), row.get("positionDepart"),
+                 row.get("deferre"), person(row.get("jockey")), person(row.get("entraineur")))
+                for row in race["participants"]
+            ]]
+            matches[json.dumps(signature, ensure_ascii=False)] = race
     if len(matches) != 1:
         raise ValueError("Liste nominative Geny absente ou ambiguë")
     return next(iter(matches.values()))
@@ -194,6 +200,8 @@ def declarations(ref, race, profiles, now, url):
 
 def issue(error, day, race=None):
     result = {"source": "Geny", "date": day, "motif": type(error).__name__}
+    if isinstance(error, ValueError):
+        result["detail"] = str(error)[:150]
     if isinstance(error, HTTPError):
         result["http_status"] = error.code
     if race:
@@ -261,19 +269,29 @@ def discover(profiles, now, include_galop, fetch=fetch_page, limit=64):
 
     def scan(ref):
         url = ORIGIN + ref["path"] + "/partants-pronostics" + ("?orga=PMH" if ref["pmh"] else "")
-        race = race_details(fetch(url), ref)
-        return declarations(ref, race, profiles, now, url)
+        retries = 0
+        try:
+            try:
+                race = race_details(fetch(url), ref)
+            except ValueError:
+                retries = 1
+                race = race_details(fetch(url), ref)
+            return declarations(ref, race, profiles, now, url), retries, None
+        except (OSError, ValueError, TypeError, AttributeError) as error:
+            return [], retries, issue(error, ref["date"], ref["id_course_geny"])
 
+    retries = 0
     with ThreadPoolExecutor(max_workers=3) as pool:
         futures = {pool.submit(scan, ref): ref for ref in selected}
         for future in as_completed(futures):
-            ref = futures[future]
-            try:
-                matches.extend(future.result())
+            found, retried, error = future.result()
+            retries += retried
+            matches.extend(found)
+            if error:
+                errors.append(error)
+            else:
                 checked += 1
-            except (OSError, ValueError, TypeError, AttributeError) as error:
-                errors.append(issue(error, ref["date"], ref["id_course_geny"]))
     report = {"programmed": len(candidates), "checked": checked, "remaining": len(candidates)-len(selected),
               "scope": "PMH et galop" if include_galop else "PMH", "errors": errors,
-              "complete": not errors and checked == len(candidates)}
+              "complete": not errors and checked == len(candidates), "retries": retries}
     return sorted(matches, key=lambda x: (x[1]["date"], x[1]["numero_course"], x[0])), report

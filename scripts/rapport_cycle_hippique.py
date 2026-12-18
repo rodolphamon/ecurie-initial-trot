@@ -50,7 +50,7 @@ def build(directory, started, write_outcome, retries):
         "corrections": {"contributions": db.get("chevaux_a_synchroniser", []),
                         "results": db.get("resultats_a_synchroniser", []),
                         "sources": source.get("écritures", []), "preflight": preflight.get("corrections", [])},
-        "errors": errors, "retries": retries,
+        "errors": errors, "retries": retries + source.get("Geny", {}).get("retries", 0),
         "status": "failure" if not reports or write_outcome != "success" else "partial" if errors else "success",
     }
 

@@ -26,6 +26,8 @@ TROT = {"TROT", "ATTELE", "MONTE"}
 
 def source_issue(source, day, error, **context):
     issue = {"source": source, "date": day, "motif": type(error).__name__, **context}
+    if isinstance(error, ValueError):
+        issue["detail"] = str(error)[:150]
     if isinstance(getattr(error, "code", None), int):
         issue["http_status"] = error.code
     return issue
@@ -222,7 +224,7 @@ def galop_status(summary):
 
 def galop_race(body, day, path, profiles, checked_at, strict=False):
     detail = clean_html(body)
-    header = re.search(r"(\d+)(?:ère|ème|e)\s*\(([PO])/\s*(\d+)\)\s*,?\s*—\s*"
+    header = re.search(r"(\d+)(?:ère|ème|e)\s*\(([PO])/\s*(\d+)\)[^—]{0,80}—\s*"
                        r"(\d{2}/\d{2}/\d{4})\s+(\d{1,2})h(\d{2}),\s*(.*?)\s+(PLAT|HAIES|STEEPLE[^,]*|CROSS[^,]*)\s*,",
                        detail, re.I)
     title = re.search(r"<h1\b[^>]*>(.*?)</h1>", body, re.I | re.S)
@@ -279,7 +281,8 @@ def galop_race(body, day, path, profiles, checked_at, strict=False):
         event = {"date": day, "hippodrome": venue.strip(", "), "prix": clean_html(title[1]),
                  "type": racing_type.capitalize(), "statut": status,
                  "heure": f"{int(hour):02}:{minute}", "numero_course": int(race_number),
-                 "code_programme": program, "jockey": jockey, "corde": corde, "numero": bib,
+                 "code_programme": program, "id_course_france_galop": path.rsplit("/", 1)[-1],
+                 "jockey": jockey, "corde": corde, "numero": bib,
                  "entraineur": fields.get("ENTRAINEUR"), "source_officielle": FRANCE_GALOP + path,
                  "source_cheval": name, "verification_officielle_le": checked_at}
         conditions = detail[header.end():header.end()+190]
