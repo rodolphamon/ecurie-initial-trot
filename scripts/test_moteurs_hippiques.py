@@ -4,10 +4,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from urllib.error import HTTPError
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from effectif_hippique import in_stable
-from geny_programme import ORIGIN, declarations, discover, official_result, programme, race_details
+from geny_programme import GenyPause, ORIGIN, check_pause, declarations, discover, official_result, pause_provider, programme, race_details
 from monitor_pmu_results import pmu_partants_published, resolve_race
 from rapport_cycle_hippique import build
 from synchroniser_engagements_contributions import deduplicate_results
@@ -71,6 +72,20 @@ class HippiqueTests(unittest.TestCase):
         matches, report = discover([HORSE], START, False, fetch)
         self.assertEqual(report["pmh_courses_checked"], 1)
         self.assertEqual(matches[0][1]["id_course_geny"], "67890")
+
+    def test_rate_limit_stops_following_geny_requests_and_persists(self):
+        requests = []
+        with TemporaryDirectory() as work, patch.dict("os.environ", {"EI_GENY_PAUSE_FILE": str(Path(work)/"geny.txt")}):
+            def limited(url):
+                requests.append(url)
+                raise pause_provider("1800")
+
+            _, report = discover([HORSE], START, False, limited)
+            self.assertTrue(report["paused"])
+            self.assertFalse(report["complete"])
+            self.assertEqual(len(requests), 1)
+            with self.assertRaises(GenyPause):
+                check_pause()
 
     def test_geny_retains_course_id_when_its_commercial_slug_changes(self):
         [ref] = programme(page({"reunion": MEETING, "courseInfos": [RACE]}), DAY)

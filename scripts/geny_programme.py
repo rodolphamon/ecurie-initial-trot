@@ -1,8 +1,10 @@
 """Read the structured programme and declarations published on public Geny pages."""
 
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 import json
+import os
+from pathlib import Path
 import re
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -21,6 +23,50 @@ COURSE_STATES = {
 }
 WITHDRAWALS = {"FORFAIT": "forfait", "NON_PARTANT": "non-partant", "ELIMINE": "elimine"}
 OFFICIAL_RESULTS = {"ARRIVEE_OFFICIELLE", "ARRIVEE_DEFINITIVE"}
+LIMIT_PAGE = re.compile(r"<(?:h1|title)\b[^>]*>\s*(?:trop de requêtes|too many requests)", re.I)
+
+
+class GenyPause(OSError):
+    def __init__(self, until):
+        self.until = until
+        super().__init__("Pause demandée par Geny")
+
+
+def pause_path():
+    value = os.environ.get("EI_GENY_PAUSE_FILE")
+    return Path(value) if value else None
+
+
+def pause_provider(retry_after=None):
+    now = datetime.now(timezone.utc)
+    if retry_after and retry_after.isdecimal():
+        until = now + timedelta(seconds=int(retry_after))
+    else:
+        try:
+            until = parsedate_to_datetime(retry_after) if retry_after else now+timedelta(hours=1)
+        except (ValueError, TypeError):
+            until = now+timedelta(hours=1)
+    if until.tzinfo is None:
+        until = until.replace(tzinfo=timezone.utc)
+    until = max(until, now+timedelta(minutes=5))
+    path = pause_path()
+    if path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pending = path.with_suffix(".tmp")
+        pending.write_text(until.isoformat()+"\n", encoding="utf-8")
+        pending.replace(path)
+    return GenyPause(until)
+
+
+def check_pause():
+    path = pause_path()
+    if path and path.is_file():
+        try:
+            until = datetime.fromisoformat(path.read_text(encoding="utf-8").strip())
+            if until.tzinfo is not None and until > datetime.now(timezone.utc):
+                raise GenyPause(until)
+        except ValueError:
+            pass
 
 
 class GenyRedirects(HTTPRedirectHandler):
@@ -33,12 +79,22 @@ class GenyRedirects(HTTPRedirectHandler):
 def fetch_page(url):
     if not url.startswith(ORIGIN + "/"):
         raise ValueError("Adresse Geny invalide")
+    check_pause()
     request = Request(url, headers={"Accept": "text/html", "User-Agent": "EcurieInitial (contact@ecurie-initial.com)"})
-    with build_opener(GenyRedirects()).open(request, timeout=7) as response:
-        body = response.read(4_000_001)
+    try:
+        with build_opener(GenyRedirects()).open(request, timeout=7) as response:
+            body = response.read(4_000_001)
+            retry_after = response.headers.get("Retry-After")
+    except HTTPError as error:
+        if error.code in (403, 429):
+            raise pause_provider(error.headers.get("Retry-After")) from error
+        raise
     if len(body) > 4_000_000:
         raise ValueError("Page Geny trop volumineuse")
-    return body.decode("utf-8")
+    text = body.decode("utf-8")
+    if LIMIT_PAGE.search(text):
+        raise pause_provider(retry_after)
+    return text
 
 
 def objects(value):
@@ -86,7 +142,7 @@ def course_ref(meeting, race, day):
         "hippodrome_geny": venue["nom"], "type": specialty, "prix": race["nomPrix"],
         "numero_course": race_no, "course_geny": f"R{r}C{race_no}" if r else f"C{race_no}",
         "id_course_geny": str(race_id), "heure": start[:5] if re.fullmatch(r"\d{2}:\d{2}:\d{2}", start) else None,
-        "pmh": meeting.get("organisateurPari") == "PMH" or "PMU" not in (race.get("organisateursPari") or []),
+        "pmh": "PMU" not in (race.get("organisateursPari") or [meeting.get("organisateurPari")]),
         "path": f"/course/{race_id}-{slug}", "country": venue.get("nationaliteIso"),
     }
 
@@ -200,6 +256,8 @@ def declarations(ref, race, profiles, now, url):
 
 def issue(error, day, race=None):
     result = {"source": "Geny", "date": day, "motif": type(error).__name__}
+    if isinstance(error, GenyPause):
+        result["retry_after"] = error.until.isoformat()
     if isinstance(error, ValueError):
         result["detail"] = str(error)[:150]
     if isinstance(error, HTTPError):
@@ -249,58 +307,58 @@ def official_result(event, horse_name, programmes, fetch=fetch_page):
     }
 
 
-def discover(profiles, now, include_galop, fetch=fetch_page, limit=64):
+def discover(profiles, now, include_galop, fetch=fetch_page, limit=8):
     races, candidates, errors = {}, [], []
     programme_reads = []
+    paused = False
     for offset in range(3 if now.hour >= 14 else 2):
         key = (now.date()+timedelta(days=offset)).isoformat()
         for pmh_only in ([False, True] if offset < 2 else [True]):
+            if paused:
+                break
             url = f"{ORIGIN}/programme/{key}" + ("/orga/PMH" if pmh_only else "")
             try:
                 for race in programme(fetch(url), key):
                     if not pmh_only or race["pmh"]:
-                        races[race["id_course_geny"]] = race
+                        races.setdefault(race["id_course_geny"], race)
                 programme_reads.append({"date": key, "pmh": pmh_only, "status": "success"})
             except (OSError, ValueError) as error:
                 errors.append({**issue(error, key), "programme": "PMH" if pmh_only else "général"})
                 programme_reads.append({"date": key, "pmh": pmh_only, "status": "failure"})
+                paused = isinstance(error, GenyPause)
     for ref in races.values():
         if ref["country"] != "FR" or not (ref["pmh"] or include_galop and ref["type"] in {"PLAT", "OBSTACLE"}):
             continue
         if ref["heure"] and f'{ref["date"]}T{ref["heure"]}' <= now.strftime("%Y-%m-%dT%H:%M"):
             continue
         candidates.append(ref)
-    pivot = int(now.timestamp() // 3600) * limit % max(1, len(candidates))
-    selected = (candidates[pivot:] + candidates[:pivot])[:limit]
+    pmh = [ref for ref in candidates if ref["pmh"]]
+    gallop = [ref for ref in candidates if not ref["pmh"]]
+    pivot = int(now.timestamp() // 900) * limit
+    for group in (pmh, gallop):
+        if group:
+            index = pivot % len(group)
+            group[:] = group[index:] + group[:index]
+    gallop_slots = min(2, limit, len(gallop))
+    pmh_slots = min(len(pmh), limit-gallop_slots)
+    selected = pmh[:pmh_slots] + gallop[:limit-pmh_slots]
     matches, checked, pmh_checked = [], 0, 0
-
-    def scan(ref):
+    attempted = 0
+    for ref in selected:
+        if paused:
+            break
+        attempted += 1
         url = ORIGIN + ref["path"] + "/partants-pronostics" + ("?orga=PMH" if ref["pmh"] else "")
-        retries = 0
         try:
-            try:
-                race = race_details(fetch(url), ref)
-            except ValueError:
-                retries = 1
-                race = race_details(fetch(url), ref)
-            return declarations(ref, race, profiles, now, url), retries, None
+            race = race_details(fetch(url), ref)
+            matches.extend(declarations(ref, race, profiles, now, url))
+            checked += 1
+            pmh_checked += int(ref["pmh"])
         except (OSError, ValueError, TypeError, AttributeError) as error:
-            return [], retries, issue(error, ref["date"], ref["id_course_geny"])
-
-    retries = 0
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        futures = {pool.submit(scan, ref): ref for ref in selected}
-        for future in as_completed(futures):
-            found, retried, error = future.result()
-            retries += retried
-            matches.extend(found)
-            if error:
-                errors.append(error)
-            else:
-                checked += 1
-                pmh_checked += int(futures[future]["pmh"])
-    report = {"programmed": len(candidates), "checked": checked, "remaining": len(candidates)-len(selected),
+            errors.append(issue(error, ref["date"], ref["id_course_geny"]))
+            paused = isinstance(error, GenyPause)
+    report = {"programmed": len(candidates), "checked": checked, "remaining": len(candidates)-attempted,
               "scope": "PMH et galop" if include_galop else "PMH", "errors": errors,
-              "complete": not errors and checked == len(candidates), "retries": retries,
-              "programmes": programme_reads, "pmh_courses_checked": pmh_checked}
+              "complete": not errors and checked == len(candidates), "retries": 0,
+              "programmes": programme_reads, "pmh_courses_checked": pmh_checked, "paused": paused}
     return sorted(matches, key=lambda x: (x[1]["date"], x[1]["numero_course"], x[0])), report
