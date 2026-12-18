@@ -200,6 +200,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--self-test",action="store_true")
     p.add_argument("--apply",action="store_true")
+    p.add_argument("--report", type=Path)
     args=p.parse_args()
     if args.self_test:
         self_test()
@@ -216,6 +217,9 @@ def main():
         print("[AVANT-COURSE] Simulation, aucune écriture")
     if problems:
         print("::warning title=Contrôle incomplet::Un ou plusieurs partants nécessitent une vérification avant le départ")
+    if args.report:
+        args.report.write_text(json.dumps({"checked": checked, "corrections": corrections, "errors": problems},
+                                          ensure_ascii=False) + "\n")
 
 if __name__ == "__main__":
     main()

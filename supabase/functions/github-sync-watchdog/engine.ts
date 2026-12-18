@@ -59,7 +59,7 @@ async function proof(api:API,t:Track,flow:Flow,r:Run) {
     }
     t.latest=p;
   }
-  if(p.quality==="ok"&&(!t.last||p.at>=t.last.at))t.last=p;
+  if(green(r)&&p.quality==="ok"&&(!t.last||p.at>=t.last.at))t.last=p;
   return p;
 }
 
@@ -115,6 +115,13 @@ async function check(api:API,flow:Flow,t:Track,now:number,save:Save) {
   const newest=list[0];
   if(newest)t.observed={run:newest.id,status:newest.status,conclusion:newest.conclusion};
   if(t.pending)await follow(api,t,list,now,save);
+  if(newest&&failed(newest)&&newest.updated>=(t.last?.at||0)){
+    try {await proof(api,t,flow,newest);}
+    catch(e){
+      if(!(e instanceof Fault)||auth(e.code)||e.code==="rate_limit")throw e;
+      // Une interruption peut précéder la création de l'archive.
+    }
+  }
   const completed=list.filter(r=>production(flow,r)&&green(r));
   if(!completed.length&&!fresh(t.last,now,flow)){
     const older=await api.list(flow,"&branch=main&status=success",3);

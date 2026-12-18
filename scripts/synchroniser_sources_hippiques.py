@@ -1,16 +1,20 @@
-"""Compléter les listes PMU à partir de LeTROT et France Galop."""
+"""Compléter les listes PMU à partir des programmes publics autorisés."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from html import unescape
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import re
 import urllib.request
+from uuid import uuid4
 
+import geny_programme
 import monitor_pmu_results as pmu
 from course_identity import same_start
+from effectif_hippique import in_stable
 from synchroniser_engagements_contributions import (
     get_rows, identity, merge, merge_values, same_classification, same_race, state,
 )
@@ -69,7 +73,7 @@ def bounded_results(jobs, errors, source_name, delay=100):
 def get_catalogue():
     horses = {horse["id"]: horse for horse in json.loads(pmu.HORSES.read_text())["horses"]
               if horse.get("active", True)}
-    for row in get_rows("ei_effectif_gestion?select=cheval_slug,nom,discipline,annee_naissance,sexe,lien_officiel,actif"):
+    for row in get_rows("ei_effectif_gestion?select=cheval_slug,nom,discipline,annee_naissance,sexe,lien_officiel,actif,date_sortie"):
         slug = row["cheval_slug"]
         if not row["actif"]:
             horses.pop(slug, None)
@@ -77,7 +81,7 @@ def get_catalogue():
         old = horses.get(slug, {})
         horses[slug] = {**old, "id": slug, "name": row["nom"], "discipline": row["discipline"],
                         "birth_year": row["annee_naissance"] or old.get("birth_year"),
-                        "sex": row["sexe"] or old.get("sex"),
+                        "sex": row["sexe"] or old.get("sex"), "date_sortie": row["date_sortie"],
                         "horseLink": row["lien_officiel"] or old.get("horseLink")}
     return list(horses.values())
 
@@ -216,7 +220,7 @@ def galop_status(summary):
     return None
 
 
-def galop_race(body, day, path, profiles, checked_at):
+def galop_race(body, day, path, profiles, checked_at, strict=False):
     detail = clean_html(body)
     header = re.search(r"(\d+)(?:ère|ème|e)\s*\(([PO])/\s*(\d+)\)\s*,?\s*—\s*"
                        r"(\d{2}/\d{2}/\d{4})\s+(\d{1,2})h(\d{2}),\s*(.*?)\s+(PLAT|HAIES|STEEPLE[^,]*|CROSS[^,]*)\s*,",
@@ -225,12 +229,16 @@ def galop_race(body, day, path, profiles, checked_at):
     phase = re.search(r'<strong class="green">(.*?)</strong>', body, re.I | re.S)
     table = re.search(r"<table\b[^>]*>(.*?)</table>", body, re.I | re.S)
     if not all((header, title, phase, table)):
+        if strict:
+            raise ValueError("Identité, phase ou liste France Galop illisible")
         return []
     race_number, discipline, program, dmy, hour, minute, venue, racing_type = header.groups()
     if datetime.strptime(dmy, "%d/%m/%Y").date().isoformat() != day:
         raise ValueError("Date France Galop incohérente")
     stage = galop_status(clean_html(phase[1]))
     if not stage:
+        if strict:
+            raise ValueError("Phase France Galop inconnue")
         return []
     columns = [pmu.normalize(clean_html(x)) for x in re.findall(r"<th\b[^>]*>(.*?)</th>", table[1], re.I | re.S)]
     participants = []
@@ -246,7 +254,7 @@ def galop_race(body, day, path, profiles, checked_at):
         if name.endswith(")"):
             name = re.sub(r"\s+\([A-Z]{2,3}\)$", "", name)
         jockey = fields.get("JOCKEY")
-        cord = re.search(r"\d+", fields.get("CORDE", ""))
+        cord = re.search(r"\d+", fields.get("CORDE", "")) if racing_type.upper()=="PLAT" else None
         row_state = {"FORFAIT": "forfait", "ELIMINE": "elimine", "RETIRE": "elimine",
                      "NON PARTANT": "non-partant", "NP": "non-partant"}.get(pmu.normalize(fields.get("PLACE")), stage)
         participants.append((name, sex, int(age), row_state, fields, jockey, int(cord[0]) if cord else None))
@@ -257,12 +265,14 @@ def galop_race(body, day, path, profiles, checked_at):
     if stage == "partant" and (
         not confirmed or len(field) != int(confirmed[1]) or len({p["numero"] for p in field}) != len(field)
     ):
+        if strict:
+            raise ValueError("Liste France Galop incomplète")
         return []
     projected = []
     for name, sex, age, status, fields, jockey, corde in participants:
         matching = [h for h in profiles if pmu.normalize(h["name"]) == pmu.normalize(name)
                     and pmu.normalize(h["discipline"]) not in TROT and h.get("sex") == sex
-                    and h.get("birth_year") == int(day[:4]) - age]
+                    and h.get("birth_year") == int(day[:4]) - age and in_stable(h["id"], day, h)]
         if len(matching) != 1 or sum(pmu.normalize(p[0]) == pmu.normalize(name) for p in participants) != 1:
             continue
         bib = pmu.number(fields.get("N"))
@@ -335,7 +345,7 @@ def discover_galop(profiles, now, fetch=source_html):
         for job in bounded_results(jobs, errors, "France Galop", delay=210):
             day, path = jobs[job]
             try:
-                found.extend(galop_race(job.result(), day, path, profiles, now.isoformat()))
+                found.extend(galop_race(job.result(), day, path, profiles, now.isoformat(), strict=True))
                 checked += 1
             except (OSError, ValueError) as error:
                 errors.append(source_issue("France Galop", day, error, course=path))
@@ -345,6 +355,8 @@ def discover_galop(profiles, now, fetch=source_html):
 def apply_discovered(data, matches, today, issues, now=None):
     changes = []
     for slug, event in matches:
+        if not in_stable(slug, event["date"]):
+            continue
         rows = data["engagements"].get(slug, [])
         if event.get("officiel") is True:
             results = data["performances"].setdefault(slug, [])
@@ -383,13 +395,23 @@ def apply_discovered(data, matches, today, issues, now=None):
                 continue
         if matching and state(matching[0]) in ("partant", "non-partant"):
             old = matching[0]
+            old_state, incoming_state = state(old), state(event)
             transition = (
-                state(old) == "partant" and state(event) == "non-partant"
+                old_state == "partant" and incoming_state in ("non-partant", "forfait")
                 and old.get("source_officielle") == event.get("source_officielle")
                 and not old.get("source_pmu")
             )
-            if not transition:
-                if state(old) != state(event):
+            if old_state == incoming_state and old.get("source_officielle") != event.get("source_officielle"):
+                if old.get("numero") and event.get("numero") and str(old["numero"]) != str(event["numero"]):
+                    issues.append({"cheval": slug, "date": event["date"], "motif": "numéros de partant contradictoires"})
+                    continue
+                enriched = merge_values(old, event, False)
+                if enriched != old:
+                    rows[rows.index(old)] = enriched
+                    changes.append((slug, event["date"], incoming_state))
+                continue
+            if old_state != incoming_state and not transition:
+                if incoming_state in ("partant", "non-partant", "forfait"):
                     issues.append({"cheval": slug, "date": event["date"], "motif": "statut officiel à recouper"})
                 continue
         copy = list(rows)
@@ -454,21 +476,42 @@ def main():
     now = datetime.now(pmu.PARIS)
     data = json.loads(pmu.DATA.read_text())
     if args.observations and args.observations.exists():
-        matches, errors, checked, gallop_checked = json.loads(args.observations.read_text())
+        observations = json.loads(args.observations.read_text())
     else:
         profiles = get_catalogue()
         with ThreadPoolExecutor(max_workers=2) as pool:
             # LeTROT direct access suspended by manager on 2026-12-13 pending official API.
             galop = pool.submit(discover_galop, profiles, now)
-            matches, errors, checked = [], [], 0
-            gallop_matches, gallop_errors, gallop_checked = galop.result()
-        matches.extend(gallop_matches)
-        errors.extend(gallop_errors)
+            geny = pool.submit(geny_programme.discover, profiles, now, True)
+            try:
+                gallop_matches, gallop_errors, gallop_checked = galop.result()
+            except Exception as error:
+                gallop_matches, gallop_errors, gallop_checked = [], [source_issue("France Galop", now.date().isoformat(), error)], 0
+            try:
+                geny_matches, geny_report = geny.result()
+            except Exception as error:
+                geny_matches = []
+                geny_report = {"checked": 0, "programmed": 0, "complete": False,
+                               "errors": [source_issue("Geny", now.date().isoformat(), error)]}
+        observations = {"matches": gallop_matches + geny_matches, "gallop_errors": gallop_errors,
+                        "gallop_checked": gallop_checked, "geny": geny_report, "roster_count": len(profiles)}
         if args.observations:
-            args.observations.write_text(json.dumps((matches, errors, checked, gallop_checked), ensure_ascii=False))
-    changed = apply_discovered(data, matches, now.date().isoformat(), errors, now)
-    report = {"LeTROT_statut": "suspendu_en_attente_API", "réunions_PMH_LeTROT_lues": checked, "courses_France_Galop_lues": gallop_checked, "écritures": changed,
-              "anomalies": errors}
+            args.observations.parent.mkdir(parents=True, exist_ok=True)
+            args.observations.write_text(json.dumps(observations, ensure_ascii=False))
+    geny_report = observations["geny"]
+    errors = observations["gallop_errors"] + geny_report["errors"]
+    changed = apply_discovered(data, observations["matches"], now.date().isoformat(), errors, now)
+    checked = observations["gallop_checked"] + geny_report["checked"]
+    report = {
+        "cycle_id": os.environ.get("GITHUB_RUN_ID", str(uuid4())) + ":" + os.environ.get("GITHUB_RUN_ATTEMPT", "1"),
+        "started_at": now.isoformat(), "finished_at": datetime.now(pmu.PARIS).isoformat(),
+        "status": "partial" if checked and (errors or not geny_report["complete"]) else
+                  "success" if checked else "failure",
+        "sources": ["France Galop", "Geny"], "roster_count": observations["roster_count"],
+        "courses_France_Galop_lues": observations["gallop_checked"], "Geny": geny_report,
+        "réunions_PMH_LeTROT_lues": 0, "LeTROT_statut": "suspendu_en_attente_API",
+        "écritures": changed, "anomalies": errors,
+    }
     print(json.dumps(report, ensure_ascii=False))
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)

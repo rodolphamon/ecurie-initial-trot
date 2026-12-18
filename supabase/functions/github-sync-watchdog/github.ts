@@ -55,29 +55,34 @@ function timestampInJob(value:string,start:number,end:number) {
   return !!at && at>=start-5000 && at<=end+60000;
 }
 
-export function syncCoverage(sync:any,sources:any) {
+export function syncCoverage(sync:any,sources:any,cycle?:any) {
   if(!sync||!validID(sync.contributions_lues)||!Array.isArray(sync.chevaux_a_synchroniser)||
     !Array.isArray(sync.resultats_a_synchroniser)||!Array.isArray(sync.anomalies)||
     !sources||!Array.isArray(sources.anomalies)||!Array.isArray(sources["écritures"])||
     ![sources["réunions_PMH_LeTROT_lues"],sources.courses_France_Galop_lues]
       .every(n=>Number.isSafeInteger(n)&&n>=0))throw new Fault("report_format");
-  const unavailableProviders=[["LeTROT",sources["réunions_PMH_LeTROT_lues"]],
-    ["France Galop",sources.courses_France_Galop_lues]].filter(([name,pages])=>
+  const unavailableProviders=[["France Galop",sources.courses_France_Galop_lues],
+    ...(sources.LeTROT_statut==="suspendu_en_attente_API"?[]:[["LeTROT",sources["réunions_PMH_LeTROT_lues"]]]),
+    ...(sources.Geny?[["Geny",sources.Geny.checked]]:[])].filter(([name,pages])=>
       pages===0&&sources.anomalies.some((issue:any)=>issue?.source===name)).map(([name])=>name as string);
-  return {quality:sync.anomalies.length?"partial":"ok",errors:sync.anomalies.length,
+  const fullCycle = cycle?.status==="success"&&Array.isArray(cycle?.errors)&&cycle.errors.length===0
+    && validID(cycle.roster_count) && Date.parse(cycle.finished_at)>=Date.parse(cycle.started_at);
+  const partial=sync.anomalies.length || (sources.status && (sources.status!=="success" || !fullCycle));
+  return {quality:partial?"partial":"ok",errors:cycle?.errors?.length??sync.anomalies.length,
     sourceIssues:sources.anomalies.length,checked:sync.contributions_lues,unavailableProviders};
 }
 
 function logReports(log:string) {
   const docs: Record<string,any>={};
   for(const entry of log.split("\n")){
-    const match=entry.match(/^(\S+) (?:EI_DISCOVERY_REPORT )?(\{.*\})\s*$/);
+    const match=entry.match(/^(\S+) (?:EI_(?:DISCOVERY_REPORT|COHERENCE_CYCLE) )?(\{.*\})\s*$/);
     if(!match||!Date.parse(match[1]))continue;
     try{
       const doc=JSON.parse(match[2]);
       if("roster_count" in doc)docs.discovery={...doc,log_at:match[1]};
       if("contributions_lues" in doc)docs.sync=doc;
       if("courses_France_Galop_lues" in doc)docs.sources=doc;
+      if("contribution_rows" in doc&&"cycle_id" in doc)docs.cycle=doc;
     }catch{ /* Une ligne tronquée ne prouve rien. */ }
   }
   return docs;
@@ -173,10 +178,13 @@ export class GitHub {
     const job=Array.isArray(jobs?.jobs)?jobs.jobs.find((j:any)=>j.name===(flow==="sync"?"verifier":"discovery")):undefined;
     const at=Date.parse(job?.completed_at),start=Date.parse(job?.started_at);
     if(!at||!start||!validID(job?.id)||at>Date.now()+60000||
-      job?.conclusion!=="success"||job.run_id!==r.id)throw new Fault("job_unverified");
+      !["success","failure"].includes(job?.conclusion)||job.run_id!==r.id)throw new Fault("job_unverified");
     const good=(prefix:string)=>Array.isArray(job.steps)&&job.steps.some((s:any)=>
       typeof s?.name==="string"&&s.name.startsWith(prefix)&&s.conclusion==="success");
     const proof={run:r.id,attempt:r.attempt,at,quality:"ok",job:job.id};
+    const proven = (details:ReturnType<typeof coverage>|ReturnType<typeof syncCoverage>) => ({
+      ...proof,...details,quality:r.conclusion==="success"?details.quality:"partial",
+    });
     if(flow==="sync"){
       if(!good("Tester les fusions")||!good("Répliquer et relire le fichier publié"))
         return {...proof,quality:"missing_sync"};
@@ -201,16 +209,16 @@ export class GitHub {
         if(art.digest!=="sha256:"+hash)throw new Fault("report_digest");
         const docs=this.unzip(bytes);
         const details=flow==="discovery"?coverage(docs["partants-discovery.json"],start,at):
-          syncCoverage(docs["coherence-partants.json"],docs["coherence-sources.json"]);
-        return {...proof,...details,source:"artifact",artifact:art.id};
+          syncCoverage(docs["coherence-partants.json"],docs["coherence-sources.json"],docs["coherence-cycle.json"]);
+        return {...proven(details),source:"artifact",artifact:art.id};
       }catch(error){
         if(error instanceof Fault&&error.code==="rate_limit")throw error;
       }
     }
     const docs=logReports(decoder.decode(await this.download("/jobs/"+job.id+"/logs")));
-    if(flow==="sync")return {...proof,...syncCoverage(docs.sync,docs.sources),source:"logs"};
+    if(flow==="sync")return {...proven(syncCoverage(docs.sync,docs.sources,docs.cycle)),source:"logs"};
     if(!timestampInJob(docs.discovery?.log_at,start,at))throw new Fault("report_timestamp");
-    return {...proof,...coverage(docs.discovery,start,at,!docs.discovery.checked_at),source:"logs"};
+    return {...proven(coverage(docs.discovery,start,at,!docs.discovery.checked_at)),source:"logs"};
   }
 
   async download(path:string) {

@@ -1,6 +1,6 @@
 import {venueKey as pmuVenue} from "../_shared/hippodromes.ts";
 import {compatibleDiscipline,courseDiscipline,courseNumber,courseText as pmuText} from "../_shared/course-identity.ts";
-import {pmuCandidates,programmeNumber as pmuNumber,programmeRaces,sameRace,sameStart} from "../_shared/course-identity.ts";
+import {pmuCandidates,pmuResultCandidates,programmeNumber as pmuNumber,programmeRaces,sameRace,sameStart} from "../_shared/course-identity.ts";
 // Écurie Initial — moteur Push. Exécution CRON toutes les minutes (Europe/Paris).
 // Aucun envoi sans abonnement volontaire ; aucune notification de simple engagement.
 // Résultat officiel : exige "officiel": true sur la performance vérifiée.
@@ -10,6 +10,7 @@ import { sendPushNotification } from "npm:@mmmike/web-push@1.5.0/send";
 import {shouldRetry,transportTTL,collapseTopic,mobileWithDedupe,RELIABILITY_START,resultVenue,resultDeadline} from "./delivery-policy.ts";
 import {nativeSend,eligibleNativeAlert} from "./native-fcm.ts";
 import {orneCourseCandidates,ornePublishedPerformance} from "./complementary-results.ts";
+import {mergeEngagements, samePublishedRace} from "../../../docs/chevaux/assets/engagements-merge.js";
 
 const env = (k: string) => Deno.env.get(k) || "";
 const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
@@ -31,6 +32,7 @@ type Event = { numero?: unknown; partants?: any[]; type?: string; discipline?: s
 const cancelledRace = (slug: string, e: Event): boolean =>
   e.reunion_annulee===true || (slug==="andresy" && e.date==="2026-11-18" && /amiens/i.test(String(e.hippodrome||"")));
 type Race = { event_key: string; cheval_slug: string; cheval_nom: string; date_course: string; hippodrome: string; course: string|null; statut: string; depart: string|null };
+type ManagedHorse = {cheval_slug:string;nom:string;sexe?:string;actif:boolean;date_sortie?:string};
 type Alert = { id: string; categorie: string; cheval_slug: string|null; payload: Record<string, unknown>; expires_at: string };
 function parisNow(d: Date) {
   const fmt=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
@@ -216,7 +218,7 @@ async function pmuOfficialAlerts(
           const cacheKey=base+"|"+day;
           let payload=programmeCache.get(cacheKey);
           if(!payload){payload=await resultPMUJSON(base+"/programme/"+ymd);programmeCache.set(cacheKey,payload);}
-          const candidates=pmuCandidates(payload,item.event);
+          const candidates=pmuResultCandidates(payload,item.event);
           if(!candidates.length)throw Error("no matching race (title/id/venue/discipline)");
           const verified:{code:string;race:Record<string,any>;rows:Record<string,any>[]}[]=[];
           for(const candidate of candidates){
@@ -366,18 +368,18 @@ function containsRunner(rows:unknown,name:string,bib:unknown):boolean{
 
 async function pmuPreflight(
   editorial:Record<string,any>,horseNames:Record<string,string>,
-  overrides:Record<string,any>[],now:number,
+  overrides:Record<string,any>[],referenceEngagements:Record<string,any>,now:number,
 ):Promise<number>{
   // Le cron tourne chaque minute, mais les fiches et listes PMU sont lues
   // toutes les 15 min dès que le partant est confirmé, même sans heure connue.
   if(new Date(now).getUTCMinutes()%15!==0)return 0;
   const clock=parisNow(new Date(now));
   const twoDaysAhead=new Date(Date.parse(clock.date+"T00:00:00Z")+2*86400_000).toISOString().slice(0,10);
-  const targets:{slug:string;evt:Event & {numero?:unknown};departure:number;index:number}[]=[];
+  const targets:{slug:string;evt:Event & {numero?:unknown};departure:number}[]=[];
   for(const [slug,rows] of Object.entries(editorial.engagements||{})){
     if(!horseNames[slug]||!Array.isArray(rows))continue;
-    for(let index=0;index<rows.length;index++){
-      const evt=rows[index] as Event & {numero?:unknown};
+    for(const row of rows){
+      const evt=row as Event;
       if(!evt || cancelledRace(slug,evt) || !CONFIRMED.has(String(evt.statut||"").toLowerCase())
         || !/^\d{4}-\d{2}-\d{2}$/.test(evt.date||"") || !evt.hippodrome)continue;
       const departureString=parisDeparture(evt.date,evt.heure);
@@ -385,7 +387,7 @@ async function pmuPreflight(
       // Pour un départ non renseigné, utiliser la date uniquement pour le tri.
       const departure=departureString?Date.parse(departureString):Date.parse(evt.date+"T12:00:00Z");
       if(departureString && departure<now-15*60000)continue;
-      targets.push({slug,evt,departure,index});
+      targets.push({slug,evt,departure});
     }
   }
   const cache=new Map<string,any>();
@@ -393,7 +395,7 @@ async function pmuPreflight(
     const {data,error}=await sb.from("ei_contributions_engagements")
       .select("cheval_slug,engagements,updated_at").eq("cheval_slug",slug).maybeSingle();
     if(error)throw error;
-    editorial.engagements[slug]=Array.isArray(data?.engagements)?data.engagements:[];
+    editorial.engagements[slug]=mergeEngagements(referenceEngagements[slug],data?.engagements);
     const index=overrides.findIndex(x=>x.cheval_slug===slug);
     if(data){if(index>=0)overrides[index]=data;else overrides.push(data);}
   };
@@ -410,7 +412,7 @@ async function pmuPreflight(
   const batch=rotate(missing,known.length?4:8);
   batch.push(...rotate(known,8-batch.length));
   for(const item of batch){
-    const {slug,evt,departure,index}=item;
+    const {slug,evt,departure}=item;
     const targetName=pmuText(horseNames[slug]);
     const expectedCode=String(evt.course||"").toUpperCase();
     const expectedBib=pmuNumber(evt.numero);
@@ -489,6 +491,8 @@ async function pmuPreflight(
       if(match.code===expectedCode && match.bib===expectedBib&&!match.nonPartant&&(!verifiedHour||verifiedHour===evt.heure)&&!fieldChanged&&!cordeChanged)continue;
       const change={course:match.code,numero:match.bib,numero_course:courseNumber({course:match.code}),
         reunion:Number(match.code.match(/^R(\d+)/)?.[1]),
+        source_pmu:PMU_PROGRAM+"/programme/"+ymd+"/"+match.code.replace("C","/C")+"/participants",
+        verification_pmu_le:iso(now),
         ...(expectedCode&&expectedCode!==match.code?{course_declaree:evt.course_declaree||evt.course}:{}),
         ...(cordeChanged?{corde:match.corde}:{}),...(match.partants?{partants:match.partants,partants_source:PMU_PROGRAM+"/programme/"+ymd+"/"+match.code.replace("C","/C")+"/participants"}:{}),...(verifiedHour?{heure:verifiedHour,heure_source:PMU_PROGRAM+"/programme/"+ymd+"/"+match.code.replace("C","/C")} : {}),...(match.nonPartant?{
         statut:"non-partant",non_partant_verifie_le:iso(now),
@@ -498,11 +502,11 @@ async function pmuPreflight(
       if(override && Array.isArray(override.engagements)){
         // Ne modifier que le partant précis et conserver tous les autres
         // champs ou participations saisis par le contributeur.
-        const updated=override.engagements.map((e:any,i:number)=>{
-          if(i!==index || e.date!==evt.date || e.heure!==evt.heure ||
-              pmuVenue(e.hippodrome)!==pmuVenue(evt.hippodrome))return e;
-          return {...e,...change};
-        });
+        const same=override.engagements.filter((e:any)=>e&&samePublishedRace(e,evt));
+        if(same.length>1)continue;
+        const updated=same.length
+          ?override.engagements.map((e:any)=>e===same[0]?{...e,...evt,...change}:e)
+          :[...override.engagements,{...evt,...change}];
         let update=sb.from("ei_contributions_engagements")
           .update({engagements:updated,updated_at:iso(now)}).eq("cheval_slug",slug);
         if(override.updated_at)update=update.eq("updated_at",override.updated_at);
@@ -515,13 +519,13 @@ async function pmuPreflight(
         }
         override.engagements=updated;
         override.updated_at=saved[0].updated_at;
-        editorial.engagements[slug]=updated;
+        editorial.engagements[slug]=mergeEngagements(referenceEngagements[slug],updated);
         console.log("[AVANT-COURSE] "+(match.nonPartant?"NON-PARTANT PMU ":"CORRIGÉ Supabase ")+slug+" "+
           (expectedCode||"-")+" n°"+(expectedBib||"-")+" -> "+
           match.code+" n°"+match.bib);
       }else{
         if(fieldChanged || cordeChanged || match.nonPartant || (verifiedHour && verifiedHour!==evt.heure)){
-          const updated=editorial.engagements[slug].map((e:any,i:number)=>i===index?{...e,...change}:e);
+          const updated=editorial.engagements[slug].map((e:any)=>e===evt?{...e,...change}:e);
           const {error}=await sb.from("ei_contributions_engagements")
             .insert({cheval_slug:slug,engagements:updated});
           if(error?.code==="23505"){
@@ -554,7 +558,15 @@ async function run() {
   const launchState = await sb.rpc("ei_lancement_ouvert");
   if(launchState.error)console.warn("Contrôle ouverture publique indisponible",launchState.error.code);
   const prelaunch = now < PILOT_LAUNCH_AT && launchState.data !== true;
-  const [ed,horses]=await Promise.all([getJSON(editorialUrl),getJSON(horsesUrl)]);
+  const errors:string[]=[];
+  const [ed,horses,history,roster]=await Promise.all([
+    getJSON(editorialUrl),getJSON(horsesUrl),
+    getJSON(editorialUrl.replace("editorial.json","avant-arrivee.json")).catch(()=>{
+      errors.push("historique_acquisition_indisponible");return {};
+    }),
+    sb.from("ei_effectif_gestion").select("cheval_slug,nom,sexe,actif,date_sortie"),
+  ]);
+  if(roster.error)errors.push("effectif_supabase_indisponible");
   const horseNames:Record<string,string>={};
   const horseSexes:Record<string,string>={};
   const src=horses.horses||horses;
@@ -563,20 +575,37 @@ async function run() {
   }else if(src&&typeof src==="object")for(const [slug,h] of Object.entries(src)){
     if(h&&typeof h==="object"){horseNames[slug]=(h as any).name||(h as any).nom||slug;horseSexes[slug]=String((h as any).sex||(h as any).sexe||"");}
   }
-  // Les publications directes des contributeurs priment sur le relevé GitHub.
-  // Un remplacement par [] retire les engagements de ce cheval du flux Push.
+  const managed=new Map(((roster.data||[]) as ManagedHorse[]).map(row=>[row.cheval_slug,row] as const));
+  const prior=new Map<string,string>(Object.entries(history).map(([slug,rows])=>[slug,Array.isArray(rows)
+    ? rows.reduce((date,row)=>typeof row?.date==="string"&&row.date>date?row.date:date,"") : ""]));
+  for(const [slug,row] of managed){
+    if(!row.actif){delete horseNames[slug];delete horseSexes[slug];continue;}
+    horseNames[slug]=row.nom||horseNames[slug]||slug;
+    horseSexes[slug]=row.sexe||horseSexes[slug]||"";
+  }
+  function belongsToStable(slug:string,event:Event) {
+    return event.date>(prior.get(slug)||"") && event.date<=(managed.get(slug)?.date_sortie||"9999-12-31");
+  }
+  function filterRoster(engagements:Record<string,any>) {
+    for(const [slug,rows] of Object.entries(engagements))
+      if(Array.isArray(rows))engagements[slug]=rows.filter(e=>e&&horseNames[slug]&&belongsToStable(slug,e));
+    return engagements;
+  }
   const {data:overrides,error:overridesError}=await sb
     .from("ei_contributions_engagements").select("cheval_slug,engagements,updated_at");
   if(overridesError)throw overridesError;
-  ed.engagements=ed.engagements||{};
+  const referenceEngagements=filterRoster({...ed.engagements});
+  ed.engagements={...referenceEngagements};
   for(const row of overrides||[]){
     if(Object.prototype.hasOwnProperty.call(horseNames,row.cheval_slug)&&Array.isArray(row.engagements))
-      ed.engagements[row.cheval_slug]=row.engagements;
+      ed.engagements[row.cheval_slug]=mergeEngagements(referenceEngagements[row.cheval_slug],row.engagements);
   }
+  filterRoster(ed.engagements);
   // Vérifier les inscriptions PMU avant l'heure du départ et corriger
   // leurs codes dans la source Supabase seulement après identité unique.
-  await pmuPreflight(ed,horseNames,(overrides||[]) as Record<string,any>[],now);
-  const counts={races:0,alerts:0,attempts:0,sent:0};
+  const preflight=await pmuPreflight(ed,horseNames,(overrides||[]) as Record<string,any>[],referenceEngagements,now);
+  filterRoster(ed.engagements);
+  const counts={races:0,alerts:0,attempts:0,sent:0,roster_count:Object.keys(horseNames).length,preflight,errors};
   const {count, error:countError}=await sb.from("ei_push_races").select("*",{head:true,count:"exact"});
   if(countError)throw countError;
   const bootstrap=(count||0)===0;
@@ -640,6 +669,7 @@ async function run() {
     if(!Array.isArray(rows))continue;
     for(const perf of rows){
       const p=perf as Record<string,unknown>;
+      if(!belongsToStable(slug,perf as Event))continue;
       if(displayRank(p.rang||p.classement)==="NP")continue;
       if(slug==="andresy" && p.date==="2026-11-18" && /amiens/i.test(String(p.hippodrome||"")))continue;
       const official=p.officiel===true||p.statut==="officiel";
@@ -1220,6 +1250,22 @@ Deno.serve(async req=>{
     return Response.json({error:"Non autorisé"},{status:401});
   const body=await req.json().catch(()=>({}));
   if(body?.watchdog_probe===true)return Response.json({ok:true,atomic_race:true,provider_retry:true,transport_calls:0});
-  try{return Response.json({ok:true,...await run()})}
-  catch(e){console.error("Push dispatch error",e);return Response.json({error:"Traitement impossible"},{status:500})}
+  const id=crypto.randomUUID(), started=iso(Date.now());
+  async function record(state:string,counts:Record<string,unknown>){
+    const {data,error}=await sb.rpc("ei_record_push_cycle",{
+      p_cycle:id,p_started:started,p_finished:iso(Date.now()),p_status:state,p_counts:counts,
+    });
+    if(error)throw error;
+    return data;
+  }
+  try{
+    const out=await run();
+    const status=out.errors.length||"deferredBudget" in out?"partial":"success";
+    const proof=await record(status,out);
+    return Response.json({ok:true,cycle_id:id,status:proof?.status??status,...out});
+  }catch(e){
+    console.error("Push dispatch error",e);
+    await record("failure",{errors:["cycle_interrompu"]}).catch(()=>{});
+    return Response.json({error:"Traitement impossible",cycle_id:id,status:"failure"},{status:500});
+  }
 });

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Publie la liste PMU des courses des chevaux déclarés ou partants (J à J+3)."""
 import argparse
+from pathlib import Path
 import json
 from datetime import datetime, timedelta
 
@@ -124,6 +125,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--report", type=Path)
     args = parser.parse_args()
     if args.self_test:
         self_test()
@@ -135,7 +137,8 @@ def main():
     today = current.date()
     limit = today + timedelta(days=3)
     previous = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {"courses": []}
-    courses, programmes = [], {}
+    courses, programmes, errors = [], {}, []
+    checked = 0
     for slug, events in data["engagements"].items():
         if slug not in names:
             continue
@@ -151,6 +154,7 @@ def main():
                     programmes[day] = pmu.fetch_programme(day)[0]
                 result = roster(day, event["hippodrome"], slug, names[slug], event, programmes[day])
                 if result:
+                    checked += 1
                     old = previous_matching(previous, slug, day, event, names[slug])
                     embedded = event.get('partants') if isinstance(event.get('partants'), list) else []
                     references = [p for c in old for p in c.get('partants', [])] + embedded
@@ -161,6 +165,7 @@ def main():
                     print(f"[PARTANTS] {slug} {day} : liste officielle à venir")
                     courses.extend(previous_matching(previous, slug, day, event, names[slug]))
             except (OSError, ValueError) as exc:
+                errors.append({"source": "PMU", "cheval": slug, "date": day, "motif": type(exc).__name__})
                 print(f"[PARTANTS] {slug} : source indisponible ({type(exc).__name__})")
                 courses.extend(previous_matching(previous, slug, day, event, names[slug]))
     courses.sort(key=lambda c: (c["date"], c["course"], c["cheval_slug"]))
@@ -168,6 +173,8 @@ def main():
         if args.apply:
             OUTPUT.write_text(json.dumps({"updated_at": today.isoformat(), "courses": courses}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"[PARTANTS] {len(courses)} listes {'enregistrées' if args.apply else 'prêtes à publier'}")
+    if args.report:
+        args.report.write_text(json.dumps({"checked": checked, "errors": errors}, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":

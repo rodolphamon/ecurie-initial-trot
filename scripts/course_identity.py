@@ -50,7 +50,7 @@ def same_race(left, right):
     if a and b and a != b:
         return False
     same_id = False
-    for field in ("id_course_pmu", "id_course_letrot", "id_course_france_galop"):
+    for field in ("id_course_pmu", "id_course_letrot", "id_course_france_galop", "id_course_geny"):
         first, second = left.get(field), right.get(field)
         if first and second:
             if str(first) != str(second):

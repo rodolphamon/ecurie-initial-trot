@@ -1,0 +1,93 @@
+from datetime import datetime
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from urllib.error import HTTPError
+from zoneinfo import ZoneInfo
+
+from effectif_hippique import in_stable
+from geny_programme import ORIGIN, declarations, discover, official_result, programme
+from monitor_pmu_results import pmu_partants_published, resolve_race
+from rapport_cycle_hippique import build
+
+
+DAY = "2026-12-19"
+START = datetime(2026, 12, 19, 12, tzinfo=ZoneInfo("Europe/Paris"))
+MEETING = {"dateReunion": DAY, "numeroPmu": 10, "hippodrome": {"nom": "Bordeaux-Le Bouscat", "nationaliteIso": "FR"}}
+HORSE = {"id": "test-ei", "name": "Cheval EI", "birth_year": 2022, "sex": "H", "discipline": "Plat"}
+RACE = {"id": 12345, "dateHeureCourse": DAY+"T16:30:00", "specialite": "PLAT", "numeroCourse": 5,
+        "slug": DAY+"-bordeaux-prix-commercial", "nomPrix": "Prix Commercial", "etatCourse": "PARTANT",
+        "organisateursPari": [], "nombrePartants": 2}
+FIELD = [{"cheval": {"nom": "Cheval EI"}, "age": 4, "sexe": "HONGRE", "etatParticipation": "PARTANT",
+          "numero": 7, "positionDepart": 3, "rang": 2},
+         {"cheval": {"nom": "Autre Cheval"}, "etatParticipation": "PARTANT", "numero": 2, "rang": 1}]
+
+
+def page(value):
+    line = "1:" + json.dumps(value, ensure_ascii=False) + "\n"
+    return "<script>self.__next_f.push(" + json.dumps([1, line]) + ")</script>"
+
+
+class HippiqueTests(unittest.TestCase):
+    def test_discovery_continues_after_programme_http_error(self):
+        body = page({"reunion": MEETING, "courseInfos": [RACE]})
+        detail = page({**MEETING, "course": {**RACE, "participants": FIELD}})
+
+        def fetch(url):
+            if url.endswith("/programme/2026-12-20"):
+                raise HTTPError(url, 403, "Restricted", None, None)
+            return body if "/programme/" in url else detail
+
+        candidates, report = discover([HORSE], START, False, fetch)
+        self.assertEqual((report["programmed"], report["checked"]), (1, 1))
+        self.assertFalse(report["complete"])
+        self.assertEqual(report["errors"][0]["http_status"], 403)
+        slug, event = candidates[0]
+        self.assertEqual(slug, "test-ei")
+        self.assertEqual((event["statut"], event["numero"], event["corde"], event["course_geny"]),
+                         ("partant", 7, 3, "R10C5"))
+
+    def test_short_list_does_not_confirm_a_partant(self):
+        [ref] = programme(page({"reunion": MEETING, "courseInfos": [RACE]}), DAY)
+        with self.assertRaises(ValueError):
+            declarations(ref, {**RACE, "participants": FIELD[:1]}, [HORSE], START, ORIGIN)
+
+    def test_result_uses_horse_bib_and_course_with_different_title_and_meeting_number(self):
+        event = {"date": DAY, "hippodrome": "Bordeaux", "prix": "Prix officiel", "course": "R9C5",
+                 "type": "Plat", "numero": 7}
+        pmu = {"reunions": [{"numOfficiel": 10, "hippodrome": {"libelleCourt": "Bordeaux-Le Bouscat"},
+                             "courses": [{"numOrdre": 5, "discipline": "PLAT", "libelle": "Prix commercial"}]}]}
+        fetch_pmu = lambda day, code: [{"nom": "Cheval EI", "numPmu": 7, "statut": "PARTANT"}]
+        self.assertEqual(resolve_race(pmu, event, 7, "Cheval EI", fetch_pmu)[0], "R10C5")
+        self.assertIsNone(resolve_race(pmu, event, 7, "Autre cheval", fetch_pmu))
+
+        official = {**RACE, "etatCourse": "ARRIVEE_OFFICIELLE", "participants": FIELD}
+        programme_page = page({"reunion": MEETING, "courseInfos": [RACE]})
+
+        def fetch_geny(url):
+            return programme_page if "/programme/" in url else page({**MEETING, "course": official})
+
+        row = official_result(event, "Cheval EI", {}, fetch_geny)
+        self.assertEqual((row["rang"], row["course_geny"], row["prix"]), ("2e", "R10C5", "Prix officiel"))
+        self.assertNotIn("allocation_place", row)
+        official["etatCourse"] = "ARRIVEE_DEFINITIVE_EN_ATTENTE_VALIDATION"
+        self.assertIsNone(official_result(event, "Cheval EI", {}, fetch_geny))
+
+    def test_j_plus_two_cutoff_and_pre_acquisition(self):
+        self.assertFalse(pmu_partants_published("2026-12-21", START))
+        self.assertTrue(pmu_partants_published("2026-12-21", START.replace(hour=14)))
+        self.assertFalse(in_stable("grand-chelem", "2026-12-14"))
+        self.assertTrue(in_stable("grand-chelem", "2026-12-15"))
+        self.assertFalse(in_stable("autre", DAY, {"date_sortie": "2026-12-18"}))
+
+    def test_missing_coherence_proofs_are_partial(self):
+        with TemporaryDirectory() as work:
+            path = Path(work)
+            (path / "coherence-partants.json").write_text(json.dumps({"contributions_lues": 21, "anomalies": []}))
+            self.assertEqual(build(path, START.isoformat(), "success", 0)["status"], "partial")
+            self.assertEqual(build(path, START.isoformat(), "failure", 2)["status"], "failure")
+
+
+if __name__ == "__main__":
+    unittest.main()

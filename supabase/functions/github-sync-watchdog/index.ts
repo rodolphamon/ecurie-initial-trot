@@ -7,7 +7,7 @@ import {alert} from "./alerts.ts";
 import {owner} from "./owner.ts";
 
 function report(bytes:Uint8Array) {
-  const names=["partants-discovery.json","coherence-partants.json","coherence-sources.json"];
+  const names=["partants-discovery.json","coherence-partants.json","coherence-sources.json","coherence-cycle.json"];
   const files=unzipSync(bytes,{filter:f=>names.includes(f.name)&&f.originalSize<=1048576});
   const decoder=new TextDecoder();
   return Object.fromEntries(Object.entries(files).map(([name,value])=>[name,JSON.parse(decoder.decode(value))]));

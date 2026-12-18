@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "scripts/monitor_pmu_results.py"
+      - "scripts/geny_programme.py"
       - "scripts/calculer_gains_records_trot.py"
       - "scripts/synchroniser_palmares_resultats.py"
       - "docs/chevaux/data/editorial.json"
@@ -41,7 +42,7 @@ jobs:
         run: python scripts/synchroniser_palmares_resultats.py --self-test
       - name: Chercher les classements définitifs (écriture si confirmés)
         if: github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        run: python scripts/monitor_pmu_results.py --apply --poll --poll-seconds 240 --interval-seconds 45
+        run: python scripts/monitor_pmu_results.py --apply --poll --poll-seconds 240 --interval-seconds 45 --report test-results/resultats-cycle.json
       - name: Tester le calcul des gains et records sans doublons
         run: python scripts/calculer_gains_records_trot.py --self-test
       - name: Calculer les gains et records depuis les résultats officiels
@@ -92,3 +93,13 @@ jobs:
           echo "Essai publication GitHub Pages : HTTP $CODE"
           cat /tmp/ei-pages-probe.json
           if [ "$CODE" != "201" ] && [ "$CODE" != "202" ]; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-hippiques
+          path: test-results/resultats-cycle.json
+          if-no-files-found: error
+          retention-days: 60
+      - name: Signaler une arrivée restant à vérifier
+        if: always()
+        run: python -c "import json; r=json.load(open('test-results/resultats-cycle.json')); assert r['status']=='success', 'Cycle résultats incomplet (voir le rapport)'"

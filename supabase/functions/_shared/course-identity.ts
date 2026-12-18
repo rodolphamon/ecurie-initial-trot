@@ -4,6 +4,7 @@ type RaceRef = {
   date?: unknown; hippodrome?: unknown; type?: unknown; discipline?: unknown;
   course?: unknown; numero_course?: unknown; prix?: unknown; numero?: unknown;
   id_course_pmu?: unknown; id_course_letrot?: unknown; id_course_france_galop?: unknown;
+  id_course_geny?: unknown;
 };
 
 export const courseText = (value: unknown) => String(value || "").normalize("NFD")
@@ -46,7 +47,7 @@ export function sameRace(left: RaceRef, right: RaceRef) {
   const a = courseNumber(left), b = courseNumber(right);
   if (a && b && a !== b) return false;
   let sameId = false;
-  for (const key of ["id_course_pmu", "id_course_letrot", "id_course_france_galop"] as const) {
+  for (const key of ["id_course_pmu", "id_course_letrot", "id_course_france_galop", "id_course_geny"] as const) {
     if (left[key] && right[key]) {
       if (String(left[key]) !== String(right[key])) return false;
       sameId = true;
@@ -99,4 +100,21 @@ export function pmuCandidates(programme: any, event: RaceRef) {
       [event.date, venueCode, race.numSocieteMere].join("|") : undefined,
     prix: race.libelle || race.libelleLong || race.nomPrix || race.libelleCourt,
   }));
+}
+
+export function pmuResultCandidates(programme: any, event: RaceRef) {
+  const known = pmuCandidates(programme, event);
+  if (known.length) return known;
+  const number = courseNumber(event);
+  if (!number || !courseDiscipline(event.type || event.discipline)) return [];
+  const [, group] = courseTitle(event.prix);
+  return programmeRaces(programme).filter(({code, venue, venueCode, venueLabels, race}) => {
+    const sameVenue = [venue, ...(venueLabels || [])].some(label => venueKey(label) === venueKey(event.hippodrome));
+    const [, pmuGroup] = courseTitle(race.libelle || race.libelleLong);
+    const pmuId = venueCode && programmeNumber(race.numSocieteMere)
+      ? [event.date, venueCode, race.numSocieteMere].join("|") : undefined;
+    return sameVenue && courseNumber({course: code}) === number &&
+      !!courseDiscipline(race.discipline) && compatibleDiscipline(event, {type: race.discipline}) &&
+      (!event.id_course_pmu || event.id_course_pmu === pmuId) && (!group || !pmuGroup || group === pmuGroup);
+  });
 }

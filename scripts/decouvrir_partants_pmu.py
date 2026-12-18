@@ -9,10 +9,13 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
 import json
+import os
 from pathlib import Path
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 import monitor_pmu_results as pmu
 from course_identity import same_start
+from effectif_hippique import in_stable
 
 ROOT = Path(__file__).resolve().parents[1]
 SEX = {'F': 'FEMELLES', 'H': 'HONGRES', 'M': 'MALES'}
@@ -30,6 +33,8 @@ def identify(profiles, day, race, rows):
         if len(candidates) != 1:
             continue
         horse = candidates[0]
+        if not in_stable(horse["id"], day, horse):
+            continue
         year = horse.get('birth_year')
         if not isinstance(year, int) or isinstance(year, bool) or runner.get('age') != int(day[:4]) - year:
             continue
@@ -94,10 +99,16 @@ def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_program
                 errors.append({'date': day, 'course': code, **error_details(error), 'stage': 'participants'})
     if not races and not pending and not errors:
         errors.append({'stage': 'programme', 'kind': 'Aucune course couverte'})
-    return {'checked_at': datetime.now(ZoneInfo('Europe/Paris')).isoformat(), 'source': 'PMU',
+    finished = datetime.now(pmu.PARIS).isoformat()
+    complete = not errors and bool(profiles) and bool(races) and completed == len(races)
+    return {'checked_at': finished, 'started_at': now.isoformat(), 'finished_at': finished,
+            'cycle_id': os.environ.get('GITHUB_RUN_ID', str(uuid4())) + ':' + os.environ.get('GITHUB_RUN_ATTEMPT', '1'),
+            'source': 'PMU', 'sources': ['PMU'],
+            'status': 'success' if complete else 'partial' if completed else 'failure',
             'roster_count': len(profiles), 'from': start.isoformat(), 'days': days,
-            'programmed_races': len(races), 'checked_races': completed, 'complete': not errors,
-            'coverage': 'Listes PMU publiées seulement ; engagements LeTROT/France Galop et couverture exhaustive PMH non garantis',
+            'programmed_races': len(races), 'checked_races': completed, 'complete': complete,
+            'new_engagements': sum(not match['known'] for match in matches),
+            'coverage': 'Listes de partants publiées par le PMU',
             'pending_days': pending, 'matches': sorted(matches, key=lambda m: (m['date'], m['course'], m['slug'])), 'errors': errors}
 
 
@@ -120,7 +131,7 @@ def handoff(report, editorial, contributions, now):
         slug, day, course = match['slug'], match['date'], match['course']
         if not (today <= day <= end and re.fullmatch(r'R[0-9]+C[0-9]+', course)):
             continue
-        if slug == 'grand-chelem' and day < '2026-12-15':
+        if not in_stable(slug, day):
             continue
         departure = match.get('departure_ms')
         if not isinstance(departure, (int, float)) or isinstance(departure, bool):
@@ -203,7 +214,8 @@ def main():
         issues = []
         for row in rows:
             slug = row['cheval_slug']
-            candidates = [m for m in report['matches'] if m['slug'] == slug and m['date'] >= now.date().isoformat() and not (slug == 'grand-chelem' and m['date'] < '2026-12-15')]
+            candidates = [m for m in report['matches'] if m['slug'] == slug
+                          and m['date'] >= now.date().isoformat() and in_stable(slug, m['date'])]
             confirmed = [e for e in row['engagements'] if isinstance(e, dict) and any(is_known([e], m) for m in candidates)]
             if confirmed:
                 merge(editorial, [{**row, 'engagements': confirmed}], now.date().isoformat(), issues)
@@ -218,7 +230,7 @@ def main():
 
     profiles = {h['id']: h for h in json.loads(pmu.HORSES.read_text())['horses']
                 if h.get('active', True)}
-    overrides = get_rows("ei_effectif_gestion?select=cheval_slug,nom,discipline,annee_naissance,sexe,actif")
+    overrides = get_rows("ei_effectif_gestion?select=cheval_slug,nom,discipline,annee_naissance,sexe,actif,date_sortie")
     for row in overrides:
         slug = row['cheval_slug']
         if not row['actif']:
@@ -227,7 +239,7 @@ def main():
         prior = profiles.get(slug, {})
         profiles[slug] = {**prior, 'id': slug, 'name': row['nom'], 'discipline': row['discipline'],
                           'birth_year': row['annee_naissance'] or prior.get('birth_year'),
-                          'sex': row['sexe'] or prior.get('sex')}
+                          'sex': row['sexe'] or prior.get('sex'), 'date_sortie': row['date_sortie']}
     profiles = list(profiles.values())
     editorial = json.loads((ROOT / 'docs/chevaux/data/editorial.json').read_text())
     report = discover(profiles, editorial, args.start or datetime.now(ZoneInfo('Europe/Paris')).date(), args.days)

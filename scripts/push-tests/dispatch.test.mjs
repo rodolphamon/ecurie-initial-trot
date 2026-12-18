@@ -1,11 +1,12 @@
 import {venueKey as pmuVenue,deliveryVenue} from "../../supabase/functions/_shared/hippodromes.ts";
 import {compatibleDiscipline,courseDiscipline,courseNumber,courseText as pmuText,
-  pmuCandidates,programmeNumber as pmuNumber,programmeRaces,sameRace,sameStart} from "../../supabase/functions/_shared/course-identity.ts";
+  pmuCandidates,pmuResultCandidates,programmeNumber as pmuNumber,programmeRaces,sameRace,sameStart} from "../../supabase/functions/_shared/course-identity.ts";
 // Exécuter le vrai moteur avec base et transport simulés. Aucun réseau réel.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
+import {mergeEngagements, samePublishedRace} from "../../docs/chevaux/assets/engagements-merge.js";
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const nativeCode=read('../../supabase/functions/push-dispatch/native-fcm.ts');
 const nativeAllowlist=nativeCode.slice(nativeCode.indexOf('export function eligibleNativeAlert')).replace(/^export /gm,'');
@@ -47,9 +48,9 @@ async function scenario({active=true,exterior=false,visitor=false,anonymous=fals
    }};return q;
  }};
  const context={pmuVenue,deliveryVenue,compatibleDiscipline,courseDiscipline,courseNumber,pmuText,
-  pmuCandidates,pmuNumber,programmeRaces,sameRace,sameStart,Date:Clock,Intl,URL,Map,Set,Uint8Array,TextEncoder,AbortSignal,crypto:globalThis.crypto,btoa,
+  pmuCandidates,pmuResultCandidates,pmuNumber,programmeRaces,sameRace,sameStart,mergeEngagements,samePublishedRace,Date:Clock,Intl,URL,Map,Set,Uint8Array,TextEncoder,AbortSignal,crypto:globalThis.crypto,btoa,
   console:{info:s=>logs.push(JSON.parse(s)),log(){},warn(){},error:s=>logs.push(JSON.parse(s))},Deno:{env:{get:k=>k==='FCM_NATIVE_PILOT_ENABLED'?(native?'true':'false'):'fixture'},serve(){}},createClient:()=>db,
-  async fetch(url){assert.ok(url.includes('editorial.json')||url.includes('chevaux.json'),'Source inattendue');return {ok:true,json:async()=>url.includes('editorial.json')?{engagements:{},performances:{}}:{horses:[]}};},
+  async fetch(url){assert.ok(url.includes('editorial.json')||url.includes('chevaux.json')||url.includes('avant-arrivee.json'),'Source inattendue');return {ok:true,json:async()=>url.includes('editorial.json')?{engagements:{},performances:{}}:{horses:[]}};},
   async nativeSend(token,message,tag,expiry,ttl,receiptId){nativeSent.push({token,message,tag,receiptId});return 'sent';},
   async sendPushNotification(sub,payload,vapid,options){sent.push({sub,payload,options});if(transport==='unknown')throw Error('response lost');options.logger?.debug('fixture',{status:transport==='rate-limited'?429:transport==='rejected'?503:accepted?201:410,ttl:3600,endpoint:'do-not-log',body:'do-not-log'});if(transport==='rejected'||transport==='rate-limited')throw Error('provider rejected');return accepted;}
  };

@@ -409,7 +409,7 @@ def main():
                 for live in by_slug[slug] if isinstance(live, dict)
             ):
                 issues.append({"cheval": slug, "date": event["date"], "prix": event.get("prix"),
-                               "motif": "course GitHub masquée par une surcharge Supabase"})
+                               "motif": "course GitHub absente des contributions Supabase"})
     changed = [slug for slug, events in data["engagements"].items()
                if events != before["engagements"].get(slug, [])]
     results_changed = [slug for slug, results in data.get("performances", {}).items()

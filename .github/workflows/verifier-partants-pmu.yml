@@ -6,6 +6,8 @@ on:
       - "scripts/verifier_partants_pmu.py"
       - "scripts/synchroniser_engagements_contributions.py"
       - "scripts/synchroniser_sources_hippiques.py"
+      - "scripts/geny_programme.py"
+      - "scripts/rapport_cycle_hippique.py"
       - "scripts/monitor_pmu_results.py"
       - "scripts/completer_partants_courses.py"
       - "scripts/decouvrir_partants_pmu.py"
@@ -38,6 +40,7 @@ jobs:
           python scripts/synchroniser_sources_hippiques.py --self-test
           python scripts/verifier_partants_pmu.py --self-test
           python scripts/completer_partants_courses.py --self-test
+          python scripts/test_moteurs_hippiques.py
       - name: Répliquer et relire le fichier publié
         id: save
         run: |
@@ -46,15 +49,18 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           paths=(docs/chevaux/data/editorial.json docs/chevaux/data/partants-courses.json docs/chevaux/data/chevaux.json)
           mkdir -p test-results
+          date -u +%FT%TZ > test-results/coherence-started
           changed=false
           for attempt in 1 2 3; do
+            echo "retries=$((attempt - 1))" >> "$GITHUB_OUTPUT"
+            rm -f test-results/coherence-{partants,sources,listes-pmu,precontrole-pmu}.json
             git fetch --no-tags origin main
             git reset --hard FETCH_HEAD
-            python scripts/synchroniser_engagements_contributions.py --apply --report test-results/coherence-partants.json
+            python scripts/synchroniser_engagements_contributions.py --apply --report test-results/coherence-partants.json || echo "::warning::Réplication des contributions incomplète"
             python scripts/synchroniser_sources_hippiques.py --apply --observations test-results/observations-hippiques.json --report test-results/coherence-sources.json || echo "::warning::Sources complémentaires à recontrôler au prochain cycle"
             # Les échecs PMU sont indépendants de la réplication des contributions.
-            python scripts/completer_partants_courses.py --apply || echo "::warning::Listes PMU à recontrôler au prochain cycle"
-            python scripts/verifier_partants_pmu.py --apply || echo "::warning::Codes PMU à recontrôler au prochain cycle"
+            python scripts/completer_partants_courses.py --apply --report test-results/coherence-listes-pmu.json || echo "::warning::Listes PMU à recontrôler au prochain cycle"
+            python scripts/verifier_partants_pmu.py --apply --report test-results/coherence-precontrole-pmu.json || echo "::warning::Codes PMU à recontrôler au prochain cycle"
             if git diff --quiet -- "${paths[@]}"; then
               echo "changed=$changed" >> "$GITHUB_OUTPUT"
               exit 0
@@ -83,6 +89,7 @@ jobs:
           echo "::error::Impossible de relire une écriture stable après trois comparaisons"
           exit 1
       - name: Publier les corrections sur le site et l'application
+        id: pages
         if: always() && steps.save.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,11 +98,26 @@ jobs:
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Établir le statut du contrôle d’après les preuves
+        if: always()
+        env:
+          SAVE_OUTCOME: ${{ steps.save.outcome }}
+          PUBLICATION_OUTCOME: ${{ steps.pages.outcome }}
+          RETRIES: ${{ steps.save.outputs.retries }}
+        run: |
+          started="$(cat test-results/coherence-started 2>/dev/null || date -u +%FT%TZ)"
+          outcome="$SAVE_OUTCOME"
+          if [[ "$PUBLICATION_OUTCOME" == failure ]]; then outcome=failure; fi
+          python scripts/rapport_cycle_hippique.py --started-at "$started" --publication "$outcome" --retries "${RETRIES:-0}"
       - uses: actions/upload-artifact@v4
-        if: always() && steps.save.outcome != 'skipped'
+        if: always()
         with:
           name: coherence-github-supabase
           path: |
             test-results/coherence-partants.json
             test-results/coherence-sources.json
-          retention-days: 30
+            test-results/coherence-cycle.json
+            test-results/coherence-listes-pmu.json
+            test-results/coherence-precontrole-pmu.json
+          if-no-files-found: error
+          retention-days: 60

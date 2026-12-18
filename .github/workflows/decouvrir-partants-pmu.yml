@@ -1,6 +1,8 @@
 name: Rechercher les partants PMU de tout l'effectif
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '37 * * * *'
   push:
     branches: [main]
     paths: ['scripts/decouvrir_partants_pmu.py', '.github/workflows/decouvrir-partants-pmu.yml']
