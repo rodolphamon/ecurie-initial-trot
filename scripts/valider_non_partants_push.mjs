@@ -1,11 +1,12 @@
 import {venueKey as pmuVenue,deliveryVenue} from "../supabase/functions/_shared/hippodromes.ts";
 import {compatibleDiscipline,courseDiscipline,courseNumber,courseText as pmuText,
-  pmuCandidates,programmeNumber as pmuNumber,programmeRaces,sameRace,sameStart} from "../supabase/functions/_shared/course-identity.ts";
+  pmuCandidates,pmuResultCandidates,programmeNumber as pmuNumber,programmeRaces,sameRace,sameStart} from "../supabase/functions/_shared/course-identity.ts";
 // Tests isolés : aucune requête réseau et aucun envoi Push.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
+import {mergeEngagements, samePublishedRace} from '../docs/chevaux/assets/engagements-merge.js';
 
 const filename=new URL('../supabase/functions/push-dispatch/index.ts',import.meta.url);
 const policy=readFileSync(new URL('../supabase/functions/push-dispatch/delivery-policy.ts',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
@@ -42,7 +43,7 @@ function runtime({entries=[own],conflict=false,ambiguous=false,discipline}={}){
     };return query;
   }};
   const context={pmuVenue,deliveryVenue,compatibleDiscipline,courseDiscipline,courseNumber,pmuText,
-    pmuCandidates,pmuNumber,programmeRaces,sameRace,sameStart,Date,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
+    pmuCandidates,pmuResultCandidates,pmuNumber,programmeRaces,sameRace,sameStart,mergeEngagements,samePublishedRace,Date,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get(){return '';}},serve(){}},
     createClient(){return db;},
@@ -117,6 +118,16 @@ function fixture(){
   await r.hooks.pmuPreflight(f.editorial,names,f.overrides,before);
   assert.equal(r.writes.length,1,'Le retrait ne doit être traité qu’une fois');
   console.log('[OK] Non-partant PMU à H-5, statut actualisé, autres engagements conservés et second passage sans doublon');
+}
+{
+  const r=runtime(),f=fixture();
+  f.overrides[0].engagements.shift();
+  await r.hooks.pmuPreflight(f.editorial,names,f.overrides,before);
+  assert.equal(r.writes.length,1);
+  assert.equal(r.writes[0].values.engagements.length,2);
+  assert.equal(r.writes[0].values.engagements[1].statut,'non-partant');
+  assert.equal(r.writes[0].values.engagements[0].prix,'À conserver');
+  assert.equal(r.alerts.length,0);
 }
 for(const entries of [
   [{...own,statut:'PARTANT'},{nom:'AUTRE CHEVAL',numPmu:5,statut:'NON_PARTANT'}],
@@ -205,7 +216,7 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
       then(resolve,reject){return Promise.resolve().then(execute).then(resolve,reject);},
     };
     function execute(){
-      if(table==='ei_contributions_engagements')return {data:[],error:null};
+      if(table==='ei_contributions_engagements'||table==='ei_effectif_gestion')return {data:[],error:null};
       if(table==='ei_push_races'){
         if(operation==='upsert'){races.set(value.event_key,value);return {error:null};}
         if(head)return {count:1,error:null};
@@ -237,7 +248,7 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
     }
     return query;
   }
-  const context={pmuVenue,deliveryVenue,compatibleDiscipline,courseDiscipline,courseNumber,pmuText,pmuCandidates,pmuNumber,programmeRaces,sameRace,sameStart,Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
+  const context={pmuVenue,deliveryVenue,compatibleDiscipline,courseDiscipline,courseNumber,pmuText,pmuCandidates,pmuResultCandidates,pmuNumber,programmeRaces,sameRace,sameStart,mergeEngagements,samePublishedRace,Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get:key=>key==='FCM_NATIVE_PILOT_ENABLED'?'false':key.includes('VAPID')?'test-only':''},serve(){}},
     createClient:()=>({from,rpc:async(name,args)=>{
@@ -255,6 +266,7 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
     fetch:async(url)=>{
       if(url.includes('editorial.json'))return {ok:true,json:async()=>structuredClone(editorial)};
       if(url.includes('chevaux.json'))return {ok:true,json:async()=>({horses:[{id:'moondance-okina',name:'MOONDANCE OKINA'}]})};
+      if(url.includes('avant-arrivee.json'))return {ok:true,json:async()=>({})};
       throw Error('Aucun accès réseau réel autorisé : '+url);
     },
   };
@@ -358,7 +370,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
       insert(v){operation='insert';value=v;return query;},
       update(v){operation='update';value=v;return query;},
       then(resolve,reject){return Promise.resolve().then(()=>{
-        if(table==='ei_contributions_engagements')return {data:[],error:null};
+        if(table==='ei_contributions_engagements'||table==='ei_effectif_gestion')return {data:[],error:null};
         if(table==='ei_push_races')return head?{count:1,error:null}:{data:{statut:'partant'},error:null};
         if(table==='ei_push_alerts'){
           if(operation==='upsert'){
@@ -388,7 +400,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
       }).then(resolve,reject);},
     };return query;
   }
-  const context={pmuVenue,deliveryVenue,compatibleDiscipline,courseDiscipline,courseNumber,pmuText,pmuCandidates,pmuNumber,programmeRaces,sameRace,sameStart,Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
+  const context={pmuVenue,deliveryVenue,compatibleDiscipline,courseDiscipline,courseNumber,pmuText,pmuCandidates,pmuResultCandidates,pmuNumber,programmeRaces,sameRace,sameStart,mergeEngagements,samePublishedRace,Date:ClockDate,Intl,Map,Set,URL,TextEncoder,Uint8Array,AbortSignal,Response,
     crypto:globalThis.crypto,btoa,console:{log(){},warn(){},error(){}},
     Deno:{env:{get:key=>key==='FCM_NATIVE_PILOT_ENABLED'?'false':key.includes('VAPID')?'test-only':''},serve(){}},
     createClient:()=>({from,rpc:async(name,args)=>{
@@ -398,6 +410,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
     sendPushNotification:async(sub,message)=>{sent.push({sub,message});return true;},
     fetch:async(url)=>{
       if(url.includes('editorial.json'))return {ok:true,json:async()=>structuredClone(editorial)};
+      if(url.includes('avant-arrivee.json'))return {ok:true,json:async()=>({})};
       if(url.includes('chevaux.json'))return {ok:true,json:async()=>({horses:[
         {id:'lucky-des-gaudines',name:'LUCKY DES GAUDINES'},
         {id:'memphis-belle',name:'MEMPHIS BELLE'},{id:'other-horse',name:'OTHER HORSE'}]})};

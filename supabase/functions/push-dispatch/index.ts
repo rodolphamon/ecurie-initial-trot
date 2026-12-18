@@ -368,7 +368,7 @@ function containsRunner(rows:unknown,name:string,bib:unknown):boolean{
 
 async function pmuPreflight(
   editorial:Record<string,any>,horseNames:Record<string,string>,
-  overrides:Record<string,any>[],referenceEngagements:Record<string,any>,now:number,
+  overrides:Record<string,any>[],now:number,referenceEngagements:Record<string,any>=editorial.engagements||{},
 ):Promise<number>{
   // Le cron tourne chaque minute, mais les fiches et listes PMU sont lues
   // toutes les 15 min dès que le partant est confirmé, même sans heure connue.
@@ -603,7 +603,7 @@ async function run() {
   filterRoster(ed.engagements);
   // Vérifier les inscriptions PMU avant l'heure du départ et corriger
   // leurs codes dans la source Supabase seulement après identité unique.
-  const preflight=await pmuPreflight(ed,horseNames,(overrides||[]) as Record<string,any>[],referenceEngagements,now);
+  const preflight=await pmuPreflight(ed,horseNames,(overrides||[]) as Record<string,any>[],now,referenceEngagements);
   filterRoster(ed.engagements);
   const counts={races:0,alerts:0,attempts:0,sent:0,roster_count:Object.keys(horseNames).length,preflight,errors};
   const {count, error:countError}=await sb.from("ei_push_races").select("*",{head:true,count:"exact"});
