@@ -63,6 +63,9 @@ async function freshPerformances(editor){
     const response=await fetch('https://raw.githubusercontent.com/rodolphamon/ecurie-initial-trot/main/docs/chevaux/data/editorial.json?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(4500)});
     if(response.ok){
       const data=await response.json();
+      if(data.engagements && typeof data.engagements==='object' && !Array.isArray(data.engagements)){
+        editor.engagements=data.engagements;
+      }
       for(const [slug,rows] of Object.entries(data.performances||{})){
         if(!Array.isArray(rows))continue;
         const previous=merged[slug]||[];
@@ -135,6 +138,7 @@ try{
    client.from('ei_effectif_gestion').select('cheval_slug,nom,discipline,casaque,entraineur,lien_officiel,nouveau,actif,date_sortie,annee_naissance,sexe,pere,mere,pere_de_mere'),
    client.from('ei_photos_chevaux').select('cheval_slug,photo_url')
  ]),5000);
+ await freshJob;
  if(en.error||ga.error||va.error||re.error||st.error||ef.error||ph.error)throw Error('Source des contributions indisponible');
  const valid=new Set((all.horses||[]).map(h=>h.id));
  const restStatuses=Object.fromEntries((st.data||[]).filter(row=>valid.has(row.cheval_slug)).map(row=>[row.cheval_slug,row.au_repos]));
@@ -186,8 +190,9 @@ try{
      gallop.set(row.cheval_slug,{...h,value:n});
    }
  }
+ const {mergeEngagements}=await import(base+'assets/engagements-merge.js?v=20261218');
  for(const row of en.data||[])if(valid.has(row.cheval_slug)&&Array.isArray(row.engagements))
-   editor.engagements[row.cheval_slug]=row.engagements;
+   editor.engagements[row.cheval_slug]=mergeEngagements(editor.engagements[row.cheval_slug],row.engagements);
  for(const row of ef.data||[])if(!row.actif)editor.engagements[row.cheval_slug]=[];
  for(const row of ph.data||[]){
    const p=known.get(row.cheval_slug);if(p)known.set(row.cheval_slug,{...p,photoUrl:row.photo_url});
@@ -997,7 +1002,8 @@ function watchFreshResults(state){
         const {createClient}=await bounded(import('/application/supabase-client.js'),4000);
         const client=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
         const {data,error}=await client.from('ei_contributions_engagements').select('engagements').eq('cheval_slug',horseId).maybeSingle();
-        if(!error&&JSON.stringify(data?.engagements||fresh.engagements?.[horseId]||[])!==initialEngagements){location.reload();return;}
+        const {mergeEngagements}=await import(base+'assets/engagements-merge.js?v=20261218');
+        if(!error&&JSON.stringify(mergeEngagements(fresh.engagements?.[horseId],data?.engagements))!==initialEngagements){location.reload();return;}
         const fields=await loadCourseFields();
         if(fields.length&&JSON.stringify(fields.filter(c=>c.cheval_slug===horseId))!==initialFields)location.reload();
       }

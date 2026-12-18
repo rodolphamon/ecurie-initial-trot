@@ -1013,12 +1013,13 @@ window.loadHomeDashboard=async function(force=false){
   // Les résultats officiels peuvent précéder la publication GitHub Pages :
   // lire aussi la source GitHub fraîche, avec repli sur le fichier publié.
   try{
-   const latestSource=await fetch("https://raw.githubusercontent.com/rodolphamon/ecurie-initial-trot/main/docs/chevaux/data/editorial.json?v="+Date.now(),{cache:"no-store"});
+   const latestSource=await fetch("https://raw.githubusercontent.com/rodolphamon/ecurie-initial-trot/main/docs/chevaux/data/editorial.json?v="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(4500)});
    if(latestSource.ok){
     const fresh=await latestSource.json();
     if(fresh&&fresh.performances&&typeof fresh.performances==="object"){
      editorial.performances={...(editorial.performances||{}),...fresh.performances};
     }
+    if(fresh?.engagements&&typeof fresh.engagements==="object"&&!Array.isArray(fresh.engagements)) editorial.engagements=fresh.engagements;
    }
   }catch(error){console.info("Accueil : résultats GitHub directs indisponibles, fichier publié conservé",error)}
   // Le moteur push publie les arrivées officielles avant la reconstruction Pages.
@@ -1138,12 +1139,14 @@ window.loadHomeDashboard=async function(force=false){
   };
   paint();
   try{
+   const {mergeEngagements}=await import("/chevaux/assets/engagements-merge.js?v=20261218");
    const {createClient}=await import("/application/supabase-client.js");
    const db=createClient("https://yeecwaaizmvrhwobukfa.supabase.co","sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3");
    const {data,error}=await db.from("ei_contributions_engagements").select("cheval_slug,engagements");
    if(error)throw error;
    editorial.engagements=editorial.engagements||{};
-   for(const row of data||[])if(known.has(row.cheval_slug)&&Array.isArray(row.engagements))editorial.engagements[row.cheval_slug]=row.engagements;
+   for(const row of data||[])if(known.has(row.cheval_slug)&&Array.isArray(row.engagements))
+    editorial.engagements[row.cheval_slug]=mergeEngagements(editorial.engagements[row.cheval_slug],row.engagements);
    paint();
   }catch(e){console.info("Accueil : engagements de référence conservés",e)}
  }catch(e){console.warn("Accueil : données dynamiques momentanément indisponibles",e)}

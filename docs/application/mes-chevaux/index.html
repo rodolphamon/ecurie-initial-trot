@@ -70,6 +70,7 @@
 <script type="module">
 import {attachPrivateNewsReactions} from "../private-news-reactions.js?v=20261206likes2";
 import{createClient}from'/application/supabase-client.js';
+import {mergeEngagements} from '/chevaux/assets/engagements-merge.js?v=20261218';
 const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
 const $=id=>document.getElementById(id);
 function el(t,text,cl){const n=document.createElement(t);if(text!==undefined)n.textContent=text;if(cl)n.className=cl;return n}
@@ -164,6 +165,7 @@ async function setup(){
   const trainerPromise=(member.administrateur||mine.length)&&!isInfoId&&!isGeneralId?trainerQuery:Promise.resolve({data:[],error:null});
   const [pubResult,privResult,genResult,trainerResult]=await Promise.allSettled([publicPromise,isTrainerId?Promise.resolve({data:[],error:null}):privatePromise,isTrainerId?Promise.resolve({data:[],error:null}):generalPromise,trainerPromise]);
   let editorial=null,profiles=null;
+  let referenceEngagements, raceContributions=[];
   const races=[],performances=[];
   async function fetchRaceData(url){
     const response=await fetch(url+'?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(6000)});
@@ -195,13 +197,13 @@ async function setup(){
     ]);
     if(raw.status==='fulfilled')mergePerformances(raw.value);
     if(direct.status==='fulfilled')mergePerformances(direct.value);
-    editorial.engagements=editorial.engagements||{};
-    if(changes.status==='fulfilled'&&!changes.value.error){
-      if(raw.status==='fulfilled')for(const [slug,rows] of Object.entries(raw.value.engagements||{}))
-        if(bySlug.has(slug)&&Array.isArray(rows))editorial.engagements[slug]=rows;
-      for(const c of changes.value.data||[])if(bySlug.has(c.cheval_slug)&&Array.isArray(c.engagements))
-        editorial.engagements[c.cheval_slug]=c.engagements;
-    }
+    referenceEngagements??=editorial.engagements||{};
+    if(raw.status==='fulfilled'&&raw.value.engagements&&typeof raw.value.engagements==='object')
+      referenceEngagements=raw.value.engagements;
+    if(changes.status==='fulfilled'&&!changes.value.error)raceContributions=changes.value.data||[];
+    editorial.engagements={...referenceEngagements};
+    for(const c of raceContributions)if(bySlug.has(c.cheval_slug)&&Array.isArray(c.engagements))
+      editorial.engagements[c.cheval_slug]=mergeEngagements(editorial.engagements[c.cheval_slug],c.engagements);
   }
   function renderRaces(){
     races.length=0;performances.length=0;
