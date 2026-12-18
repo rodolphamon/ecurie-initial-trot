@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from monitor_pmu_results import normalize, retry_fetch
 from hippodromes import venue_key
 from course_identity import course_number, discipline, same_race, same_start
+from effectif_hippique import in_stable
 
 DATA = Path("docs/chevaux/data/editorial.json")
 HORSES = DATA.with_name("chevaux.json")
@@ -218,10 +219,33 @@ def same_classification(first, second):
     return a == b or (isinstance(a, int) and isinstance(b, int) and min(a, b) == 0 and max(a, b) > 9)
 
 
+def deduplicate_results(performances):
+    """Collapse identical official finishes while preserving extra published fields."""
+    for slug, rows in performances.items():
+        if not isinstance(rows, list):
+            continue
+        unique = []
+        for result in rows:
+            matches = []
+            if isinstance(result, dict) and result.get("officiel") is True and course_number(result) and result.get("numero"):
+                matches = [i for i, old in enumerate(unique) if isinstance(old, dict) and old.get("officiel") is True
+                           and course_number(old) and old.get("numero") and same_start(old, result)
+                           and same_classification(old, result)
+                           and all(old[key] == result[key] for key in old.keys() & result.keys()
+                                   if present(old[key]) and present(result[key]))]
+            if len(matches) == 1:
+                i = matches[0]
+                unique[i] = merge_values(unique[i], result, False)
+            else:
+                unique.append(result)
+        performances[slug] = unique
+
+
 def sync_results(data, results, today, issues):
     """Répliquer les classements officiels déjà publiés par le moteur Supabase."""
     engagements = data["engagements"]
     performances = data.setdefault("performances", {})
+    deduplicate_results(performances)
     for slug, rows in results.items():
         if slug not in engagements or not isinstance(rows, list):
             continue
@@ -229,6 +253,8 @@ def sync_results(data, results, today, issues):
             if not isinstance(result, dict) or result.get("officiel") is not True:
                 continue
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(result.get("date", ""))) or result["date"] > today:
+                continue
+            if not in_stable(slug, result["date"]):
                 continue
             if not re.fullmatch(r"(?:\d{1,2}(?:er|re|e)?|D|DAI|DA|DI|DM|T|A|NC)", str(result.get("rang", "")), re.I):
                 continue

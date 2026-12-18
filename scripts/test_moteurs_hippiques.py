@@ -7,9 +7,10 @@ from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
 
 from effectif_hippique import in_stable
-from geny_programme import ORIGIN, declarations, discover, official_result, programme
+from geny_programme import ORIGIN, declarations, discover, official_result, programme, race_details
 from monitor_pmu_results import pmu_partants_published, resolve_race
 from rapport_cycle_hippique import build
+from synchroniser_engagements_contributions import deduplicate_results
 
 
 DAY = "2026-12-19"
@@ -53,6 +54,11 @@ class HippiqueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             declarations(ref, {**RACE, "participants": FIELD[:1]}, [HORSE], START, ORIGIN)
 
+    def test_geny_retains_course_id_when_its_commercial_slug_changes(self):
+        [ref] = programme(page({"reunion": MEETING, "courseInfos": [RACE]}), DAY)
+        changed = {**RACE, "slug": DAY+"-bordeaux-prix-officiel", "participants": FIELD}
+        assert race_details(page({**MEETING, "course": changed}), ref)["id"] == RACE["id"]
+
     def test_result_uses_horse_bib_and_course_with_different_title_and_meeting_number(self):
         event = {"date": DAY, "hippodrome": "Bordeaux", "prix": "Prix officiel", "course": "R9C5",
                  "type": "Plat", "numero": 7}
@@ -87,6 +93,17 @@ class HippiqueTests(unittest.TestCase):
             (path / "coherence-partants.json").write_text(json.dumps({"contributions_lues": 21, "anomalies": []}))
             self.assertEqual(build(path, START.isoformat(), "success", 0)["status"], "partial")
             self.assertEqual(build(path, START.isoformat(), "failure", 2)["status"], "failure")
+
+    def test_exact_official_duplicate_keeps_verified_surface(self):
+        first = {"date": DAY, "hippodrome": "Bordeaux", "prix": "Prix X", "rang": "7e",
+                 "course": "R5C5", "numero": 15, "officiel": True, "surface": None}
+        second = {**first, "surface": "Sable"}
+        performances = {"test": [first, second]}
+        deduplicate_results(performances)
+        self.assertEqual(performances["test"], [second])
+        performances["test"].append({**second, "rang": "6e"})
+        deduplicate_results(performances)
+        self.assertEqual(len(performances["test"]), 2)
 
 
 if __name__ == "__main__":

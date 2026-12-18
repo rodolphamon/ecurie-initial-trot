@@ -115,7 +115,7 @@ def race_details(body, ref):
         if not isinstance(race, dict) or str(race.get("id")) != ref["id_course_geny"]:
             continue
         key = course_ref(meeting, race, ref["date"])
-        if not key or key["path"] != ref["path"] or key["hippodrome"] != ref["hippodrome"]:
+        if not key or venue_key(key["hippodrome"]) != venue_key(ref["hippodrome"]):
             continue
         if key["numero_course"] != ref["numero_course"] or key["type"] != ref["type"]:
             continue
