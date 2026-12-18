@@ -86,7 +86,7 @@ def course_ref(meeting, race, day):
         "hippodrome_geny": venue["nom"], "type": specialty, "prix": race["nomPrix"],
         "numero_course": race_no, "course_geny": f"R{r}C{race_no}" if r else f"C{race_no}",
         "id_course_geny": str(race_id), "heure": start[:5] if re.fullmatch(r"\d{2}:\d{2}:\d{2}", start) else None,
-        "pmh": "PMU" not in (race.get("organisateursPari") or []),
+        "pmh": meeting.get("organisateurPari") == "PMH" or "PMU" not in (race.get("organisateursPari") or []),
         "path": f"/course/{race_id}-{slug}", "country": venue.get("nationaliteIso"),
     }
 
@@ -250,14 +250,21 @@ def official_result(event, horse_name, programmes, fetch=fetch_page):
 
 
 def discover(profiles, now, include_galop, fetch=fetch_page, limit=64):
-    races, candidates, errors = [], [], []
-    for day in (now.date(), now.date()+timedelta(days=1)):
-        key = day.isoformat()
-        try:
-            races.extend(programme(fetch(f"{ORIGIN}/programme/{key}"), key))
-        except (OSError, ValueError) as error:
-            errors.append(issue(error, key))
-    for ref in races:
+    races, candidates, errors = {}, [], []
+    programme_reads = []
+    for offset in range(3 if now.hour >= 14 else 2):
+        key = (now.date()+timedelta(days=offset)).isoformat()
+        for pmh_only in ([False, True] if offset < 2 else [True]):
+            url = f"{ORIGIN}/programme/{key}" + ("/orga/PMH" if pmh_only else "")
+            try:
+                for race in programme(fetch(url), key):
+                    if not pmh_only or race["pmh"]:
+                        races[race["id_course_geny"]] = race
+                programme_reads.append({"date": key, "pmh": pmh_only, "status": "success"})
+            except (OSError, ValueError) as error:
+                errors.append({**issue(error, key), "programme": "PMH" if pmh_only else "général"})
+                programme_reads.append({"date": key, "pmh": pmh_only, "status": "failure"})
+    for ref in races.values():
         if ref["country"] != "FR" or not (ref["pmh"] or include_galop and ref["type"] in {"PLAT", "OBSTACLE"}):
             continue
         if ref["heure"] and f'{ref["date"]}T{ref["heure"]}' <= now.strftime("%Y-%m-%dT%H:%M"):
@@ -265,7 +272,7 @@ def discover(profiles, now, include_galop, fetch=fetch_page, limit=64):
         candidates.append(ref)
     pivot = int(now.timestamp() // 3600) * limit % max(1, len(candidates))
     selected = (candidates[pivot:] + candidates[:pivot])[:limit]
-    matches, checked = [], 0
+    matches, checked, pmh_checked = [], 0, 0
 
     def scan(ref):
         url = ORIGIN + ref["path"] + "/partants-pronostics" + ("?orga=PMH" if ref["pmh"] else "")
@@ -291,7 +298,9 @@ def discover(profiles, now, include_galop, fetch=fetch_page, limit=64):
                 errors.append(error)
             else:
                 checked += 1
+                pmh_checked += int(futures[future]["pmh"])
     report = {"programmed": len(candidates), "checked": checked, "remaining": len(candidates)-len(selected),
               "scope": "PMH et galop" if include_galop else "PMH", "errors": errors,
-              "complete": not errors and checked == len(candidates), "retries": retries}
+              "complete": not errors and checked == len(candidates), "retries": retries,
+              "programmes": programme_reads, "pmh_courses_checked": pmh_checked}
     return sorted(matches, key=lambda x: (x[1]["date"], x[1]["numero_course"], x[0])), report

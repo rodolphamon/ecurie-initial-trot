@@ -36,7 +36,7 @@ class HippiqueTests(unittest.TestCase):
         detail = page({**MEETING, "course": {**RACE, "participants": FIELD}})
 
         def fetch(url):
-            if url.endswith("/programme/2026-12-20"):
+            if "/programme/2026-12-20" in url:
                 raise HTTPError(url, 403, "Restricted", None, None)
             return body if "/programme/" in url else detail
 
@@ -53,6 +53,24 @@ class HippiqueTests(unittest.TestCase):
         [ref] = programme(page({"reunion": MEETING, "courseInfos": [RACE]}), DAY)
         with self.assertRaises(ValueError):
             declarations(ref, {**RACE, "participants": FIELD[:1]}, [HORSE], START, ORIGIN)
+
+    def test_pmh_listing_finds_a_race_missing_from_the_general_programme(self):
+        hippo = {**MEETING, "organisateurPari": "PMH"}
+        main_race = {**RACE, "organisateursPari": ["PMU"]}
+        pmh_race = {**RACE, "id": 67890}
+
+        def fetch(url):
+            if "/programme/2026-12-20" in url:
+                raise HTTPError(url, 403, "Restricted", None, None)
+            if url.endswith("/orga/PMH"):
+                return page({"reunion": hippo, "courseInfos": [pmh_race]})
+            if "/programme/" in url:
+                return page({"reunion": MEETING, "courseInfos": [main_race]})
+            return page({**hippo, "course": {**pmh_race, "participants": FIELD}})
+
+        matches, report = discover([HORSE], START, False, fetch)
+        self.assertEqual(report["pmh_courses_checked"], 1)
+        self.assertEqual(matches[0][1]["id_course_geny"], "67890")
 
     def test_geny_retains_course_id_when_its_commercial_slug_changes(self):
         [ref] = programme(page({"reunion": MEETING, "courseInfos": [RACE]}), DAY)
