@@ -72,5 +72,19 @@
       "entraineur": "Mme P. MENGES",
       "source": "https://online.turfinfo.api.pmu.fr/rest/client/7/programme/04092026/R4/C8/participants"
     }
+  ],
+  "orya": [
+    {
+      "date": "2026-12-18",
+      "hippodrome": "Deauville",
+      "prix": "Prix Bill Williamson",
+      "distance": 1500,
+      "surface": "PSF",
+      "rang": 3,
+      "partants": 11,
+      "jockey": "B. LABATE",
+      "entraineur": "Mme C. MARTINA",
+      "source": "https://www.journalduturf.com/arrivees-rapports-pmu/"
+    }
   ]
 }
