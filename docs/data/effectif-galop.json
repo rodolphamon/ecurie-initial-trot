@@ -211,6 +211,25 @@
       "gains_source_url": "https://www.zone-turf.fr/cheval/on-lockdown-1708512/"
     },
     {
+      "id": "orya",
+      "name": "ORYA",
+      "sex": "F",
+      "age": 3,
+      "birth_year": 2023,
+      "race": "PS",
+      "discipline": "Plat",
+      "trainer": "Gilles PANNIER",
+      "horseLink": null,
+      "value": null,
+      "gains": null,
+      "origines": {
+        "pere": "CITY LIGHT",
+        "mere": "HIORT",
+        "pere_de_mere": "RIP VAN WINKLE"
+      },
+      "data_status": "manquant"
+    },
+    {
       "id": "rosa-mia",
       "name": "ROSA MIA",
       "sex": "F",
