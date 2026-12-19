@@ -55,6 +55,15 @@ const outage = syncCoverage(
 assert.deepEqual(outage.unavailableProviders, ["LeTROT"]);
 assert.equal(outage.quality,"ok");
 assert.equal(due({sync:{providers:{LeTROT:{since:now-100*minute,at:now,reports:2}}}},now,"")?.incident,true);
+const partialProof=syncCoverage(
+  {contributions_lues:21,chevaux_a_synchroniser:[],resultats_a_synchroniser:[],anomalies:[]},
+  {"réunions_PMH_LeTROT_lues":0,courses_France_Galop_lues:18,"écritures":[],
+    anomalies:[{source:"Geny"}],status:"partial",LeTROT_statut:"suspendu_en_attente_API"},
+  {status:"partial",roster_count:36,errors:[{source:"Geny"}],retry:"scheduled",
+    started_at:iso(now-21*minute),finished_at:iso(now-19*minute)},
+);
+assert.equal(partialProof.quality,"partial");
+assert.equal(partialProof.retry,"scheduled");
 
 let runs = Object.fromEntries(flows.map(flow => [flow, [run(flow)]]));
 let unavailable = false;
@@ -97,4 +106,20 @@ assert.equal(state.discovery.status,"failed");
 assert.notEqual(state.discovery.last.run,106);
 await control(api,state,stoppedAt+16*minute,save);
 assert.deepEqual(dispatched,["sync","discovery"]);
-console.log("OK : dernier ZIP, repli sur le job, rapport partiel, échec, relance unique et reprise réseau");
+const scheduled = {};
+const nextStarts = [];
+const reports = {
+  ...api,
+  list: async flow => [run(flow, {updated:flow==="sync"?now-20*minute:now, event:"schedule"})],
+  busy: async () => undefined,
+  inspect: async (flow,r) => ({run:r.id,attempt:r.attempt,at:r.updated,source:"artifact",
+    ...(flow==="sync"?partialProof:{quality:"ok"})}),
+  dispatch: async flow => {nextStarts.push(flow);return 108;},
+};
+await control(reports,scheduled,now,save);
+assert.equal(scheduled.sync.status,"partial");
+assert.equal(scheduled.sync.last,undefined);
+assert.deepEqual(nextStarts,[]);
+await control(reports,scheduled,now+46*minute,save);
+assert.deepEqual(nextStarts,["sync"]);
+console.log("OK : preuve, rapport partiel sans relance immédiate, interruption, relance unique et reprise réseau");

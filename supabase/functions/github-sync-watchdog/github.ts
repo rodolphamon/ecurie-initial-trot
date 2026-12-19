@@ -18,6 +18,7 @@ export type Proof = {
   artifact?:number; job?:number; source?:"artifact"|"logs";
   matches?:number; errors?:number; missing?:number; sourceIssues?:number;
   unavailableProviders?:string[];
+  retry?:"scheduled";
 };
 export class Fault extends Error {
   code:string; until:number;
@@ -65,11 +66,15 @@ export function syncCoverage(sync:any,sources:any,cycle?:any) {
     ...(sources.LeTROT_statut==="suspendu_en_attente_API"?[]:[["LeTROT",sources["réunions_PMH_LeTROT_lues"]]]),
     ...(sources.Geny?[["Geny",sources.Geny.checked]]:[])].filter(([name,pages])=>
       pages===0&&sources.anomalies.some((issue:any)=>issue?.source===name)).map(([name])=>name as string);
-  const fullCycle = cycle?.status==="success"&&Array.isArray(cycle?.errors)&&cycle.errors.length===0
-    && validID(cycle.roster_count) && Date.parse(cycle.finished_at)>=Date.parse(cycle.started_at);
-  const partial=sync.anomalies.length || (sources.status && (sources.status!=="success" || !fullCycle));
+  const hasCycle=Array.isArray(cycle?.errors)&&validID(cycle.roster_count)&&
+    Date.parse(cycle.finished_at)>=Date.parse(cycle.started_at);
+  const fullCycle=hasCycle&&cycle.status==="success"&&cycle.errors.length===0;
+  const partial=sync.anomalies.length || (cycle!==undefined&&!fullCycle) ||
+    (sources.status && (sources.status!=="success" || !fullCycle));
+  const retry=hasCycle&&cycle.status==="partial"&&cycle.errors.length>0&&cycle.retry==="scheduled"
+    ? "scheduled" as const : undefined;
   return {quality:partial?"partial":"ok",errors:cycle?.errors?.length??sync.anomalies.length,
-    sourceIssues:sources.anomalies.length,checked:sync.contributions_lues,unavailableProviders};
+    sourceIssues:sources.anomalies.length,checked:sync.contributions_lues,unavailableProviders,retry};
 }
 
 function logReports(log:string) {

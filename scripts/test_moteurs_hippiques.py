@@ -1,4 +1,6 @@
+from contextlib import redirect_stdout
 from datetime import datetime
+from io import StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,7 +12,7 @@ from zoneinfo import ZoneInfo
 from effectif_hippique import in_stable
 from geny_programme import GenyPause, ORIGIN, check_pause, declarations, discover, official_result, pause_provider, programme, race_details
 from monitor_pmu_results import pmu_partants_published, resolve_race
-from rapport_cycle_hippique import build
+from rapport_cycle_hippique import build, read_results, show_status
 from synchroniser_engagements_contributions import deduplicate_results
 
 
@@ -120,12 +122,49 @@ class HippiqueTests(unittest.TestCase):
         self.assertTrue(in_stable("grand-chelem", "2026-12-15"))
         self.assertFalse(in_stable("autre", DAY, {"date_sortie": "2026-12-18"}))
 
-    def test_missing_coherence_proofs_are_partial(self):
+    def test_missing_coherence_proofs_fail(self):
         with TemporaryDirectory() as work:
             path = Path(work)
             (path / "coherence-partants.json").write_text(json.dumps({"contributions_lues": 21, "anomalies": []}))
-            self.assertEqual(build(path, START.isoformat(), "success", 0)["status"], "partial")
+            self.assertEqual(build(path, START.isoformat(), "success", 0)["status"], "failure")
             self.assertEqual(build(path, START.isoformat(), "failure", 2)["status"], "failure")
+
+    def test_valid_partial_report_is_archived_without_technical_failure(self):
+        with TemporaryDirectory() as work:
+            path = Path(work)
+            db = {"contributions_lues": 21, "anomalies": [], "chevaux_a_synchroniser": [],
+                  "resultats_a_synchroniser": []}
+            sources = {"status": "partial", "roster_count": 36, "courses_France_Galop_lues": 18,
+                       "Geny": {"checked": 0}, "écritures": [], "anomalies": [{"source": "Geny"}]}
+            reports = {"partants": db, "sources": sources, "listes-pmu": {"checked": 0, "errors": []},
+                       "precontrole-pmu": {"checked": 0, "errors": [], "corrections": []}}
+            for name, report in reports.items():
+                (path / f"coherence-{name}.json").write_text(json.dumps(report))
+            report = build(path, START.isoformat(), "success", 0)
+            self.assertEqual((report["status"], report["retry"]), ("partial", "scheduled"))
+            output, summary = StringIO(), path / "summary"
+            with redirect_stdout(output), patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(summary)}):
+                self.assertEqual(show_status(report, "Coherence"), 0)
+            self.assertIn("::warning::Coherence — Partiel", output.getvalue())
+            self.assertIn("Coherence — Partiel", summary.read_text())
+            db["anomalies"] = [{"source": "résultats officiels Supabase", "motif": "TimeoutError"}]
+            (path / "coherence-partants.json").write_text(json.dumps(db))
+            report = build(path, START.isoformat(), "success", 0)
+            self.assertEqual((report["status"], report["retry"]), ("partial", "watchdog"))
+
+    def test_pending_result_keeps_its_status_and_invalid_proof_fails(self):
+        with TemporaryDirectory() as work:
+            path = Path(work) / "resultats-cycle.json"
+            stamp = START.isoformat()
+            report = {"cycle_id": "test:1", "started_at": stamp, "finished_at": stamp,
+                      "status": "partial", "checked_races": 1, "roster_count": 1, "sources": ["PMU"],
+                      "missing_results": [{"horse": "test-ei"}], "errors": [], "corrections": []}
+            path.write_text(json.dumps(report))
+            with redirect_stdout(StringIO()):
+                self.assertEqual(show_status(read_results(path), "Résultats"), 0)
+            path.write_text(json.dumps({**report, "status": "success"}))
+            with self.assertRaises(ValueError):
+                read_results(path)
 
     def test_exact_official_duplicate_keeps_verified_surface(self):
         first = {"date": DAY, "hippodrome": "Bordeaux", "prix": "Prix X", "rang": "7e",

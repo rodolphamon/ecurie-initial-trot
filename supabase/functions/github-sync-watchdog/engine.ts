@@ -19,9 +19,10 @@ export type Event={id:string;workflow:Flow|"notice";run?:number;status:string;co
 export type Save=(event?:Event)=>Promise<void>;
 export type API=Pick<GitHub,"list"|"get"|"inspect"|"busy"|"dispatch"|"expires"|"limitUntil">;
 // Le contrôle de cohérence est planifié à :43 et :53, avec un trou normal
-// de 50 minutes. La découverte est pilotée à l'heure par ce superviseur.
+// de 50 minutes. Le superviseur intervient quand l'ordonnanceur ne répond plus.
+const syncMaxAge=65*minute;
 export function fresh(p:Proof|undefined,now:number,flow:Flow="discovery") {
-  const maxAge=flow==="sync"?65*minute:hour;
+  const maxAge=flow==="sync"?syncMaxAge:hour;
   return !!p&&p.quality==="ok"&&now-p.at<=maxAge;
 }
 const green=(r:Run)=>r.status==="completed"&&r.conclusion==="success";
@@ -150,6 +151,13 @@ async function check(api:API,flow:Flow,t:Track,now:number,save:Save) {
   t.since??=now;
   if(t.pending)return;
   if(busy){t.status=now-busy.created>30*minute?"blocked":"running";t.active=busy.id;return;}
+  // Une relance immédiate répéterait les mêmes lectures incomplètes.
+  // Un nouveau rapport doit arriver à l'heure prévue, sinon le cycle est relancé.
+  if(flow==="sync"&&newest&&green(newest)&&t.latest?.run===newest.id&&
+      t.latest.quality==="partial"&&t.latest.retry==="scheduled"&&now-t.latest.at<=syncMaxAge){
+    t.status="partial"; t.errors=0; delete t.lastError;
+    return;
+  }
   if((failure||partial)&&now-(failure?newest.updated:t.latest!.at)<15*minute){
     t.status=failure?"failed":"partial";
     return;

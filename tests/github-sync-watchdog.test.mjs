@@ -9,17 +9,19 @@ import {start} from "../supabase/functions/github-sync-watchdog/db.ts";
 
 const now=Date.parse("2026-12-12T10:00:00Z");
 const expiry="2027-03-12";
+const iso=time=>new Date(time).toISOString();
 const run=(id,age,flow="sync",over={})=>({
   id,attempt:1,event:"workflow_dispatch",created:now-age-30000,updated:now-age,status:"completed",conclusion:"success",
   branch:"main",path:".github/workflows/"+(flow==="sync"?"verifier":"decouvrir")+"-partants-pmu.yml",...over
 });
 function fixture() {
   const starts=[], events=[], state={};
-  const runs={sync:[run(11,61*minute)],discovery:[run(13,0,"discovery")]};
+  const runs={sync:[run(11,66*minute)],discovery:[run(13,0,"discovery")]};
   const api={
     expires:Date.parse(expiry),limitUntil:0,
     list:async flow=>runs[flow],busy:async()=>undefined,
-    inspect:async(_,r)=>({run:r.id,attempt:r.attempt,at:r.updated,quality:r.quality||"ok"}),
+    inspect:async(_,r)=>({run:r.id,attempt:r.attempt,at:r.updated,
+      quality:r.quality||"ok",source:"artifact"}),
     get:async()=>{throw new Fault("github_404");},
     dispatch:async flow=>{starts.push(flow);return 20+starts.length;}
   };
@@ -27,8 +29,8 @@ function fixture() {
   const check=(at=now)=>control(api,state,at,save);
   return {runs,api,state,starts,events,check,save};
 }
-test("60 minutes exactement, aucun départ. 60 minutes et 1 ms, une relance",async()=>{
-  const x=fixture();x.runs.sync=[run(11,hour)];
+test("65 minutes exactement, aucun départ. 65 minutes et 1 ms, une relance",async()=>{
+  const x=fixture();x.runs.sync=[run(11,65*minute)];
   await x.check();assert.equal(x.starts.length,0);
   await x.check(now+1);assert.deepEqual(x.starts,["sync"]);
   assert.deepEqual(x.events.map(e=>e.status),["reserved","dispatched"]);
@@ -51,35 +53,42 @@ test("une exécution masquée plus ancienne bloque la relance",async()=>{
 });
 test("succès non effectif ou sur une autre branche ignoré",async()=>{
   for(const extra of [{branch:"pr"},{event:"pull_request"},{status:"completed",conclusion:"failure"},{quality:"missing_sync"}]){
-    const x=fixture();x.runs.sync.unshift(run(14,minute,"sync",extra));
+    const x=fixture();x.runs.sync.unshift(run(14,16*minute,"sync",extra));
     await x.check();assert.deepEqual(x.starts,["sync"]);assert.equal(x.state.sync.last.run,11);
   }
 });
 test("rapport partiel avec workflow vert détecté, rapport complet lu une seule fois",async()=>{
-  const x=fixture();x.runs.sync=[run(12,0)];x.runs.discovery[0].quality="partial";
+  const x=fixture();x.runs.sync=[run(12,0)];x.runs.discovery=[run(13,16*minute,"discovery",{quality:"partial"})];
   await x.check();assert.deepEqual(x.starts,["discovery"]);
   assert.equal(x.state.discovery.last,undefined);
-  x.runs.discovery.unshift(run(21,0,"discovery"));
+  x.runs.discovery.unshift(run(21,0,"discovery",{created:now}));
   await x.check(now+minute);
   let reads=0;x.api.inspect=async()=>{reads++;throw Error("unexpected");};
   await x.check(now+15*minute);assert.equal(reads,0);
   assert.equal(x.state.discovery.last.run,21);
 });
 test("intégralité du rapport, effectif et nombre de courses",()=>{
-  const full={complete:true,checked_races:73,programmed_races:73,days:3,errors:[],roster_count:34};
-  assert.equal(coverage(full).quality,"ok");
+  const full={complete:true,checked_races:73,programmed_races:73,days:3,errors:[],roster_count:34,
+    matches:[],checked_at:iso(now)};
+  assert.equal(coverage(full,now-minute,now).quality,"ok");
   for(const extra of [{complete:false},{checked_races:56},{roster_count:0},{days:1},{errors:["PMU"]}]){
-    assert.equal(coverage({...full,...extra}).quality,"partial");
+    assert.equal(coverage({...full,...extra},now-minute,now).quality,"partial");
   }
 });
 test("contrôle de l’étape de réplication et de son résultat réel",async()=>{
   const api=new GitHub("",()=>{});
-  const job={name:"verifier",completed_at:new Date(Date.now()-minute).toISOString(),conclusion:"success",run_id:11,
+  const job={name:"verifier",id:12,started_at:iso(now-2*minute),completed_at:iso(now),
+    conclusion:"success",run_id:11,
     steps:[{name:"Tester les fusions et la protection des résultats",conclusion:"success"},
       {name:"Répliquer et relire le fichier publié",conclusion:"skipped"}]};
   api.json=async()=>({jobs:[job]});
   assert.equal((await api.inspect("sync",run(11,0))).quality,"missing_sync");
-  job.steps[1].conclusion="success";assert.equal((await api.inspect("sync",run(11,0))).quality,"ok");
+  job.steps[1].conclusion="success";
+  await assert.rejects(api.inspect("sync",run(11,0)),{code:"missing_token"});
+  const source={contributions_lues:21,chevaux_a_synchroniser:[],resultats_a_synchroniser:[],anomalies:[]};
+  const galop={courses_France_Galop_lues:18,"réunions_PMH_LeTROT_lues":0,"écritures":[],anomalies:[]};
+  api.download=async()=>new TextEncoder().encode([source,galop].map(doc=>iso(now)+" "+JSON.stringify(doc)).join("\n"));
+  assert.equal((await api.inspect("sync",run(11,0))).quality,"ok");
 });
 test("trois relances maximum en trois heures, puis récupération",async()=>{
   const x=fixture();

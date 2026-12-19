@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "scripts/monitor_pmu_results.py"
+      - "scripts/rapport_cycle_hippique.py"
       - "scripts/geny_programme.py"
       - "scripts/calculer_gains_records_trot.py"
       - "scripts/synchroniser_palmares_resultats.py"
@@ -114,6 +115,6 @@ jobs:
           path: test-results/resultats-cycle.json
           if-no-files-found: error
           retention-days: 60
-      - name: Signaler une arrivée restant à vérifier
+      - name: Afficher le statut du contrôle d’après le rapport
         if: always()
-        run: python -c "import json; r=json.load(open('test-results/resultats-cycle.json')); assert r['status']=='success', 'Cycle résultats incomplet (voir le rapport)'"
+        run: python scripts/rapport_cycle_hippique.py --results test-results/resultats-cycle.json
