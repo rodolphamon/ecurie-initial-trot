@@ -79,10 +79,24 @@ def same_race(left, right):
 
 
 def same_start(left, right):
-    if not same_race(left, right):
-        return False
     a, b = number(left.get("numero")), number(right.get("numero"))
-    return not a or not b or a == b
+    if a and b and a != b:
+        return False
+    if same_race(left, right):
+        return True
+    # Pour le même cheval, un code complet et le même tapis permettent de
+    # rapprocher deux prix commerciaux, en l'absence de référence contradictoire.
+    code = str(left.get("course") or "").strip().upper()
+    _, first_group = title(left.get("prix"))
+    _, second_group = title(right.get("prix"))
+    return bool(
+        a and b and re.fullmatch(r"R\d+C\d+", code)
+        and code == str(right.get("course") or "").strip().upper()
+        and discipline(left.get("type") or left.get("discipline"))
+        and discipline(right.get("type") or right.get("discipline"))
+        and not (first_group and second_group and first_group != second_group)
+        and same_race({**left, "prix": None}, {**right, "prix": None})
+    )
 
 
 if __name__ == "__main__":

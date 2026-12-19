@@ -23,13 +23,14 @@ RESULT_FIELDS = {
     "chrono", "reduction_km", "replay", "replay_url", "lien_replay", "video_url",
 }
 STAGES = {"engage": 0, "partant-probable": 1, "declare": 2, "partant": 3}
-TERMINAL = {"forfait", "elimine", "non-partant"}
+TERMINAL = {"forfait", "elimine", "non-partant", "annule"}
 STATUS_NAMES = {
     "ENGAGE": "engage", "ENGAGEE": "engage", "PARTANT PROBABLE": "partant-probable",
     "PARTANTE PROBABLE": "partant-probable", "DECLARE": "declare", "DECLAREE": "declare",
     "PARTANT": "partant", "PARTANTE": "partant", "FORFAIT": "forfait",
     "ELIMINE": "elimine", "ELIMINEE": "elimine", "NP": "non-partant",
     "NON PARTANT": "non-partant", "NON PARTANTE": "non-partant",
+    "ANNULE": "annule", "ANNULEE": "annule",
     "RESULTAT": "resultat", "RESULTAT DEFINITIF": "resultat", "OFFICIEL": "resultat",
 }
 

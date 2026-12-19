@@ -18,10 +18,10 @@ const horseSex=p=>['F','H','M'].includes(p.sex)?p.sex:null;
 // Statuts des engagements : toujours afficher le statut enregistré, sans l'inférer.
 function engagementStatus(entry,sex){
   const raw=normalizeSearch(entry?.statut||entry?.status||'').replace(/\s+/g,'');
-  const kind=({engage:'engage',engagee:'engage',declare:'declare',declaree:'declare',partant:'partant',partante:'partant',forfait:'forfait'})[raw];
+  const kind=({engage:'engage',engagee:'engage',declare:'declare',declaree:'declare',partant:'partant',partante:'partant',forfait:'forfait',annule:'annule',annulee:'annule'})[raw];
   if(!kind)return null;
   const feminine=sex==='F';
-  const label=kind==='forfait'?'Forfait':kind==='engage'?(feminine?'Engagée':'Engagé'):kind==='declare'?(feminine?'Déclarée':'Déclaré'):(feminine?'Partante':'Partant');
+  const label=kind==='annule'?'Course annulée':kind==='forfait'?'Forfait':kind==='engage'?(feminine?'Engagée':'Engagé'):kind==='declare'?(feminine?'Déclarée':'Déclaré'):(feminine?'Partante':'Partant');
   return {kind,label};
 }
 const sexNames={F:'Femelle',H:'Hongre',M:'Mâle'};

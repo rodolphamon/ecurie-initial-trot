@@ -70,7 +70,14 @@ export function sameRace(left: RaceRef, right: RaceRef) {
 
 export function sameStart(left: RaceRef, right: RaceRef) {
   const a = programmeNumber(left.numero), b = programmeNumber(right.numero);
-  return sameRace(left, right) && (!a || !b || a === b);
+  if (a && b && a !== b) return false;
+  if (sameRace(left, right)) return true;
+  const code = String(left.course || "").trim().toUpperCase();
+  const [, groupA] = courseTitle(left.prix), [, groupB] = courseTitle(right.prix);
+  return Boolean(a && b && /^R\d+C\d+$/.test(code) && code === String(right.course || "").trim().toUpperCase() &&
+    courseDiscipline(left.type || left.discipline) && courseDiscipline(right.type || right.discipline) &&
+    !(groupA && groupB && groupA !== groupB) &&
+    sameRace({...left, prix: undefined}, {...right, prix: undefined}));
 }
 
 type PMUCandidate = { code: string; venue: string; venueCode?: string; venueLabels?: string[]; race: Record<string, any> };

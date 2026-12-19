@@ -210,6 +210,9 @@ def galop_status(summary):
     heading = pmu.normalize(summary)
     if heading.startswith("ARRIVEE OFFICIELLE"):
         return "officiel"
+    if heading.startswith("ARRIVEE NON ENREGISTREE"):
+        # La liste est validée séparément contre le nombre officiel de partants.
+        return "partant"
     for prefix, status in (
         ("APRES PARTANTS PROBABLES", "partant-probable"),
         ("APRES PARTANTS", "partant"),
@@ -230,9 +233,13 @@ def galop_race(body, day, path, profiles, checked_at, strict=False):
     title = re.search(r"<h1\b[^>]*>(.*?)</h1>", body, re.I | re.S)
     phase = re.search(r'<strong class="green">(.*?)</strong>', body, re.I | re.S)
     table = re.search(r"<table\b[^>]*>(.*?)</table>", body, re.I | re.S)
-    if not all((header, title, phase, table)):
+    if not all((header, title, phase)):
         if strict:
-            raise ValueError("Identité, phase ou liste France Galop illisible")
+            raise ValueError("Identité ou phase France Galop illisible")
+        return []
+    if not table:
+        if strict:
+            raise ValueError("France Galop ne publie pas de liste nominative sur cette course")
         return []
     race_number, discipline, program, dmy, hour, minute, venue, racing_type = header.groups()
     if datetime.strptime(dmy, "%d/%m/%Y").date().isoformat() != day:
@@ -249,7 +256,8 @@ def galop_race(body, day, path, profiles, checked_at, strict=False):
         if len(cells) != len(columns):
             continue
         fields = dict(zip(columns, cells))
-        runner = re.fullmatch(r"(.+?)\s+([FHM])\.[A-Z. ]+?(\d{1,2})\s+a\.", fields.get("CHEVAL", ""), re.I)
+        runner = re.fullmatch(r"(.+?)\s+([FHM])\.[A-Z. ]+?(\d{1,2})\s+a\."
+                              r"(?:\s*(?:\.{3}|…)\s*)?(?:\s*\(Sup\.\))?", fields.get("CHEVAL", ""), re.I)
         if not runner:
             continue
         name, sex, age = runner.groups()

@@ -428,7 +428,9 @@
         "reduction_km": "1′15″9",
         "ferrure": "D4",
         "entraineur": "M. DAOUGABEL",
-        "surface": "Sable"
+        "surface": "Sable",
+        "id_course_pmu": "2026-11-29|BEA|820103",
+        "prix_pmu": "Prix Weldom Beaumont"
       },
       {
         "date": "2026-10-30",
@@ -851,7 +853,13 @@
         "distance": 1300,
         "partants": 14,
         "allocation": 25900,
-        "allocation_place": 0
+        "allocation_place": 0,
+        "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/25112026/R1/C2/participants",
+        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/25112026/R1/C2",
+        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
+        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf",
+        "id_course_pmu": "2026-11-25|DEA|1222",
+        "prix_pmu": "Prix du Moulin de Tercey"
       },
       {
         "date": "2026-10-31",
@@ -1283,112 +1291,6 @@
         "course_url": "https://www.equidia.fr/courses/2026-09-03/R2/C3",
         "allocation_place": 0,
         "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/03092026/R2/C3",
-        "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
-        "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
-      },
-      {
-        "date": "2026-11-25",
-        "hippodrome": "Deauville",
-        "rang": "9",
-        "officiel": true,
-        "statut": "officiel",
-        "source_description": "Résultat officiel — Écurie Initial",
-        "arrivee": [
-          {
-            "rang": 1,
-            "numero": 9,
-            "cheval": "LE TEXAN",
-            "jockey": "T.TRULLIER"
-          },
-          {
-            "rang": 2,
-            "numero": 5,
-            "cheval": "ROYAL RIZZI",
-            "jockey": "E.VERHESTRAETEN"
-          },
-          {
-            "rang": 3,
-            "numero": 1,
-            "cheval": "DRIBBLE",
-            "jockey": "G.ROTH LE VAILLANT"
-          },
-          {
-            "rang": 4,
-            "numero": 7,
-            "cheval": "OLYMPIQUE",
-            "jockey": "A.CRASTUS"
-          },
-          {
-            "rang": 5,
-            "numero": 4,
-            "cheval": "ZEN STORM",
-            "jockey": "M.GRANDIN"
-          },
-          {
-            "rang": 6,
-            "numero": 8,
-            "cheval": "LOUKPAN",
-            "jockey": "T.PICCONE"
-          },
-          {
-            "rang": 7,
-            "numero": 3,
-            "cheval": "WHY NOT",
-            "jockey": "M.LERNER"
-          },
-          {
-            "rang": 8,
-            "numero": 14,
-            "cheval": "ALGARADE",
-            "jockey": "E.HARDOUIN"
-          },
-          {
-            "rang": 9,
-            "numero": 11,
-            "cheval": "GONAFOOT",
-            "jockey": "A.MADAMET"
-          },
-          {
-            "rang": 10,
-            "numero": 10,
-            "cheval": "ILOVEYOUMIAMOR",
-            "jockey": "H.JOURNIAC"
-          },
-          {
-            "rang": 11,
-            "numero": 13,
-            "cheval": "PARTIE ROCKET",
-            "jockey": "F.VALLE SKAR"
-          },
-          {
-            "rang": 12,
-            "numero": 6,
-            "cheval": "MACK THE KNIFE",
-            "jockey": "C.LECOEUVRE"
-          },
-          {
-            "rang": 13,
-            "numero": 12,
-            "cheval": "MICHELLE",
-            "jockey": "J.CLAUDIC"
-          }
-        ],
-        "prix": "Prix du moulin de tercey",
-        "type": "Plat",
-        "type_course": "Handicap",
-        "distance": 1300,
-        "partants": 14,
-        "allocation": 25900,
-        "entraineur": "G.PANNIER",
-        "jockey": "A.MADAMET",
-        "course": "R1C2",
-        "numero": 11,
-        "details_source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/25112026/R1/C2/participants",
-        "course_url": "https://www.equidia.fr/courses/2026-11-25/R1/C2",
-        "video_url": "https://www.equidia.fr/courses/2026-11-25/R1/C2",
-        "video_source": "equidia_course",
-        "allocation_place": 0,
-        "allocation_place_source_url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/25112026/R1/C2",
         "allocation_place_verification": "Barème France Galop identifié par les cinq allocations publiées",
         "allocation_place_rules_url": "https://www.france-galop.com/sites/default/files/2026-03/02_cg-2026-bo_3ter_du_3_mars_2026_optimized.pdf"
       }
@@ -13931,7 +13833,9 @@
         "motif_annulation": "Réunion d'Amiens du 18 novembre 2026 annulée",
         "notifier_partant": false,
         "surface": "Gazon",
-        "type_course": "Course à conditions"
+        "type_course": "Course à conditions",
+        "id_course_pmu": "2026-11-18|AMI|6508",
+        "source_pmu_annulation": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18112026"
       },
       {
         "date": "2026-12-08",

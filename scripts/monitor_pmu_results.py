@@ -415,7 +415,7 @@ def due_events(data, current, early_minutes=0, archived=False):
         if not isinstance(events, list):
             continue
         for evt in events:
-            if not isinstance(evt, dict) or evt.get("statut", "").lower() not in STATUSES:
+            if not isinstance(evt, dict) or evt.get("reunion_annulee") or evt.get("statut", "").lower() not in STATUSES:
                 continue
             day, hour = evt.get("date", ""), evt.get("heure", "")
             bib = number(evt.get("numero"))
@@ -470,6 +470,7 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None, include_
     print(f"[PMU] Date Paris : {current.isoformat(timespec='minutes')} ; {len(events)} partant(s) à examiner")
     cache = {}
     updates = []
+    cancelled = []
     for day in days:
         if evidence is not None:
             evidence["sources"].add("PMU")
@@ -514,6 +515,17 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None, include_
                 print(f"[PMU] {slug} : course et cheval non vérifiés de façon unique")
                 continue
             code, race, runner = resolved
+            if race.get("statut") == "COURSE_ANNULEE":
+                # La déclaration reste dans l'historique, sans classement ni alerte.
+                confirmed = {"statut": "annule", "course": code, "source_pmu": url,
+                             "verification_pmu_le": current.isoformat()}
+                cancelled.append((evt, confirmed))
+                if finalized is not None:
+                    finalized.add(event_key((slug, evt, bib)))
+                if evidence is not None:
+                    evidence["results"].append({"horse": slug, "date": day, "course": code, "status": "annule"})
+                print(f"[PMU] ANNULATION CONFIRMÉE : {slug}, {code}, n°{bib}")
+                continue
             rank, err = rank_in_arrival(race, bib)
             incident = explicit_incident(race, runner)
             if not rank and not incident:
@@ -561,8 +573,10 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None, include_
                 evidence["errors"].append({"source": "PMU", "horse": slug, "date": day, "reason": type(exc).__name__})
             print(f"[PMU] {slug} : donnée non exploitable : {str(exc)[:180]}", file=sys.stderr)
     geny_programmes = {}
+    cancelled_rows = {id(evt) for evt, _ in cancelled}
     for slug, evt, bib in events:
-        if (not horse_names.get(slug) or current-local_time(evt["date"], evt["heure"]) < timedelta(minutes=15)
+        if (id(evt) in cancelled_rows or not horse_names.get(slug)
+                or current-local_time(evt["date"], evt["heure"]) < timedelta(minutes=15)
                 or any(other == slug and same_start(saved, evt) for other, saved in updates)):
             continue
         if finalized is not None and event_key((slug, evt, bib)) in finalized:
@@ -587,6 +601,8 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None, include_
     if is_dry_run:
         print(f"[PMU] Essai à blanc : {len(updates)} performance(s) repérée(s), aucune écriture")
         return False
+    for event, confirmed in cancelled:
+        event.update(confirmed)
     enriched = enrich_existing(data)
     for slug, row in catchup:
         if row["date"] not in cache:
@@ -603,7 +619,7 @@ def apply(data, current, is_dry_run=False, probe=False, finalized=None, include_
             enriched |= add_official_details(row, race, runner, rank)
         except (ValueError, OSError, urllib.error.URLError) as exc:
             print(f"[PMU] Détails indisponibles pour {slug} : {exc}", file=sys.stderr)
-    if not updates and not enriched:
+    if not updates and not cancelled and not enriched:
         print("[PMU] Aucune modification")
         return False
     # Ne pas modifier d'autres données : insertion uniquement de performances vérifiées.
@@ -766,8 +782,11 @@ if __name__ == "__main__":
         changed = apply(original, started, is_dry_run=not args.apply, probe=args.probe, evidence=evidence)
     if args.report:
         finished = datetime.now(PARIS)
+        overdue = due_events(original, finished)
+        overdue.extend(entry for entry in due_events(original, finished, archived=True)
+                       if event_key(entry) in evidence["targets"])
         missing = [{"horse": slug, "date": event["date"], "course": event.get("course"), "hippodrome": event["hippodrome"]}
-                   for slug, event, _ in due_events(original, finished)
+                   for slug, event, _ in overdue
                    if finished-local_time(event["date"], event["heure"]) >= timedelta(minutes=15)]
         report = {"cycle_id": os.environ.get("GITHUB_RUN_ID", str(uuid4())) + ":" + os.environ.get("GITHUB_RUN_ATTEMPT", "1"),
                   "started_at": started.isoformat(), "finished_at": finished.isoformat(),

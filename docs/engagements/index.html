@@ -137,7 +137,7 @@ const paris=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"n
 const day=s=>new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Paris"}).format(new Date(s+"T12:00:00Z"));
 let rows=[],filter="engagements",courseFields=[];
 const isPartant=e=>e.statut==="partant"||e.statut==="declare";
-const isEngagement=e=>!["forfait","elimine","non-partant"].includes(e.statut);
+const isEngagement=e=>!e.reunion_annulee&&!["forfait","elimine","non-partant","annule"].includes(e.statut);
 const subset=x=>filter==="tous"||filter==="partants"&&isPartant(x.e)||filter==="engagements"&&isEngagement(x.e);
 function render(){
 document.getElementById("n-tous").textContent="("+rows.length+")";
@@ -149,7 +149,7 @@ const byDate=new Map();
 for(const x of visible){if(!byDate.has(x.e.date))byDate.set(x.e.date,[]);byDate.get(x.e.date).push(x);}
 calendar.innerHTML=Array.from(byDate,([date,ev])=>'<section><div class="day"><h2>'+esc(day(date))+'</h2></div><div class="events">'+ev.map(({horse,id,e})=>{
 const cancelled=e.reunion_annulee||(id==='andresy'&&e.date==='2026-11-18'&&/amiens/i.test(e.hippodrome||''));
- const label=cancelled?'RÉUNION ANNULÉE':genderLabel(e.statut,horse);
+ const label=cancelled?'RÉUNION ANNULÉE':e.statut==="annule"?'COURSE ANNULÉE':genderLabel(e.statut,horse);
 const time=/^\d{2}:\d{2}$/.test(e.heure||"")?e.heure.replace(":"," h "):null;
 // Conserver le nom du prix pour les engagements ; alléger les cartes déclarées et partantes, quel que soit le filtre.
 const detailParts=isPartant(e)?[e.type_course||e.type,e.surface,e.distance]:[e.prix||e.type,e.type_course,e.surface,e.distance];

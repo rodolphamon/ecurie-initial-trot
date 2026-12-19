@@ -8,6 +8,14 @@ import {stripTypeScriptTypes} from 'node:module';
 import vm from 'node:vm';
 import {mergeEngagements, samePublishedRace} from "../../docs/chevaux/assets/engagements-merge.js";
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+const legacyStart={date:"2026-11-29",hippodrome:"Beaumont-de-Lomagne",course:"R5C5",
+  numero:"15",type:"Attelé",prix:"Prix Jean-François Maury"};
+const officialStart={...legacyStart,numero:15,type:"Trot attelé",prix:"Prix Weldom Beaumont"};
+assert.equal(sameStart(legacyStart,officialStart),true);
+assert.equal(sameStart(legacyStart,{...officialStart,numero:16}),false);
+assert.equal(sameStart(legacyStart,{...officialStart,course:"R5C6"}),false);
+assert.equal(sameStart({...legacyStart,id_course_pmu:"A"},{...officialStart,id_course_pmu:"B"}),false);
+assert.equal(mergeEngagements([{...legacyStart,statut:"annule"}],[{...legacyStart,statut:"partant"}])[0].statut,"annule");
 const nativeCode=read('../../supabase/functions/push-dispatch/native-fcm.ts');
 const nativeAllowlist=nativeCode.slice(nativeCode.indexOf('export function eligibleNativeAlert')).replace(/^export /gm,'');
 const code=stripTypeScriptTypes(nativeAllowlist+'\n'+read('../../supabase/functions/push-dispatch/delivery-policy.ts').replace(/^import .*;\n/gm,'').replace(/^export /gm,'')+'\n'+read('../../supabase/functions/push-dispatch/index.ts').replace(/^import [^;]*;\n/gm,''));

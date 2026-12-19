@@ -1,6 +1,6 @@
 const stages = new Map([['ENGAGE', 0], ['ENGAGEE', 0], ['PARTANT PROBABLE', 1],
   ['PARTANTE PROBABLE', 1], ['DECLARE', 2], ['DECLAREE', 2], ['PARTANT', 3], ['PARTANTE', 3]]);
-const withdrawn = new Set(['FORFAIT', 'ELIMINE', 'ELIMINEE', 'NON PARTANT', 'NON PARTANTE', 'NP']);
+const withdrawn = new Set(['FORFAIT', 'ELIMINE', 'ELIMINEE', 'NON PARTANT', 'NON PARTANTE', 'NP', 'ANNULE', 'ANNULEE']);
 const references = ['id_course_pmu', 'id_course_france_galop', 'id_course_geny', 'id_course_letrot'];
 const aliases = {
   BORDEAUXLEBOUSCAT: 'BORDEAUX', BORDEAUXBOUSCAT: 'BORDEAUX', LEBOUSCAT: 'BORDEAUX', BOUSCAT: 'BORDEAUX',

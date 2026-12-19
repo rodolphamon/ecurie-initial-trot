@@ -1,5 +1,5 @@
 from contextlib import redirect_stdout
-from datetime import datetime
+from datetime import datetime, timedelta
 from io import StringIO
 import json
 from pathlib import Path
@@ -9,11 +9,14 @@ from urllib.error import HTTPError
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
+from course_identity import same_start
 from effectif_hippique import in_stable
 from geny_programme import GenyPause, ORIGIN, check_pause, declarations, discover, official_result, pause_provider, programme, race_details
 from monitor_pmu_results import pmu_partants_published, resolve_race
+import monitor_pmu_results as pmu
 from rapport_cycle_hippique import build, read_results, show_status
 from synchroniser_engagements_contributions import deduplicate_results
+from synchroniser_sources_hippiques import galop_race
 
 
 DAY = "2026-12-19"
@@ -121,6 +124,53 @@ class HippiqueTests(unittest.TestCase):
         self.assertFalse(in_stable("grand-chelem", "2026-12-14"))
         self.assertTrue(in_stable("grand-chelem", "2026-12-15"))
         self.assertFalse(in_stable("autre", DAY, {"date_sortie": "2026-12-18"}))
+
+    def test_confirmed_result_already_saved_under_its_official_title(self):
+        event = {"date": DAY, "hippodrome": "Bordeaux", "course": "R9C5", "numero": "7",
+                 "heure": "10:00", "type": "Attelé", "prix": "Prix commercial", "statut": "partant"}
+        official = {**event, "hippodrome": "Bordeaux-Le Bouscat", "prix": "Prix officiel",
+                    "type": "Trot attelé", "numero": 7, "officiel": True, "rang": "7e"}
+        self.assertTrue(same_start(event, official))
+        self.assertFalse(same_start(event, {**official, "course": "R9C4"}))
+        self.assertFalse(same_start(event, {**official, "numero": 9}))
+        self.assertFalse(same_start(event, {**official, "type": "Monté"}))
+        self.assertFalse(same_start({**event, "id_course_pmu": "first"}, {**official, "id_course_pmu": "other"}))
+        data = {"engagements": {"test-ei": [event]}, "performances": {"test-ei": [official]}}
+        self.assertEqual(pmu.due_events(data, START), [])
+
+    def test_cancelled_race_finishes_without_a_result(self):
+        event = {"date": DAY, "hippodrome": "Bordeaux", "course": "R9C5", "numero": 7,
+                 "heure": "11:30", "type": "Plat", "prix": "Prix X", "statut": "partant"}
+        race = {"numOrdre": 5, "discipline": "PLAT", "libelle": "Prix X", "statut": "COURSE_ANNULEE"}
+        data = {"engagements": {"test-ei": [event]}, "performances": {}}
+        evidence = {"targets": set(), "sources": set(), "errors": [], "results": []}
+        with TemporaryDirectory() as work, redirect_stdout(StringIO()):
+            paths = Path(work)
+            profiles = paths / "chevaux.json"
+            profiles.write_text(json.dumps({"horses": [HORSE]}))
+            fixtures = {"reunions": [{"numOfficiel": 9, "hippodrome": "Bordeaux", "courses": [race]}]}
+            with patch.object(pmu, "DATA", paths / "editorial.json"), patch.object(pmu, "HORSES", profiles), \
+                patch.object(pmu, "fetch_programme", return_value=(fixtures, "https://www.pmu.fr/turf/")), \
+                patch.object(pmu, "fetch_participants", return_value=[{"nom": HORSE["name"], "numPmu": 7}]), \
+                patch.object(pmu, "geny_result") as fallback:
+                self.assertTrue(pmu.apply(data, START, evidence=evidence))
+                fallback.assert_not_called()
+        self.assertEqual(event["statut"], "annule")
+        self.assertEqual(data["performances"], {})
+        self.assertEqual(evidence["results"][0]["status"], "annule")
+        self.assertEqual(pmu.due_events(data, START+timedelta(days=3), archived=True), [])
+
+    def test_france_galop_accepts_supplement_and_keeps_arrival_pending(self):
+        page = ('<h1>Prix X</h1><p>5ème (P/ 1234) — 19/12/2026 16h30, Bordeaux PLAT , 1600 mètres</p>'
+                '<strong class="green">ARRIVEE NON ENREGISTREE :</strong> 1 Partants Définitifs'
+                '<table><tr><th>N°</th><th>Cheval</th><th>Corde</th></tr>'
+                '<tr><td>7</td><td>CHEVAL EI H.PS. 4 a. ... (Sup.)</td><td>3</td></tr></table>')
+        [(_, event)] = galop_race(page, DAY, "/fr/course/detail/2026/P/test", [HORSE], START.isoformat(), strict=True)
+        self.assertEqual((event["statut"], event["numero"], event["corde"]), ("partant", 7, 3))
+        self.assertNotIn("rang", event)
+        with self.assertRaises(ValueError):
+            galop_race(page.replace("1 Partants", "2 Partants"), DAY, "/fr/course/detail/2026/P/test",
+                       [HORSE], START.isoformat(), strict=True)
 
     def test_missing_coherence_proofs_fail(self):
         with TemporaryDirectory() as work:
