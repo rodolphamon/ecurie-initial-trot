@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { Fault, GitHub, flows, syncCoverage } from "../../supabase/functions/github-sync-watchdog/github.ts";
+import { Fault, GitHub, discoveryHandoff, flows, syncCoverage } from "../../supabase/functions/github-sync-watchdog/github.ts";
 import { control, minute } from "../../supabase/functions/github-sync-watchdog/engine.ts";
 import { due } from "../../supabase/functions/github-sync-watchdog/alerts.ts";
 
@@ -43,6 +43,12 @@ assert.deepEqual(downloads, ["/artifacts/456/zip", "/jobs/313/logs"]);
 assert.equal(report.source, "logs");
 assert.equal(report.matches, 1);
 assert.equal(report.quality, "ok");
+const transmitted = {...discovery,handoff_pending:[],handoff_issues:[],handoff_status:"success",
+  handoff_checked_at:iso(now-18*minute)};
+assert.equal(discoveryHandoff(transmitted,now-20*minute,now-17*minute).quality,"ok");
+assert.equal(discoveryHandoff({...transmitted,handoff_pending:[{slug:"memphis-belle"}]},
+  now-20*minute,now-17*minute).quality,"partial");
+assert.throws(()=>discoveryHandoff(discovery,now-20*minute,now-17*minute),{code:"handoff_format"});
 assert.equal(syncCoverage(
   { contributions_lues: 21, chevaux_a_synchroniser: [], resultats_a_synchroniser: [], anomalies: [{}] },
   { "réunions_PMH_LeTROT_lues": 6, courses_France_Galop_lues: 100, "écritures": [], anomalies: [] },

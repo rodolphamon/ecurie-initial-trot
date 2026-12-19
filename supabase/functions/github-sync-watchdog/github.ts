@@ -56,6 +56,17 @@ function timestampInJob(value:string,start:number,end:number) {
   return !!at && at>=start-5000 && at<=end+60000;
 }
 
+export function discoveryHandoff(doc:any,start:number,end:number,legacyLog=false) {
+  const details=coverage(doc,start,end,legacyLog);
+  if(!Array.isArray(doc.handoff_pending)||
+     (doc.handoff_issues!==undefined&&!Array.isArray(doc.handoff_issues)))throw new Fault("handoff_format");
+  if(doc.handoff_status!==undefined&&(!["success","partial"].includes(doc.handoff_status)||
+     !timestampInJob(doc.handoff_checked_at,start,end)))throw new Fault("handoff_format");
+  const missing=doc.handoff_pending.length, issues=doc.handoff_issues?.length??0;
+  return {...details,missing,errors:details.errors+issues,
+    quality:missing||issues||doc.handoff_status==="partial"?"partial":details.quality};
+}
+
 export function syncCoverage(sync:any,sources:any,cycle?:any) {
   if(!sync||!validID(sync.contributions_lues)||!Array.isArray(sync.chevaux_a_synchroniser)||
     !Array.isArray(sync.resultats_a_synchroniser)||!Array.isArray(sync.anomalies)||
@@ -180,13 +191,17 @@ export class GitHub {
   }
   async inspect(flow:Flow,r:Run):Promise<Proof> {
     const jobs=await this.json("/runs/"+r.id+"/attempts/"+r.attempt+"/jobs?per_page=5");
-    const job=Array.isArray(jobs?.jobs)?jobs.jobs.find((j:any)=>j.name===(flow==="sync"?"verifier":"discovery")):undefined;
-    const at=Date.parse(job?.completed_at),start=Date.parse(job?.started_at);
-    if(!at||!start||!validID(job?.id)||at>Date.now()+60000||
-      !["success","failure"].includes(job?.conclusion)||job.run_id!==r.id)throw new Fault("job_unverified");
-    const good=(prefix:string)=>Array.isArray(job.steps)&&job.steps.some((s:any)=>
+    const list=Array.isArray(jobs?.jobs)?jobs.jobs:[];
+    const job=list.find((j:any)=>j.name===(flow==="sync"?"verifier":"discovery"));
+    const handoff=flow==="discovery"?list.find((j:any)=>j.name==="handoff"):undefined;
+    const publication=handoff||job;
+    const at=Date.parse(publication?.completed_at),start=Date.parse(job?.started_at);
+    if(!at||!start||at<start||at>Date.now()+60000||![job,publication].every(step=>
+      validID(step?.id)&&["success","failure"].includes(step?.conclusion)&&step.run_id===r.id))
+      throw new Fault("job_unverified");
+    const good=(prefix:string,step=job)=>Array.isArray(step.steps)&&step.steps.some((s:any)=>
       typeof s?.name==="string"&&s.name.startsWith(prefix)&&s.conclusion==="success");
-    const proof={run:r.id,attempt:r.attempt,at,quality:"ok",job:job.id};
+    const proof={run:r.id,attempt:r.attempt,at,quality:"ok",job:publication.id};
     const proven = (details:ReturnType<typeof coverage>|ReturnType<typeof syncCoverage>) => ({
       ...proof,...details,quality:r.conclusion==="success"?details.quality:"partial",
     });
@@ -195,6 +210,8 @@ export class GitHub {
         return {...proof,quality:"missing_sync"};
     }else if(!good("Rechercher indépendamment")||!good("Rendre visibles les trous")){
       return {...proof,quality:"missing_scan"};
+    }else if(handoff&&handoff.conclusion==="success"&&!good("Vérifier les deux bases",handoff)){
+      return {...proof,quality:"missing_handoff"};
     }
     let artifacts:any[]=[];
     try {
@@ -203,7 +220,8 @@ export class GitHub {
     }catch(error){
       if(error instanceof Fault&&error.code==="rate_limit")throw error;
     }
-    const art=artifacts.filter((a:any)=>a.name===reports[flow]&&!a.expired&&
+    const reportName=handoff?"PMU-handoff-verification":reports[flow];
+    const art=artifacts.filter((a:any)=>a.name===reportName&&!a.expired&&
       a.workflow_run?.id===r.id&&timestampInJob(a.created_at,start,at)&&validID(a.id))
       .sort((a:any,b:any)=>Date.parse(b.created_at)-Date.parse(a.created_at)||b.id-a.id)[0];
     if(art&&art.size_in_bytes>0&&art.size_in_bytes<=downloadLimit){
@@ -213,17 +231,21 @@ export class GitHub {
         const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),n=>n.toString(16).padStart(2,"0")).join("");
         if(art.digest!=="sha256:"+hash)throw new Fault("report_digest");
         const docs=this.unzip(bytes);
-        const details=flow==="discovery"?coverage(docs["partants-discovery.json"],start,at):
-          syncCoverage(docs["coherence-partants.json"],docs["coherence-sources.json"],docs["coherence-cycle.json"]);
+        const doc=docs["partants-discovery.json"];
+        const details=flow==="sync"?
+          syncCoverage(docs["coherence-partants.json"],docs["coherence-sources.json"],docs["coherence-cycle.json"]):
+          handoff?discoveryHandoff(doc,start,at):coverage(doc,start,at);
         return {...proven(details),source:"artifact",artifact:art.id};
       }catch(error){
         if(error instanceof Fault&&error.code==="rate_limit")throw error;
       }
     }
-    const docs=logReports(decoder.decode(await this.download("/jobs/"+job.id+"/logs")));
+    const docs=logReports(decoder.decode(await this.download("/jobs/"+publication.id+"/logs")));
     if(flow==="sync")return {...proven(syncCoverage(docs.sync,docs.sources,docs.cycle)),source:"logs"};
     if(!timestampInJob(docs.discovery?.log_at,start,at))throw new Fault("report_timestamp");
-    return {...proven(coverage(docs.discovery,start,at,!docs.discovery.checked_at)),source:"logs"};
+    const legacy=!docs.discovery.checked_at;
+    const discovery=handoff?discoveryHandoff(docs.discovery,start,at,legacy):coverage(docs.discovery,start,at,legacy);
+    return {...proven(discovery),source:"logs"};
   }
 
   async download(path:string) {

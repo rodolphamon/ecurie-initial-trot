@@ -222,11 +222,15 @@ def main():
         print('EI_HANDOFF_MERGE_ISSUES ' + json.dumps(issues, ensure_ascii=False))
         pending = handoff(report, editorial, contributions, now)
         report['handoff_pending'] = pending
+        report['handoff_issues'] = issues
+        report['handoff_checked_at'] = now.isoformat()
+        report['handoff_status'] = 'success' if report['complete'] and not (pending or issues) else 'partial'
         args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
         if json.dumps(editorial, sort_keys=True) != old:
             editorial_path.write_text(json.dumps(editorial, ensure_ascii=False, indent=2) + '\n')
         print('EI_HANDOFF_PENDING ' + json.dumps(pending, ensure_ascii=False))
-        return 3 if pending else 0
+        print('EI_DISCOVERY_REPORT ' + json.dumps(report, ensure_ascii=False), flush=True)
+        return 3 if pending or issues else 0
 
     profiles = {h['id']: h for h in json.loads(pmu.HORSES.read_text())['horses']
                 if h.get('active', True)}

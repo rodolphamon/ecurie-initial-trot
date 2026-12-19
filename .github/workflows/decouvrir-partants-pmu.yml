@@ -96,11 +96,23 @@ jobs:
               git fetch --no-tags origin main
               if ! git merge-base --is-ancestor "$expected" FETCH_HEAD; then sleep 3; continue; fi
             fi
-            if [[ "$status" == 3 ]]; then
-              echo "::error::Partant détecté mais non répliqué dans les deux bases ; référence transmise au moteur Supabase existant."
-              exit 3
-            fi
-            python -c "import json; r=json.load(open('test-results/partants-discovery.json')); assert r['complete'], 'Couverture PMU incomplète'"
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          report = json.loads(Path("test-results/partants-discovery.json").read_text())
+          if report["handoff_status"] not in ("success", "partial") or not report["checked_races"]:
+              raise SystemExit("Rapport de transmission invalide")
+          pending = len(report["handoff_pending"])
+          label = "Partiel" if report["handoff_status"] == "partial" else "Succès"
+          summary = (f"## Recherche de partants PMU — {label}\n\n"
+                     f"Courses contrôlées **{report['checked_races']}/{report['programmed_races']}** · "
+                     f"Références à répliquer **{pending}**.\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
+              file.write(summary)
+          if label == "Partiel":
+              print("::warning::Recherche ou réplication des partants partielle. Consulter le rapport de transmission.")
+          PY
             exit 0
           done
           echo "::error::Transmission GitHub non confirmée après trois tentatives"
