@@ -125,9 +125,107 @@ def run_case(engine, viewport):
     browser.close()
 
 
+PUBLIC_SDK = """
+window.auditPublicAbortCount = 0;
+const release = new Promise(resolve=>{window.auditReleasePublic=resolve;});
+export function createClient(){
+  return {from(table){return {select(){return this;},
+    abortSignal(signal){
+      const canceled=new Promise((_,reject)=>signal.addEventListener('abort',()=>{
+        window.auditPublicAbortCount++;
+        reject(signal.reason);
+      },{once:true}));
+      return Promise.race([canceled,release.then(()=>fetch('/audit-live/'+table,{signal})
+        .then(response=>response.json()))]);
+    }
+  };}};
+}
+"""
+
+
+def run_public_loading(engine):
+    """Use the production pages with delayed public API requests and synthetic rows."""
+    horse = {"id": "test-cheval", "name": "CHEVAL AUDIT", "discipline": "Plat", "casaque": "galop",
+             "trainer": "Entraîneur publié", "newHorse": True, "active": True}
+    race = {"date": "2099-12-01", "hippodrome": "Deauville", "course": "R1C2",
+            "prix": "Prix audit", "statut": "engage", "heure": "14:00"}
+    fixtures = {
+        "/chevaux/data/chevaux.json": {"horses": [horse]},
+        "/chevaux/data/editorial.json": {"engagements": {horse["id"]: [race]}, "performances": {}},
+        "/chevaux/data/partants-courses.json": {"courses": []},
+        "/data/effectif-trot.json": {"horses": {}},
+        "/data/effectif-galop.json": {"horses": []},
+    }
+    tables = {
+        "ei_effectif_gestion": [{"cheval_slug": horse["id"], "nom": horse["name"],
+            "discipline": horse["discipline"], "casaque": horse["casaque"],
+            "entraineur": "Entraîneur actualisé", "actif": True, "nouveau": True}],
+        "ei_contributions_engagements": [{"cheval_slug": horse["id"],
+            "engagements": [{**race, "statut": "partant"}]}],
+    }
+    with engine.launch(headless=True) as browser:
+        for path, selector in (("/engagements/", "#calendar .event"), ("/chevaux/", "#cards .horse-card")):
+            for recover in (False, True):
+                context = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
+                page = context.new_page()
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+
+                def respond(route):
+                    url = urlsplit(route.request.url)
+                    if url.hostname != urlsplit(ORIGIN).hostname or route.request.method != "GET":
+                        return route.abort()
+                    if url.path == "/application/supabase-client.js":
+                        return route.fulfill(content_type="application/javascript", body=PUBLIC_SDK)
+                    if url.path in fixtures:
+                        return route.fulfill(json=fixtures[url.path])
+                    if url.path.startswith("/audit-live/"):
+                        return route.fulfill(json={"data": tables.get(url.path.rsplit("/", 1)[-1], []), "error": None})
+                    if url.path.startswith("/application/"):
+                        return route.abort()
+                    source = (ROOT / "docs" / unquote(url.path).lstrip("/")).resolve()
+                    if source.is_dir():
+                        source /= "index.html"
+                    if source.is_relative_to(ROOT / "docs") and source.is_file():
+                        return route.fulfill(content_type=mimetypes.guess_type(source.name)[0] or "application/octet-stream",
+                                             body=source.read_bytes())
+                    return route.fulfill(status=404)
+
+                page.route("**/*", respond)
+                page.goto(ORIGIN + path, wait_until="domcontentloaded")
+                page.locator(selector).filter(has_text=horse["name"]).wait_for(timeout=3000)
+                if path == "/engagements/":
+                    assert "Engagé" in page.locator(selector).inner_text()
+                    page.locator('[data-filter="tous"]').click()
+                else:
+                    page.locator("#filter-horse").select_option(horse["id"])
+                    assert "Entraîneur publié" in page.locator(selector).inner_text()
+                if recover:
+                    page.wait_for_function("typeof window.auditReleasePublic==='function'")
+                    page.evaluate("window.auditReleasePublic()")
+                    if path == "/engagements/":
+                        page.locator(selector).filter(has_text="Partant").wait_for()
+                        assert page.locator('[data-filter="tous"]').get_attribute("aria-pressed") == "true"
+                    else:
+                        page.locator(selector).filter(has_text="Entraîneur actualisé").wait_for()
+                        assert page.locator("#filter-horse").input_value() == horse["id"]
+                else:
+                    page.wait_for_function("window.auditPublicAbortCount>0", timeout=7000)
+                    assert horse["name"] in page.locator(selector).inner_text()
+                    if path == "/engagements/":
+                        page.locator("#calendar-status").wait_for(state="visible")
+                    else:
+                        assert "Effectif publié" in page.get_by_role("status").all_text_contents()
+                assert not errors, errors
+                context.close()
+    print(f"[OK] {engine.name} 390px : calendrier et chevaux avant les réponses Supabase, échec borné et actualisation sans perdre le filtre")
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         for engine, viewport in [(playwright.chromium, {"width": 1280, "height": 900}),
                                  (playwright.chromium, {"width": 390, "height": 844}),
                                  (playwright.webkit, {"width": 390, "height": 844})]:
             run_case(engine, viewport)
+        for engine in (playwright.chromium, playwright.webkit):
+            run_public_loading(engine)
