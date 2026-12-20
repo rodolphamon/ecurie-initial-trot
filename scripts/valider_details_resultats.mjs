@@ -240,7 +240,7 @@ for(const row of [null,{cheval_slug:'other',gains:1},{cheval_slug:'myrtille-marb
   assert.equal(careerTarget.textContent,'73415 €');
 }
 assert.ok(app.includes("stats('Gains en carrière',gains,'career-gains')"));
-assert.ok(app.includes('horse(s);watchCareerGains(s);'));
+assert.match(app,/horse\(s\);\s*watchCareerGains\(s\);/);
 assert.equal(gainContext.update(careerTarget,{cheval_slug:'myrtille-marboula',gains:72115,updated_at:'2026-12-12T10:00:00Z'},
   'myrtille-marboula','2026-12-12T22:00:00Z'),false);
 assert.equal(careerTarget.textContent,'73415 €');

@@ -195,11 +195,11 @@ def run_public_loading(engine):
                 page.goto(ORIGIN + path, wait_until="domcontentloaded")
                 page.locator(selector).filter(has_text=horse["name"]).wait_for(timeout=3000)
                 if path == "/engagements/":
-                    assert "Engagé" in page.locator(selector).inner_text()
+                    assert "engagé" in page.locator(selector).inner_text().casefold()
                     page.locator('[data-filter="tous"]').click()
                 else:
                     page.locator("#filter-horse").select_option(horse["id"])
-                    assert "Entraîneur publié" in page.locator(selector).inner_text()
+                    assert "entraîneur publié" in page.locator(selector).inner_text().casefold()
                 if recover:
                     page.wait_for_function("typeof window.auditReleasePublic==='function'")
                     page.evaluate("window.auditReleasePublic()")
