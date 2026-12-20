@@ -682,6 +682,7 @@ async function run() {
         counts.alerts+=Number(created||0);
       }
       counts.races++;
+      // Le rappel reste évalué à chaque passage, même si la course était déjà enregistrée.
       if(CONFIRMED.has(row.statut)&&row.depart){
         const diff=(Date.parse(row.depart)-now)/60000;
         if(diff>=0&&diff<=15){
