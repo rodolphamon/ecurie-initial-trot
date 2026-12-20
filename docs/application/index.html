@@ -662,15 +662,20 @@ body.ei-assoc-view #appContent{padding-top:10px}
 .ei-private-countdown .pc-unit small{font-size:clamp(9px,2.4vw,12px);font-weight:700;color:#805b3e}
 .ei-private-countdown .pc-started{font-size:26px;font-weight:850;color:#d9650c}
 .ei-private-countdown hr{border:0;border-top:1px solid #ebd6bf;margin:3px 0}
+#appContent .home-welcome{flex-wrap:wrap;gap:14px;white-space:normal}
+#homeSignIn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #e67a27;border-radius:10px;font-size:15px;line-height:1.2;color:#29221b;text-decoration:none}
+#homeSignIn:focus-visible{outline:2px solid #241b14;outline-offset:3px}
+#homeDataStatus{font-size:13px;color:#625b50;margin:0 0 8px}
 </style><link rel="apple-touch-icon" href="icon-ei-original-192.png?v=20261201logo"></head><body class="ei-prelaunch"><header><div class="brand"><img src="icon-ei-original-192.png?v=20261201logo" alt="Emblème officiel Écurie Initial"><div class="brand-copy"><strong>ÉCURIE <span class="brand-initial"><span class="brand-initial-i">I</span>NITIAL</span></strong></div><a class="brand-slogan" href="notre-histoire/" aria-label="Découvrir notre histoire depuis 2011" style="text-decoration:none"><span class="brand-slogan-line">PARTAGEONS NOTRE PASSION</span><span class="brand-slogan-date">DEPUIS 2011 <span aria-hidden="true">›</span></span></a></div></header><div id="prelaunch" hidden><div class="prelaunch-box"><h1>🐎 Bientôt votre espace Écurie Initial</h1><p><strong>Ouverture officielle le mardi 1er décembre 2026.</strong></p><p>Vous pouvez installer l’application dès aujourd’hui. Les invités peuvent confirmer leur compte et les visiteurs extérieurs peuvent demander leur inscription sans invitation. L’accès privé reste soumis à validation, avec ouverture générale le 1er décembre.</p><p>Les comptes inscrits et confirmés peuvent déjà se connecter. Les informations privées restent réservées aux comptes autorisés.</p><div class="install-spot"><h2>📲 Installez l'application sur votre téléphone</h2><p>Retrouvez facilement l'Écurie Initial depuis votre écran d'accueil.</p><a href="installation/">📲 Installer l'application — voir les étapes</a><p style="font-size:15px;margin:10px 0 0">Android ou iPhone : suivez les instructions en gros caractères.</p></div><p class="access-spot">Pour accéder à votre compte :</p><a href="connexion/">🔑 Me connecter ou activer mon invitation</a> <a href="inscription/" style="margin-left:8px">Créer mon compte</a></div><p class="prelaunch-hint"><a href="../chevaux/entraineurs.html">👥 Découvrir nos entraîneurs</a></p><p class="prelaunch-hint">Notre site public reste accessible sur <a href="https://www.ecurie-initial.com/" style="background:none;color:#a54c0b;padding:0;font:inherit;text-decoration:underline">www.ecurie-initial.com</a>.</p></div><main id="appContent" hidden>
 <a id="homeTrainerShortcut" class="home-install-link" href="espace-entraineurs/" hidden><span class="trainer-shortcut-icon" aria-hidden="true">🐎</span><span class="trainer-shortcut-copy"><strong>MON ESPACE ENTRAÎNEUR</strong><span class="trainer-shortcut-description">Mes chevaux · Nouvelles · Débriefings</span></span><span class="trainer-shortcut-arrow" aria-hidden="true">›</span></a>
-<div class="home-welcome" role="note">La vie de l’Écurie, course après course.</div>
+<div class="home-welcome"><span>La vie de l’Écurie, course après course.</span><a id="homeSignIn" href="connexion/">Se connecter</a></div>
 <section id="eiPrivateCountdown" class="ei-private-countdown" hidden aria-label="Compte à rebours privé"><p class="pc-heading"></p><p class="pc-title"></p><p class="pc-subtitle"></p><hr><div class="pc-counter" aria-label="Temps restant" role="timer" aria-live="off"><div class="pc-unit"><strong data-countdown-value="0"></strong><small>JOURS</small></div><div class="pc-unit"><strong data-countdown-value="1"></strong><small>HEURES</small></div><div class="pc-unit"><strong data-countdown-value="2"></strong><small>MIN</small></div><div class="pc-unit"><strong data-countdown-value="3"></strong><small>SEC</small></div></div><p class="pc-started" hidden></p></section>
 
 <a id="homeInstallLink" class="home-install-link" href="installation/">📲 Étape 1 — Installer l'application sur mon téléphone<span>Gratuit • Retrouvez notre logo sur votre écran d'accueil, puis activez vos notifications.</span></a>
 <a id="homeTrainerProfiles" class="home-install-link" href="fiches-entraineurs.html" hidden>Fiches entraîneurs<span>Compléter et gérer les fiches</span></a>
 <div id="publicArea">
 <h2 class="home-title"><span class="orange-dot" aria-hidden="true"></span>En ce moment</h2>
+<p id="homeDataStatus" role="status" hidden></p>
 <div class="home-dashboard" aria-label="Actualité de l'écurie">
 <a href="../chevaux/"><span class="dash-label">Effectif</span><strong class="dash-number" id="dashHorses">—</strong><span class="dash-detail">chevaux à suivre</span></a>
 <a href="../engagements/" id="dashNextLink"><span class="dash-label" id="dashNextLabel">Prochain rendez-vous</span><span class="dash-next-identity"><strong id="dashNextHorse">À venir</strong><span id="dashNextJockey" class="dash-next-jockey" hidden><span class="dash-role-emoji" aria-hidden="true">🏇</span><span class="dash-next-jockey-name"></span></span></span><span class="dash-detail" id="dashNextDetail">Voir les engagements</span><img class="dash-next-silk" id="dashNextSilk" alt="" width="43" height="54" hidden></a>
@@ -715,8 +720,21 @@ body.ei-assoc-view #appContent{padding-top:10px}
 </section>
 </main>
 <script>
-function tab(priv){document.getElementById('publicArea').hidden=priv;document.getElementById('privateArea').hidden=!priv;document.body.classList.toggle('ei-assoc-view',priv);if(priv)window.scrollTo({top:0,behavior:'smooth'})}
+function tab(priv){document.getElementById('publicArea').hidden=priv;document.getElementById('privateArea').hidden=!priv;document.body.classList.toggle('ei-assoc-view',priv);if(priv)window.scrollTo({top:0,behavior:'smooth'});else window.loadHomeDashboard?.()}
 if(new URLSearchParams(location.search).get('espace')==='associes')tab(true);
+const eiHomeOpensAt=Date.parse('2026-11-30T23:00:00Z');
+function setHomeAvailability(open){
+ document.getElementById('appContent').hidden=!open;
+ document.getElementById('prelaunch').hidden=open;
+ document.body.classList.toggle('ei-prelaunch',!open);
+}
+setHomeAvailability(Date.now()>=eiHomeOpensAt);
+function homeDeadline(work,ms=4500){
+ let timer;
+ return Promise.race([work,new Promise((_,reject)=>{
+  timer=setTimeout(()=>reject(new Error('Délai de réponse dépassé')),ms);
+ })]).finally(()=>clearTimeout(timer));
+}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 const eiHomeInstalled=()=>/EcurieInitialNative\/2/.test(navigator.userAgent)||window.matchMedia?.('(display-mode: standalone)')?.matches||navigator.standalone===true;
 const eiHomeInstall=document.getElementById('homeInstallLink');
@@ -727,7 +745,7 @@ window.addEventListener('appinstalled',()=>{eiHomeInstall.hidden=true});
 import {createClient} from '/application/supabase-client.js';
 import {offerPushOnboarding} from './push-onboarding.js?v=20261130-feedback';
 const app=document.getElementById('appContent'),waiting=document.getElementById('prelaunch');
-const OPEN=Date.parse('2026-11-30T23:00:00Z');
+const OPEN=eiHomeOpensAt;
 const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
 /* Connexion réelle : ne pas afficher « Connecté » avant la vérification du compte. */
 const assocAuth=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
@@ -791,7 +809,9 @@ assocAuth.auth.onAuthStateChange((event,session)=>{
 if(showPrivateCountdown())setInterval(renderPrivateCountdown,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!app.hidden)refreshAssocAccess()});
 
+let assocAccessInFlight=false;
 async function refreshAssocAccess(){
+ if(assocAccessInFlight)return;
  clearPrivateCountdown();
  const panel=document.getElementById('assocAccess');
  const note=document.getElementById('assocAccessState');
@@ -801,6 +821,10 @@ async function refreshAssocAccess(){
  const trainerLink=document.getElementById('assocTrainerShortcut');
  const homeTrainerLink=document.getElementById('homeTrainerShortcut');
  if(!panel||!note||!action||!logout||!adminLink)return;
+ assocAccessInFlight=true;
+ const signIn=document.getElementById('homeSignIn');
+ signIn.textContent='Se connecter';
+ signIn.href='connexion/';
  panel.classList.remove('is-connected');
  action.classList.remove('is-connected');
  logout.hidden=true;
@@ -814,12 +838,16 @@ async function refreshAssocAccess(){
  action.removeAttribute('role');
  action.removeAttribute('aria-label');
  try{
-  const {data:{user},error}=await assocAuth.auth.getUser();
-  if(error||!user)return;
+  const {data:{user},error}=await homeDeadline(assocAuth.auth.getUser());
+  if(error&&error.name!=='AuthSessionMissingError')throw error;
+  if(!user)return;
   logout.hidden=false;
-  const {data:member,error:memberError}=await assocAuth.from('associes')
-    .select('actif,type_compte,administrateur').eq('user_id',user.id).maybeSingle();
-  if(memberError||!member?.actif)return;
+  const {data:member,error:memberError}=await homeDeadline(assocAuth.from('associes')
+    .select('actif,type_compte,administrateur').eq('user_id',user.id).maybeSingle());
+  if(memberError)throw memberError;
+  if(!member?.actif)return;
+  signIn.textContent='Mon espace';
+  signIn.href='?espace=associes';
   void loadPrivateCountdown(user.id);
   note.textContent=member.type_compte==='exterieur'?'Votre compte membre est actif.'
     :member.type_compte==='observateur'?'Votre accès Team Initial est actif.'
@@ -834,17 +862,21 @@ async function refreshAssocAccess(){
   adminLink.hidden=member.administrateur!==true;
  if(trainerLink){trainerLink.href='equipe/';trainerLink.hidden=false;}
  // Vérifier en priorité l'accès entraîneur, avant les accès secondaires aux fiches.
- const {data:trainerRole,error:trainerError}=await assocAuth.from('ei_entraineurs').select('actif').eq('user_id',user.id).maybeSingle();
+ const {data:trainerRole,error:trainerError}=await homeDeadline(assocAuth.from('ei_entraineurs').select('actif').eq('user_id',user.id).maybeSingle());
  if(!trainerError&&trainerRole?.actif===true){
   if(homeTrainerLink)homeTrainerLink.hidden=false;
   note.textContent='Votre accès entraîneur est actif.';
  }
- const profileAccess=await assocAuth.rpc('ei_gestion_fiches_autorisee');
- const ownProfile=await assocAuth.from('ei_entraineurs_repertoire').select('entraineur_nom').eq('compte_user_id',user.id).limit(1);
+ const [profileAccess,ownProfile]=await homeDeadline(Promise.all([
+  assocAuth.rpc('ei_gestion_fiches_autorisee'),
+  assocAuth.from('ei_entraineurs_repertoire').select('entraineur_nom').eq('compte_user_id',user.id).limit(1)
+ ]));
  const managementLink=document.getElementById('homeTrainerProfiles');
  managementLink.hidden=member.administrateur===true||!(profileAccess.data===true||ownProfile.data?.length);
  if(profileAccess.data===true&&!member.administrateur){managementLink.href='gestion-ecurie.html';managementLink.innerHTML='Gestion de l’Écurie<span>Gestion sportive et fiches entraîneurs</span>';}else{managementLink.href='fiches-entraineurs.html';managementLink.innerHTML='Fiches entraîneurs<span>Compléter et gérer les fiches</span>';}
-  }catch(error){console.info('État de connexion indisponible',error?.message||error)}
+ }catch{
+  if(action.hasAttribute('href'))note.textContent='Vérification de la connexion momentanément indisponible.';
+ }finally{assocAccessInFlight=false;}
 }
 async function suspendNativeBeforeAccountChange(){
  if(!/EcurieInitialNative\/3/.test(navigator.userAgent))return;
@@ -936,10 +968,10 @@ document.addEventListener('visibilitychange',()=>{if(appAuthorized&&!document.hi
 setInterval(()=>{if(appAuthorized&&!document.hidden)window.loadHomeDashboard?.()},120000);
 allowApp().then(open=>{
  appAuthorized=open;
- app.hidden=!open;waiting.hidden=open;document.body.classList.toggle('ei-prelaunch',!open);
+ setHomeAvailability(open);
  if(open){window.loadHomeDashboard?.();recordAppOpening();refreshAssocAccess();offerPushOnboarding(assocAuth)}
 })
-.catch(()=>{app.hidden=true;waiting.hidden=false;document.body.classList.add('ei-prelaunch')});
+.catch(()=>{if(Date.now()<OPEN)setHomeAvailability(false)});
 </script>
 <script>
 // Trier les résultats du même jour selon l'heure de la course, jamais
@@ -997,68 +1029,49 @@ function homePersonNames(rider,trainer,riderCandidates=[],trainerCandidates=[]){
  return {rider:a,trainer:b};
 }
 let homeDashboardLoading=false,homeDashboardLastCheck=0;
+async function homeJSON(url){
+ const controller=new AbortController();
+ try{
+  return await homeDeadline((async()=>{
+   const response=await fetch(url,{cache:"no-cache",signal:controller.signal});
+   if(!response.ok)throw Error("Données indisponibles");
+   return response.json();
+  })(),5500);
+ }finally{controller.abort();}
+}
+async function homeContributions(){
+ const controller=new AbortController();
+ const mergeJob=homeDeadline(import("/chevaux/assets/engagements-merge.js?v=20261218"),3500)
+  .then(module=>module.mergeEngagements).catch(()=>null);
+ try{
+  const {createClient}=await homeDeadline(import('/application/supabase-client.js'),3500);
+  const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
+  const [roster,engagements]=await homeDeadline(Promise.all([
+   db.from('ei_effectif_gestion').select('cheval_slug,nom,discipline,casaque,entraineur,nouveau,actif,sexe').abortSignal(controller.signal),
+   db.from('ei_contributions_engagements').select('cheval_slug,engagements').abortSignal(controller.signal)
+  ]));
+  return {roster,engagements,mergeEngagements:await mergeJob};
+ }finally{controller.abort();}
+}
 window.loadHomeDashboard=async function(force=false){
- if(homeDashboardLoading||(!force&&Date.now()-homeDashboardLastCheck<30000))return;
+ if(document.getElementById('appContent').hidden||document.getElementById('publicArea').hidden||
+    homeDashboardLoading||(!force&&Date.now()-homeDashboardLastCheck<30000))return;
  homeDashboardLoading=true;homeDashboardLastCheck=Date.now();
  const get=id=>document.getElementById(id);
  const stamp=d=>new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short",timeZone:"Europe/Paris"}).format(new Date(d+"T12:00:00Z"));
  const current=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).replace(" ","T");
  const hh=s=>/^\d\d:\d\d$/.test(s||"")?" · "+s.replace(":"," h "):"";
+
+ const status=get('homeDataStatus');
  try{
-  const [horsesData,editorial]=await Promise.all(["chevaux.json","editorial.json"].map(async file=>{
-   const r=await fetch("../chevaux/data/"+file+"?v="+Date.now(),{cache:"no-store"});
-   if(!r.ok)throw Error("Données indisponibles");
-   return r.json();
-  }));
-  // Les résultats officiels peuvent précéder la publication GitHub Pages :
-  // lire aussi la source GitHub fraîche, avec repli sur le fichier publié.
-  try{
-   const latestSource=await fetch("https://raw.githubusercontent.com/rodolphamon/ecurie-initial-trot/main/docs/chevaux/data/editorial.json?v="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(4500)});
-   if(latestSource.ok){
-    const fresh=await latestSource.json();
-    if(fresh&&fresh.performances&&typeof fresh.performances==="object"){
-     editorial.performances={...(editorial.performances||{}),...fresh.performances};
-    }
-    if(fresh?.engagements&&typeof fresh.engagements==="object"&&!Array.isArray(fresh.engagements)) editorial.engagements=fresh.engagements;
-   }
-  }catch(error){console.info("Accueil : résultats GitHub directs indisponibles, fichier publié conservé",error)}
-  // Le moteur push publie les arrivées officielles avant la reconstruction Pages.
-  try{
-   const response=await fetch("https://yeecwaaizmvrhwobukfa.supabase.co/functions/v1/public-race-results",{cache:"no-store",signal:AbortSignal.timeout(4500)});
-   if(response.ok){
-    const live=await response.json();
-    const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-    editorial.performances=editorial.performances||{};
-    for(const [slug,rows] of Object.entries(live.performances||{})){
-     if(!Array.isArray(rows))continue;
-     const list=[...(editorial.performances[slug]||[])];
-     for(const row of rows){
-      const index=list.findIndex(p=>p.date===row.date&&norm(p.hippodrome)===norm(row.hippodrome));
-      if(index<0)list.push(row);
-      else if(list[index].officiel!==true&&list[index].statut!=="officiel")list[index]={...list[index],...row};
-     }
-     editorial.performances[slug]=list.sort((a,b)=>b.date.localeCompare(a.date));
-    }
-   }
-  }catch(error){console.info("Résultats directs indisponibles, historique conservé",error)}
-  const horses=Array.isArray(horsesData.horses)?horsesData.horses:[];
-  // L'effectif publié dans l'administration prévaut sur le catalogue de référence.
-  try{
-   const {createClient}=await import('/application/supabase-client.js');
-   const catalogDb=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
-   const {data,error}=await catalogDb.from('ei_effectif_gestion').select('cheval_slug,nom,discipline,casaque,entraineur,nouveau,actif,sexe');
-   if(error)throw error;
-   const managed=new Map(horses.map(h=>[h.id,h]));
-   for(const row of data||[]){
-    if(!row.actif){managed.delete(row.cheval_slug);continue}
-    managed.set(row.cheval_slug,{...(managed.get(row.cheval_slug)||{}),id:row.cheval_slug,name:row.nom,discipline:row.discipline,casaque:row.casaque,trainer:row.entraineur,newHorse:row.nouveau,sex:row.sexe||managed.get(row.cheval_slug)?.sex||null});
-   }
-   horses.splice(0,horses.length,...managed.values());
-  }catch(error){console.warn('Effectif en direct indisponible',error)}
-  const known=new Map(horses.map(h=>[h.id,h.name]));
-  get("dashHorses").textContent=String(horses.length);
+  const [horsesData,editorial]=await Promise.all([
+   homeJSON("../chevaux/data/chevaux.json"),homeJSON("../chevaux/data/editorial.json")
+  ]);
+  let horses=(Array.isArray(horsesData.horses)?horsesData.horses:[]).filter(h=>h.active!==false);
   const referenceEngagements={...(editorial.engagements||{})};
   const paint=()=>{
+   const known=new Map(horses.map(h=>[h.id,h.name]));
+   get("dashHorses").textContent=String(known.size);
    const now=current(),upcoming=[],past=[];
    for(const [slug,events] of Object.entries(editorial.engagements||{})){
     if(!known.has(slug)||!Array.isArray(events))continue;
@@ -1088,7 +1101,7 @@ window.loadHomeDashboard=async function(force=false){
       nextSilk.hidden=true;nextSilk.removeAttribute("src");get("dashNextLink").classList.remove("has-next-silk");
     }
    }else{
-    get("dashNextLabel").textContent="Prochain rendez-vous";get("dashNextHorse").textContent="Aucun annoncé";get("dashNextJockey").hidden=true;get("dashNextJockey").textContent="";get("dashNextDetail").textContent="Voir les engagements";get("dashNextSilk").hidden=true;get("dashNextSilk").removeAttribute("src");get("dashNextLink").classList.remove("has-next-silk");
+    get("dashNextLabel").textContent="Prochain rendez-vous";get("dashNextHorse").textContent="Aucun annoncé";get("dashNextJockey").hidden=true;get("dashNextJockey").title="";get("dashNextJockey").querySelector(".dash-next-jockey-name").textContent="";get("dashNextDetail").textContent="Voir les engagements";get("dashNextSilk").hidden=true;get("dashNextSilk").removeAttribute("src");get("dashNextLink").classList.remove("has-next-silk");
    }
    for(const [slug,perfs] of Object.entries(editorial.performances||{})){
     if(!known.has(slug)||!Array.isArray(perfs))continue;
@@ -1134,24 +1147,65 @@ window.loadHomeDashboard=async function(force=false){
     rank.classList.toggle("is-long",rankValue.length>5);
     get("dashResultLink").href=(horses.find(h=>h.id===latest.slug)?.newHorse?"../chevaux/fiche/?cheval="+encodeURIComponent(latest.slug):"../chevaux/"+encodeURIComponent(latest.slug)+"/")+"#performances";
    }else{
-    get("dashResultHorse").textContent="Aucun résultat";get("dashResultDetail").textContent="Voir les performances";get("dashResultRank").hidden=true;get("dashResultSilk").hidden=true;get("dashResultRider").hidden=true;get("dashResultTrainer").hidden=true;
+    get("dashResultLink").href="../chevaux/";get("dashResultHorse").textContent="Aucun résultat";get("dashResultDetail").textContent="Voir les performances";get("dashResultRank").hidden=true;get("dashResultSilk").hidden=true;get("dashResultRider").hidden=true;get("dashResultTrainer").hidden=true;
    }
   };
   paint();
-  try{
-   const {mergeEngagements}=await import("/chevaux/assets/engagements-merge.js?v=20261218");
-   const {createClient}=await import("/application/supabase-client.js");
-   const db=createClient("https://yeecwaaizmvrhwobukfa.supabase.co","sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3");
-   const {data,error}=await db.from("ei_contributions_engagements").select("cheval_slug,engagements");
-   if(error)throw error;
-   editorial.engagements=editorial.engagements||{};
-   for(const row of data||[])if(known.has(row.cheval_slug)&&Array.isArray(row.engagements))
-    editorial.engagements[row.cheval_slug]=mergeEngagements(editorial.engagements[row.cheval_slug],row.engagements);
-   paint();
-  }catch(e){console.info("Accueil : engagements de référence conservés",e)}
- }catch(e){console.warn("Accueil : données dynamiques momentanément indisponibles",e)}
- finally{homeDashboardLoading=false}
+  status.hidden=true;
+  const [github,results,contributions]=await Promise.allSettled([
+   homeJSON("https://raw.githubusercontent.com/rodolphamon/ecurie-initial-trot/main/docs/chevaux/data/editorial.json"),
+   homeJSON("https://yeecwaaizmvrhwobukfa.supabase.co/functions/v1/public-race-results"),
+   homeContributions()
+  ]);
+  if(github.status==="fulfilled"){
+   const fresh=github.value;
+   if(fresh?.performances&&typeof fresh.performances==="object"&&!Array.isArray(fresh.performances))
+    editorial.performances={...(editorial.performances||{}),...fresh.performances};
+   if(fresh?.engagements&&typeof fresh.engagements==="object"&&!Array.isArray(fresh.engagements))
+    editorial.engagements=fresh.engagements;
+  }
+  if(results.status==="fulfilled"){
+   const live=results.value;
+    const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    editorial.performances=editorial.performances||{};
+    for(const [slug,rows] of Object.entries(live.performances||{})){
+     if(!Array.isArray(rows))continue;
+     const list=[...(editorial.performances[slug]||[])];
+     for(const row of rows){
+      const index=list.findIndex(p=>p.date===row.date&&norm(p.hippodrome)===norm(row.hippodrome));
+      if(index<0)list.push(row);
+      else if(list[index].officiel!==true&&list[index].statut!=="officiel")list[index]={...list[index],...row};
+     }
+     editorial.performances[slug]=list.sort((a,b)=>b.date.localeCompare(a.date));
+    }
+  }
+  if(contributions.status==="fulfilled"){
+   const {roster,engagements,mergeEngagements}=contributions.value;
+   const managed=new Map(horses.map(h=>[h.id,h]));
+   for(const row of roster.data||[]){
+    if(!row.actif){managed.delete(row.cheval_slug);continue}
+    const previous=managed.get(row.cheval_slug);
+    managed.set(row.cheval_slug,{...previous,id:row.cheval_slug,name:row.nom,discipline:row.discipline,
+     casaque:row.casaque,trainer:row.entraineur,newHorse:row.nouveau,sex:row.sexe||previous?.sex||null});
+   }
+   horses=[...managed.values()];
+   if(mergeEngagements){
+    editorial.engagements={...(editorial.engagements||{})};
+    for(const row of engagements.data||[])if(managed.has(row.cheval_slug)&&Array.isArray(row.engagements))
+     editorial.engagements[row.cheval_slug]=mergeEngagements(editorial.engagements[row.cheval_slug],row.engagements);
+   }
+   status.hidden=!(roster.error||engagements.error);
+  }else status.hidden=false;
+  if(!status.hidden)status.textContent="Données publiées · actualisation en direct incomplète";
+  paint();
+ }catch(error){
+  console.warn("Accueil : données publiques momentanément indisponibles",error);
+  status.textContent="Actualisation des données momentanément indisponible.";
+  status.hidden=false;
+ }finally{homeDashboardLoading=false;}
 };
+window.loadHomeDashboard();
+
 </script>
 <script type="module">
 import {createClient as createNewsClient} from '/application/supabase-client.js';
