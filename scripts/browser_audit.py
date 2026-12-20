@@ -155,8 +155,12 @@ def run_public_loading(engine):
         "/chevaux/data/partants-courses.json": {"courses": []},
         "/data/effectif-trot.json": {"horses": {}},
         "/data/effectif-galop.json": {"horses": []},
+        "/palmares/victoires-a-ajouter.json": {"victoires": []},
+        "/palmares/podiums.json": {"podiums": []},
     }
+    portrait = ORIGIN + "/chevaux/assets/embleme-ei.png"
     tables = {
+        "ei_fiches_entraineurs_publiques": [{"entraineur_nom": "Entraîneur actualisé", "portrait": portrait}],
         "ei_effectif_gestion": [{"cheval_slug": horse["id"], "nom": horse["name"],
             "discipline": horse["discipline"], "casaque": horse["casaque"],
             "entraineur": "Entraîneur actualisé", "actif": True, "nouveau": True}],
@@ -164,12 +168,22 @@ def run_public_loading(engine):
             "engagements": [{**race, "statut": "partant"}]}],
     }
     with engine.launch(headless=True) as browser:
-        for path, selector in (("/engagements/", "#calendar .event"), ("/chevaux/", "#cards .horse-card")):
+        for path, selector in (("/engagements/", "#calendar .event"), ("/chevaux/", "#cards .horse-card"),
+                               ("/chevaux/entraineurs.html", ".tr-list-card")):
+            training = path == "/chevaux/entraineurs.html"
+            published_name = horse["trainer"] if training else horse["name"]
             for recover in (False, True):
                 context = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
                 page = context.new_page()
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                if training:
+                    page.add_init_script("""
+                        const archived = new Promise(resolve=>{window.auditReleaseHistory=resolve;});
+                        const fetchActual = window.fetch.bind(window);
+                        window.fetch = (input, options) => new URL(input, location.href).pathname.startsWith('/palmares/')
+                          ? archived.then(()=>fetchActual(input, options)) : fetchActual(input, options);
+                    """)
 
                 def respond(route):
                     url = urlsplit(route.request.url)
@@ -177,6 +191,8 @@ def run_public_loading(engine):
                         return route.abort()
                     if url.path == "/application/supabase-client.js":
                         return route.fulfill(content_type="application/javascript", body=PUBLIC_SDK)
+                    if url.path == "/palmares/index.html":
+                        return route.fulfill(content_type="text/html", body='const results = [{"cheval":"CHEVAL AUDIT","date":"2026-12-01","hippodrome":"Deauville","entraineur":"Entraîneur actualisé"}];')
                     if url.path in fixtures:
                         return route.fulfill(json=fixtures[url.path])
                     if url.path.startswith("/audit-live/"):
@@ -193,8 +209,11 @@ def run_public_loading(engine):
 
                 page.route("**/*", respond)
                 page.goto(ORIGIN + path, wait_until="domcontentloaded")
-                page.locator(selector).filter(has_text=horse["name"]).wait_for(timeout=3000)
-                if path == "/engagements/":
+                card = page.locator(selector).filter(has_text=published_name)
+                card.wait_for(timeout=3000)
+                if training:
+                    assert "Victoires : —" in card.inner_text()
+                elif path == "/engagements/":
                     assert "engagé" in page.locator(selector).inner_text().casefold()
                     page.locator('[data-filter="tous"]').click()
                 else:
@@ -203,7 +222,12 @@ def run_public_loading(engine):
                 if recover:
                     page.wait_for_function("typeof window.auditReleasePublic==='function'")
                     page.evaluate("window.auditReleasePublic()")
-                    if path == "/engagements/":
+                    if training:
+                        page.evaluate("window.auditReleaseHistory()")
+                        updated = page.locator(selector).filter(has_text="Entraîneur actualisé")
+                        updated.get_by_text("Victoires : 1").wait_for()
+                        updated.get_by_role("img", name="Portrait de Entraîneur actualisé").wait_for()
+                    elif path == "/engagements/":
                         page.locator(selector).filter(has_text="Partant").wait_for()
                         assert page.locator('[data-filter="tous"]').get_attribute("aria-pressed") == "true"
                     else:
@@ -211,14 +235,14 @@ def run_public_loading(engine):
                         assert page.locator("#filter-horse").input_value() == horse["id"]
                 else:
                     page.wait_for_function("window.auditPublicAbortCount>0", timeout=7000)
-                    assert horse["name"] in page.locator(selector).inner_text()
+                    assert published_name in card.inner_text()
                     if path == "/engagements/":
                         page.locator("#calendar-status").wait_for(state="visible")
-                    else:
+                    elif not training:
                         assert "Effectif publié" in page.get_by_role("status").all_text_contents()
                 assert not errors, errors
                 context.close()
-    print(f"[OK] {engine.name} 390px : calendrier et chevaux avant les réponses Supabase, échec borné et actualisation sans perdre le filtre")
+    print(f"[OK] {engine.name} 390px : calendrier, chevaux et entraîneurs avant les réponses distantes, échec borné et actualisation")
 
 
 if __name__ == "__main__":
