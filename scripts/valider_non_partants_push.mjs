@@ -180,6 +180,13 @@ console.log('[OK] Aucun faux retrait : autre cheval, partant maintenu, course am
 }
 console.log('[OK] Détenteurs associés uniquement, identifiant unique par course et silence 22h30–08h00');
 
+function fixtureRace(slug,event){
+  const venue=event.hippodrome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  return {event_key:[slug,event.date,venue].join('|'),cheval_slug:slug,cheval_nom:slug.replaceAll('-',' ').toUpperCase(),
+    date_course:event.date,hippodrome:event.hippodrome,course:event.course||event.prix||null,
+    statut:event.statut,depart:event.heure?new Date(event.date+'T'+event.heure+':00+01:00').toISOString():null};
+}
+
 // Exécuter aussi le vrai moteur complet avec une base et un fournisseur Push
 // entièrement simulés, pour contrôler le filtrage et la réservation anti-doublon.
 async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=true,malformed=false,comment=false,commentEnabled=true}={}){
@@ -187,6 +194,8 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
   const date=quiet?'2026-12-02':'2026-12-01';
   const editorial={engagements:{'moondance-okina':[{...event,date,statut:diagnostic||comment?'engage':'non-partant'}]},performances:{}};
   const alerts=new Map(),races=new Map(),deliveries=new Set(),sent=[];
+  const priorRace=fixtureRace('moondance-okina',{...event,date,statut:'partant'});
+  races.set(priorRace.event_key,priorRace);
   const ownerUser='11111111-1111-4111-8111-111111111111';
   const trainerUser='22222222-2222-4222-8222-222222222222';
   const userId=id=>id==='owner'?ownerUser:id==='visitor'?trainerUser:id;
@@ -203,11 +212,13 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
   const participations=ids.map(id=>({user_id:userId(id),cheval_slug:id==='other'?'nostalgie-dairpet':'moondance-okina'}));
   class ClockDate extends Date{constructor(value){super(value??clock);}static now(){return clock;}}
   function from(table){
-    let operation='select',value,head=false,one=false;const filters=[];
+    let operation='select',value,one=false,firstDay='',start=0,end=Infinity;const filters=[];
     const query={
-      select(_fields,options){head=options?.head===true;return query;},
+      select(){return query;},
+      gte(k,v){if(k==='date_course')firstDay=v;return query;},
+      range(first,last){start=first;end=last+1;return query;},
       eq(k,v){filters.push([k,v]);return query;},
-      in(){return query;},gt(){return query;},lte(){return query;},is(){return query;},order(){return query;},limit(){return query;},
+      in(){return query;},gt(){return query;},lte(){return query;},is(){return query;},order(){return query;},limit(n){end=start+n;return query;},
       maybeSingle(){one=true;return query;},single(){one=true;return query;},
       upsert(v){operation='upsert';value=v;return query;},
       insert(v){operation='insert';value=v;return query;},
@@ -217,12 +228,8 @@ async function dispatchScenario({quiet=false,diagnostic=false,resultsEnabled=tru
     };
     function execute(){
       if(table==='ei_contributions_engagements'||table==='ei_effectif_gestion')return {data:[],error:null};
-      if(table==='ei_push_races'){
-        if(operation==='upsert'){races.set(value.event_key,value);return {error:null};}
-        if(head)return {count:1,error:null};
-        const eventKey=filters.find(([k])=>k==='event_key')?.[1];
-        return {data:races.get(eventKey)||{statut:'partant'},error:null};
-      }
+      if(table==='ei_push_races')return {data:[...races.values()].filter(r=>r.date_course>=firstDay)
+        .sort((a,b)=>a.event_key.localeCompare(b.event_key)).slice(start,end),error:null};
       if(table==='ei_push_alerts'){
         if(operation==='upsert'){
           if(!alerts.has(value.id))alerts.set(value.id,{...value,created_at:new Date(clock).toISOString()});
@@ -353,6 +360,7 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
     'other-horse':[{date:'2026-11-29',hippodrome:'Vincennes',statut:'declare'}],
   },performances:{}};
   const alerts=new Map(),deliveries=new Map(),sent=[];
+  const races=Object.entries(editorial.engagements).flatMap(([slug,events])=>events.map(e=>fixtureRace(slug,e)));
   if(category!=='daily'&&category!=='before15')alerts.set('fixture:'+category,{
     id:'fixture:'+category,categorie:category,cheval_slug:'lucky-des-gaudines',
     created_at:new Date(clock).toISOString(),expires_at:new Date(clock+3600000).toISOString(),
@@ -360,18 +368,21 @@ async function morningScenario(category='daily',launchOpen=false,rank='1'){
   });
   class ClockDate extends Date{constructor(value){super(value??clock);}static now(){return clock;}}
   function from(table){
-    let operation='select',value,head=false,one=false;const filters=[];
+    let operation='select',value,one=false,firstDay='',start=0,end=Infinity;const filters=[];
     const query={
-      select(_fields,options){head=options?.head===true;return query;},
+      select(){return query;},
+      gte(k,v){if(k==='date_course')firstDay=v;return query;},
+      range(first,last){start=first;end=last+1;return query;},
       eq(k,v){filters.push([k,v]);return query;},in(){return query;},
-      gt(){return query;},lte(){return query;},is(){return query;},order(){return query;},limit(){return query;},
+      gt(){return query;},lte(){return query;},is(){return query;},order(){return query;},limit(n){end=start+n;return query;},
       maybeSingle(){one=true;return query;},single(){one=true;return query;},
       upsert(v){operation='upsert';value=v;return query;},
       insert(v){operation='insert';value=v;return query;},
       update(v){operation='update';value=v;return query;},
       then(resolve,reject){return Promise.resolve().then(()=>{
         if(table==='ei_contributions_engagements'||table==='ei_effectif_gestion')return {data:[],error:null};
-        if(table==='ei_push_races')return head?{count:1,error:null}:{data:{statut:'partant'},error:null};
+        if(table==='ei_push_races')return {data:races.filter(r=>r.date_course>=firstDay)
+          .sort((a,b)=>a.event_key.localeCompare(b.event_key)).slice(start,end),error:null};
         if(table==='ei_push_alerts'){
           if(operation==='upsert'){
             if(!alerts.has(value.id))alerts.set(value.id,{...value,created_at:new Date(clock).toISOString()});
