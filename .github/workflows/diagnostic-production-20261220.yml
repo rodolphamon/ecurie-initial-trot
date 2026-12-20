@@ -15,27 +15,21 @@ jobs:
         run: |
           python3 - <<'PY'
           import concurrent.futures
-          import datetime
-          import hashlib
           import json
           import os
-          import pathlib
-          import re
           import time
           from urllib.error import HTTPError, URLError
           from urllib.request import HTTPRedirectHandler, Request, build_opener
 
           PROJECT = "yeecwaaizmvrhwobukfa"
           API = f"https://api.supabase.com/v1/projects/{PROJECT}"
-          PHOTO = f"https://{PROJECT}.supabase.co/storage/v1/object/public/ei-photos-chevaux/bailychka/50bbc50d-f036-400c-bd02-8703cbdd3e5d.jpg"
-          METRICS = re.compile(r"^(node_(disk_(read_bytes|written_bytes|reads_completed|writes_completed|io_time_seconds)_total|memory_(MemTotal|MemAvailable|SwapTotal|SwapFree)_bytes|vmstat_pswp(in|out)|load[15])|[a-z_]*(disk_io_(balance|budget)|connection_slots)[a-z_]*)[{ ]")
 
           class NoRedirect(HTTPRedirectHandler):
               def redirect_request(self, *args, **kwargs):
                   return None
 
-          def read(name, url, use_management=False, size_limit=1_000_000):
-              headers = {"User-Agent": "EcurieInitial-Production-Diagnostics"}
+          def read(name, url, use_management=False, size_limit=1_000_000, headers=None):
+              headers = {"User-Agent": "EcurieInitial-Production-Diagnostics", **(headers or {})}
               if use_management:
                   token = os.environ.get("SUPABASE_ACCESS_TOKEN")
                   if not token:
@@ -53,52 +47,34 @@ jobs:
                       print(f"{name} response exceeded the inspection limit", flush=True)
               except HTTPError as error:
                   print(f"{name} HTTP {error.code} {time.monotonic() - started:.2f}s", flush=True)
+                  if name == "health" and error.code == 400:
+                      message = error.read(2048).decode("utf-8", "replace")
+                      for keyword in ("services", "timeout_ms", "validation", "expected", "array"):
+                          if keyword in message.lower():
+                              print("health parameter", keyword, flush=True)
               except (OSError, URLError) as error:
                   print(f"{name} {type(error).__name__} {time.monotonic() - started:.2f}s", flush=True)
               return None
 
           def health():
-              services = "auth,db,db_postgres_user,pooler,rest,storage"
-              item = read("health", f"{API}/health?services={services}&timeout_ms=6000", use_management=True)
+              item = read("health", f"{API}/health?services=auth&services=db&services=rest&services=storage", use_management=True)
               if item:
                   for service in json.loads(item[0]):
                       print("health service", service.get("name"), service.get("status"), service.get("healthy"), flush=True)
 
-          def metrics():
-              item = read("metrics", f"{API}/analytics/metrics", use_management=True, size_limit=8_000_000)
-              if not item:
-                  return False
-              print("metrics timestamp", datetime.datetime.now(datetime.timezone.utc).isoformat(), flush=True)
-              lines = item[0].decode("utf-8", "replace").splitlines()
-              for line in (line for line in lines if METRICS.match(line)):
-                  print("metric", line, flush=True)
-              return any(line.startswith("node_disk_") and METRICS.match(line) for line in lines)
-
-          def photo():
-              item = read("photo Bailychka", PHOTO)
+          def public_value():
+              public_key = "sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3"
+              url = f"https://{PROJECT}.supabase.co/rest/v1/ei_contributions_valeurs?select=discipline_valeur,valeur&cheval_slug=eq.bailychka&limit=3"
+              item = read("Bailychka handicap", url, headers={"apikey": public_key}, size_limit=4096)
               if not item:
                   return
-              data, media_type = item
-              if media_type == "image/jpeg" and data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"):
-                  pathlib.Path("photo-bailychka.jpg").write_bytes(data)
-                  print("photo preserved", len(data), hashlib.sha256(data).hexdigest(), flush=True)
+              rows = json.loads(item[0])
+              for row in rows:
+                  discipline, value = row.get("discipline_valeur"), row.get("valeur")
+                  if discipline in ("plat", "obstacle") and isinstance(value, (int, float)):
+                      print("Bailychka public handicap", discipline, value, flush=True)
 
-          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
-              health_check = executor.submit(health)
-              photo_check = executor.submit(photo)
-              first_sample = executor.submit(metrics)
-              health_check.result()
-              photo_check.result()
-              disk_counters_available = first_sample.result()
-
-          if disk_counters_available:
-              time.sleep(60)
-              metrics()
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+              for future in (executor.submit(health), executor.submit(public_value)):
+                  future.result()
           PY
-      - name: Conserver la photo publique récupérée
-        if: hashFiles('photo-bailychka.jpg') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: photo-bailychka-20261220
-          path: photo-bailychka.jpg
-          retention-days: 1
