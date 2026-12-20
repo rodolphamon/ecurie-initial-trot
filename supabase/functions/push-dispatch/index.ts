@@ -553,6 +553,28 @@ async function pmuPreflight(
   return confirmed;
 }
 
+async function fetchRecordedRaces(firstDate:string) {
+  const pageSize=250;
+  const recorded=new Map<string,Race>();
+  for(let offset=0;;offset+=pageSize){
+    const {data,error}=await sb.from("ei_push_races")
+      .select("event_key,cheval_slug,cheval_nom,date_course,hippodrome,course,statut,depart")
+      .gte("date_course",firstDate).order("event_key").range(offset,offset+pageSize-1);
+    if(error)throw error;
+    const rows=data||[];
+    for(const row of rows)recorded.set(row.event_key,row as Race);
+    if(rows.length<pageSize)return recorded;
+  }
+}
+
+function sameRecordedRace(row:Race,old:Race) {
+  return row.cheval_slug===old.cheval_slug&&row.cheval_nom===old.cheval_nom
+    &&row.date_course===old.date_course&&row.hippodrome===old.hippodrome
+    &&row.course===old.course&&row.statut===old.statut
+    &&(row.depart===old.depart
+      ||(row.depart!==null&&old.depart!==null&&Date.parse(row.depart)===Date.parse(old.depart)));
+}
+
 async function run() {
   const now=Date.now(), clock=parisNow(new Date(now)), nextHour=now+3600_000;
   const launchState = await sb.rpc("ei_lancement_ouvert");
@@ -605,10 +627,15 @@ async function run() {
   // leurs codes dans la source Supabase seulement après identité unique.
   const preflight=await pmuPreflight(ed,horseNames,(overrides||[]) as Record<string,any>[],now,referenceEngagements);
   filterRoster(ed.engagements);
-  const counts={races:0,alerts:0,attempts:0,sent:0,roster_count:Object.keys(horseNames).length,preflight,errors};
-  const {count, error:countError}=await sb.from("ei_push_races").select("*",{head:true,count:"exact"});
-  if(countError)throw countError;
-  const bootstrap=(count||0)===0;
+  const counts={races:0,race_record_calls:0,unchanged_races:0,alerts:0,attempts:0,sent:0,roster_count:Object.keys(horseNames).length,preflight,errors};
+  const recordedRaces=await fetchRecordedRaces(iso(now-24*3600_000).slice(0,10));
+  let bootstrap=false;
+  if(recordedRaces.size===0){
+    // Historical rows still count for bootstrap even when the active window is empty.
+    const {data,error}=await sb.from("ei_push_races").select("event_key").limit(1);
+    if(error)throw error;
+    bootstrap=!data?.length;
+  }
   const races:Race[]=[];
   let staticFields:any[]|null=null;
   async function readyField(e:Event,slug:string,name:string):Promise<boolean>{
@@ -636,8 +663,7 @@ async function run() {
         depart:parisDeparture(e.date,e.heure)
       };
       races.push(row);
-      const {data:old,error}=await sb.from("ei_push_races").select("statut,depart").eq("event_key",row.event_key).maybeSingle();
-      if(error)throw error;
+      const old=recordedRaces.get(row.event_key);
       // Garder la transition en attente tant que la liste n'est pas affichable.
       // Ne pas écraser l'ancien statut : la prochaine exécution réessaiera.
       if(!bootstrap&&CONFIRMED.has(row.statut)&&!CONFIRMED.has(old?.statut||"")&&row.date_course>=clock.date
@@ -645,12 +671,17 @@ async function run() {
         console.warn("[PARTANTS] Confirmation en attente de la liste "+slug+" "+e.date);
         continue;
       }
-      // Statut et notification sont validés dans une seule transaction PostgreSQL.
-      // Le verrou par course et les IDs stables protègent les transitions concurrentes.
-      const {data:created,error:saveError}=await sb.rpc("ei_record_push_race_atomic",{p_race:row,p_bootstrap:bootstrap,p_heure:e.heure||""});
-      if(saveError)throw saveError;
+      if(old&&sameRecordedRace(row,old)){
+        counts.unchanged_races++;
+      }else{
+        // La transaction PostgreSQL protège le changement de statut et la création de l'alerte.
+        const {data:created,error:saveError}=await sb.rpc("ei_record_push_race_atomic",{p_race:row,p_bootstrap:bootstrap,p_heure:e.heure||""});
+        if(saveError)throw saveError;
+        recordedRaces.set(row.event_key,row);
+        counts.race_record_calls++;
+        counts.alerts+=Number(created||0);
+      }
       counts.races++;
-      counts.alerts+=Number(created||0);
       if(CONFIRMED.has(row.statut)&&row.depart){
         const diff=(Date.parse(row.depart)-now)/60000;
         if(diff>=0&&diff<=15){
