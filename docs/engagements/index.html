@@ -104,10 +104,9 @@ h1{font-size:clamp(23px,4vw,35px);line-height:1.12;letter-spacing:-.6px;margin:6
  .horse-meta .person{font-size:10px}
  .horse .race{font-size:10.5px}
 }
-#calendar-status{margin:0 0 12px;color:#625b50;font-size:13px}
 </style>
 <link rel="stylesheet" href="../chevaux/assets/course-field.css?v=20261130partants4">
-<script defer id="race-field-script" src="../chevaux/assets/course-field.js?v=20261130partants4"></script>
+<script src="../chevaux/assets/course-field.js?v=20261130partants4"></script>
 </head>
 <body>
 <div class="container">
@@ -116,7 +115,6 @@ h1{font-size:clamp(23px,4vw,35px);line-height:1.12;letter-spacing:-.6px;margin:6
 <button class="filter" type="button" data-filter="partants" aria-pressed="false">Partants <span id="n-partants"></span></button>
 <button class="filter" type="button" data-filter="engagements" aria-pressed="true">Engagements <span id="n-engagements"></span></button>
 </nav>
-<p id="calendar-status" role="status" hidden></p>
 <main id="calendar" aria-live="polite"><div class="empty">Chargement du calendrier…</div></main>
 </div>
 <script>
@@ -137,12 +135,11 @@ const genderLabel=(status,horse,compact=false)=>{
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const paris=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).replace(" ","T");
 const day=s=>new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Paris"}).format(new Date(s+"T12:00:00Z"));
-let rows=[],filter="engagements",courseFields=[],loaded=false;
+let rows=[],filter="engagements",courseFields=[];
 const isPartant=e=>e.statut==="partant"||e.statut==="declare";
 const isEngagement=e=>!e.reunion_annulee&&!["forfait","elimine","non-partant","annule"].includes(e.statut);
 const subset=x=>filter==="tous"||filter==="partants"&&isPartant(x.e)||filter==="engagements"&&isEngagement(x.e);
 function render(){
-if(!loaded)return;
 document.getElementById("n-tous").textContent="("+rows.length+")";
 document.getElementById("n-partants").textContent="("+rows.filter(x=>isPartant(x.e)).length+")";
 document.getElementById("n-engagements").textContent="("+rows.filter(x=>isEngagement(x.e)).length+")";
@@ -171,38 +168,44 @@ return '<article class="event'+(isPartant(e)?' is-partant':'')+' is-status-'+esc
 +'<div class="horse"><div class="horse-heading"><div class="horse-name-time"><strong><a target="_blank" rel="noopener noreferrer" href="'+BASE+horsePath+'">'+esc(horse.name)+'</a></strong>'+(isPartant(e)&&time?'<span class="start-time">'+esc(time)+'</span>':'')+'</div><span class="pill '+esc(e.statut||"engage")+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"><span class="pill-full">'+esc(label)+'</span><span class="pill-compact" aria-hidden="true">'+esc(cancelled?'ANNULÉE':genderLabel(e.statut,horse,true))+'</span></span></div>'
 +'<div class="horse-meta"><span class="place" title="'+esc((e.hippodrome||"Hippodrome à confirmer")+' · '+(horse.discipline||"")+(e.numero?' · N° '+e.numero:''))+'"><span class="place-location">'+esc(e.hippodrome||"Hippodrome à confirmer")+' · '+esc(horse.discipline||"")+'</span>'+(e.numero?'<span class="place-number">· N° '+esc(e.numero)+'</span>':'')+'</span>'+(person?'<span class="person">'+esc(person)+'</span>':'')+'</div>'
 +'<div class="race-row"><div class="race" title="'+esc(detail)+'">'+(cancelled?'<strong style="color:#b42318">RÉUNION ANNULÉE · </strong>':'')+esc(detail)+'</div>'+(corde?'<span class="corde-code">Corde : '+esc(corde)+'</span>':ferrure?'<span class="ferrure-code" aria-label="Ferrure : '+esc(ferrure)+'">'+esc(ferrure)+'</span>':'')+'</div></div>'
-+(window.EICourseField?.markup(e,horse,courseFields,'field-'+id+'-'+date+'-'+ev.findIndex(x=>x.e===e))||'')+'</article>'}).join("")+'</div></section>').join("");
-window.EICourseField?.init(calendar);
++EICourseField.markup(e,horse,courseFields,'field-'+id+'-'+date+'-'+ev.findIndex(x=>x.e===e))+'</article>'}).join("")+'</div></section>').join("");
+EICourseField.init(calendar);
 calendar.querySelectorAll('.ei-course-field').forEach(detail=>detail.addEventListener('toggle',resize));
 resize();
 }
 function resize(){try{window.parent.postMessage({kind:"ecurie-initial-engagements-height",height:document.documentElement.scrollHeight}, "*")}catch(_){}}
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(a=>a.setAttribute("aria-pressed",String(a===b)));render()}));
-function bounded(work,ms){
-  let timer;
-  return Promise.race([work,new Promise((_,reject)=>{
-    timer=setTimeout(()=>reject(Error("Délai de chargement dépassé")),ms);
-  })]).finally(()=>clearTimeout(timer));
-}
-async function publicJSON(path){
-  const controller=new AbortController();
-  try{
-    return await bounded((async()=>{
-      const response=await fetch(path,{cache:"no-cache",signal:controller.signal});
-      if(!response.ok)throw Error("Données temporairement indisponibles");
-      return response.json();
-    })(),6000);
-  }finally{controller.abort();}
-}
-
-function showCalendar(engagements,ids){
-  rows=[];
+Promise.all(["../chevaux/data/editorial.json","../chevaux/data/chevaux.json"].map(async path=>{const r=await fetch(path+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("Accès aux données indisponible");return r.json()})).then(async ([data,profiles])=>{
+try{
+ const response=await fetch('../chevaux/data/partants-courses.json?v='+Date.now(),{cache:'no-store'});
+ if(response.ok)courseFields=(await response.json()).courses||[];
+}catch(error){console.info('Listes des partants en attente',error)}
+const ids=new Map((profiles.horses||[]).map(x=>[x.id,x]));
+try{
+ const {createClient}=await import('/application/supabase-client.js');
+ const {mergeEngagements}=await import('/chevaux/assets/engagements-merge.js?v=20261218');
+ const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
+ const [published,effectif]=await Promise.all([
+   db.from('ei_contributions_engagements').select('cheval_slug,engagements'),
+   db.from('ei_effectif_gestion').select('cheval_slug,nom,discipline,casaque,sexe,nouveau,actif')
+ ]);
+ for(const row of effectif.data||[]){
+   const previous=ids.get(row.cheval_slug);
+   if(row.actif)ids.set(row.cheval_slug,{...previous,id:row.cheval_slug,name:row.nom,
+     discipline:row.discipline,casaque:row.casaque,sex:row.sexe||previous?.sex,newHorse:!previous||previous.newHorse||row.nouveau});
+   else ids.delete(row.cheval_slug);
+ }
+ if(published.error)throw published.error;
+ data.engagements=data.engagements||{};
+ for(const row of published.data||[])if(ids.has(row.cheval_slug)&&Array.isArray(row.engagements))
+   data.engagements[row.cheval_slug]=mergeEngagements(data.engagements[row.cheval_slug],row.engagements);
+}catch(error){console.warn('Engagements contributeurs indisponibles : données de référence conservées',error)}
 const seen=new Set(),now=paris();
 // Un forfait disparaît du calendrier dès J-2 (date locale Europe/Paris), sans supprimer la donnée.
 const forfaitCutoff=new Date(now.slice(0,10)+"T12:00:00Z");
 forfaitCutoff.setUTCDate(forfaitCutoff.getUTCDate()+2);
 const forfaitHideThrough=forfaitCutoff.toISOString().slice(0,10);
-for(const [id,engs] of Object.entries(engagements||{})){const horse=ids.get(id);if(!horse)continue;for(const e of Array.isArray(engs)?engs:[]){
+for(const [id,engs] of Object.entries(data.engagements||{})){const horse=ids.get(id);if(!horse)continue;for(const e of Array.isArray(engs)?engs:[]){
 if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date||""))continue;
 if(e.statut==="forfait"&&e.date<=forfaitHideThrough)continue;
 const t=/^\d{2}:\d{2}$/.test(e.heure||"")?e.heure:"23:59";
@@ -210,66 +213,8 @@ if(e.date+"T"+t<now)continue;
 const key=[id,e.date,e.hippodrome||"",e.course||e.prix||e.type||""].join("|").toLowerCase();if(seen.has(key))continue;seen.add(key);rows.push({id,horse,e});
 }}
 rows.sort((a,b)=>(a.e.date+(a.e.heure||"23:59")).localeCompare(b.e.date+(b.e.heure||"23:59"))||a.horse.name.localeCompare(b.horse.name,"fr"));
-loaded=true;
 render();
-}
-async function liveCalendar(engagements,ids){
-  const controller=new AbortController();
-  try{
-    const [{createClient},{mergeEngagements}]=await bounded(Promise.all([
-      import('/application/supabase-client.js'),
-      import('/chevaux/assets/engagements-merge.js?v=20261218')
-    ]),3500);
-    const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
-    const [published,effectif]=await Promise.all([
-      db.from('ei_contributions_engagements').select('cheval_slug,engagements'),
-      db.from('ei_effectif_gestion').select('cheval_slug,nom,discipline,casaque,sexe,nouveau,actif')
-    ].map(query=>bounded(query.abortSignal(controller.signal),4000).catch(error=>({data:null,error}))));
-    for(const row of effectif.data||[]){
-      const previous=ids.get(row.cheval_slug);
-      if(row.actif)ids.set(row.cheval_slug,{...previous,id:row.cheval_slug,name:row.nom,
-        discipline:row.discipline,casaque:row.casaque,sex:row.sexe||previous?.sex,newHorse:!previous||previous.newHorse||row.nouveau});
-      else ids.delete(row.cheval_slug);
-    }
-    for(const row of published.data||[])if(ids.has(row.cheval_slug)&&Array.isArray(row.engagements))
-      engagements[row.cheval_slug]=mergeEngagements(engagements[row.cheval_slug],row.engagements);
-    return !published.error&&!effectif.error;
-  }finally{controller.abort();}
-}
-document.getElementById("race-field-script").addEventListener("load",()=>{if(courseFields.length)render()});
-async function loadCalendar(){
-  const [editorial,profiles]=await Promise.all([
-    publicJSON(BASE+"data/editorial.json"),publicJSON(BASE+"data/chevaux.json")
-  ]);
-  const ids=new Map((profiles.horses||[]).map(horse=>[horse.id,horse]));
-  const engagements={...editorial.engagements};
-  showCalendar(engagements,ids);
-
-  const status=document.getElementById("calendar-status");
-  const liveJob=liveCalendar(engagements,ids).catch(error=>{
-    console.warn("Actualisation du calendrier indisponible",error);
-    return false;
-  });
-  const fieldsJob=publicJSON(BASE+"data/partants-courses.json").catch(()=>({}));
-  const current=await liveJob;
-  if(!current){
-    status.textContent="Données publiées · actualisation en direct incomplète";
-    status.hidden=false;
-  }
-  showCalendar(engagements,ids);
-  const fields=(await fieldsJob).courses;
-  if(Array.isArray(fields)&&fields.length){
-    courseFields=fields;
-    render();
-  }
-}
-loadCalendar().catch(error=>{
-  console.error(error);
-  const display=document.getElementById("calendar");
-  display.innerHTML='<div class="empty">Calendrier temporairement indisponible. <button type="button" id="retry-calendar">Réessayer</button></div>';
-  document.getElementById("retry-calendar").addEventListener("click",()=>location.reload());
-  resize();
-});
+}).catch(err=>{console.error(err);document.getElementById("calendar").innerHTML='<div class="empty">Calendrier temporairement indisponible.</div>';resize()});
 window.addEventListener("resize",resize);
 })();
 </script>
