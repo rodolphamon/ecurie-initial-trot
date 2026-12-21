@@ -1078,7 +1078,7 @@ window.loadHomeDashboard=async function(force=false){
      nextJockey.querySelector(".dash-next-jockey-name").textContent=nextJockeyName;nextJockey.hidden=!nextJockeyName;nextJockey.title=nextJockeyName;
     get("dashNextDetail").textContent=[next.e.hippodrome,stamp(next.e.date)].filter(Boolean).join(" · ")+hh(next.e.heure)+(next.e.reunion_annulee||(next.slug==="andresy"&&next.e.date==="2026-11-18"&&/amiens/i.test(next.e.hippodrome||""))?" · RÉUNION ANNULÉE":"");
     const nextSilk=get("dashNextSilk");
-    const nextSilkName=nextHorse?.casaque==="galop"?"casaque-galop.svg":nextHorse?.casaque==="orange"?"casaque-orange.svg":nextHorse?.casaque==="blanche"?"casaque-blanche.svg":"";
+    const nextSilkName=nextHorse?.id==="orya"&&nextHorse?.casaque==="galop"?"casaque-orange.svg":nextHorse?.casaque==="galop"?"casaque-galop.svg":nextHorse?.casaque==="orange"?"casaque-orange.svg":nextHorse?.casaque==="blanche"?"casaque-blanche.svg":"";
     if(nextSilkName){
       nextSilk.alt="Casaque de "+nextHorse.name;
       nextSilk.onerror=()=>{nextSilk.hidden=true;get("dashNextLink").classList.remove("has-next-silk")};
@@ -1099,7 +1099,7 @@ window.loadHomeDashboard=async function(force=false){
    if(latest){
     get("dashResultHorse").textContent=known.get(latest.slug);
     const silk=get("dashResultSilk"),horse=horses.find(h=>h.id===latest.slug);
-    const silkName=horse?.casaque==="galop"?"casaque-galop.svg":horse?.casaque==="orange"?"casaque-orange.svg":horse?.casaque==="blanche"?"casaque-blanche.svg":"";
+    const silkName=horse?.id==="orya"&&horse?.casaque==="galop"?"casaque-orange.svg":horse?.casaque==="galop"?"casaque-galop.svg":horse?.casaque==="orange"?"casaque-orange.svg":horse?.casaque==="blanche"?"casaque-blanche.svg":"";
     if(silkName){silk.alt="Casaque de "+horse.name;silk.onerror=()=>{silk.hidden=true};silk.src="../assets/"+silkName;silk.hidden=false}
     else{silk.hidden=true;silk.removeAttribute("src")}
     get("dashResultDetail").textContent=[latest.p.hippodrome,stamp(latest.p.date)].filter(Boolean).join("\n");
