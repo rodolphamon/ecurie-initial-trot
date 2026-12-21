@@ -763,11 +763,29 @@ async function run() {
   const {data:webSubs,error:subsErr}=await sb.from("ei_push_subscriptions").select("*").limit(1000);
   if(subsErr)throw subsErr;
   const subs=(webSubs||[]).map(s=>({...s,transport:"web"}));
-  // Native pilot requires explicit server-side authorization per opted-in device. Environment flag false is an emergency stop.
+  // Native devices: read every eligible device in small, deterministic pages.
+  // Keep the existing opt-in, expiry and emergency-stop checks.
   if(env("FCM_NATIVE_PILOT_ENABLED")!=="false"){
-    const {data:native,error:nativeError}=await sb.from("ei_native_push_devices").select("*").eq("enabled",true).is("last_error",null).not("pilot_authorized_at","is",null).gt("expires_at",iso(now)).limit(50);
-    if(nativeError)console.warn("Native pilot subscriptions unavailable",nativeError.code);
-    else for(const n of native||[])subs.push({...n,transport:"native",audience:"associate",client_info:{permission:"granted"}});
+    const pageSize=50;
+    let afterId:string|undefined;
+    while(true){
+      let query=sb.from("ei_native_push_devices").select("*").eq("enabled",true).is("last_error",null).not("pilot_authorized_at","is",null).gt("expires_at",iso(now)).order("id",{ascending:true}).limit(pageSize);
+      if(afterId)query=query.gt("id",afterId);
+      const {data:native,error:nativeError}=await query;
+      if(nativeError){
+        console.warn("Native device page unavailable",nativeError.code);
+        break;
+      }
+      if(!native?.length)break;
+      const nextId=native[native.length-1].id;
+      if(!nextId||(afterId&&nextId<=afterId)){
+        console.warn("Native device pagination cursor did not advance");
+        break;
+      }
+      for(const n of native)subs.push({...n,transport:"native",audience:"associate",client_info:{permission:"granted"}});
+      afterId=nextId;
+      if(native.length<pageSize)break;
+    }
   }
   const userIds=[...new Set((subs||[]).map(s=>s.user_id).filter(Boolean))];
   const active=new Set<string>();
@@ -780,19 +798,21 @@ async function run() {
   const admins=new Set<string>();
   const holdings=new Map<string,Set<string>>();
   const nativeAccountScopes=new Map<string,string>();
-  if(userIds.length){
+  // Bound membership lookup URL and response sizes as the device pool grows.
+  for(let offset=0;offset<userIds.length;offset+=100){
+    const batchUserIds=userIds.slice(offset,offset+100);
     const {data:members,error:memErr}=await sb.from("associes")
-      .select("user_id,nom_affiche,administrateur,type_compte,notification_scope").eq("actif",true).in("user_id",userIds);
+      .select("user_id,nom_affiche,administrateur,type_compte,notification_scope").eq("actif",true).in("user_id",batchUserIds);
     if(memErr)throw memErr;
     if((alerts||[]).some(a=>a.categorie==="private_comment")){
-      const {data:trainers,error:trainerError}=await sb.from("ei_entraineurs").select("user_id").eq("actif",true).in("user_id",userIds);
+      const {data:trainers,error:trainerError}=await sb.from("ei_entraineurs").select("user_id").eq("actif",true).in("user_id",batchUserIds);
       if(trainerError)console.warn("Contrôle des entraîneurs indisponible",trainerError.code);
       else for(const t of trainers||[])if((members||[]).some(m=>m.user_id===t.user_id))activeTrainers.add(t.user_id);
     }
     const launchOpen=!prelaunch;
     if(!launchOpen){
       const {data:rows,error:pilotError}=await sb.from("ei_lancement_pilotes")
-        .select("user_id").in("user_id",userIds);
+        .select("user_id").in("user_id",batchUserIds);
       if(!pilotError){for(const x of rows||[])pilots.add(x.user_id)}
       else if(pilotError.code==="42P01"||pilotError.code==="PGRST205"){
         // Transition avant activation des règles SQL : seuls les comptes pilotes connus.
@@ -808,7 +828,7 @@ async function run() {
     const earlyContributors=new Set<string>();
     if(!launchOpen){
       const {data:contributors,error:contributorError}=await sb.from("ei_contributeurs")
-        .select("user_id").eq("actif",true).eq("acces_avant_ouverture",true).in("user_id",userIds);
+        .select("user_id").eq("actif",true).eq("acces_avant_ouverture",true).in("user_id",batchUserIds);
       if(contributorError)throw contributorError;
       for(const c of contributors||[])earlyContributors.add(c.user_id);
     }
@@ -822,7 +842,7 @@ async function run() {
          (launchOpen||["associe","observateur","presse"].includes(m.type_compte)||pilots.has(m.user_id)||earlyContributors.has(m.user_id)))active.add(m.user_id);
       if(m.type_compte!=="exterieur"&&m.administrateur===true)admins.add(m.user_id);
     }
-    const {data:parts,error:partsErr}=await sb.from("participations_chevaux").select("user_id,cheval_slug").in("user_id",userIds).limit(10000);
+    const {data:parts,error:partsErr}=await sb.from("participations_chevaux").select("user_id,cheval_slug").in("user_id",batchUserIds).limit(10000);
     if(partsErr)throw partsErr;
     for(const p of parts||[]){if(!holdings.has(p.user_id))holdings.set(p.user_id,new Set());holdings.get(p.user_id)!.add(p.cheval_slug)}
   }
