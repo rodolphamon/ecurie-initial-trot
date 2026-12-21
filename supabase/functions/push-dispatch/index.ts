@@ -895,7 +895,7 @@ async function run() {
     let shownReceiptSnapshot:Set<string>|null|undefined;
     for(const sub of subs||[]){
       if(sub.transport==="native"){
-        if((!admins.has(sub.user_id)&&!["baeec6a5-f1d3-45c6-8c3c-9969cdecb173","e6328561-5a56-47de-80d7-7dfc227a97e8","63cc1697-b95f-4ccd-ac37-6477843d433b"].includes(sub.user_id))||(!raceDelivery&&!horsePrivateNative&&!groupNative&&!nativeDiagnostic)||!sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(sub.pilot_authorized_at))continue;
+        if((!associates.has(sub.user_id)&&!admins.has(sub.user_id))||(!raceDelivery&&!horsePrivateNative&&!groupNative&&!nativeDiagnostic)||!sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(sub.pilot_authorized_at))continue;
         sub.scope=nativeAccountScopes.get(sub.user_id)||"mine";
         if(horsePrivateNative&&sub.private_news!==true)continue;
       }
@@ -1088,7 +1088,7 @@ async function run() {
           const {data:current,error:currentError}=await sb.from("ei_native_push_devices").select("token,enabled,expires_at,user_id,updated_at,last_error,pilot_authorized_at,private_news,general_news,public_news,results").eq("id",sub.id).maybeSingle();
           const {data:account,error:accountError}=await sb.from("associes").select("actif,administrateur,type_compte,notification_scope").eq("user_id",sub.user_id).maybeSingle();
           const ttl=transportTTL(alert.expires_at,alert.categorie);
-          if(currentError||accountError||!current?.enabled||current.last_error||current.user_id!==sub.user_id||current.updated_at!==sub.updated_at||!current.pilot_authorized_at||current.pilot_authorized_at!==sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(current.pilot_authorized_at)||Date.parse(current.expires_at)<=Date.now()||account?.actif!==true||(account?.administrateur!==true&&!["baeec6a5-f1d3-45c6-8c3c-9969cdecb173","e6328561-5a56-47de-80d7-7dfc227a97e8","63cc1697-b95f-4ccd-ac37-6477843d433b"].includes(sub.user_id))||account?.type_compte==="exterieur"||(account?.notification_scope==="all"?"all":"mine")!==sub.scope||ttl<1||isSilentPeriodParis()){state="failed";}
+          if(currentError||accountError||!current?.enabled||current.last_error||current.user_id!==sub.user_id||current.updated_at!==sub.updated_at||!current.pilot_authorized_at||current.pilot_authorized_at!==sub.pilot_authorized_at||Date.parse(alert.created_at)<Date.parse(current.pilot_authorized_at)||Date.parse(current.expires_at)<=Date.now()||account?.actif!==true||(account?.administrateur!==true&&account?.type_compte!=="associe")||account?.type_compte==="exterieur"||(account?.notification_scope==="all"?"all":"mine")!==sub.scope||ttl<1||isSilentPeriodParis()){state="failed";}
           else {
             if(nativeDiagnostic && current.results!==true)throw Error("Diagnostic consent unavailable");
             if(groupNative && (alert.categorie==="general_news"?current.general_news:current.public_news)!==true)throw Error("Group notification authorization unavailable");
