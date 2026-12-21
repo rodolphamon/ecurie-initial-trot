@@ -1307,8 +1307,8 @@
         "course_url": "https://www.equidia.fr/courses/2026-12-17/R4/C2",
         "video_url": "https://www.equidia.fr/courses/2026-12-17/R4/C2",
         "video_source": "equidia_course",
-        "jockey": "L.ROUSSEL",
-        "entraineur": "G.PANNIER",
+        "jockey": "Léo ROUSSEL",
+        "entraineur": "Gilles PANNIER",
         "type": "Plat",
         "prix": "Prix du Parc des Aigles",
         "type_course": "Handicap Classe 4",
@@ -5492,7 +5492,7 @@
         "course_url": "https://www.equidia.fr/courses/2026-12-18/R4/C1",
         "video_source": "equidia_course",
         "driver": "Matthias LEGROS",
-        "entraineur": "B. MARIE",
+        "entraineur": "Bruno MARIE",
         "arrivee": [
           {
             "rang": 1,
@@ -7677,7 +7677,7 @@
         "rang": "10e",
         "type": "Plat",
         "course": "R4C5",
-        "jockey": "H.LEBOUC",
+        "jockey": "Hugo LEBOUC",
         "numero": 1,
         "statut": "officiel",
         "arrivee": [
@@ -7749,7 +7749,7 @@
         "video_url": "https://www.equidia.fr/courses/2026-12-16/R4/C5",
         "allocation": 15600,
         "course_url": "https://www.equidia.fr/courses/2026-12-16/R4/C5",
-        "entraineur": "G.PANNIER",
+        "entraineur": "Gilles PANNIER",
         "hippodrome": "Pornichet",
         "type_course": "Maiden",
         "video_source": "equidia_course",
@@ -9861,7 +9861,7 @@
         "course_url": "https://www.equidia.fr/courses/2026-12-14/R1/C9",
         "video_source": "equidia_course",
         "jockey": "Dorian PROVOST",
-        "entraineur": "G.PANNIER",
+        "entraineur": "Gilles PANNIER",
         "arrivee": [
           {
             "rang": 1,
@@ -13359,7 +13359,7 @@
         "corde": 5,
         "heure": "17:11",
         "course": "R4C2",
-        "jockey": "L.ROUSSEL",
+        "jockey": "Léo ROUSSEL",
         "numero": 8,
         "reunion": 4,
         "partants": [
@@ -13870,7 +13870,7 @@
         "corde": 7,
         "heure": "18:30",
         "course": "R4C5",
-        "jockey": "H.LEBOUC",
+        "jockey": "Hugo LEBOUC",
         "numero": 1,
         "reunion": 4,
         "partants": [
@@ -14313,7 +14313,7 @@
             "non_partant": false
           }
         ],
-        "entraineur": "B. MARIE",
+        "entraineur": "Bruno MARIE",
         "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/18122026/R4/C1/participants",
         "numero_course": 1,
         "partants_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/18122026/R4/C1/participants",
