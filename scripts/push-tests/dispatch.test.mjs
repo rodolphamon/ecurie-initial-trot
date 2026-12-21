@@ -20,7 +20,7 @@ const nativeCode=read('../../supabase/functions/push-dispatch/native-fcm.ts');
 const nativeAllowlist=nativeCode.slice(nativeCode.indexOf('export function eligibleNativeAlert')).replace(/^export /gm,'');
 const code=stripTypeScriptTypes(nativeAllowlist+'\n'+read('../../supabase/functions/push-dispatch/delivery-policy.ts').replace(/^import .*;\n/gm,'').replace(/^export /gm,'')+'\n'+read('../../supabase/functions/push-dispatch/index.ts').replace(/^import [^;]*;\n/gm,''));
 const at=Date.parse('2026-12-02T11:00:00Z');
-async function scenario({active=true,exterior=false,visitor=false,anonymous=false,permission='granted',gone=false,accepted=true,preference=true,category='public_news',prev=null,acks=[],transport='ok',writeFails=false,receiptFails=false,native=false,nativeApproved=true,nativeAdmin=true,nativeBeforeApproval=false,nativeConsent=true,resultDate='2026-12-02',resultClaim=true,rpcError=false,webAndNative=false,displayFailure=null,retryClaim=true,providerFailures=[],providerClaim=true,raceEvent=null,recordedRaces=[],runAt=at}={}){
+async function scenario({active=true,exterior=false,visitor=false,anonymous=false,permission='granted',gone=false,accepted=true,preference=true,category='public_news',prev=null,acks=[],transport='ok',writeFails=false,receiptFails=false,native=false,nativeApproved=true,nativeAdmin=true,nativeType='associe',nativeBeforeApproval=false,nativeConsent=true,resultDate='2026-12-02',resultClaim=true,rpcError=false,webAndNative=false,displayFailure=null,retryClaim=true,providerFailures=[],providerClaim=true,raceEvent=null,recordedRaces=[],runAt=at}={}){
  class Clock extends Date{constructor(...a){super(...(a.length?a:[runAt]));}static now(){return runAt;}}
  const writes=[],sent=[],logs=[],nativeSent=[],claims=[],recordCalls=[];
  const sub={id:'sub',user_id:anonymous?null:'user',audience:visitor?'visitor':'associate',results:preference,public_news:preference,private_news:preference,scope:'all',created_at:'2026-12-02T09:00:00Z',endpoint:'https://fcm.googleapis.com/fixture',p256dh:'fixture',auth_secret:'fixture',last_error:gone?'push-endpoint-gone':null,client_info:{permission,user_agent:'Android Mobile',worker_version:'20261202-push-v22'}};
@@ -28,7 +28,7 @@ async function scenario({active=true,exterior=false,visitor=false,anonymous=fals
  const device={id:'native',user_id:'user',enabled:nativeConsent,scope:'all',results:true,token:'fixture-token',created_at:'2026-12-02T09:00:00Z',updated_at:'2026-12-02T09:00:00Z',expires_at:'2026-12-03T10:00:00Z',last_error:null,pilot_authorized_at:nativeApproved?(nativeBeforeApproval?'2026-12-02T10:30:00Z':'2026-12-02T09:30:00Z'):null};
  if(category==='results'){alert.id='results:horse|'+resultDate+'|fixture';alert.cheval_slug='horse';alert.payload={rang:1,nom:'Fixture',hippodrome:'Fixture',date:resultDate,official:true};}
  if(displayFailure)alert.created_at=new Date(at-180000).toISOString();
- const account={user_id:'user',actif:active,type_compte:exterior?'exterieur':'associe',administrateur:nativeAdmin,notification_scope:'all'};
+ const account={user_id:'user',actif:active,type_compte:exterior?'exterieur':nativeType,administrateur:nativeAdmin,notification_scope:'all'};
  const db={async rpc(name,args){
   if(name.startsWith('ei_claim_'))claims.push({name,args});
   if(name==='ei_record_push_race_atomic'){
@@ -98,16 +98,17 @@ const unproven=await scenario({prev:{...sent,state:'failed'},acks:[]});assert.eq
 const retry=await scenario({prev:{...sent,state:'failed'},acks:[{...first,received_at:sent.updated_at,display_error:'display-failed'}]});assert.equal(retry.sent.length,1);assert.equal(retry.sent[0].payload.retry,true,'Toute reprise prouvée est identifiée côté téléphone');
 assert.ok((await scenario()).logs.some(l=>l.ttl>3600),'Le journal conserve le TTL demandé même si le fournisseur ne le renvoie pas');
 const nativeOK=await scenario({native:true,category:'results'});
-assert.equal(nativeOK.nativeSent.length,1,'Appareil pilote explicitement autorisé');
+assert.equal(nativeOK.nativeSent.length,1,'Appareil Android explicitement autorisé');
 assert.equal(nativeOK.sent.length,0,'Aucun envoi Web Push artificiel');
 assert.equal(nativeOK.nativeSent[0].receiptId,'12345678-1234-4234-8234-123456789abc','Accusé natif aléatoire transmis au téléphone');
 assert.ok(nativeOK.writes.some(w=>w.table==='ei_push_receipts'&&w.values?.category==='native_results'&&w.values.subscription_id===null),'Mesure native distincte sans faux abonnement web');
 assert.equal((await scenario({native:true,category:'results',receiptFails:true})).nativeSent.length,0,'Aucun envoi natif non mesurable');
-for(const options of [{nativeApproved:false},{nativeAdmin:false},{nativeBeforeApproval:true},{nativeConsent:false},{active:false},{exterior:true},{category:'private_news'}]){
+assert.equal((await scenario({native:true,category:'results',nativeAdmin:false})).nativeSent.length,1,'Associé actif non administrateur autorisé');
+for(const options of [{nativeApproved:false},{nativeAdmin:false,nativeType:'observateur'},{nativeBeforeApproval:true},{nativeConsent:false},{active:false},{exterior:true},{category:'private_news'}]){
  const result=await scenario({native:true,category:'results',...options});assert.equal(result.nativeSent.length,0,JSON.stringify(options));
 }
 assert.ok(nativeOK.writes.some(w=>w.table==='ei_native_push_deliveries'&&w.values?.state==='sent'));
-console.log('[OK] Android : autorisation explicite, droit admin, consentement, absence de rattrapage et exclusion des messages privés');
+console.log('[OK] Android : autorisation explicite, droits associés et administrateurs, consentement, absence de rattrapage et exclusion des messages privés');
 console.log('[OK] Vrai moteur : comptes actifs, audiences, refus, préférences, propriété, aucune reprise aveugle/historique, expiration conservée et logs sans secrets');
 
 const both=await scenario({native:true,webAndNative:true,category:'results'});
