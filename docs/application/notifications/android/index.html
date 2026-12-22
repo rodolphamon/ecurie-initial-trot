@@ -1,29 +1,33 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Notifications Android · Écurie Initial</title><style>body{font:16px/1.5 Arial,sans-serif;background:#f6f4f1;color:#171717;margin:0}main{max-width:640px;margin:auto;padding:20px}section{background:#fff;border:1px solid #e8dfd7;border-radius:12px;padding:18px}label{display:block;padding:8px}button{background:#f47721;border:0;border-radius:8px;font:inherit;font-weight:bold;padding:12px;margin:6px 0;width:100%}button:disabled{opacity:.5}[hidden]{display:none!important}</style></head><body><main><p><a href="../../">← Accueil</a></p><section><h1>Notifications Android</h1><p>Les notifications de courses sont envoyées directement à Android. Les messages privés des entraîneurs sont disponibles sur option, uniquement pour vos chevaux.</p><p id="state" role="status">Vérification…</p><div id="options" hidden><h2>Quels chevaux suivre ?</h2><label><input type="radio" name="scope" value="mine" checked> Uniquement mes chevaux</label><label><input type="radio" name="scope" value="all"> Tous les chevaux de l’écurie</label><label><input type="checkbox" id="confirmed"> Partants confirmés</label><label><input type="checkbox" id="daily"> Partants du jour</label><label><input type="checkbox" id="before15"> Rappels avant course</label><label><input type="checkbox" id="results"> Résultats</label><label><input type="checkbox" id="withdrawn"> Non-partants de mes chevaux</label><label><input type="checkbox" id="private_news"> Messages privés des entraîneurs</label><label><input type="checkbox" id="general_news"> Messages privés aux associés</label><label><input type="checkbox" id="public_news"> Annonces publiques de l’Écurie</label><p>La sélection de vos chevaux suit votre compte. Vos choix restent actifs jusqu’à désactivation. Si vous avez aussi l'ancienne application sur ce téléphone, elle peut recevoir les mêmes alertes.</p><p id="saveState" role="status" aria-live="polite" style="color:#12633c;font-size:13px"></p><button id="disable" style="background:none;color:#666;text-decoration:underline;font-size:13px;font-weight:normal;padding:5px;width:auto">Désactiver les notifications sur cet appareil</button></div></section></main>
 <script type="module">
 import {createClient} from '/application/supabase-client.js';
+import {isNativePushV3,nativeConsent,setNativeConsent,hasActiveChoices,lookupNativePush,restoreConsentedNativePush,nativeRestoreReturn} from '/application/native-push-session.js?v=20261222reconnect1';
 const url='https://yeecwaaizmvrhwobukfa.supabase.co',key='sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3';
 const db=createClient(url,key),$=id=>document.getElementById(id),choices=['confirmed','daily','before15','results','withdrawn','private_news','general_news','public_news'];
 const bridge=window.EINativePush;
-let token=null,busy=false,pending=null,active=false,queued=false,ready=false;
+let token=null,busy=false,pending=null,active=false,queued=false,ready=false,ownerId=null;
+const restoreRequested=new URLSearchParams(location.search).get('restore')==='1';
 function setBusy(value){busy=value;$('disable').disabled=value;}
 function native(action){
  if(!bridge)return Promise.reject(Error('Ouvrez la nouvelle application Android.'));
  if(pending)return Promise.reject(Error('Une demande est déjà en cours.'));
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>{pending=null;reject(Error('Android ne répond pas.'));},30000);
-  pending={resolve,reject,timer};bridge.postMessage(action);
+  pending={resolve,reject,timer,action};try{bridge.postMessage(action);}catch(e){clearTimeout(timer);pending=null;reject(e);}
  });
 }
 if(bridge)bridge.onmessage=e=>{
  let m;try{m=JSON.parse(e.data)}catch{return;}
  if(!pending)return;
+ const expected={token:'token',status:'status',activate:'token',resume:'resumed',suspend:'suspended'}[pending.action];
+ if(m.type!=='error'&&m.type!==expected)return;
  const p=pending;pending=null;clearTimeout(p.timer);
- if(m.type==='error')p.reject(Error(m.code==='PERMISSION_DENIED'?'Autorisez les notifications dans Android.':m.code==='NOT_ACTIVATED'?'Notifications Android non activées.':'Identifiant Android indisponible.'));
+ if(m.type==='error')p.reject(Object.assign(Error(m.code==='PERMISSION_DENIED'?'Autorisez les notifications dans Android.':m.code==='NOT_ACTIVATED'?'Notifications Android non activées.':'Identifiant Android indisponible.'),{code:m.code}));
  else p.resolve(m);
 };
 async function call(action,extra={}){
  const {data:{session}}=await db.auth.getSession();
- if(!session?.access_token)throw Error('Connectez-vous avec votre compte associé.');
+ if(!session?.access_token||!ownerId||session.user?.id!==ownerId)throw Error('Reconnectez-vous avec votre compte associé.');
  const res=await fetch(url+'/functions/v1/fcm-native-register',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action,token,...extra})});
  const d=await res.json().catch(()=>({}));if(!res.ok)throw Error(d.error||'Service Android indisponible.');return d;
 }
@@ -40,6 +44,7 @@ async function save(){
  if(!active&&!choices.some(k=>preferences[k])){notice('Cochez une alerte pour activer Android.');continue;}
  if(!active){token=(await native('activate')).token;}
  await call('register',{consent:true,preferences});
+ if(isNativePushV3())setNativeConsent(ownerId,choices.some(k=>preferences[k]===true));
  if(!active&&/EcurieInitialNative\/3/.test(navigator.userAgent))await native('resume');
  active=true;notice('Préférences enregistrées.');$('state').textContent='Inscription Android active.';
  }
@@ -47,7 +52,7 @@ async function save(){
  finally{setBusy(false);}
 }
 $('options').addEventListener('change',e=>{if(e.target.matches('input'))void save();});
-$('disable').onclick=async()=>{if(busy)return;setBusy(true);try{
+$('disable').onclick=async()=>{if(busy||!ready)return;setBusy(true);if(isNativePushV3())setNativeConsent(ownerId,false);try{
  if(!token)token=(await native('token')).token;
  await call('disable');
  if(/EcurieInitialNative\/3/.test(navigator.userAgent))await native('suspend');
@@ -60,9 +65,24 @@ async function init(){
  const {data:a,error:accountError}=await db.from('associes').select('actif,administrateur,type_compte,notification_scope').eq('user_id',session.user.id).maybeSingle();
  if(accountError){$('state').textContent='Impossible de vérifier votre compte. Réessayez.';return;}
  if(a?.actif!==true||a.type_compte==='exterieur'||(a.administrateur!==true&&a.type_compte!=='associe')){$('state').textContent='Les notifications Android sont réservées aux associés actifs.';return;}
- $('options').hidden=false;
+ ownerId=session.user.id;
  document.querySelector('input[name="scope"][value="'+(a.notification_scope==='all'?'all':'mine')+'"]').checked=true;
- try{token=(await native('token')).token;const s=await call('status');if(s.active){active=true;choices.forEach(k=>$(k).checked=s.preferences[k]===true);$('state').textContent='Inscription Android active.';}else $('state').textContent='Choisissez les alertes à activer.';}
+ if(restoreRequested&&isNativePushV3()&&nativeConsent(ownerId)==='enabled'){
+  $('state').textContent='Rétablissement de vos notifications Android…';
+  const stillCurrent=async()=>{try{const {data:{session:current}}=await db.auth.getSession();return current?.user?.id===ownerId;}catch{return false;}};
+  const outcome=await restoreConsentedNativePush({
+   consent:nativeConsent(ownerId),native,lookup:t=>lookupNativePush(db,ownerId,t),stillCurrent
+  });
+  if(outcome.restored){
+   location.replace(nativeRestoreReturn(new URLSearchParams(location.search).get('retour'),location.origin));return;
+  }
+  if(!await stillCurrent()){$('state').textContent='Reconnectez-vous avec votre compte associé.';return;}
+  $('state').textContent=outcome.reason==='permission'?'Notifications bloquées par Android. Vérifiez les autorisations de votre téléphone.':outcome.reason==='not-active'?'Inscription Android inactive. Vos notifications restent désactivées.':'Reprise non vérifiée. Vos notifications restent désactivées par sécurité.';
+  notice('Vous pouvez choisir les alertes à réactiver sur cet appareil.',true);
+  $('options').hidden=false;ready=true;return;
+ }
+ $('options').hidden=false;
+ try{token=(await native('token')).token;const s=await call('status');if(s.active){active=true;choices.forEach(k=>$(k).checked=s.preferences[k]===true);if(isNativePushV3()&&nativeConsent(ownerId)===null&&hasActiveChoices(s))setNativeConsent(ownerId,true);$('state').textContent='Inscription Android active.';}else $('state').textContent='Choisissez les alertes à activer.';}
  catch(e){$('state').textContent='Choisissez les alertes à activer.';}
  ready=true;
 }
