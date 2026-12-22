@@ -14577,11 +14577,115 @@
         "date": "2026-12-24",
         "hippodrome": "Vincennes",
         "type": "Attelé",
-        "statut": "engage",
+        "statut": "partant",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix d'Amboise",
-        "distance": "2700m G.P.",
-        "type_course": "Course D"
+        "distance": "2700m",
+        "type_course": "Course D",
+        "heure": "17:02",
+        "course": "R1C9",
+        "driver": "M. LEGROS",
+        "numero": 7,
+        "ferrure": "D4",
+        "reunion": 1,
+        "partants": [
+          {
+            "cheval": "XANTHIS IBIZA",
+            "driver": "R. LAMY",
+            "numero": 1,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "ELEONORA GRIF",
+            "driver": "M. MOTTIER",
+            "numero": 2,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "NIKKI LANE",
+            "driver": "F. NIVARD",
+            "numero": 3,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "KAPUSHA MIP",
+            "driver": "D. THOMAIN",
+            "numero": 4,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "STARO RAILI",
+            "driver": "P.PH. PLOQUIN",
+            "numero": 5,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "KALISKANA",
+            "driver": "M. ABRIVARD",
+            "numero": 6,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "ISOLEE DU BOUILLON",
+            "driver": "M. LEGROS",
+            "numero": 7,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "KANDIE D'ORCO",
+            "driver": "A. COLLETTE",
+            "numero": 8,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "IROISE DE MADKER",
+            "driver": "P.Y. VERVA",
+            "numero": 9,
+            "ferrure": "PADP",
+            "non_partant": false
+          },
+          {
+            "cheval": "DADA DEL RONCO",
+            "driver": "F. LAGADEUC",
+            "numero": 10,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "JAFLOSA GIRL",
+            "driver": "E. RAFFIN",
+            "numero": 11,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "KASSYA",
+            "driver": "B. ROCHARD",
+            "numero": 12,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "IN RACE LORRAINE",
+            "driver": "G.A. POU POU",
+            "numero": 13,
+            "ferrure": "D4",
+            "non_partant": false
+          }
+        ],
+        "entraineur": "B. MARIE",
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/24122026/R1/C9/participants",
+        "numero_course": 9,
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/24122026/R1/C9/participants",
+        "verification_pmu_le": "2026-12-22T13:16:00.24089+00:00"
       },
       {
         "date": "2026-12-25",
@@ -15202,12 +15306,5 @@
       }
     ]
   },
-  "pmu_discovery_hints": [
-    {
-      "slug": "isolee-du-bouillon",
-      "date": "2026-12-24",
-      "course": "R1C9",
-      "observed_at": "2026-12-22T14:10:40.903006+01:00"
-    }
-  ]
+  "pmu_discovery_hints": []
 }
