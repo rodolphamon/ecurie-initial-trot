@@ -15202,5 +15202,12 @@
       }
     ]
   },
-  "pmu_discovery_hints": []
+  "pmu_discovery_hints": [
+    {
+      "slug": "isolee-du-bouillon",
+      "date": "2026-12-24",
+      "course": "R1C9",
+      "observed_at": "2026-12-22T14:10:40.903006+01:00"
+    }
+  ]
 }
