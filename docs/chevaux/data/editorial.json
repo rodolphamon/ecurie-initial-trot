@@ -15304,6 +15304,32 @@
         "distance": "2325m",
         "type_course": "Course F"
       }
+    ],
+    "mandragora-fleury": [
+      {
+        "date": "2027-01-19",
+        "prix": "Prix de la Miroiterie Lebourg",
+        "type": "Attelé",
+        "statut": "engage",
+        "hippodrome": "Mauquenchy",
+        "source_description": "Capture engagements transmise par le gérant le 23/12/2026"
+      },
+      {
+        "date": "2027-01-31",
+        "prix": "Prix Idao de Tillard",
+        "type": "Attelé",
+        "statut": "engage",
+        "hippodrome": "Nantes",
+        "source_description": "Capture engagements transmise par le gérant le 23/12/2026"
+      },
+      {
+        "date": "2027-02-22",
+        "prix": "Prix de Frejus",
+        "type": "Attelé",
+        "statut": "engage",
+        "hippodrome": "Vincennes",
+        "source_description": "Capture engagements transmise par le gérant le 23/12/2026"
+      }
     ]
   },
   "pmu_discovery_hints": []
