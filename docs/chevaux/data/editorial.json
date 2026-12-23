@@ -14926,11 +14926,12 @@
         "hippodrome": "Cagnes-sur-Mer",
         "type": "Attelé",
         "prix": "Prix Valmiki",
-        "statut": "engage",
-        "source_description": "Capture engagements LeTROT transmise le 14/11/2026",
+        "statut": "declare",
+        "source_description": "Capture du 23/12/2026 et confirmation du gérant",
         "surface": "Sable",
         "distance": "2925m",
-        "type_course": "Course C"
+        "type_course": "Course C",
+        "driver": "Bruno MARIE"
       },
       {
         "date": "2027-01-08",
