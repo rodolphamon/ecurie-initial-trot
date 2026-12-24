@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22",
+  "updated_at": "2026-12-24",
   "courses": [
     {
       "date": "2026-12-24",
@@ -76,6 +76,87 @@
         }
       ],
       "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/24122026/R1/C9/participants"
+    },
+    {
+      "date": "2026-12-27",
+      "hippodrome": "Cagnes-sur-Mer",
+      "course": "R4C8",
+      "prix": "PRIX VALMIKI",
+      "type": "ATTELE",
+      "cheval_slug": "myrtille-marboula",
+      "partants": [
+        {
+          "numero": 1,
+          "cheval": "MALICE BLEUE",
+          "driver": "P. REPICHET"
+        },
+        {
+          "numero": 2,
+          "cheval": "MAGNIFICAT",
+          "driver": "N. ENSCH"
+        },
+        {
+          "numero": 3,
+          "cheval": "MERIDA DU GRANIT",
+          "driver": "T. LE BELLER"
+        },
+        {
+          "numero": 4,
+          "cheval": "MILORD DARLING",
+          "driver": "D. BEKAERT"
+        },
+        {
+          "numero": 5,
+          "cheval": "MYSTERE DE L'AVRE",
+          "driver": "F. TUGEND"
+        },
+        {
+          "numero": 6,
+          "cheval": "MYRTILLE MARBOULA",
+          "driver": "B. MARIE"
+        },
+        {
+          "numero": 7,
+          "cheval": "MEMORY STAR ELGE",
+          "driver": "L. GOETZ"
+        },
+        {
+          "numero": 8,
+          "cheval": "MANZANA ERA",
+          "driver": "PIERRICK LE MOEL"
+        },
+        {
+          "numero": 9,
+          "cheval": "MIKADO CASTELETS",
+          "driver": "TH. BRIAND"
+        },
+        {
+          "numero": 10,
+          "cheval": "MINK BOKO",
+          "driver": "M. BROUWER"
+        },
+        {
+          "numero": 11,
+          "cheval": "MAASAI",
+          "driver": "Y.A. BRIAND"
+        },
+        {
+          "numero": 12,
+          "cheval": "MORETIME DU CAMPUS",
+          "driver": "CH. MARTENS"
+        },
+        {
+          "numero": 13,
+          "cheval": "MY DREAM DU GRAIS",
+          "driver": "M. GRASSET"
+        },
+        {
+          "numero": 14,
+          "cheval": "MISTRAL LOMIG",
+          "driver": "LAURENT GOUT"
+        }
+      ],
+      "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27122026/R4/C8/participants"
     }
   ]
 }

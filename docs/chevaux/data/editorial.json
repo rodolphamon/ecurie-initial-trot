@@ -14926,12 +14926,121 @@
         "hippodrome": "Cagnes-sur-Mer",
         "type": "Attelé",
         "prix": "Prix Valmiki",
-        "statut": "declare",
+        "statut": "partant",
         "source_description": "Capture du 23/12/2026 et confirmation du gérant",
         "surface": "Sable",
         "distance": "2925m",
         "type_course": "Course C",
-        "driver": "Bruno MARIE"
+        "driver": "Bruno MARIE",
+        "heure": "20:06",
+        "course": "R4C8",
+        "numero": 6,
+        "ferrure": "D4",
+        "reunion": 4,
+        "partants": [
+          {
+            "cheval": "MALICE BLEUE",
+            "driver": "P. REPICHET",
+            "numero": 1,
+            "non_partant": false
+          },
+          {
+            "cheval": "MAGNIFICAT",
+            "driver": "N. ENSCH",
+            "numero": 2,
+            "non_partant": false
+          },
+          {
+            "cheval": "MERIDA DU GRANIT",
+            "driver": "T. LE BELLER",
+            "numero": 3,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "MILORD DARLING",
+            "driver": "D. BEKAERT",
+            "numero": 4,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "MYSTERE DE L'AVRE",
+            "driver": "F. TUGEND",
+            "numero": 5,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "MYRTILLE MARBOULA",
+            "driver": "B. MARIE",
+            "numero": 6,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "MEMORY STAR ELGE",
+            "driver": "L. GOETZ",
+            "numero": 7,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "MANZANA ERA",
+            "driver": "PIERRICK LE MOEL",
+            "numero": 8,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "MIKADO CASTELETS",
+            "driver": "TH. BRIAND",
+            "numero": 9,
+            "ferrure": "DA",
+            "non_partant": false
+          },
+          {
+            "cheval": "MINK BOKO",
+            "driver": "M. BROUWER",
+            "numero": 10,
+            "ferrure": "PADP",
+            "non_partant": false
+          },
+          {
+            "cheval": "MAASAI",
+            "driver": "Y.A. BRIAND",
+            "numero": 11,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "MORETIME DU CAMPUS",
+            "driver": "CH. MARTENS",
+            "numero": 12,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "MY DREAM DU GRAIS",
+            "driver": "M. GRASSET",
+            "numero": 13,
+            "ferrure": "DAPP",
+            "non_partant": false
+          },
+          {
+            "cheval": "MISTRAL LOMIG",
+            "driver": "LAURENT GOUT",
+            "numero": 14,
+            "ferrure": "D4",
+            "non_partant": false
+          }
+        ],
+        "entraineur": "B. MARIE",
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/27122026/R4/C8/participants",
+        "id_course_pmu": "2026-12-27|CAG|60104",
+        "numero_course": 8,
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/27122026/R4/C8/participants",
+        "verification_pmu_le": "2026-12-24T12:33:00.598068+00:00"
       },
       {
         "date": "2027-01-08",
