@@ -4602,7 +4602,8 @@
         "allocation": 59000,
         "allocation_place": 0,
         "reduction_km": "1′14″1",
-        "ferrure": "D4"
+        "ferrure": "D4",
+        "type_course": "Course D"
       },
       {
         "date": "2026-11-07",
