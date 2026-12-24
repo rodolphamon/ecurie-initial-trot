@@ -14675,7 +14675,7 @@
         "prix": "Prix d'Amboise",
         "distance": "2700m",
         "type_course": "Course D",
-        "heure": "17:02",
+        "heure": "17:08",
         "course": "R1C9",
         "driver": "M. LEGROS",
         "numero": 7,
@@ -14775,10 +14775,11 @@
           }
         ],
         "entraineur": "B. MARIE",
-        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/24122026/R1/C9/participants",
+        "source_pmu": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/24122026/R1/C9/participants",
         "numero_course": 9,
-        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/24122026/R1/C9/participants",
-        "verification_pmu_le": "2026-12-22T13:16:00.24089+00:00"
+        "partants_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/24122026/R1/C9/participants",
+        "verification_pmu_le": "2026-12-24T16:00:00.768Z",
+        "heure_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/24122026/R1/C9"
       },
       {
         "date": "2026-12-25",
