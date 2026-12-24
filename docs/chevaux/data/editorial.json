@@ -1,6 +1,6 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-12-19",
+  "updated_at": "2026-12-24",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
@@ -4511,6 +4511,99 @@
       }
     ],
     "isolee-du-bouillon": [
+      {
+        "date": "2026-12-24",
+        "hippodrome": "Vincennes",
+        "rang": "8e",
+        "officiel": true,
+        "statut": "officiel",
+        "source_description": "PMU : arrivée définitive R1C9, cheval n°7",
+        "source_url": "https://www.pmu.fr/turf/",
+        "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/24122026",
+        "course": "R1C9",
+        "numero": 7,
+        "video_url": "https://www.equidia.fr/courses/2026-12-24/R1/C9",
+        "course_url": "https://www.equidia.fr/courses/2026-12-24/R1/C9",
+        "video_source": "equidia_course",
+        "driver": "M. LEGROS",
+        "entraineur": "B. MARIE",
+        "arrivee": [
+          {
+            "rang": 1,
+            "numero": 11,
+            "cheval": "JAFLOSA GIRL",
+            "driver": "E. RAFFIN"
+          },
+          {
+            "rang": 2,
+            "numero": 3,
+            "cheval": "NIKKI LANE",
+            "driver": "F. NIVARD"
+          },
+          {
+            "rang": 3,
+            "numero": 2,
+            "cheval": "ELEONORA GRIF",
+            "driver": "M. MOTTIER"
+          },
+          {
+            "rang": 4,
+            "numero": 6,
+            "cheval": "KALISKANA",
+            "driver": "M. ABRIVARD"
+          },
+          {
+            "rang": 5,
+            "numero": 1,
+            "cheval": "XANTHIS IBIZA",
+            "driver": "R. LAMY"
+          },
+          {
+            "rang": 6,
+            "numero": 12,
+            "cheval": "KASSYA",
+            "driver": "B. ROCHARD"
+          },
+          {
+            "rang": 7,
+            "numero": 10,
+            "cheval": "DADA DEL RONCO",
+            "driver": "F. LAGADEUC"
+          },
+          {
+            "rang": 8,
+            "numero": 7,
+            "cheval": "ISOLEE DU BOUILLON",
+            "driver": "M. LEGROS"
+          },
+          {
+            "rang": 9,
+            "numero": 8,
+            "cheval": "KANDIE D'ORCO",
+            "driver": "A. COLLETTE"
+          },
+          {
+            "rang": 10,
+            "numero": 4,
+            "cheval": "KAPUSHA MIP",
+            "driver": "D. THOMAIN"
+          },
+          {
+            "rang": 11,
+            "numero": 9,
+            "cheval": "IROISE DE MADKER",
+            "driver": "P.Y. VERVA"
+          }
+        ],
+        "prix": "Prix d'amboise",
+        "type": "Trot attelé",
+        "distance": 2700,
+        "partants": 13,
+        "allocation": 59000,
+        "allocation_place": 0,
+        "reduction_km": "1′14″1",
+        "ferrure": "D4"
+      },
       {
         "date": "2026-11-07",
         "hippodrome": "Laval",
