@@ -12919,7 +12919,7 @@
       {
         "date": "2027-01-01",
         "hippodrome": "Vincennes",
-        "statut": "engage",
+        "statut": "forfait",
         "prix": "Prix du Mêle sur Sarthe",
         "distance": "2100m G.P.",
         "type_course": "Course D",
@@ -12931,7 +12931,10 @@
         "prix": "Prix d'Ytrac",
         "type": "Attelé",
         "statut": "engage",
-        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026"
+        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026",
+        "surface": "Sable",
+        "distance": "2150m Autostart",
+        "type_course": "Course D"
       },
       {
         "date": "2027-01-21",
@@ -12939,7 +12942,9 @@
         "prix": "Prix de Biarritz",
         "type": "Attelé",
         "statut": "engage",
-        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026"
+        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026",
+        "distance": "2175m G.P.",
+        "type_course": "Course D"
       },
       {
         "date": "2027-02-01",
@@ -12947,7 +12952,10 @@
         "prix": "Prix Ourasi",
         "type": "Attelé",
         "statut": "engage",
-        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026"
+        "source_description": "Capture des engagements transmise par Écurie Initial le 30/11/2026",
+        "surface": "Sable",
+        "distance": "2550m",
+        "type_course": "Course D"
       }
     ],
     "olano-de-la-vallee": [],
