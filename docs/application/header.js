@@ -78,26 +78,29 @@ body.ei-unified-header-active[data-page] #app > header.top{display:none!importan
 document.head.appendChild(style);
 const header=document.createElement("header");header.id="ei-unified-header";header.setAttribute("role","banner");
 header.innerHTML='<div class="ei-uh-inner"><a class="ei-uh-brand" href="'+root.href+'" aria-label="Accueil de l’application Écurie Initial"><img class="ei-uh-logo" src="'+new URL("icon-ei-original-192.png?v=20261201logo",root).href+'" alt="Logo Écurie Initial" width="88" height="88"><span class="ei-uh-wordmark">ÉCURIE <span class="ei-uh-i">I<span class="ei-uh-star" aria-hidden="true">★</span></span>NITIAL</span></a><a class="ei-uh-motto" href="'+new URL("notre-histoire/",root).href+'" aria-label="Découvrir notre histoire depuis 2011"><span class="ei-uh-motto-line">PARTAGEONS NOTRE PASSION</span><span class="ei-uh-date">DEPUIS 2011 <span aria-hidden="true">›</span></span></a></div>';
-// Campagne temporaire : du 1er au 24 décembre 2026 inclus, heure de Paris.
+// Campagne temporaire : du 1er décembre 2026 au 7 janvier 2027 inclus, heure de Paris.
 const motto=header.querySelector(".ei-uh-motto");
 const links=document.createElement("div");links.className="ei-uh-links";motto.before(links);links.append(motto);
 const bd=document.createElement("a");bd.className="ei-uh-bd";bd.href=new URL("bd/",root).href;bd.setAttribute("aria-label","Lire nos douze bandes dessinées");bd.innerHTML='<span>📚 NOS BD</span><small>Les 12 tomes ›</small>';links.append(bd);
 const originalMotto={html:motto.innerHTML,href:motto.href,label:motto.getAttribute("aria-label")};
 const adventStart=Date.parse("2026-12-01T00:00:00+01:00");
-const adventEnd=Date.parse("2026-12-25T00:00:00+01:00");
+const adventEnd=Date.parse("2027-01-08T00:00:00+01:00");
+const adventAllOpen=Date.parse("2026-12-25T00:00:00+01:00");
 function refreshAdventHeader(){
   const now=Date.now();
   const active=now>=adventStart&&now<adventEnd;
-  if(active===motto.classList.contains("ei-uh-advent"))return;
+  const allOpen=now>=adventAllOpen;
+  if(active===motto.classList.contains("ei-uh-advent")&&(!active||motto.dataset.adventAllOpen===String(allOpen)))return;
+  motto.dataset.adventAllOpen=String(allOpen);
   motto.classList.toggle("ei-uh-advent",active);
   motto.href=active?new URL("../calendrier/",root).href:originalMotto.href;
   motto.setAttribute("aria-label",active?"Ouvrir le calendrier de l’Avent":originalMotto.label);
-  motto.innerHTML=active?'<span class="ei-uh-advent-title"><span class="ei-uh-advent-full">🎄 CALENDRIER DE L’AVENT</span><span class="ei-uh-advent-short">🎄 AVENT</span></span><span class="ei-uh-advent-subtitle"><span class="ei-uh-advent-full">Découvrez la case du jour ›</span><span class="ei-uh-advent-short">Case du jour ›</span></span>':originalMotto.html;
+  motto.innerHTML=active?'<span class="ei-uh-advent-title"><span class="ei-uh-advent-full">🎄 CALENDRIER DE L’AVENT</span><span class="ei-uh-advent-short">🎄 AVENT</span></span><span class="ei-uh-advent-subtitle"><span class="ei-uh-advent-full">'+(allOpen?'Redécouvrez les 24 cases ›':'Découvrez la case du jour ›')+'</span><span class="ei-uh-advent-short">'+(allOpen?'Les 24 cases ›':'Case du jour ›')+'</span></span>':originalMotto.html;
 }
 refreshAdventHeader();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshAdventHeader();});
 window.addEventListener("pageshow",refreshAdventHeader);
-const nextBoundary=Date.now()<adventStart?adventStart:adventEnd;
+const nextBoundary=Date.now()<adventStart?adventStart:Date.now()<adventAllOpen?adventAllOpen:adventEnd;
 if(Date.now()<nextBoundary&&nextBoundary-Date.now()<2147483647)setTimeout(refreshAdventHeader,nextBoundary-Date.now()+100);
 document.body.insertBefore(header,document.body.firstChild);
 document.body.classList.add("ei-unified-header-active");
