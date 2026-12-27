@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25",
+  "updated_at": "2026-12-27",
   "courses": [
     {
       "date": "2026-12-27",
@@ -47,7 +47,8 @@
         {
           "numero": 8,
           "cheval": "MANZANA ERA",
-          "driver": "PIERRICK LE MOEL"
+          "driver": "PIERRICK LE MOEL",
+          "non_partant": true
         },
         {
           "numero": 9,
