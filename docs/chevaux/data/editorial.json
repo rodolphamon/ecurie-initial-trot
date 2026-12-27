@@ -15139,11 +15139,11 @@
           }
         ],
         "entraineur": "B. MARIE",
-        "source_pmu": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27122026/R4/C8/participants",
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/27122026/R4/C8/participants",
         "id_course_pmu": "2026-12-27|CAG|60104",
         "numero_course": 8,
-        "partants_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27122026/R4/C8/participants",
-        "verification_pmu_le": "2026-12-27T14:15:00.662Z",
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/27122026/R4/C8/participants",
+        "verification_pmu_le": "2026-12-27T14:31:00.28049+00:00",
         "heure_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/27122026/R4/C8"
       },
       {
