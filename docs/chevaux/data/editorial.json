@@ -6263,6 +6263,99 @@
     ],
     "myrtille-marboula": [
       {
+        "date": "2026-12-27",
+        "hippodrome": "Cagnes-sur-Mer",
+        "rang": "7",
+        "officiel": true,
+        "statut": "officiel",
+        "source_description": "Résultat officiel — Écurie Initial",
+        "course": "R4C8",
+        "course_url": "https://www.equidia.fr/courses/2026-12-27/R4/C8",
+        "video_url": "https://www.equidia.fr/courses/2026-12-27/R4/C8",
+        "video_source": "equidia_course",
+        "driver": "Bruno MARIE",
+        "entraineur": "B. MARIE",
+        "type": "Trot attelé",
+        "prix": "Prix Valmiki",
+        "type_course": "Course C",
+        "surface": "Sable",
+        "ferrure": "D4",
+        "reduction_km": "1′14″4",
+        "numero": 6,
+        "distance": 2925,
+        "partants": 14,
+        "allocation": 29000,
+        "allocation_place": 290,
+        "arrivee": [
+          {
+            "rang": 1,
+            "numero": 10,
+            "cheval": "MINK BOKO",
+            "driver": "M. BROUWER"
+          },
+          {
+            "rang": 2,
+            "numero": 3,
+            "cheval": "MERIDA DU GRANIT",
+            "driver": "T. LE BELLER"
+          },
+          {
+            "rang": 3,
+            "numero": 13,
+            "cheval": "MY DREAM DU GRAIS",
+            "driver": "M. GRASSET"
+          },
+          {
+            "rang": 4,
+            "numero": 5,
+            "cheval": "MYSTERE DE L'AVRE",
+            "driver": "F. TUGEND"
+          },
+          {
+            "rang": 5,
+            "numero": 12,
+            "cheval": "MORETIME DU CAMPUS",
+            "driver": "CH. MARTENS"
+          },
+          {
+            "rang": 6,
+            "numero": 11,
+            "cheval": "MAASAI",
+            "driver": "Y.A. BRIAND"
+          },
+          {
+            "rang": 7,
+            "numero": 6,
+            "cheval": "MYRTILLE MARBOULA",
+            "driver": "Bruno MARIE"
+          },
+          {
+            "rang": 8,
+            "numero": 14,
+            "cheval": "MISTRAL LOMIG",
+            "driver": "LAURENT GOUT"
+          },
+          {
+            "rang": 9,
+            "numero": 9,
+            "cheval": "MIKADO CASTELETS",
+            "driver": "TH. BRIAND"
+          },
+          {
+            "rang": 10,
+            "numero": 2,
+            "cheval": "MAGNIFICAT",
+            "driver": "N. ENSCH"
+          },
+          {
+            "rang": 11,
+            "numero": 1,
+            "cheval": "MALICE BLEUE",
+            "driver": "P. REPICHET"
+          }
+        ]
+      },
+      {
         "date": "2026-12-12",
         "hippodrome": "Cagnes-sur-Mer",
         "rang": "5",
