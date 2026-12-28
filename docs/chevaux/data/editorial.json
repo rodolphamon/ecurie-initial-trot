@@ -45,7 +45,7 @@
             "rang": 3,
             "numero": 11,
             "cheval": "MEMPHIS BELLE",
-            "driver": "R. MARTY"
+            "driver": "Romain MARTY"
           },
           {
             "rang": 4,
@@ -158,7 +158,7 @@
             "rang": 5,
             "numero": 4,
             "cheval": "MEMPHIS BELLE",
-            "jockey": "A. LAMY"
+            "jockey": "Adrien LAMY"
           },
           {
             "rang": 6,
@@ -1347,7 +1347,7 @@
             "rang": 5,
             "numero": 8,
             "cheval": "ZARTOP",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           },
           {
             "rang": 6,
@@ -1446,7 +1446,7 @@
             "rang": 2,
             "numero": 3,
             "cheval": "ZARTOP",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           },
           {
             "rang": 3,
@@ -2045,7 +2045,7 @@
             "rang": 1,
             "numero": 6,
             "cheval": "LORD ON WAY",
-            "driver": "M. LEGROS"
+            "driver": "Matthias LEGROS"
           },
           {
             "rang": 2,
@@ -2130,7 +2130,7 @@
             "rang": 1,
             "numero": 12,
             "cheval": "LORD ON WAY",
-            "driver": "M. LEGROS"
+            "driver": "Matthias LEGROS"
           },
           {
             "rang": 2,
@@ -2233,7 +2233,7 @@
             "rang": 1,
             "numero": 14,
             "cheval": "LORD ON WAY",
-            "driver": "M. LEGROS"
+            "driver": "Matthias LEGROS"
           },
           {
             "rang": 2,
@@ -2354,7 +2354,7 @@
             "rang": 3,
             "numero": 4,
             "cheval": "LORD ON WAY",
-            "driver": "M. LEGROS"
+            "driver": "Matthias LEGROS"
           },
           {
             "rang": 4,
@@ -2462,7 +2462,7 @@
             "rang": 1,
             "numero": 13,
             "cheval": "DOURIANN",
-            "jockey": "C. BELMONT"
+            "jockey": "César BELMONT"
           },
           {
             "rang": 2,
@@ -3695,7 +3695,7 @@
             "rang": 6,
             "numero": 3,
             "cheval": "LE ROI LEON",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           },
           {
             "rang": 7,
@@ -4525,8 +4525,8 @@
         "video_url": "https://www.equidia.fr/courses/2026-12-24/R1/C9",
         "course_url": "https://www.equidia.fr/courses/2026-12-24/R1/C9",
         "video_source": "equidia_course",
-        "driver": "M. LEGROS",
-        "entraineur": "B. MARIE",
+        "driver": "Matthias LEGROS",
+        "entraineur": "Bruno MARIE",
         "arrivee": [
           {
             "rang": 1,
@@ -4574,7 +4574,7 @@
             "rang": 8,
             "numero": 7,
             "cheval": "ISOLEE DU BOUILLON",
-            "driver": "M. LEGROS"
+            "driver": "Matthias LEGROS"
           },
           {
             "rang": 9,
@@ -4887,7 +4887,7 @@
             "rang": 12,
             "numero": 8,
             "cheval": "ISOLEE DU BOUILLON",
-            "driver": "M. LEGROS"
+            "driver": "Matthias LEGROS"
           }
         ],
         "prix": "Prix radio latina (d'argeles)",
@@ -4968,7 +4968,7 @@
             "rang": 9,
             "numero": 6,
             "cheval": "ISOLEE DU BOUILLON",
-            "driver": "M. LEGROS"
+            "driver": "Matthias LEGROS"
           },
           {
             "rang": 10,
@@ -5210,7 +5210,7 @@
             "rang": 14,
             "numero": 16,
             "cheval": "MANDRAGORA FLEURY",
-            "driver": "V. HEBERT"
+            "driver": "Vincent HÉBERT"
           },
           {
             "rang": 15,
@@ -5634,7 +5634,7 @@
             "rang": 8,
             "numero": 5,
             "cheval": "MOONDANCE OKINA",
-            "driver": "M. LEGROS"
+            "driver": "Matthias LEGROS"
           },
           {
             "rang": 9,
@@ -5703,7 +5703,7 @@
             "rang": 5,
             "numero": 14,
             "cheval": "MOONDANCE OKINA",
-            "driver": "M. LEGROS"
+            "driver": "Matthias LEGROS"
           },
           {
             "rang": 6,
@@ -5880,7 +5880,7 @@
             "rang": 6,
             "numero": 8,
             "cheval": "MOONDANCE OKINA",
-            "driver": "M. LEGROS"
+            "driver": "Matthias LEGROS"
           },
           {
             "rang": 7,
@@ -5949,7 +5949,7 @@
             "rang": 4,
             "numero": 2,
             "cheval": "MOONDANCE OKINA",
-            "driver": "M. LEGROS"
+            "driver": "Matthias LEGROS"
           },
           {
             "rang": 5,
@@ -6274,7 +6274,7 @@
         "video_url": "https://www.equidia.fr/courses/2026-12-27/R4/C8",
         "video_source": "equidia_course",
         "driver": "Bruno MARIE",
-        "entraineur": "B. MARIE",
+        "entraineur": "Bruno MARIE",
         "type": "Trot attelé",
         "prix": "Prix Valmiki",
         "type_course": "Course C",
@@ -7088,7 +7088,7 @@
             "rang": 1,
             "numero": 14,
             "cheval": "NEBRASKA FLEURY",
-            "driver": "M. LEGROS"
+            "driver": "Matthias LEGROS"
           },
           {
             "rang": 2,
@@ -7284,7 +7284,7 @@
             "rang": 4,
             "numero": 4,
             "cheval": "NOSTALGIE DAIRPET",
-            "jockey": "A. LAMY"
+            "jockey": "Adrien LAMY"
           },
           {
             "rang": 5,
@@ -7454,7 +7454,7 @@
             "rang": 2,
             "numero": 11,
             "cheval": "NOSTALGIE DAIRPET",
-            "driver": "A. LAMY"
+            "driver": "Adrien LAMY"
           },
           {
             "rang": 3,
@@ -7561,7 +7561,7 @@
             "rang": 4,
             "numero": 6,
             "cheval": "NOSTALGIE DAIRPET",
-            "driver": "A. LAMY"
+            "driver": "Adrien LAMY"
           },
           {
             "rang": 5,
@@ -7925,7 +7925,7 @@
           {
             "rang": 10,
             "cheval": "ANDRESY",
-            "jockey": "H.LEBOUC",
+            "jockey": "Hugo LEBOUC",
             "numero": 1
           }
         ],
@@ -8026,7 +8026,7 @@
             "rang": 12,
             "numero": 4,
             "cheval": "ANDRESY",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           },
           {
             "rang": 13,
@@ -8238,7 +8238,7 @@
             "rang": 13,
             "numero": 6,
             "cheval": "ANDRESY",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           },
           {
             "rang": 14,
@@ -8335,7 +8335,7 @@
             "rang": 9,
             "numero": 3,
             "cheval": "BAILYCHKA",
-            "jockey": "C.BELMONT"
+            "jockey": "César BELMONT"
           },
           {
             "rang": 10,
@@ -8564,7 +8564,7 @@
             "rang": 7,
             "numero": 8,
             "cheval": "BOBROVKHA",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           },
           {
             "rang": 8,
@@ -8698,7 +8698,7 @@
             "rang": 10,
             "numero": 15,
             "cheval": "BOBROVKHA",
-            "jockey": "D.PROVOST"
+            "jockey": "Dorian PROVOST"
           },
           {
             "rang": 11,
@@ -8843,7 +8843,7 @@
             "rang": 14,
             "numero": 12,
             "cheval": "BOBROVKHA",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           }
         ],
         "prix": "Prix radio evasion (prix de la foret des trois pignons)",
@@ -8875,7 +8875,7 @@
             "rang": 1,
             "numero": 6,
             "cheval": "BOBROVKHA",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           },
           {
             "rang": 2,
@@ -9029,7 +9029,7 @@
             "rang": 12,
             "numero": 5,
             "cheval": "BOBROVKHA",
-            "jockey": "H.LEBOUC"
+            "jockey": "Hugo LEBOUC"
           },
           {
             "rang": 13,
@@ -9181,7 +9181,7 @@
             "rang": 16,
             "numero": 14,
             "cheval": "GIORGIANA",
-            "jockey": "C. BELMONT"
+            "jockey": "César BELMONT"
           }
         ],
         "prix": "Prix du tunnel de saint-cloud",
@@ -9522,7 +9522,7 @@
             "rang": 8,
             "numero": 4,
             "cheval": "GIORGIANA",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           },
           {
             "rang": 9,
@@ -9757,7 +9757,7 @@
             "rang": 7,
             "numero": 5,
             "cheval": "LIMPIDE",
-            "jockey": "H.LEBOUC"
+            "jockey": "Hugo LEBOUC"
           },
           {
             "rang": 8,
@@ -9849,7 +9849,7 @@
             "rang": 4,
             "numero": 6,
             "cheval": "LIMPIDE",
-            "jockey": "H.LEBOUC"
+            "jockey": "Hugo LEBOUC"
           },
           {
             "rang": 5,
@@ -9907,7 +9907,7 @@
             "rang": 2,
             "numero": 4,
             "cheval": "LIMPIDE",
-            "jockey": "H.LEBOUC"
+            "jockey": "Hugo LEBOUC"
           },
           {
             "rang": 3,
@@ -9965,7 +9965,7 @@
             "rang": 1,
             "numero": 3,
             "cheval": "LIMPIDE",
-            "jockey": "H.LEBOUC"
+            "jockey": "Hugo LEBOUC"
           },
           {
             "rang": 2,
@@ -10114,7 +10114,7 @@
             "rang": 11,
             "numero": 15,
             "cheval": "MASTER PAT",
-            "jockey": "D.PROVOST"
+            "jockey": "Dorian PROVOST"
           },
           {
             "rang": 12,
@@ -10189,7 +10189,7 @@
             "rang": 5,
             "numero": 5,
             "cheval": "MASTER PAT",
-            "jockey": "C.BELMONT"
+            "jockey": "César BELMONT"
           },
           {
             "rang": 6,
@@ -10648,7 +10648,7 @@
             "rang": 7,
             "numero": 10,
             "cheval": "MASTER PAT",
-            "jockey": "D.PROVOST"
+            "jockey": "Dorian PROVOST"
           },
           {
             "rang": 8,
@@ -10722,7 +10722,7 @@
             "rang": 4,
             "numero": 8,
             "cheval": "MASTER PAT",
-            "jockey": "D.PROVOST"
+            "jockey": "Dorian PROVOST"
           },
           {
             "rang": 5,
@@ -10977,7 +10977,7 @@
             "rang": 5,
             "numero": 4,
             "cheval": "ON LOCKDOWN",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           },
           {
             "rang": 6,
@@ -11081,7 +11081,7 @@
             "rang": 7,
             "numero": 5,
             "cheval": "ON LOCKDOWN",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           },
           {
             "rang": 8,
@@ -12173,7 +12173,7 @@
             "rang": 10,
             "numero": 2,
             "cheval": "VICTORIA SECRET",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           },
           {
             "rang": 11,
@@ -12637,7 +12637,7 @@
             "rang": 12,
             "numero": 3,
             "cheval": "VYBORG",
-            "jockey": "L.ROUSSEL"
+            "jockey": "Léo ROUSSEL"
           },
           {
             "rang": 13,
@@ -13618,7 +13618,7 @@
             "corde": 5,
             "poids": 59.5,
             "cheval": "ZARTOP",
-            "jockey": "L.ROUSSEL",
+            "jockey": "Léo ROUSSEL",
             "numero": 8,
             "non_partant": false
           },
@@ -13857,7 +13857,7 @@
             "corde": 11,
             "poids": 55.5,
             "cheval": "MASTER PAT",
-            "jockey": "D.PROVOST",
+            "jockey": "Dorian PROVOST",
             "numero": 15,
             "non_partant": false
           },
@@ -14073,7 +14073,7 @@
             "corde": 7,
             "poids": 58.0,
             "cheval": "ANDRESY",
-            "jockey": "H.LEBOUC",
+            "jockey": "Hugo LEBOUC",
             "numero": 1,
             "non_partant": false
           },
@@ -14463,7 +14463,7 @@
           },
           {
             "cheval": "MOONDANCE OKINA",
-            "driver": "M. LEGROS",
+            "driver": "Matthias LEGROS",
             "numero": 5,
             "ferrure": "D4",
             "non_partant": false
@@ -14691,7 +14691,7 @@
           },
           {
             "cheval": "MEMPHIS BELLE",
-            "driver": "R. MARTY",
+            "driver": "Romain MARTY",
             "numero": 11,
             "ferrure": "D4",
             "non_partant": false
@@ -14779,7 +14779,7 @@
         "type_course": "Course D",
         "heure": "17:08",
         "course": "R1C9",
-        "driver": "M. LEGROS",
+        "driver": "Matthias LEGROS",
         "numero": 7,
         "ferrure": "D4",
         "reunion": 1,
@@ -14828,7 +14828,7 @@
           },
           {
             "cheval": "ISOLEE DU BOUILLON",
-            "driver": "M. LEGROS",
+            "driver": "Matthias LEGROS",
             "numero": 7,
             "ferrure": "D4",
             "non_partant": false
@@ -14876,7 +14876,7 @@
             "non_partant": false
           }
         ],
-        "entraineur": "B. MARIE",
+        "entraineur": "Bruno MARIE",
         "source_pmu": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/24122026/R1/C9/participants",
         "numero_course": 9,
         "partants_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/24122026/R1/C9/participants",
@@ -15040,7 +15040,7 @@
           },
           {
             "cheval": "MYRTILLE MARBOULA",
-            "driver": "B. MARIE",
+            "driver": "Bruno MARIE",
             "numero": 7,
             "ferrure": "D4",
             "non_partant": false
@@ -15169,7 +15169,7 @@
           },
           {
             "cheval": "MYRTILLE MARBOULA",
-            "driver": "B. MARIE",
+            "driver": "Bruno MARIE",
             "numero": 6,
             "ferrure": "D4",
             "non_partant": false
@@ -15231,7 +15231,7 @@
             "non_partant": false
           }
         ],
-        "entraineur": "B. MARIE",
+        "entraineur": "Bruno MARIE",
         "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/27122026/R4/C8/participants",
         "id_course_pmu": "2026-12-27|CAG|60104",
         "numero_course": 8,
