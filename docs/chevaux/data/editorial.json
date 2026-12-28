@@ -13685,6 +13685,19 @@
         "partants_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/17122026/R4/C2/participants",
         "verification_pmu_le": "2026-12-15T13:16:00.199579+00:00",
         "heure_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/17122026/R4/C2"
+      },
+      {
+        "date": "2027-01-02",
+        "part": "R (16 %)",
+        "prix": "Prix de Veules-Roses",
+        "type": "Plat",
+        "statut": "engage",
+        "distance": "2500m",
+        "allocation": 21100,
+        "entraineur": "Gilles PANNIER",
+        "hippodrome": "Deauville",
+        "type_course": "Handicap Classe 3",
+        "source_description": "Capture France Galop Pro communiquée par le gérant le 28/12/2026"
       }
     ],
     "master-pat": [
@@ -15636,6 +15649,21 @@
         "statut": "engage",
         "hippodrome": "Vincennes",
         "source_description": "Capture engagements transmise par le gérant le 23/12/2026"
+      }
+    ],
+    "grand-chelem": [
+      {
+        "date": "2027-01-02",
+        "part": "R (16 %)",
+        "prix": "Prix de Port-Mulberry",
+        "type": "Plat",
+        "statut": "engage",
+        "distance": "1900m",
+        "allocation": 16500,
+        "entraineur": "Gilles PANNIER",
+        "hippodrome": "Deauville",
+        "type_course": "Classe 3",
+        "source_description": "Capture France Galop Pro communiquée par le gérant le 28/12/2026"
       }
     ]
   },
