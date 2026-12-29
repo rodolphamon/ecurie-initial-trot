@@ -14914,7 +14914,8 @@
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix de Nozay",
         "distance": "2700m G.P.",
-        "type_course": "Course européenne"
+        "type_course": "Course européenne",
+        "driver": "Matthias LEGROS"
       }
     ],
     "lord-on-way": [
