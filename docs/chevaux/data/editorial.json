@@ -13694,7 +13694,7 @@
         "corde": 11,
         "heure": "16:09",
         "poids": 60,
-        "course": "C2",
+        "course": "R4C2",
         "jockey": "Ludovic BOISSEAU",
         "numero": 1,
         "statut": "partant",
@@ -13837,7 +13837,12 @@
         "type_course": "Handicap Classe 3",
         "numero_course": 2,
         "nombre_partants": 16,
-        "source_description": "Capture officielle France Galop Pro après partants, communiquée par le gérant le 30/12/2026"
+        "source_description": "Capture officielle France Galop Pro après partants, communiquée par le gérant le 30/12/2026",
+        "reunion": 4,
+        "source_pmu": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02012027/R4/C2/participants",
+        "heure_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02012027/R4/C2",
+        "course_declaree": "C2",
+        "verification_pmu_le": "2026-12-30T15:15:01.011Z"
       }
     ],
     "master-pat": [
