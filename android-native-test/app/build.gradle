@@ -39,13 +39,15 @@ android {
         applicationId 'com.ecurieinitial.app'
         minSdk 24
         targetSdk 36
-        versionCode 13
-        versionName '1.0.12'
+        versionCode 14
+        versionName '1.0.13'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
+    // Replace the obsolete transitive Fragment 1.1.0 reported by Google Play.
+    implementation 'androidx.fragment:fragment:1.8.9'
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.activity:activity:1.10.1'
     implementation platform('com.google.firebase:firebase-bom:34.17.0')
