@@ -15050,12 +15050,151 @@
         "date": "2027-01-02",
         "hippodrome": "Vincennes",
         "type": "Attelé",
-        "statut": "engage",
+        "statut": "partant",
         "source_description": "Capture des engagements Trot transmise le 13/11/2026 (horaires non retenus)",
         "prix": "Prix de Nozay",
-        "distance": "2700m G.P.",
-        "type_course": "Course européenne",
-        "driver": "Matthias LEGROS"
+        "distance": "2700m",
+        "type_course": "Course D",
+        "driver": "Matthias LEGROS",
+        "heure": "15:15",
+        "course": "R1C4",
+        "numero": 17,
+        "ferrure": "D4",
+        "reunion": 1,
+        "partants": [
+          {
+            "cheval": "HOKITOLOVE",
+            "driver": "P.PH. PLOQUIN",
+            "numero": 1,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "ORLANDO YOUNG",
+            "driver": "M.T. GUNDERSEN",
+            "numero": 2,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "ISEA DU QUENNE",
+            "driver": "A. BARRIER",
+            "numero": 3,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "ZENATO",
+            "driver": "R. BERGH",
+            "numero": 4,
+            "ferrure": "DA",
+            "non_partant": false
+          },
+          {
+            "cheval": "ISSI TOP",
+            "driver": "G. LANNOO",
+            "numero": 5,
+            "ferrure": "PADP",
+            "non_partant": false
+          },
+          {
+            "cheval": "IDEAL MOSSA",
+            "driver": "J. VANMEERBECK",
+            "numero": 6,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "HOPE YOU CAN",
+            "driver": "Y. LEBOURGEOIS",
+            "numero": 7,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "ITALICA",
+            "driver": "L.J. LEGROS",
+            "numero": 8,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "HORSERIS",
+            "driver": "J.F. SENET",
+            "numero": 9,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "INDY DE MAI",
+            "driver": "A. COLLETTE",
+            "numero": 10,
+            "ferrure": "PADP",
+            "non_partant": false
+          },
+          {
+            "cheval": "ROSSI GARLINE",
+            "driver": "D. THOMAIN",
+            "numero": 11,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "IDEFIX DHELPA",
+            "driver": "M. ABRIVARD",
+            "numero": 12,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "ADAMO DIPA",
+            "driver": "E. RAFFIN",
+            "numero": 13,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "HELALI DE MONTCEAU",
+            "driver": "G.A. POU POU",
+            "numero": 14,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "IMPERATUR AM",
+            "driver": "G. GELORMINI",
+            "numero": 15,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "INSTINCTIF",
+            "driver": "B. ROBIN",
+            "numero": 16,
+            "ferrure": "P4",
+            "non_partant": false
+          },
+          {
+            "cheval": "ISOLEE DU BOUILLON",
+            "driver": "M. LEGROS",
+            "numero": 17,
+            "ferrure": "D4",
+            "non_partant": false
+          },
+          {
+            "cheval": "IN LOVE D'ECAJEUL",
+            "driver": "F. LAGADEUC",
+            "numero": 18,
+            "ferrure": "PADP",
+            "non_partant": false
+          }
+        ],
+        "allocation": 59000,
+        "entraineur": "B. MARIE",
+        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/02012027/R1/C4/participants",
+        "numero_course": 4,
+        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/02012027/R1/C4/participants",
+        "verification_pmu_le": "2026-12-30T13:31:00.091299+00:00"
       }
     ],
     "lord-on-way": [
