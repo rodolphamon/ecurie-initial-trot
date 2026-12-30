@@ -126,7 +126,7 @@ async function pageJSON(path){
 
 async function liveHorseData(){
   const controller=new AbortController();
-  const mergeUrl=new URL(base+'assets/engagements-merge.js?v=20261218',document.baseURI).href;
+  const mergeUrl=new URL(base+'assets/engagements-merge.js?v=20261230dedup1',document.baseURI).href;
   const mergeJob=bounded(import(mergeUrl),3000).then(module=>module.mergeEngagements).catch(error=>{
     console.warn('Fusion des engagements différée',error);
     return null;
@@ -1113,7 +1113,7 @@ function watchFreshResults(state){
         const {createClient}=await bounded(import('/application/supabase-client.js'),4000);
         const client=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
         const {data,error}=await client.from('ei_contributions_engagements').select('engagements').eq('cheval_slug',horseId).maybeSingle();
-        const {mergeEngagements}=await bounded(import(new URL(base+'assets/engagements-merge.js?v=20261218',document.baseURI).href),3000);
+        const {mergeEngagements}=await bounded(import(new URL(base+'assets/engagements-merge.js?v=20261230dedup1',document.baseURI).href),3000);
         if(!error&&JSON.stringify(mergeEngagements(fresh.engagements?.[horseId],data?.engagements))!==initialEngagements){location.reload();return;}
         const fields=await loadCourseFields();
         if(fields.length&&JSON.stringify(fields.filter(c=>c.cheval_slug===horseId))!==initialFields)location.reload();

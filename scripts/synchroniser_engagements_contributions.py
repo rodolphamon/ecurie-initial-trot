@@ -202,6 +202,14 @@ def merge(data, rows, today, issues=None):
                 current[matches[0]] = merged
             elif state(event) != "unknown":
                 current.append(clean_status(dict(event)))
+        # Definitive starts supersede all still-pending same-day alternatives,
+        # even when the handicap was split under a new race name or venue.
+        confirmed_dates = {event["date"] for event in current
+                           if event.get("date", "") >= today and state(event) == "partant"}
+        current = [event for event in current
+                   if not (event.get("date") in confirmed_dates
+                           and state(event) in ("engage", "partant-probable", "declare")
+                           and not final(event))]
         if current:
             data["engagements"][slug] = current
     return data
@@ -323,7 +331,15 @@ def self_test():
     assert not split_from(dict(declaration, course="R1C5"), split)
     different = {"engagements": {"a": [e]}}
     merge(different, [{"cheval_slug": "a", "engagements": [dict(runner, prix="Prix C")]}], "2026-12-01")
-    assert len(different["engagements"]["a"]) == 2
+    assert len(different["engagements"]["a"]) == 1
+    assert different["engagements"]["a"][0]["prix"] == "Prix C"
+    other = dict(e, prix="Autre prix", hippodrome="Chantilly", statut="declare")
+    later = dict(e, date="2026-12-03")
+    split_day = {"engagements": {"a": [e, other, later]}}
+    merge(split_day, [{"cheval_slug": "a", "engagements": [split]}], "2026-12-01")
+    assert split_day["engagements"]["a"] == [later, split]
+    merge(split_day, [{"cheval_slug": "a", "engagements": [e, other]}], "2026-12-01")
+    assert split_day["engagements"]["a"] == [later, split]
     table = {"engagements": {"a": [split]}, "performances": {}}
     result = dict(split, officiel=True, rang="1er", allocation_place=10000)
     sync_results(table, {"a": [result]}, "2026-12-03", [])
@@ -433,6 +449,9 @@ def main():
         for event in events:
             if event.get("date", "") >= today and not any(
                 same_race(event, live) or split_from(event, live)
+                or (event.get("date") == live.get("date")
+                    and state(event) in ("engage", "partant-probable", "declare")
+                    and state(live) == "partant" and not final(event))
                 for live in by_slug[slug] if isinstance(live, dict)
             ):
                 issues.append({"cheval": slug, "date": event["date"], "prix": event.get("prix"),

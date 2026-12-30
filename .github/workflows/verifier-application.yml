@@ -71,6 +71,8 @@ jobs:
           node scripts/valider_reception_push.mjs
           node scripts/valider_details_resultats.mjs
           node scripts/valider_engagements.mjs
+          node --test scripts/push-tests/engagements-merge.test.mjs
+          python scripts/synchroniser_engagements_contributions.py --self-test
           node scripts/valider_tribune.mjs
 
       - uses: denoland/setup-deno@v2

@@ -36,3 +36,16 @@ test('incompatible meeting identities stay separate and trot never has a draw', 
   const [race] = mergeEngagements([{...course, type: 'Attelé'}], []);
   assert.equal(race.corde, undefined);
 });
+
+test('split handicap and competing entries disappear once the horse is a definitive runner', () => {
+  const partant = {...course, date: '2027-01-02', hippodrome: 'Deauville', prix: 'Prix de la Veules',
+    course: 'C2', numero: 1, corde: 11, heure: '16:09', jockey: 'Ludovic BOISSEAU'};
+  const initial = {date: partant.date, hippodrome: 'Deauville', prix: 'Prix de Veules-Roses', statut: 'engage', type: 'Plat'};
+  const alternative = {...initial, hippodrome: 'Chantilly', prix: 'Autre prix', statut: 'declare'};
+  const next = {...initial, date: '2027-01-06'};
+  assert.deepEqual(mergeEngagements([initial, alternative, next], [partant]), [next, partant]);
+  assert.deepEqual(mergeEngagements([partant, next], [initial, alternative]), [partant, next]);
+  assert.deepEqual(mergeEngagements([initial, alternative, next], []), [initial, alternative, next]);
+  assert.deepEqual(mergeEngagements([initial, partant, next], []), [partant, next]);
+  assert.deepEqual(mergeEngagements([partant, next], [initial, alternative, partant]), [partant, next]);
+});

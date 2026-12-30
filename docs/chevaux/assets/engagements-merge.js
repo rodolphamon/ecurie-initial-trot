@@ -84,5 +84,12 @@ export function mergeEngagements(reference, contribution) {
       merged[index] = clean({...lower, ...present});
     }
   }
-  return merged;
+  // A horse can have several entries on one day, but only one definitive start.
+  // A split handicap may have a completely different title/identifier.
+  // Do not copy obsolete race details into the confirmed card.
+  const confirmedDates = new Set(merged.filter(race => stages.get(normal(race.statut)) === 3).map(race => race.date));
+  return merged.filter(race => {
+    const rank = stages.get(normal(race.statut ?? 'engage'));
+    return !(confirmedDates.has(race.date) && rank !== undefined && rank < 3);
+  });
 }

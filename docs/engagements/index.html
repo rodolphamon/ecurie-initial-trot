@@ -218,7 +218,7 @@ async function liveCalendar(engagements,ids){
   try{
     const [{createClient},{mergeEngagements}]=await bounded(Promise.all([
       import('/application/supabase-client.js'),
-      import('/chevaux/assets/engagements-merge.js?v=20261218')
+      import('/chevaux/assets/engagements-merge.js?v=20261230dedup1')
     ]),3500);
     const db=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
     const [published,effectif]=await Promise.all([
