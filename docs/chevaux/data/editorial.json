@@ -15939,5 +15939,12 @@
     ],
     "grand-chelem": []
   },
-  "pmu_discovery_hints": []
+  "pmu_discovery_hints": [
+    {
+      "slug": "zartop",
+      "date": "2027-01-02",
+      "course": "R4C2",
+      "observed_at": "2026-12-31T11:28:41.280918+01:00"
+    }
+  ]
 }
