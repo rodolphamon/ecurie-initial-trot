@@ -104,6 +104,7 @@ h1{font-size:clamp(23px,4vw,35px);line-height:1.12;letter-spacing:-.6px;margin:6
  .horse-meta .person{font-size:10px}
  .horse .race{font-size:10.5px}
 }
+.quinte-mark{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;margin-right:5px;padding:2px 6px;border-radius:4px;background:#075d34;color:#fff;font-size:10px;font-weight:900;line-height:1.2;letter-spacing:.1px}
 #calendar-status{margin:0 0 12px;color:#625b50;font-size:13px}
 </style>
 <link rel="stylesheet" href="../chevaux/assets/course-field.css?v=20261130partants4">
@@ -170,7 +171,7 @@ return '<article class="event'+(isPartant(e)?' is-partant':'')+' is-status-'+esc
 +'<div class="when"><span class="silk-icon" role="img" aria-label="Casaque de '+esc(horse.name)+'" style="background-image:url(\'../assets/'+silkFile+'\')"></span></div>'
 +'<div class="horse"><div class="horse-heading"><div class="horse-name-time"><strong><a target="_blank" rel="noopener noreferrer" href="'+BASE+horsePath+'">'+esc(horse.name)+'</a></strong>'+(isPartant(e)&&time?'<span class="start-time">'+esc(time)+'</span>':'')+'</div><span class="pill '+esc(e.statut||"engage")+'" title="'+esc(label)+'" aria-label="'+esc(label)+'"><span class="pill-full">'+esc(label)+'</span><span class="pill-compact" aria-hidden="true">'+esc(cancelled?'ANNULÉE':genderLabel(e.statut,horse,true))+'</span></span></div>'
 +'<div class="horse-meta"><span class="place" title="'+esc((e.hippodrome||"Hippodrome à confirmer")+' · '+(horse.discipline||"")+(e.numero?' · N° '+e.numero:''))+'"><span class="place-location">'+esc(e.hippodrome||"Hippodrome à confirmer")+' · '+esc(horse.discipline||"")+'</span>'+(e.numero?'<span class="place-number">· N° '+esc(e.numero)+'</span>':'')+'</span>'+(person?'<span class="person">'+esc(person)+'</span>':'')+'</div>'
-+'<div class="race-row"><div class="race" title="'+esc(detail)+'">'+(cancelled?'<strong style="color:#b42318">RÉUNION ANNULÉE · </strong>':'')+esc(detail)+'</div>'+(corde?'<span class="corde-code">Corde : '+esc(corde)+'</span>':ferrure?'<span class="ferrure-code" aria-label="Ferrure : '+esc(ferrure)+'">'+esc(ferrure)+'</span>':'')+'</div></div>'
++'<div class="race-row"><div class="race" title="'+esc(detail)+'">'+(cancelled?'<strong style="color:#b42318">RÉUNION ANNULÉE · </strong>':'')+(e.quinte_plus===true?'<span class="quinte-mark" title="Course support du Quinté+" aria-label="Course support du Quinté+">Quinté+</span>':'')+esc(detail)+'</div>'+(corde?'<span class="corde-code">Corde : '+esc(corde)+'</span>':ferrure?'<span class="ferrure-code" aria-label="Ferrure : '+esc(ferrure)+'">'+esc(ferrure)+'</span>':'')+'</div></div>'
 +(window.EICourseField?.markup(e,horse,courseFields,'field-'+id+'-'+date+'-'+ev.findIndex(x=>x.e===e))||'')+'</article>'}).join("")+'</div></section>').join("");
 window.EICourseField?.init(calendar);
 calendar.querySelectorAll('.ei-course-field').forEach(detail=>detail.addEventListener('toggle',resize));
