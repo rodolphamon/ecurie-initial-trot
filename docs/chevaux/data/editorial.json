@@ -13779,9 +13779,10 @@
             "poids": 58.5,
             "cheval": "ALYAQOUT",
             "jockey": "Anthony CRASTUS",
-              "jockey_source": "https://packturf.fr/partants-du-02-01-2027-a-DEAUVILLE,course-2-230403,1919843.html",
+            "jockey_source": "https://packturf.fr/partants-du-02-01-2027-a-DEAUVILLE,course-2-230403,1919843.html",
             "numero": 10,
-            "non_partant": false
+            "non_partant": false,
+            "jockey_verifie_le": "2026-12-31T10:36:52.677035+00:00"
           },
           {
             "corde": 12,
