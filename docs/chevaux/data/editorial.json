@@ -15616,6 +15616,19 @@
         "distance": "1300m",
         "hippodrome": "Deauville",
         "type_course": "Maiden"
+      },
+      {
+        "date": "2027-01-08",
+        "part": "R (16 %)",
+        "prix": "Prix des Cascades de Mortain",
+        "type": "Plat",
+        "statut": "engage",
+        "distance": "1300m",
+        "allocation": 22100,
+        "entraineur": "Gilles PANNIER",
+        "hippodrome": "Deauville",
+        "type_course": "Réclamer",
+        "source_description": "Capture France Galop Pro communiquée par le gérant le 31/12/2026"
       }
     ],
     "saturday-night": [
@@ -15939,7 +15952,34 @@
         "source_description": "Capture engagements transmise par le gérant le 23/12/2026"
       }
     ],
-    "grand-chelem": []
+    "grand-chelem": [
+      {
+        "date": "2027-01-08",
+        "part": "R (16 %)",
+        "prix": "Prix du Home",
+        "type": "Plat",
+        "statut": "engage",
+        "distance": "2500m",
+        "allocation": 17400,
+        "entraineur": "Gilles PANNIER",
+        "hippodrome": "Deauville",
+        "type_course": "Classe 3",
+        "source_description": "Capture France Galop Pro communiquée par le gérant le 31/12/2026"
+      },
+      {
+        "date": "2027-01-08",
+        "part": "R (16 %)",
+        "prix": "Prix de Douville",
+        "type": "Plat",
+        "statut": "engage",
+        "distance": "2500m",
+        "allocation": 18200,
+        "entraineur": "Gilles PANNIER",
+        "hippodrome": "Deauville",
+        "type_course": "Réclamer Classe 3",
+        "source_description": "Capture France Galop Pro communiquée par le gérant le 31/12/2026"
+      }
+    ]
   },
   "pmu_discovery_hints": [
     {
