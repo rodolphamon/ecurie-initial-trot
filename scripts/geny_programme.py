@@ -313,7 +313,7 @@ def discover(profiles, now, include_galop, fetch=fetch_page, limit=8):
     paused = False
     for offset in range(3 if now.hour >= 14 else 2):
         key = (now.date()+timedelta(days=offset)).isoformat()
-        for pmh_only in ([False, True] if offset < 2 else [True]):
+        for pmh_only in ([False, True] if include_galop and offset < 2 else [True]):
             if paused:
                 break
             url = f"{ORIGIN}/programme/{key}" + ("/orga/PMH" if pmh_only else "")
