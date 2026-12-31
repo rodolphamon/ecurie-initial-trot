@@ -9,19 +9,19 @@ const timeSource=stripTypeScriptTypes(read('supabase/functions/tribune-dispatch/
 const time=vm.runInNewContext(timeSource+';({isQuiet,nextAllowed,pushTTL})',{Intl,Date});
 for(const [input,quiet,expected] of [
  ['2026-11-30T21:29:59Z',false,'2026-11-30T21:29:59.000Z'],
- ['2026-11-30T21:30:00Z',true,'2026-12-01T08:00:00.000Z'],
- ['2026-11-30T23:30:00Z',true,'2026-12-01T08:00:00.000Z'],
- ['2026-12-01T02:00:00Z',true,'2026-12-01T08:00:00.000Z'],
- ['2026-12-01T06:59:59Z',true,'2026-12-01T08:00:00.000Z'],
+ ['2026-11-30T21:30:00Z',true,'2026-12-01T07:00:00.000Z'],
+ ['2026-11-30T23:30:00Z',true,'2026-12-01T07:00:00.000Z'],
+ ['2026-12-01T02:00:00Z',true,'2026-12-01T07:00:00.000Z'],
+ ['2026-12-01T06:59:59Z',true,'2026-12-01T07:00:00.000Z'],
  ['2026-12-01T07:00:00Z',false,'2026-12-01T07:00:00.000Z'],
- ['2027-03-27T21:30:00Z',true,'2027-03-28T07:00:00.000Z'],
- ['2027-10-30T20:30:00Z',true,'2027-10-31T08:00:00.000Z'],
+ ['2027-03-27T21:30:00Z',true,'2027-03-28T06:00:00.000Z'],
+ ['2027-10-30T20:30:00Z',true,'2027-10-31T07:00:00.000Z'],
  ['2027-06-01T20:29:59Z',false,'2027-06-01T20:29:59.000Z'],
- ['2027-06-01T20:30:00Z',true,'2027-06-02T07:00:00.000Z'],
+ ['2027-06-01T20:30:00Z',true,'2027-06-02T06:00:00.000Z'],
 ]){assert.equal(time.isQuiet(new Date(input)),quiet);assert.equal(time.nextAllowed(new Date(input)).toISOString(),expected);}
 assert.equal(time.pushTTL(new Date('2026-11-30T21:29:59Z')),1);
 assert.equal(time.pushTTL(new Date('2026-11-30T14:00:00Z')),3600);
-console.log('[OK] Tribune : 22h30, minuit, 8h, report 9h Paris, été/hiver et expiration avant silence');
+console.log('[OK] Tribune : 22h30, minuit, 8h, report 8h Paris, été/hiver et expiration avant silence');
 
 const source=stripTypeScriptTypes(read('supabase/functions/tribune-dispatch/index.ts')).replace(/^import .*;\n/gm,'');
 async function engine({quiet=false,inactive=false,self=false,fail=false,gone=false,permission='granted',kind='commentaire',reason='commentaire',news=false,eligible=true,publicNews=true}={}){
