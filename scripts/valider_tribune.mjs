@@ -24,10 +24,11 @@ assert.equal(time.pushTTL(new Date('2026-11-30T14:00:00Z')),3600);
 console.log('[OK] Tribune : 22h30, minuit, 8h, report 8h Paris, été/hiver et expiration avant silence');
 
 const source=stripTypeScriptTypes(read('supabase/functions/tribune-dispatch/index.ts')).replace(/^import .*;\n/gm,'');
-async function engine({quiet=false,inactive=false,self=false,fail=false,gone=false,permission='granted',kind='commentaire',reason='commentaire',news=false,eligible=true,publicNews=true}={}){
+async function engine({quiet=false,inactive=false,self=false,fail=false,gone=false,permission='granted',kind='commentaire',reason='commentaire',news=false,eligible=true,publicNews=true,native=false,nativeEnabled=true,nativeState='sent'}={}){
  const jobs=[{id:'queue-1',event_id:'tribune:commentaire:12345678-1234-4234-8234-123456789abc',kind,reason,
   actor_id:self?'member-1':'member-2',target_user_id:'member-1',subscription_id:'sub-1',post_id:'post-1',comment_id:'comment-1',
   lease_token:'lease-1',attempts:1,not_before:'2026-11-30T08:00:00Z',...(news?{annonce_id:42,annonce_comment_id:'news-comment-1',post_id:null,comment_id:null,event_id:'public-news:commentaire:12345678-1234-4234-8234-123456789abc'}:{})}];
+ if(native){jobs[0].native_device_id='native-1';jobs[0].subscription_id=null;}
  const writes=[],sent=[],reads=[];let handler,claims=0;
  const db={async rpc(name,args){
   if(name==='ei_public_news_notification_allowed'){assert.equal(args.news_id,42);assert.equal(args.news_comment_id,'news-comment-1');assert.equal(args.target_id,'member-1');return {data:eligible,error:null};}
@@ -37,7 +38,7 @@ async function engine({quiet=false,inactive=false,self=false,fail=false,gone=fal
   const q={select(){return q;},eq(k,v){filters.push([k,v]);return q;},update(v){operation='update';values=v;return q;},insert(v){operation='insert';values=v;return q;},
    maybeSingle(){return q;},single(){return q;},then(resolve,reject){
     if(operation!=='read'){writes.push({table,operation,values,filters});return Promise.resolve({data:{id:'receipt-1'},error:null}).then(resolve,reject);}
-    const data=table==='associes'?{actif:!inactive,type_compte:'associe'}:table==='publications'?{id:'post-1'}:{user_id:'member-1',endpoint:'https://fcm.googleapis.com/test',p256dh:'test',auth_secret:'test',last_error:gone?'push-endpoint-gone':null,client_info:{permission},public_news:publicNews};
+    const data=table==='associes'?{actif:!inactive,type_compte:'associe'}:table==='publications'?{id:'post-1'}:table==='ei_native_push_devices'?{user_id:'member-1',token:'test-token',enabled:nativeEnabled,expires_at:'2026-12-01T14:00:00Z',pilot_authorized_at:'2026-11-29T14:00:00Z',last_error:null,public_news:publicNews}:{user_id:'member-1',endpoint:'https://fcm.googleapis.com/test',p256dh:'test',auth_secret:'test',last_error:gone?'push-endpoint-gone':null,client_info:{permission},public_news:publicNews};
     return Promise.resolve({data,error:null}).then(resolve,reject);
    }};return q;
  }};
@@ -45,6 +46,7 @@ async function engine({quiet=false,inactive=false,self=false,fail=false,gone=fal
  const context={Date:Clock,Intl,URL,Request,Response,TextEncoder,crypto:webcrypto,console,
   createClient:()=>db,Deno:{env:{get:()=> 'test'},serve(fn){handler=fn;}},
   isQuiet:()=>quiet,nextAllowed:d=>d||new Clock(),pushTTL:()=>3600,
+  async nativeSend(token,message,tag,expires,ttl,receipt,callback){assert.equal(token,'test-token');assert.equal(receipt,'receipt-1');callback(nativeState==='sent'?200:503);if(nativeState==='sent')sent.push({payload:message,tag,channel:'native'});return nativeState;},
   async sendPushNotification(sub,payload,options,ttl){if(fail)throw Error('Network');sent.push({sub,payload,ttl});return true;}};
  vm.runInNewContext(source+';globalThis.runTribune=run;',context);
  const unauthorized=await handler(new Request('https://example.com',{method:'POST'}));assert.equal(unauthorized.status,401);
@@ -72,3 +74,8 @@ for(const opts of [{news:true,eligible:false},{news:true,publicNews:false},{news
  const r=await engine(opts);assert.equal(r.sent.length,0);assert.ok(r.writes.some(w=>w.values.state==='cancelled'));
 }
 console.log('[OK] Annonces : lien vers le commentaire, revalidation des participants, préférences et auteur exclu');
+
+{const r=await engine({news:true,native:true});assert.equal(r.sent.length,1);assert.equal(r.sent[0].channel,'native');assert.equal(r.result.accepted,1);assert.ok(r.writes.some(w=>w.table==='ei_push_receipts'&&w.values.native_device_id==='native-1'));assert.match(r.sent[0].payload.url,/actualites/);}
+for(const opts of [{nativeEnabled:false},{publicNews:false},{eligible:false},{self:true}]){const r=await engine({news:true,native:true,...opts});assert.equal(r.sent.length,0);assert.ok(r.writes.some(w=>w.values.state==='cancelled'));}
+{const r=await engine({news:true,native:true,nativeState:'uncertain'});assert.equal(r.sent.length,0);assert.ok(r.writes.some(w=>w.values.state==='awaiting'));}
+console.log('[OK] Store Android : ciblage natif, reçu distinct, droits, silence et absence de renvoi incertain');
