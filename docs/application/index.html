@@ -1132,9 +1132,12 @@ window.loadHomeDashboard=async function(force=false){
     // Bilan 2026 trot : captures des comptes propriétaires Écurie INITIAL (246 260 €) et Nathalie HAMON (25 790 €).
     // Ne pas présenter le sous-total des fiches comme un bilan annuel consolidé.
     if(previousYear===2026){
-     get("dashPreviousGainsValue").textContent=euros.format(246260+25790);
-     get("dashPreviousGainsNote").textContent="Trot uniquement · Galop à confirmer";
-     get("dashPreviousGains").title="Bilan trot 2026 : Écurie INITIAL 246 260 € + Nathalie HAMON 25 790 € (captures des comptes propriétaires) ; galop et obstacle à consolider.";
+     // 2026 : comptes trot propriétaires + allocations intégrales galop/obstacle et primes propriétaires recensées.
+     // 235625 € allocations BO + 2954 € allocations décembre recoupées + 112195 € primes BO.
+     // Les trois primes des 12 et 17 décembre ne sont pas incluses tant que non confirmées.
+     get("dashPreviousGainsValue").textContent=euros.format(246260+25790+235625+2954+112195);
+     get("dashPreviousGainsNote").textContent="Bilan provisoire · primes déc. à confirmer";
+     get("dashPreviousGains").title="Bilan recensé 2026 : trot 272 050 € ; galop et obstacle 238 579 € allocations + 112 195 € primes propriétaires (bulletins France Galop 1 à 24 et résultats de décembre recoupés). Trois primes de décembre non incluses. Périmètre : chevaux identifiés sous les casaques de l’Écurie, hors courses antérieures à l’achat.";
     }else{
      get("dashPreviousGainsValue").textContent=previous.count?euros.format(previous.total):"—";
      get("dashPreviousGainsNote").textContent=previous.count?"Historique provisoire":"Historique indisponible";
