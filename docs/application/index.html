@@ -662,6 +662,23 @@ body.ei-assoc-view #appContent{padding-top:10px}
 .ei-private-countdown .pc-unit small{font-size:clamp(9px,2.4vw,12px);font-weight:700;color:#805b3e}
 .ei-private-countdown .pc-started{font-size:26px;font-weight:850;color:#d9650c}
 .ei-private-countdown hr{border:0;border-top:1px solid #ebd6bf;margin:3px 0}
+
+/* Compteur annuel des allocations : deuxième rangée, à gauche du dernier résultat. */
+.home-dashboard #dashAnnualGains[hidden]{display:none}
+.home-dashboard #dashAnnualGains{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:10px 8px;background:#fff;border:1px solid #e6ddd5;border-left:4px solid var(--o);border-radius:13px;font-variant-numeric:tabular-nums;box-shadow:0 2px 7px #00000006}
+.home-dashboard #dashAnnualGains .dash-label{white-space:normal;line-height:1.2}
+.home-dashboard #dashAnnualGains strong{font-size:clamp(17px,4.2vw,30px);color:#25201d;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.12}
+.home-dashboard #dashAnnualGains .dash-detail{white-space:normal;overflow:visible;line-height:1.25;font-size:10px}
+.home-dashboard.has-annual-gains #dashResultLink{grid-column:2;grid-template-columns:34px minmax(0,1fr) 43px;grid-template-rows:auto auto auto auto;gap:4px;padding:9px 7px}
+.home-dashboard.has-annual-gains #dashResultLink .dash-result-heading{white-space:normal;font-size:9px}
+.home-dashboard.has-annual-gains #dashResultLink #dashResultHorse{font-size:clamp(13px,3.8vw,22px)}
+.home-dashboard.has-annual-gains #dashResultLink .dash-result-copy{grid-column:1/-1;grid-row:3;text-align:center}
+.home-dashboard.has-annual-gains #dashResultLink #dashResultDetail{white-space:normal;font-size:11px}
+.home-dashboard.has-annual-gains #dashResultLink .dash-result-silk{grid-column:1;grid-row:4;width:32px;height:45px}
+.home-dashboard.has-annual-gains #dashResultLink .dash-result-people{grid-column:2;grid-row:4;font-size:clamp(9px,2.4vw,12px);gap:3px}
+.home-dashboard.has-annual-gains #dashResultLink .dash-result-score{grid-column:3;grid-row:4;min-width:38px;width:43px;max-width:43px;min-height:43px;height:43px;font-size:32px;padding:2px}
+.home-dashboard.has-annual-gains #dashResultLink .dash-result-score.is-long{font-size:12px}
+
 </style><link rel="apple-touch-icon" href="icon-ei-original-192.png?v=20261201logo"></head><body class="ei-prelaunch"><header><div class="brand"><img src="icon-ei-original-192.png?v=20261201logo" alt="Emblème officiel Écurie Initial"><div class="brand-copy"><strong>ÉCURIE <span class="brand-initial"><span class="brand-initial-i">I</span>NITIAL</span></strong></div><a class="brand-slogan" href="notre-histoire/" aria-label="Découvrir notre histoire depuis 2011" style="text-decoration:none"><span class="brand-slogan-line">PARTAGEONS NOTRE PASSION</span><span class="brand-slogan-date">DEPUIS 2011 <span aria-hidden="true">›</span></span></a></div></header><div id="prelaunch" hidden><div class="prelaunch-box"><h1>🐎 Bientôt votre espace Écurie Initial</h1><p><strong>Ouverture officielle le mardi 1er décembre 2026.</strong></p><p>Vous pouvez installer l’application dès aujourd’hui. Les invités peuvent confirmer leur compte et les visiteurs extérieurs peuvent demander leur inscription sans invitation. L’accès privé reste soumis à validation, avec ouverture générale le 1er décembre.</p><p>Les comptes inscrits et confirmés peuvent déjà se connecter. Les informations privées restent réservées aux comptes autorisés.</p><div class="install-spot"><h2>📲 Installez l'application sur votre téléphone</h2><p>Retrouvez facilement l'Écurie Initial depuis votre écran d'accueil.</p><a href="installation/">📲 Installer l'application — voir les étapes</a><p style="font-size:15px;margin:10px 0 0">Android ou iPhone : suivez les instructions en gros caractères.</p></div><p class="access-spot">Pour accéder à votre compte :</p><a href="connexion/">🔑 Me connecter ou activer mon invitation</a> <a href="inscription/" style="margin-left:8px">Créer mon compte</a></div><p class="prelaunch-hint"><a href="../chevaux/entraineurs.html">👥 Découvrir nos entraîneurs</a></p><p class="prelaunch-hint">Notre site public reste accessible sur <a href="https://www.ecurie-initial.com/" style="background:none;color:#a54c0b;padding:0;font:inherit;text-decoration:underline">www.ecurie-initial.com</a>.</p></div><main id="appContent" hidden>
 <a id="homeTrainerShortcut" class="home-install-link" href="espace-entraineurs/" hidden><span class="trainer-shortcut-icon" aria-hidden="true">🐎</span><span class="trainer-shortcut-copy"><strong>MON ESPACE ENTRAÎNEUR</strong><span class="trainer-shortcut-description">Mes chevaux · Nouvelles · Débriefings</span></span><span class="trainer-shortcut-arrow" aria-hidden="true">›</span></a>
 <div class="home-welcome" role="note">La vie de l’Écurie, course après course.</div>
@@ -674,6 +691,7 @@ body.ei-assoc-view #appContent{padding-top:10px}
 <div class="home-dashboard" aria-label="Actualité de l'écurie">
 <a href="../chevaux/"><span class="dash-label">Effectif</span><strong class="dash-number" id="dashHorses">—</strong><span class="dash-detail">chevaux à suivre</span></a>
 <a href="../engagements/" id="dashNextLink"><span class="dash-label" id="dashNextLabel">Prochain rendez-vous</span><span class="dash-next-identity"><strong id="dashNextHorse">À venir</strong><span id="dashNextJockey" class="dash-next-jockey" hidden><span class="dash-role-emoji" aria-hidden="true">🏇</span><span class="dash-next-jockey-name"></span></span></span><span class="dash-detail" id="dashNextDetail">Voir les engagements</span><img class="dash-next-silk" id="dashNextSilk" alt="" width="43" height="54" hidden></a>
+<div id="dashAnnualGains" role="status" aria-live="polite" hidden><span class="dash-label" id="dashGainsLabel">Gains 2027</span><strong id="dashGainsValue">—</strong><span class="dash-detail" id="dashGainsDetail">Allocations en course</span></div>
 <a href="../chevaux/" id="dashResultLink"><span class="dash-label dash-result-heading">Dernière performance</span><strong id="dashResultHorse">À venir</strong><span class="dash-result-copy"><span class="dash-detail" id="dashResultDetail">Voir les performances</span></span><img class="dash-result-silk" id="dashResultSilk" alt="" width="43" height="57" hidden><span class="dash-result-people" aria-label="Jockey ou driver et entraîneur"><span id="dashResultRider" class="dash-result-person" hidden><span class="dash-role-emoji" aria-hidden="true">🏇</span><span class="dash-person-name"></span></span><span id="dashResultTrainer" class="dash-result-person" hidden><span class="dash-role-emoji" aria-hidden="true">🎩</span><span class="dash-person-name"></span></span></span><span class="dash-result-score" id="dashResultRank" aria-label="Classement" hidden>—</span></a>
 </div>
 <a id="homePublicAnnouncement" class="home-public-news" href="actualites/" hidden><span>📣 MESSAGE DE L’ÉCURIE</span><strong id="homePublicNewsTitle"></strong><small id="homePublicNewsPreview"></small><img id="homePublicNewsPhoto" alt="" hidden loading="lazy"><span class="news-read">Lire l’annonce</span></a>
@@ -998,6 +1016,32 @@ function homePersonNames(rider,trainer,riderCandidates=[],trainerCandidates=[]){
  if(abbreviated){a=initials(a);b=initials(b);}
  return {rider:a,trainer:b};
 }
+function annualRaceGains(performances,catalog,today){
+ const start=today.slice(0,4)+"-01-01",entries=new Map();
+ const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+ const eligible=new Set(["galop","galop_rodolphe","blanche","orange","nathalie","historique"]);
+ for(const [slug,rows] of Object.entries(performances||{})){
+  const horse=catalog.get(slug);
+  if(!horse||!Array.isArray(rows))continue;
+  for(const p of rows){
+   if(!p||!/^\d{4}-\d\d-\d\d$/.test(p.date||"")||p.date<start||p.date>today)continue;
+   if(p.officiel!==true&&p.statut!=="officiel")continue;
+   if(p.course_annulee||p.reunion_annulee||/^(?:np$|non partant|forfait|annul|report|qualifi)/.test(norm(p.rang)))continue;
+   if(!eligible.has(String(p.casaque||horse.casaque||"").toLowerCase())||p.valide_ecurie===false)continue;
+   // Une entrée récente est exclue le jour de son inscription : acquisition généralement après course.
+   if(horse.entryDate&&p.date<=horse.entryDate)continue;
+   if(horse.exitDate&&p.date>horse.exitDate)continue;
+   const key=slug+"|"+p.date+"|"+norm(p.hippodrome);
+   const v=p.allocation_place;
+   const amount=(typeof v==="number"||typeof v==="string"&&v.trim()!=="")?Number(v):NaN;
+   if(Number.isFinite(amount)&&amount>=0)entries.set(key,amount);
+   else if(!entries.has(key))entries.set(key,null);
+  }
+ }
+ let total=0,missing=0;
+ for(const v of entries.values()){if(v===null)missing++;else total+=v;}
+ return {total,missing};
+}
 let homeDashboardLoading=false,homeDashboardLastCheck=0;
 window.loadHomeDashboard=async function(force=false){
  if(homeDashboardLoading||(!force&&Date.now()-homeDashboardLastCheck<30000))return;
@@ -1006,6 +1050,10 @@ window.loadHomeDashboard=async function(force=false){
  const stamp=d=>new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short",timeZone:"Europe/Paris"}).format(new Date(d+"T12:00:00Z"));
  const current=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).replace(" ","T");
  const hh=s=>/^\d\d:\d\d$/.test(s||"")?" · "+s.replace(":"," h "):"";
+ const annualCard=get("dashAnnualGains"),annualEnabled=current().slice(0,10)>="2027-01-01";
+ annualCard.hidden=!annualEnabled;
+ annualCard.parentElement.classList.toggle("has-annual-gains",annualEnabled);
+ get("dashGainsLabel").textContent="Gains "+current().slice(0,4);
  try{
   const [horsesData,editorial]=await Promise.all(["chevaux.json","editorial.json"].map(async file=>{
    const r=await fetch("../chevaux/data/"+file+"?v="+Date.now(),{cache:"no-store"});
@@ -1038,20 +1086,23 @@ window.loadHomeDashboard=async function(force=false){
       const index=list.findIndex(p=>p.date===row.date&&norm(p.hippodrome)===norm(row.hippodrome));
       if(index<0)list.push(row);
       else if(list[index].officiel!==true&&list[index].statut!=="officiel")list[index]={...list[index],...row};
+      else if(list[index].allocation_place==null&&row.allocation_place!=null&&(row.officiel===true||row.statut==="officiel"))list[index]={...list[index],allocation_place:row.allocation_place};
      }
      editorial.performances[slug]=list.sort((a,b)=>b.date.localeCompare(a.date));
     }
    }
   }catch(error){console.info("Résultats directs indisponibles, historique conservé",error)}
   const horses=Array.isArray(horsesData.horses)?horsesData.horses:[];
+  const annualCatalog=new Map(horses.map(h=>[h.id,h]));
   // L'effectif publié dans l'administration prévaut sur le catalogue de référence.
   try{
    const {createClient}=await import('/application/supabase-client.js');
    const catalogDb=createClient('https://yeecwaaizmvrhwobukfa.supabase.co','sb_publishable_xUy2EJA3u3cKWl8BB4GNPQ_qhV9Pes3');
-   const {data,error}=await catalogDb.from('ei_effectif_gestion').select('cheval_slug,nom,discipline,casaque,entraineur,nouveau,actif,sexe');
+   const {data,error}=await catalogDb.from('ei_effectif_gestion').select('cheval_slug,nom,discipline,casaque,entraineur,nouveau,actif,sexe,cree_le,date_sortie');
    if(error)throw error;
    const managed=new Map(horses.map(h=>[h.id,h]));
    for(const row of data||[]){
+    annualCatalog.set(row.cheval_slug,{...(annualCatalog.get(row.cheval_slug)||{}),casaque:row.casaque,entryDate:row.nouveau?String(row.cree_le||"").slice(0,10):null,exitDate:row.date_sortie||null});
     if(!row.actif){managed.delete(row.cheval_slug);continue}
     managed.set(row.cheval_slug,{...(managed.get(row.cheval_slug)||{}),id:row.cheval_slug,name:row.nom,discipline:row.discipline,casaque:row.casaque,trainer:row.entraineur,newHorse:row.nouveau,sex:row.sexe||managed.get(row.cheval_slug)?.sex||null});
    }
@@ -1062,6 +1113,13 @@ window.loadHomeDashboard=async function(force=false){
   const referenceEngagements={...(editorial.engagements||{})};
   const paint=()=>{
    const now=current(),upcoming=[],past=[];
+   if(now.slice(0,10)>="2027-01-01"){
+    annualCard.hidden=false;annualCard.parentElement.classList.add("has-annual-gains");
+    get("dashGainsLabel").textContent="Gains "+now.slice(0,4);
+    const gains=annualRaceGains(editorial.performances,annualCatalog,now.slice(0,10));
+    get("dashGainsValue").textContent=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",minimumFractionDigits:0,maximumFractionDigits:2}).format(gains.total);
+    get("dashGainsDetail").textContent=gains.missing?"Total provisoire · "+gains.missing+" gain"+(gains.missing>1?"s":"")+" à confirmer":"Allocations en course";
+   }
    for(const [slug,events] of Object.entries(editorial.engagements||{})){
     if(!known.has(slug)||!Array.isArray(events))continue;
     for(const e of events){
