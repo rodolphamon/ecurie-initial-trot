@@ -15199,7 +15199,8 @@
         "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/02012027/R1/C4/participants",
         "numero_course": 4,
         "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/02012027/R1/C4/participants",
-        "verification_pmu_le": "2026-12-30T13:31:00.091299+00:00"
+        "verification_pmu_le": "2026-12-30T13:31:00.091299+00:00",
+        "quinte_plus": true
       }
     ],
     "lord-on-way": [
