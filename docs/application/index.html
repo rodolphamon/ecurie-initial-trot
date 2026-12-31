@@ -1129,9 +1129,17 @@ window.loadHomeDashboard=async function(force=false){
     const previousYear=Number(now.slice(0,4))-1;
     const previous=annualRaceGains(editorial.performances,annualCatalog,previousYear+"-12-31");
     get("dashPreviousGainsLabel").textContent="Rappel "+previousYear;
-    get("dashPreviousGainsValue").textContent=previous.count?euros.format(previous.total):"—";
-    get("dashPreviousGainsNote").textContent=previous.count?"Allocations recensées":"Historique indisponible";
-    get("dashPreviousGains").title=previous.count?"Somme des allocations officielles enregistrées ; historique potentiellement incomplet.":"Aucun résultat officiel enregistré pour cette année.";
+    // Le total 2026 des fiches est incomplet. Le gérant a communiqué 246 260 € au trot seul.
+    // Ne pas présenter le sous-total des fiches comme un bilan annuel consolidé.
+    if(previousYear===2026){
+     get("dashPreviousGainsValue").textContent=euros.format(246260);
+     get("dashPreviousGainsNote").textContent="Trot uniquement · Galop à confirmer";
+     get("dashPreviousGains").title="Montant trot communiqué par le gérant ; total toutes disciplines non consolidé.";
+    }else{
+     get("dashPreviousGainsValue").textContent=previous.count?euros.format(previous.total):"—";
+     get("dashPreviousGainsNote").textContent=previous.count?"Historique provisoire":"Historique indisponible";
+     get("dashPreviousGains").title=previous.count?"Somme des allocations officielles enregistrées ; historique potentiellement incomplet.":"Aucun résultat officiel enregistré pour cette année.";
+    }
     get("dashPreviousGains").hidden=false;
    }
    for(const [slug,events] of Object.entries(editorial.engagements||{})){
