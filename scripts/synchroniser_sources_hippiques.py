@@ -493,7 +493,8 @@ def main():
         with ThreadPoolExecutor(max_workers=2) as pool:
             # LeTROT direct access suspended by manager on 2026-12-13 pending official API.
             galop = pool.submit(discover_galop, profiles, now)
-            geny = pool.submit(geny_programme.discover, profiles, now, True)
+            # Geny is reserved for PMH discovery; PMU covers premium races.
+            geny = pool.submit(geny_programme.discover, profiles, now, False)
             try:
                 gallop_matches, gallop_errors, gallop_checked = galop.result()
             except Exception as error:
