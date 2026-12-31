@@ -56,6 +56,49 @@ def is_known(events, match):
                for e in events if isinstance(e, dict))
 
 
+def field_matches(event, match):
+    """Check all declared runners, including changed mounts, not just our horse."""
+    current = event.get('partants')
+    official = match.get('field')
+    if not isinstance(current, list) or not current or not official:
+        return False
+    def person_equal(a, b):
+        a, b = pmu.normalize(a).split(), pmu.normalize(b).split()
+        return a == b or (len(a) > 1 and len(b) > 1 and a[1:] == b[1:]
+                          and a[0][0] == b[0][0] and (len(a[0]) == 1 or len(b[0]) == 1))
+    by_bib = {pmu.number(p.get('numero')): p for p in current if isinstance(p, dict)}
+    if len(by_bib) != len(current) or set(by_bib) != {p['numero'] for p in official}:
+        return False
+    for p in official:
+        old = by_bib[p['numero']]
+        if pmu.normalize(old.get('cheval')) != p['cheval'] or bool(old.get('non_partant')) != p['non_partant']:
+            return False
+        if p['monte'] and not person_equal(old.get('jockey') or old.get('driver'), p['monte']):
+            return False
+        if p.get('corde') is not None and pmu.number(old.get('corde')) != p['corde']:
+            return False
+    return True
+
+
+def current_field(events, match):
+    return any(is_known([e], match) and field_matches(e, match)
+               for e in events if isinstance(e, dict))
+
+
+def official_field(rows):
+    field = []
+    for p in rows:
+        bib = pmu.number(p.get('numPmu'))
+        name = pmu.normalize(p.get('nom'))
+        if not bib or not name or p.get('statut') not in ('PARTANT', 'NON_PARTANT'):
+            return []
+        field.append({'numero': bib, 'cheval': name,
+                      'monte': pmu.label(p.get('jockey') or p.get('driver')),
+                      'non_partant': p['statut'] == 'NON_PARTANT',
+                      'corde': pmu.number(p.get('placeCorde')) or None})
+    return field if len({p['numero'] for p in field}) == len(field) else []
+
+
 def error_details(error):
     return {'kind': type(error).__name__, 'message': str(error),
             'http_status': getattr(error, 'code', None)}
@@ -66,7 +109,9 @@ def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_program
     now = datetime.now(pmu.PARIS)
     for offset in range(days):
         day = (start + timedelta(days=offset)).isoformat()
-        if not pmu.pmu_partants_published(day, now):
+        if not pmu.pmu_partants_published(day, now) and not any(
+                e.get('date') == day and pmu.normalize(e.get('statut')) == 'PARTANT'
+                for events in editorial.get('engagements', {}).values() for e in events if isinstance(e, dict)):
             pending.append(day)
             continue
         try:
@@ -93,7 +138,9 @@ def discover(profiles, editorial, start, days, fetch_programme=pmu.fetch_program
                     match.update(date=day, course=code, hippodrome=venue, prix=race.get('libelle', ''),
                                  type=race.get('discipline'), departure_ms=race.get('heureDepart'),
                                  source_api=f'{pmu.PMU}/programme/{day[8:10]}{day[5:7]}{day[:4]}/{code.replace("C", "/C")}/participants')
+                    match['field'] = official_field(rows)
                     match['known'] = is_known(editorial.get('engagements', {}).get(match['slug'], []), match)
+                    match['field_current'] = current_field(editorial.get('engagements', {}).get(match['slug'], []), match)
                     matches.append(match)
             except (ValueError, OSError) as error:
                 errors.append({'date': day, 'course': code, **error_details(error), 'stage': 'participants'})
@@ -142,10 +189,12 @@ def handoff(report, editorial, contributions, now):
         key = (slug, day, course)
         gh = is_known(editorial.get('engagements', {}).get(slug, []), match)
         sb = is_known(contributions.get(slug, []), match)
-        if gh and sb:
+        gh_field = current_field(editorial.get('engagements', {}).get(slug, []), match)
+        sb_field = current_field(contributions.get(slug, []), match)
+        if gh and sb and gh_field and sb_field:
             hints.pop(key, None)
         else:
-            pending.append({'slug': slug, 'date': day, 'course': course, 'github': gh, 'supabase': sb})
+            pending.append({'slug': slug, 'date': day, 'course': course, 'github': gh, 'supabase': sb, 'github_field_current': gh_field, 'supabase_field_current': sb_field})
             hints[key] = {'slug': slug, 'date': day, 'course': course,
                           'observed_at': report['checked_at']}
     new_hints = sorted(hints.values(), key=lambda h: (h['date'], h['course'], h['slug']))[:100]
@@ -179,7 +228,10 @@ def self_test():
     assert len(handoff(sample, data, {}, now)) == 1
     assert len(data['pmu_discovery_hints']) == 1 and not data['engagements']
     assert len(handoff(sample, data, {}, now)) == 1 and len(data['pmu_discovery_hints']) == 1
-    confirmed = sample['matches'][0]
+    confirmed = {**sample['matches'][0], 'partants': [{'numero': 14, 'cheval': 'CHEVAL AUDIT', 'non_partant': False}]}
+    assert field_matches(confirmed, sample['matches'][0])
+    changed = {**sample['matches'][0], 'field': [{**sample['matches'][0]['field'][0], 'monte': 'A. CRASTUS'}]}
+    assert not field_matches(confirmed, changed)
     data['engagements']['audit'] = [confirmed]
     assert not handoff(sample, data, {'audit': [confirmed]}, now)
     assert not data['pmu_discovery_hints']
