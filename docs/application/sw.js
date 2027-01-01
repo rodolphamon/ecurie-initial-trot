@@ -47,6 +47,20 @@ self.addEventListener('fetch',event=>{
   if(url.pathname.includes('/application/connexion/')||url.pathname.includes('/application/administration/')||
      url.pathname.includes('/application/mes-chevaux/')||url.pathname.includes('/application/tribune/')||
      url.pathname.includes('/application/notifications/'))return;
+  // L'accueil peut changer sans nouvelle version Android. Revalider le HTML
+  // à chaque navigation, sans modifier l'inscription Push ni le stockage privé.
+  if(event.request.mode==='navigate'&&/\/application\/(?:index\.html)?$/.test(url.pathname)){
+    event.respondWith(fetch(event.request,{cache:'no-store'}).then(response=>{
+      if(!response.ok) return response;
+      const copy=response.clone();
+      event.waitUntil(optionalWork(async()=>{
+        const cache=await caches.open(CACHE);
+        await cache.put(new URL('./',self.registration.scope).href,copy);
+      }));
+      return response;
+    }).catch(async()=>await caches.match(new URL('./',self.registration.scope).href)||Response.error()));
+    return;
+  }
   event.respondWith(fetch(event.request).catch(()=>caches.match(event.request)));
 });
 // Diagnostic limité à ce navigateur : horodatage et résultat d'affichage seulement.
