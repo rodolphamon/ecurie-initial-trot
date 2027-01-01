@@ -14153,11 +14153,14 @@
         "date": "2027-01-06",
         "hippodrome": "Vincennes",
         "type": "Attelé",
-        "statut": "engage",
+        "statut": "declare",
         "source_description": "Capture transmise par Écurie Initial le 26/11/2026",
         "prix": "Prix de Montfort",
         "type_course": "Réclamer",
-        "distance": "2100m G. et P.P Auto"
+        "distance": "2100m G. et P.P Auto",
+        "driver": "Adrien LAMY",
+        "ferrure": "D4",
+        "surface": "Sable"
       },
       {
         "date": "2027-01-25",
