@@ -673,7 +673,10 @@ body.ei-assoc-view #appContent{padding-top:10px}
 .home-dashboard #dashAnnualGains .dash-previous-gains{width:100%;min-width:0;box-sizing:border-box;border-top:1px solid #e6ddd5;margin-top:3px;padding-top:7px;display:flex;flex-direction:column;gap:3px;color:#625b55}
 .home-dashboard #dashAnnualGains .dash-previous-label{font-size:10px;font-weight:600;line-height:1.2}
 .home-dashboard #dashAnnualGains .dash-previous-value{font-size:clamp(12px,3.2vw,18px);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
-.home-dashboard #dashAnnualGains .dash-previous-note{font-size:9px;line-height:1.2}
+.home-dashboard #dashAnnualGains .dash-previous-note{font-size:9px;line-height:1.25}
+.home-dashboard #dashAnnualGains .dash-detail[hidden],.home-dashboard #dashAnnualGains .dash-previous-breakdown[hidden]{display:none}
+.home-dashboard #dashAnnualGains .dash-previous-breakdown{display:flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.25;min-width:0;margin-top:2px}
+.home-dashboard #dashAnnualGains .dash-previous-breakdown b{font-weight:600;white-space:nowrap}
 .home-dashboard.has-annual-gains #dashResultLink{grid-column:2;grid-template-columns:34px minmax(0,1fr) 43px;grid-template-rows:auto auto auto auto;gap:4px;padding:9px 7px}
 .home-dashboard.has-annual-gains #dashResultLink .dash-result-heading{white-space:normal;font-size:9px}
 .home-dashboard.has-annual-gains #dashResultLink #dashResultHorse{font-size:clamp(13px,3.8vw,22px)}
@@ -696,7 +699,7 @@ body.ei-assoc-view #appContent{padding-top:10px}
 <div class="home-dashboard" aria-label="Actualité de l'écurie">
 <a href="../chevaux/"><span class="dash-label">Effectif</span><strong class="dash-number" id="dashHorses">—</strong><span class="dash-detail">chevaux à suivre</span></a>
 <a href="../engagements/" id="dashNextLink"><span class="dash-label" id="dashNextLabel">Prochain rendez-vous</span><span class="dash-next-identity"><strong id="dashNextHorse">À venir</strong><span id="dashNextJockey" class="dash-next-jockey" hidden><span class="dash-role-emoji" aria-hidden="true">🏇</span><span class="dash-next-jockey-name"></span></span></span><span class="dash-detail" id="dashNextDetail">Voir les engagements</span><img class="dash-next-silk" id="dashNextSilk" alt="" width="43" height="54" hidden></a>
-<div id="dashAnnualGains" role="status" aria-live="polite" hidden><span class="dash-label" id="dashGainsLabel">Gains 2027</span><strong id="dashGainsValue">—</strong><span class="dash-detail" id="dashGainsDetail">Allocations en course</span><div class="dash-previous-gains" id="dashPreviousGains" hidden><span class="dash-previous-label" id="dashPreviousGainsLabel"></span><span class="dash-previous-value" id="dashPreviousGainsValue"></span><span class="dash-previous-note" id="dashPreviousGainsNote"></span></div></div>
+<div id="dashAnnualGains" role="status" aria-live="polite" hidden><span class="dash-label" id="dashGainsLabel">Allocations 2027</span><strong id="dashGainsValue">—</strong><span class="dash-detail" id="dashGainsDetail" hidden></span><div class="dash-previous-gains" id="dashPreviousGains" hidden><span class="dash-previous-label" id="dashPreviousGainsLabel"></span><span class="dash-previous-value" id="dashPreviousGainsValue"></span><div class="dash-previous-breakdown" id="dashPreviousGainsBreakdown" hidden><span>Trot <b id="dashPreviousGainsTrot"></b></span><span>Galop <b id="dashPreviousGainsGalop"></b></span></div><span class="dash-previous-note" id="dashPreviousGainsNote"></span></div></div>
 <a href="../chevaux/" id="dashResultLink"><span class="dash-label dash-result-heading">Dernière performance</span><strong id="dashResultHorse">À venir</strong><span class="dash-result-copy"><span class="dash-detail" id="dashResultDetail">Voir les performances</span></span><img class="dash-result-silk" id="dashResultSilk" alt="" width="43" height="57" hidden><span class="dash-result-people" aria-label="Jockey ou driver et entraîneur"><span id="dashResultRider" class="dash-result-person" hidden><span class="dash-role-emoji" aria-hidden="true">🏇</span><span class="dash-person-name"></span></span><span id="dashResultTrainer" class="dash-result-person" hidden><span class="dash-role-emoji" aria-hidden="true">🎩</span><span class="dash-person-name"></span></span></span><span class="dash-result-score" id="dashResultRank" aria-label="Classement" hidden>—</span></a>
 </div>
 <a id="homePublicAnnouncement" class="home-public-news" href="actualites/" hidden><span>📣 MESSAGE DE L’ÉCURIE</span><strong id="homePublicNewsTitle"></strong><small id="homePublicNewsPreview"></small><img id="homePublicNewsPhoto" alt="" hidden loading="lazy"><span class="news-read">Lire l’annonce</span></a>
@@ -1058,7 +1061,7 @@ window.loadHomeDashboard=async function(force=false){
  const annualCard=get("dashAnnualGains"),annualEnabled=current().slice(0,10)>="2027-01-01";
  annualCard.hidden=!annualEnabled;
  annualCard.parentElement.classList.toggle("has-annual-gains",annualEnabled);
- get("dashGainsLabel").textContent="Gains "+current().slice(0,4);
+ get("dashGainsLabel").textContent="Allocations "+current().slice(0,4);
  try{
   const [horsesData,editorial]=await Promise.all(["chevaux.json","editorial.json"].map(async file=>{
    const r=await fetch("../chevaux/data/"+file+"?v="+Date.now(),{cache:"no-store"});
@@ -1120,11 +1123,12 @@ window.loadHomeDashboard=async function(force=false){
    const now=current(),upcoming=[],past=[];
    if(now.slice(0,10)>="2027-01-01"){
     annualCard.hidden=false;annualCard.parentElement.classList.add("has-annual-gains");
-    get("dashGainsLabel").textContent="Gains "+now.slice(0,4);
+    get("dashGainsLabel").textContent="Allocations "+now.slice(0,4);
     const gains=annualRaceGains(editorial.performances,annualCatalog,now.slice(0,10));
     const euros=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",minimumFractionDigits:0,maximumFractionDigits:2});
     get("dashGainsValue").textContent=euros.format(gains.total);
-    get("dashGainsDetail").textContent=gains.missing?"Total provisoire · "+gains.missing+" gain"+(gains.missing>1?"s":"")+" à confirmer":"Allocations en course";
+    get("dashGainsDetail").textContent=gains.missing?"Total provisoire · "+gains.missing+" gain"+(gains.missing>1?"s":"")+" à confirmer":"";
+    get("dashGainsDetail").hidden=!gains.missing;
     // Année civile précédente : même périmètre et même source, sans montant figé.
     const previousYear=Number(now.slice(0,4))-1;
     const previous=annualRaceGains(editorial.performances,annualCatalog,previousYear+"-12-31");
@@ -1136,9 +1140,13 @@ window.loadHomeDashboard=async function(force=false){
      // 235625 € allocations BO + 2954 € allocations décembre recoupées + 112195 € primes BO.
      // Trois primes de décembre : 1 328 €, montant confirmé par le gérant le 1er janvier 2027.
      get("dashPreviousGainsValue").textContent=euros.format(246260+25790+235625+2954+112195+1328);
-     get("dashPreviousGainsNote").textContent="Primes propriétaires incluses";
+     get("dashPreviousGainsTrot").textContent=euros.format(246260+25790);
+     get("dashPreviousGainsGalop").textContent=euros.format(235625+2954+112195+1328);
+     get("dashPreviousGainsBreakdown").hidden=false;
+     get("dashPreviousGainsNote").textContent="Dont "+euros.format(112195+1328)+" de primes propriétaires.";
      get("dashPreviousGains").title="Bilan 2026 : trot 272 050 € ; galop et obstacle 238 579 € allocations + 113 523 € primes propriétaires, dont 1 328 € pour trois primes de décembre confirmées par le gérant le 1er janvier 2027. Périmètre : chevaux identifiés sous les casaques de l’Écurie, hors courses antérieures à l’achat, sans prorata de détention.";
     }else{
+     get("dashPreviousGainsBreakdown").hidden=true;
      get("dashPreviousGainsValue").textContent=previous.count?euros.format(previous.total):"—";
      get("dashPreviousGainsNote").textContent=previous.count?"Historique provisoire":"Historique indisponible";
      get("dashPreviousGains").title=previous.count?"Somme des allocations officielles enregistrées ; historique potentiellement incomplet.":"Aucun résultat officiel enregistré pour cette année.";
