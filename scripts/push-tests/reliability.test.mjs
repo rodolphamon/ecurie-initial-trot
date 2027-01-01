@@ -38,15 +38,23 @@ console.log('[OK] Reprises actualités/courses: mobiles compatibles, coupure, at
 // Vérifier les vrais en-têtes HTTP après chiffrement de la bibliothèque épinglée.
 const key=()=>{const k=createECDH('prime256v1');k.generateKeys();return k;};
 const receiver=key(),vapid=key();let request;
+// ECDH peut omettre les octets zéro initiaux ; VAPID exige exactement 32 octets.
+const vapidScalar=k=>{const raw=k.getPrivateKey();assert.ok(raw.length>0&&raw.length<=32);return Buffer.concat([Buffer.alloc(32-raw.length),raw]);};
+// Cas reproductible : un scalaire court doit conserver ses zéros initiaux.
+const shortVapid=createECDH('prime256v1');shortVapid.setPrivateKey(Buffer.from([1]));
+assert.equal(vapidScalar(shortVapid).length,32);
+assert.equal(vapidScalar(shortVapid).toString('hex'),'01'.padStart(64,'0'));
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async(url,options)=>{request={url,options};return new Response(null,{status:201});};
 try{
+ for(const signingKey of [vapid,shortVapid]){
  assert.equal(await sendPushNotification({endpoint:'https://fcm.googleapis.com/fcm/send/fixture',keys:{p256dh:receiver.getPublicKey().toString('base64url'),auth:randomBytes(16).toString('base64url')}},
  {title:'Fixture',body:'Fixture',url:'https://fiches.ecurie-initial.com/application/'},
- {publicKey:vapid.getPublicKey().toString('base64url'),privateKey:vapid.getPrivateKey().toString('base64url'),subject:'mailto:contact@ecurie-initial.com'},
+ {publicKey:signingKey.getPublicKey().toString('base64url'),privateKey:vapidScalar(signingKey).toString('base64url'),subject:'mailto:contact@ecurie-initial.com'},
  {urgency:'high',ttl:10,topic,timeoutMs:8000}),true);
  assert.equal(request.options.headers.Urgency,'high');assert.equal(request.options.headers.TTL,'10');assert.equal(request.options.headers.Topic,topic);
  assert.ok(request.options.body.byteLength>0);
+ }
 }finally{globalThis.fetch=originalFetch;}
 console.log('[OK] Transport réel simulé: chiffrement, Urgency high, TTL et Topic effectivement transmis');
 
