@@ -1134,10 +1134,10 @@ window.loadHomeDashboard=async function(force=false){
     if(previousYear===2026){
      // 2026 : comptes trot propriétaires + allocations intégrales galop/obstacle et primes propriétaires recensées.
      // 235625 € allocations BO + 2954 € allocations décembre recoupées + 112195 € primes BO.
-     // Les trois primes des 12 et 17 décembre ne sont pas incluses tant que non confirmées.
-     get("dashPreviousGainsValue").textContent=euros.format(246260+25790+235625+2954+112195);
-     get("dashPreviousGainsNote").textContent="Bilan provisoire · primes déc. à confirmer";
-     get("dashPreviousGains").title="Bilan recensé 2026 : trot 272 050 € ; galop et obstacle 238 579 € allocations + 112 195 € primes propriétaires (bulletins France Galop 1 à 24 et résultats de décembre recoupés). Trois primes de décembre non incluses. Périmètre : chevaux identifiés sous les casaques de l’Écurie, hors courses antérieures à l’achat.";
+     // Trois primes de décembre estimées à 1 328 €, intégrées sur demande du gérant ; à rapprocher des bulletins définitifs.
+     get("dashPreviousGainsValue").textContent=euros.format(246260+25790+235625+2954+112195+1328);
+     get("dashPreviousGainsNote").textContent="Primes incluses · bilan provisoire";
+     get("dashPreviousGains").title="Bilan 2026 provisoire : trot 272 050 € ; galop et obstacle 238 579 € allocations + 113 523 € primes propriétaires, dont 1 328 € estimés pour trois primes de décembre à confirmer. Périmètre : chevaux identifiés sous les casaques de l’Écurie, hors courses antérieures à l’achat, sans prorata de détention.";
     }else{
      get("dashPreviousGainsValue").textContent=previous.count?euros.format(previous.total):"—";
      get("dashPreviousGainsNote").textContent=previous.count?"Historique provisoire":"Historique indisponible";
