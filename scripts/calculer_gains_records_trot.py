@@ -5,6 +5,7 @@ Recalcul absolu depuis la référence: jamais d'addition au dernier cumul calcul
 import argparse
 import json
 import re
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -39,6 +40,55 @@ def race_key(row):
     if not isinstance(d, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) or not venue or not n:
         return None
     return (d, venue, n)
+
+LIVE_RESULTS = "https://yeecwaaizmvrhwobukfa.supabase.co/functions/v1/public-race-results"
+
+def rank_key(row):
+    raw = str(row.get("rang", "")).strip().lower()
+    m = re.fullmatch(r"(\d+)(?:er|re|e)?", raw)
+    return str(int(m[1])) if m else raw
+
+def merge_live_results(editorial, live):
+    """Use already stored official results while GitHub archive catches up."""
+    if not isinstance(live, dict) or not isinstance(live.get("performances"), dict):
+        return
+    performances = editorial.setdefault("performances", {})
+    for slug, incoming in live["performances"].items():
+        if not isinstance(incoming, list):
+            continue
+        rows = performances.setdefault(slug, [])
+        if not isinstance(rows, list):
+            continue
+        for r in incoming:
+            if (not isinstance(r, dict) or r.get("officiel") is not True
+                or not source(r) or not race_key(r) or not amount(r.get("allocation_place"))
+                or discipline(r.get("type") or r.get("discipline")) not in ("ATTELE","MONTE","TROT")):
+                continue
+            matches = [i for i, old in enumerate(rows) if isinstance(old, dict)
+                       and race_key(old) == race_key(r) and same_start(old, r)]
+            if len(matches) == 1:
+                i = matches[0]
+                old = rows[i]
+                if old.get("officiel") is True and (rank_key(old) != rank_key(r)
+                    or (amount(old.get("allocation_place")) and old["allocation_place"] != r["allocation_place"])):
+                    rows.append(r)  # Existing reconciliation blocks contradictory arrivals.
+                else:
+                    rows[i] = {**r, **{k: v for k, v in old.items() if v is not None},
+                               "officiel": True, "allocation_place": r["allocation_place"]}
+            elif not matches:
+                rows.append(r)
+
+def fetch_live_results():
+    request = urllib.request.Request(LIVE_RESULTS, headers={"Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=8) as response:
+            raw = response.read(2_000_001)
+            if len(raw) > 2_000_000:
+                raise ValueError("Réponse trop volumineuse")
+            return json.loads(raw)
+    except (OSError, ValueError, UnicodeError) as exc:
+        print(f"[GAINS] Résultats directs indisponibles ({type(exc).__name__}); archive conservée")
+        return {}
 
 def after(row, baseline, engagements):
     day = row.get("date", "")
@@ -123,7 +173,7 @@ def reconcile(effectif, editorial, manual_gains, manual_records, now):
             # divergence de course, rang ou allocation, ne pas choisir arbitrairement.
             prev=selected.get(key[0])
             if prev and (race_key(prev)!=key or prev.get("allocation_place")!=r.get("allocation_place")
-                         or str(prev.get("rang"))!=str(r.get("rang"))):
+                         or rank_key(prev)!=rank_key(r)):
                 blocked=True
                 break
             selected[key[0]]=r
@@ -179,7 +229,22 @@ def tests():
     d={"horses":{"m":deepcopy(info)}}
     reconcile(d,ed,{"m":{"gains":10000}},{},now)
     assert d["horses"]["m"]["gains"]==7665
-    print("[OK] Memphis Belle, doublon, deuxième course, chrono moins rapide, allocation absente, cumul manuel supérieur")
+    # Résultat visible en direct avant son archivage GitHub, puis rejoué.
+    d={"horses":{"m":deepcopy(info)}}
+    direct={"performances":{"m":[r]}}
+    archived={"performances":{"m":[]}}
+    merge_live_results(archived,direct)
+    assert reconcile(d,archived,{}, {},now)
+    assert d["horses"]["m"]["gains"]==9555
+    merge_live_results(archived,{"performances":{"m":[dict(r,rang="3e")]}})
+    assert len(archived["performances"]["m"])==1
+    assert not reconcile(d,archived,{}, {},now)
+    conflicting={"performances":{"m":[dict(r,allocation_place=2000)]}}
+    merge_live_results(conflicting,direct)
+    d={"horses":{"m":deepcopy(info)}}
+    assert not any(x[1]=="gains" for x in reconcile(d,conflicting,{}, {},now))
+    assert d["horses"]["m"]["gains"]==7665
+    print("[OK] Memphis Belle, doublon, deuxième course, chrono moins rapide, allocation absente, cumul manuel supérieur, résultat direct et conflit")
 
 def main():
     p=argparse.ArgumentParser()
@@ -194,6 +259,7 @@ def main():
     # Si Supabase est inaccessible, ne pas écraser une correction manuelle inconnue.
     gains={r["cheval_slug"]:r for r in fetch_rows("ei_contributions_gains?select=cheval_slug,gains,source_url,updated_at")}
     records={r["cheval_slug"]:r for r in fetch_rows("ei_contributions_records?select=cheval_slug,chrono,source_url,updated_at")}
+    merge_live_results(editorial, fetch_live_results())
     now=datetime.now(PARIS)
     changes=reconcile(effectif,editorial,gains,records,now)
     for change in changes:
