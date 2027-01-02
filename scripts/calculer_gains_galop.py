@@ -36,7 +36,7 @@ def base_for(h, manual, duplicated):
     url = m.get("source_url") or ""
     if (amount(m.get("gains")) and stamp(m.get("updated_at"))
         and dated(m["updated_at"]) >= (dated((b or {}).get("at")) or "")
-        and (not b or m["gains"] >= b.get("gains", 0))
+        and (not b or not amount(b.get("gains")) or m["gains"] >= b["gains"])
         and (not b or h.get("gains_source") != CALCULATED
              or stamp(m["updated_at"]) > (stamp(h.get("gains_verified_at")) or stamp(m["updated_at"])))):
         # Une contribution ne contient actuellement pas la ventilation des primes.
@@ -141,6 +141,7 @@ def tests():
     assert reconcile(d,ed,{},now)[0]==[("x",11000)]
     d={"horses":[dict(base,gains_scope=None)]}
     assert not reconcile(d,ed,{},now)[0] and d["horses"][0]["gains"]==10000
+    assert base_for({"id":"x","gains":None}, {"gains":10000,"source_url":fg,"updated_at":"2027-01-01T10:00:00+01:00"},set())["gains"]==10000
     print("[OK] Galop : primes séparées, périmètre, données manquantes, cumul absolu et doublons")
 
 def main():
