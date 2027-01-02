@@ -1410,7 +1410,17 @@
         "prime_proprietaire_verifiee": false,
         "prime_proprietaire_taux": 45,
         "prime_proprietaire_source_url": "https://www.france-galop.com/fr/course/detail/2027/P/YWJQVTYyOUR2eFJqbDNlU1N0ZDhzUT09",
-        "prime_eligibilite_source_url": "https://www.france-galop.com/sites/default/files/2026-04/26plat07.pdf#page=98"
+        "prime_eligibilite_source_url": "https://www.france-galop.com/sites/default/files/2026-04/26plat07.pdf#page=98",
+        "type_course": "Handicap Classe 3",
+        "surface": "PSF",
+        "heure": "16:09",
+        "numero_course": 2,
+        "code_programme": "7",
+        "id_course_france_galop": "YWJQVTYyOUR2eFJqbDNlU1N0ZDhzUT09",
+        "source_officielle": "https://www.france-galop.com/fr/course/detail/2027/P/YWJQVTYyOUR2eFJqbDNlU1N0ZDhzUT09",
+        "source_cheval": "ZARTOP",
+        "verification_officielle_le": "2027-01-02T16:35:35.593145+01:00",
+        "classement_reel": 7
       },
       {
         "date": "2026-12-17",
@@ -4748,7 +4758,8 @@
         "allocation": 59000,
         "allocation_place": 2950,
         "reduction_km": "1′12″8",
-        "ferrure": "D4"
+        "ferrure": "D4",
+        "type_course": "Course D"
       },
       {
         "date": "2026-12-24",
@@ -13931,7 +13942,7 @@
         "prix": "Prix de la Veules",
         "type": "Plat",
         "corde": 11,
-        "heure": "16:09",
+        "heure": "16:12",
         "poids": 60,
         "course": "R4C2",
         "jockey": "Ludovic BOISSEAU",
@@ -14080,16 +14091,16 @@
         "nombre_partants": 16,
         "source_description": "Capture officielle France Galop Pro après partants, communiquée par le gérant le 30/12/2026",
         "reunion": 4,
-        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/02012027/R4/C2/participants",
+        "source_pmu": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02012027/R4/C2/participants",
         "heure_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02012027/R4/C2",
         "course_declaree": "C2",
-        "verification_pmu_le": "2027-01-02T14:31:00.095296+00:00",
+        "verification_pmu_le": "2027-01-02T15:00:02.740Z",
         "code_programme": "7",
         "id_course_france_galop": "YWJQVTYyOUR2eFJqbDNlU1N0ZDhzUT09",
         "source_officielle": "https://www.france-galop.com/fr/course/detail/2027/P/YWJQVTYyOUR2eFJqbDNlU1N0ZDhzUT09",
         "source_cheval": "ZARTOP",
         "verification_officielle_le": "2027-01-01T01:10:17.918200+01:00",
-        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/02012027/R4/C2/participants",
+        "partants_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02012027/R4/C2/participants",
         "id_course_pmu": "2027-01-02|DEA|7"
       }
     ],
