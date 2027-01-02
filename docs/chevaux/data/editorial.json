@@ -1403,7 +1403,14 @@
         "distance": 2500,
         "partants": 16,
         "allocation": 19200,
-        "allocation_place": 288
+        "allocation_place": 288,
+        "prime_proprietaire": 129,
+        "prime_proprietaire_bareme": true,
+        "prime_eligibilite_confirmee": true,
+        "prime_proprietaire_verifiee": false,
+        "prime_proprietaire_taux": 45,
+        "prime_proprietaire_source_url": "https://www.france-galop.com/fr/course/detail/2027/P/YWJQVTYyOUR2eFJqbDNlU1N0ZDhzUT09",
+        "prime_eligibilite_source_url": "https://www.france-galop.com/sites/default/files/2026-04/26plat07.pdf#page=98"
       },
       {
         "date": "2026-12-17",
@@ -13936,7 +13943,7 @@
         "partants": [
           {
             "corde": 11,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "ZARTOP",
             "jockey": "Ludovic BOISSEAU",
             "numero": 1,
@@ -13944,7 +13951,7 @@
           },
           {
             "corde": 6,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "CALLA FONDA",
             "jockey": "Hugo BOUTIN",
             "numero": 2,
@@ -13952,7 +13959,7 @@
           },
           {
             "corde": 5,
-            "poids": 60.0,
+            "poids": 60,
             "cheval": "KARAKOY",
             "jockey": "Axel BARON",
             "numero": 3,
@@ -13984,7 +13991,7 @@
           },
           {
             "corde": 14,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "MAHJOUBA",
             "jockey": "Enzo CORALLO",
             "numero": 7,
@@ -13992,7 +13999,7 @@
           },
           {
             "corde": 16,
-            "poids": 59.0,
+            "poids": 59,
             "cheval": "CREEKATTEMPS",
             "jockey": "Christopher GROSBOIS",
             "numero": 8,
@@ -14018,7 +14025,7 @@
           },
           {
             "corde": 12,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "AFTERGLOW",
             "jockey": "Hugo JOURNIAC",
             "numero": 11,
@@ -14026,7 +14033,7 @@
           },
           {
             "corde": 13,
-            "poids": 58.0,
+            "poids": 58,
             "cheval": "ZAMASIYA",
             "jockey": "Maxence MARQUETTE",
             "numero": 12,
@@ -14042,7 +14049,7 @@
           },
           {
             "corde": 8,
-            "poids": 57.0,
+            "poids": 57,
             "cheval": "ARGYRON",
             "jockey": "Angèle MENARD-LEDAUPHIN",
             "numero": 14,
@@ -14050,7 +14057,7 @@
           },
           {
             "corde": 9,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "VESINABA",
             "jockey": "Théo BACHELOT",
             "numero": 15,
@@ -14058,7 +14065,7 @@
           },
           {
             "corde": 15,
-            "poids": 56.0,
+            "poids": 56,
             "cheval": "MONSIEUR GEORGE",
             "jockey": "Dorian PROVOST",
             "numero": 16,
