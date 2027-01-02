@@ -1,6 +1,6 @@
 {
   "source": "Gains vérifiés sur fiches individuelles Zone-Turf, Geny et autres sources référencées, le 11/11/2026. ROSA MIA : gains cumulés plat et obstacle (Geny). Valeurs handicap issues des relevés Écurie Initial sauf valeurs vérifiées individuellement. Les montants de gains peuvent différer selon les périmètres des sites tiers. Contrôle du 16/11/2026 : ZARTOP gains de carrière 30 637 € (ancien 27 349 €), fiche Zone-Turf consultée le 16/11/2026 https://www.zone-turf.fr/cheval/zartop-2037318/ ; valeur handicap 24,5 inchangée. Contrôle du 17/11/2026 : ON LOCKDOWN gains de carrière 108 536 € (ancien 108 305 €), fiche individuelle Zone-Turf https://www.zone-turf.fr/cheval/on-lockdown-1708512/ ; valeur handicap 34 inchangée. Contrôle du 19/11/2026 : DOURIANN gains de carrière 170 416 € (ancien 170 128 €), fiche individuelle Zone-Turf consultée le 19/11/2026 https://www.zone-turf.fr/cheval/douriann-1806116/ ; valeur handicap conservée à 38 en attente de confirmation France Galop (Zone-Turf affiche 37).",
-  "updated_at": "2026-11-19",
+  "updated_at": "2027-01-02",
   "roster_snapshot_at": "2026-11-10",
   "value_snapshot_at": "2026-11-10",
   "note": "Effectif confirmé par le gérant : 16 galopeurs, dont BOBROVKHA et VYBORG au repos. CORONADO n'appartient pas à l'Écurie Initial. SINGAPOR INITIAL n'a pas encore débuté.",
@@ -345,13 +345,23 @@
       "value_status": "verified",
       "value_source_date": "2026-11-10",
       "value_verified_at": "2026-11-11",
-      "gains": 30637,
-      "gains_status": "verified",
-      "gains_verified_at": "2026-11-16",
+      "gains": 54048,
+      "gains_status": "calcule_bareme",
+      "gains_verified_at": "2027-01-02",
       "verified_at": "2026-11-16",
       "data_status": "verified",
       "value_source_url": "https://www.zone-turf.fr/cheval/zartop-2037318/",
-      "gains_source_url": "https://www.zone-turf.fr/cheval/zartop-2037318/"
+      "gains_source_url": "https://www.france-galop.com/fr/course/detail/2027/P/YWJQVTYyOUR2eFJqbDNlU1N0ZDhzUT09",
+      "gains_scope": "allocations_et_primes",
+      "gains_source": "EI - Cumul galop sur montants officiels",
+      "gains_race_base": {
+        "gains": 53631,
+        "at": "2026-12-18T02:11:06.108688+00:00",
+        "url": "https://pro.france-galop.com/EspacePro/Cheval/FicheCheval?numSIRE=22163793",
+        "scope": "allocations_et_primes"
+      },
+      "prime_eligibilite_confirmee": true,
+      "prime_eligibilite_source_url": "https://www.france-galop.com/sites/default/files/2026-04/26plat07.pdf#page=98"
     }
   ],
   "excluded_pending_review": []
