@@ -7,6 +7,7 @@ on:
       - "scripts/rapport_cycle_hippique.py"
       - "scripts/geny_programme.py"
       - "scripts/calculer_gains_records_trot.py"
+      - "scripts/calculer_gains_galop.py"
       - "scripts/synchroniser_palmares_resultats.py"
       - "docs/chevaux/data/editorial.json"
       - "docs/chevaux/data/chevaux.json"
@@ -59,6 +60,13 @@ jobs:
           python scripts/calculer_gains_records_trot.py --apply || {
             echo '::warning::Gains et records non recalculés ce cycle ; les résultats restent publiés et le calcul sera repris au prochain cycle.'
           }
+      - name: Tester le rapprochement des gains galop
+        run: python scripts/calculer_gains_galop.py --self-test
+      - name: Rapprocher les gains des galopeurs après résultat officiel
+        run: |
+          python scripts/calculer_gains_galop.py --apply || {
+            echo '::warning::Gains galop non rapprochés ce cycle ; les résultats restent publiés.'
+          }
       - name: Synchroniser automatiquement victoires et podiums officiels
         if: github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: python scripts/synchroniser_palmares_resultats.py --apply
@@ -66,14 +74,14 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         id: save
         run: |
-          if git diff --quiet -- docs/chevaux/data/editorial.json docs/data/effectif-trot.json docs/palmares/victoires-a-ajouter.json docs/palmares/podiums.json; then
+          if git diff --quiet -- docs/chevaux/data/editorial.json docs/data/effectif-trot.json docs/data/effectif-galop.json docs/palmares/victoires-a-ajouter.json docs/palmares/podiums.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Aucun nouveau résultat officiel à publier."
             exit 0
           fi
           git config user.name "Écurie Initial · résultats automatiques"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/chevaux/data/editorial.json docs/data/effectif-trot.json docs/palmares/victoires-a-ajouter.json docs/palmares/podiums.json
+          git add docs/chevaux/data/editorial.json docs/data/effectif-trot.json docs/data/effectif-galop.json docs/palmares/victoires-a-ajouter.json docs/palmares/podiums.json
           git commit -m "Résultats PMU, gains et palmarès vérifiés (Écurie Initial)"
           git pull --rebase origin main
           git push
