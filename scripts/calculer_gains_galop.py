@@ -34,7 +34,7 @@ def base_for(h, manual, duplicated):
              "url": h.get("gains_source_url"), "scope": h.get("gains_scope")}
     m = manual or {}
     url = m.get("source_url") or ""
-    if (amount(m.get("gains")) and stamp(m.get("updated_at"))
+    if (FG_HORSE.fullmatch(url) and amount(m.get("gains")) and stamp(m.get("updated_at"))
         and dated(m["updated_at"]) >= (dated((b or {}).get("at")) or "")
         and (not b or not amount(b.get("gains")) or m["gains"] >= b["gains"])
         and (not b or h.get("gains_source") != CALCULATED
@@ -51,6 +51,13 @@ def base_for(h, manual, duplicated):
 def verified_prime(row):
     # Le montant doit être explicitement attesté par une source France Galop.
     if (amount(row.get("prime_proprietaire")) and row.get("prime_proprietaire_verifiee") is True
+        and FG_RACE.fullmatch(str(row.get("prime_proprietaire_source_url") or ""))):
+        return row["prime_proprietaire"]
+    # Un barème publié n'est pas une prime effectivement versée. Utiliser uniquement
+    # un montant individualisé selon la place et l'éligibilité confirmée par le gérant.
+    if (row.get("prime_proprietaire_bareme") is True
+        and row.get("prime_eligibilite_confirmee") is True
+        and amount(row.get("prime_proprietaire"))
         and FG_RACE.fullmatch(str(row.get("prime_proprietaire_source_url") or ""))):
         return row["prime_proprietaire"]
     return None
@@ -142,6 +149,12 @@ def tests():
     d={"horses":[dict(base,gains_scope=None)]}
     assert not reconcile(d,ed,{},now)[0] and d["horses"][0]["gains"]==10000
     assert base_for({"id":"x","gains":None}, {"gains":10000,"source_url":fg,"updated_at":"2027-01-01T10:00:00+01:00"},set())["gains"]==10000
+    d={"horses":[deepcopy(base)]}
+    tariff=dict(r,prime_proprietaire_verifiee=False,prime_proprietaire_bareme=True,
+                prime_eligibilite_confirmee=True)
+    assert reconcile(d,{"performances":{"x":[tariff]}},{},now)[0]==[("x",11300)]
+    d={"horses":[deepcopy(base)]}
+    assert not reconcile(d,{"performances":{"x":[dict(tariff,prime_eligibilite_confirmee=False)]}},{},now)[0]
     print("[OK] Galop : primes séparées, périmètre, données manquantes, cumul absolu et doublons")
 
 def main():
