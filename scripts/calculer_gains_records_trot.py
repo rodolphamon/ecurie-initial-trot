@@ -73,8 +73,9 @@ def merge_live_results(editorial, live):
                     or (amount(old.get("allocation_place")) and old["allocation_place"] != r["allocation_place"])):
                     rows.append(r)  # Existing reconciliation blocks contradictory arrivals.
                 else:
-                    rows[i] = {**r, **{k: v for k, v in old.items() if v is not None},
-                               "officiel": True, "allocation_place": r["allocation_place"]}
+                    rows[i] = {**old, **r} if old.get("officiel") is not True else {
+                        **r, **{k: v for k, v in old.items() if v is not None},
+                        "officiel": True, "allocation_place": r["allocation_place"]}
             elif not matches:
                 rows.append(r)
 
