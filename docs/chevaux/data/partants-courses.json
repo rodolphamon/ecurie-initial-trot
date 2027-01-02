@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30",
+  "updated_at": "2027-01-02",
   "courses": [
     {
       "date": "2027-01-02",
@@ -206,7 +206,8 @@
           "cheval": "ARGYRON",
           "jockey": "Angèle MENARD-LEDAUPHIN",
           "corde": 8,
-          "poids": 57.0
+          "poids": 57.0,
+          "non_partant": true
         },
         {
           "numero": 15,
