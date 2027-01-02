@@ -1,6 +1,6 @@
 {
   "schema": "ecurie-initial-profils-v1",
-  "updated_at": "2026-12-24",
+  "updated_at": "2027-01-02",
   "note": "Pour les performances : au maximum les cinq dernières sorties documentées, dont les sources sont conservées en interne pour contrôle. Les classements exacts n'ont été indiqués que lorsqu'ils étaient disponibles. Les jeunes chevaux inédits n'ont pas de performances inventées. Les engagements existants sont conservés ; les nouveaux engagements au trot du 13/11/2026 sont ajoutés sans reprendre les horaires. Résultats du 13/11/2026 (MONA LISA STARDUST 7e, VICTORIA SECRET non placée) communiqués par l'Écurie Initial.",
   "performances": {
     "memphis-belle": [
@@ -4511,6 +4511,129 @@
       }
     ],
     "isolee-du-bouillon": [
+      {
+        "date": "2027-01-02",
+        "hippodrome": "Vincennes",
+        "rang": "5e",
+        "officiel": true,
+        "statut": "officiel",
+        "source_description": "PMU : arrivée définitive R1C4, cheval n°17",
+        "source_url": "https://www.pmu.fr/turf/",
+        "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02012027",
+        "course": "R1C4",
+        "numero": 17,
+        "video_url": "https://www.equidia.fr/courses/2027-01-02/R1/C4",
+        "course_url": "https://www.equidia.fr/courses/2027-01-02/R1/C4",
+        "video_source": "equidia_course",
+        "driver": "Matthias LEGROS",
+        "entraineur": "B. MARIE",
+        "arrivee": [
+          {
+            "rang": 1,
+            "numero": 15,
+            "cheval": "IMPERATUR AM",
+            "driver": "G. GELORMINI"
+          },
+          {
+            "rang": 2,
+            "numero": 12,
+            "cheval": "IDEFIX DHELPA",
+            "driver": "M. ABRIVARD"
+          },
+          {
+            "rang": 3,
+            "numero": 10,
+            "cheval": "INDY DE MAI",
+            "driver": "A. COLLETTE"
+          },
+          {
+            "rang": 4,
+            "numero": 11,
+            "cheval": "ROSSI GARLINE",
+            "driver": "D. THOMAIN"
+          },
+          {
+            "rang": 5,
+            "numero": 17,
+            "cheval": "ISOLEE DU BOUILLON",
+            "driver": "M. LEGROS"
+          },
+          {
+            "rang": 6,
+            "numero": 16,
+            "cheval": "INSTINCTIF",
+            "driver": "B. ROBIN"
+          },
+          {
+            "rang": 7,
+            "numero": 1,
+            "cheval": "HOKITOLOVE",
+            "driver": "P.PH. PLOQUIN"
+          },
+          {
+            "rang": 8,
+            "numero": 2,
+            "cheval": "ORLANDO YOUNG",
+            "driver": "B. GOOP"
+          },
+          {
+            "rang": 9,
+            "numero": 8,
+            "cheval": "ITALICA",
+            "driver": "L.J. LEGROS"
+          },
+          {
+            "rang": 10,
+            "numero": 4,
+            "cheval": "ZENATO",
+            "driver": "R. BERGH"
+          },
+          {
+            "rang": 11,
+            "numero": 9,
+            "cheval": "HORSERIS",
+            "driver": "J.F. SENET"
+          },
+          {
+            "rang": 12,
+            "numero": 13,
+            "cheval": "ADAMO DIPA",
+            "driver": "E. RAFFIN"
+          },
+          {
+            "rang": 13,
+            "numero": 5,
+            "cheval": "ISSI TOP",
+            "driver": "G. LANNOO"
+          },
+          {
+            "rang": 14,
+            "numero": 6,
+            "cheval": "IDEAL MOSSA",
+            "driver": "J. VANMEERBECK"
+          },
+          {
+            "rang": 15,
+            "numero": 14,
+            "cheval": "HELALI DE MONTCEAU",
+            "driver": "G.A. POU POU"
+          },
+          {
+            "rang": 16,
+            "numero": 7,
+            "cheval": "HOPE YOU CAN",
+            "driver": "Y. LEBOURGEOIS"
+          }
+        ],
+        "prix": "Prix de nozay",
+        "type": "Trot attelé",
+        "distance": 2700,
+        "partants": 18,
+        "allocation": 59000,
+        "allocation_place": 2950,
+        "reduction_km": "1′12″8",
+        "ferrure": "D4"
+      },
       {
         "date": "2026-12-24",
         "hippodrome": "Vincennes",
