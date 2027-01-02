@@ -15088,7 +15088,7 @@
           },
           {
             "cheval": "ORLANDO YOUNG",
-            "driver": "M.T. GUNDERSEN",
+            "driver": "B. GOOP",
             "numero": 2,
             "ferrure": "D4",
             "non_partant": false
@@ -15208,11 +15208,12 @@
         ],
         "allocation": 59000,
         "entraineur": "B. MARIE",
-        "source_pmu": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/02012027/R1/C4/participants",
+        "source_pmu": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02012027/R1/C4/participants",
         "numero_course": 4,
-        "partants_source": "https://offline.turfinfo.api.pmu.fr/rest/client/7/programme/02012027/R1/C4/participants",
-        "verification_pmu_le": "2026-12-30T13:31:00.091299+00:00",
-        "quinte_plus": true
+        "partants_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02012027/R1/C4/participants",
+        "verification_pmu_le": "2027-01-02T13:00:03.257Z",
+        "quinte_plus": true,
+        "heure_source": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02012027/R1/C4"
       }
     ],
     "lord-on-way": [
