@@ -13814,7 +13814,7 @@
             "cheval": "ARGYRON",
             "jockey": "Angèle MENARD-LEDAUPHIN",
             "numero": 14,
-            "non_partant": false
+            "non_partant": true
           },
           {
             "corde": 9,
