@@ -1297,6 +1297,115 @@
     ],
     "zartop": [
       {
+        "date": "2027-01-02",
+        "hippodrome": "Deauville",
+        "rang": "7e",
+        "officiel": true,
+        "statut": "officiel",
+        "source_description": "PMU : arrivée définitive R4C2, cheval n°1",
+        "source_url": "https://www.pmu.fr/turf/",
+        "source_api": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/02012027",
+        "course": "R4C2",
+        "numero": 1,
+        "video_url": "https://www.equidia.fr/courses/2027-01-02/R4/C2",
+        "course_url": "https://www.equidia.fr/courses/2027-01-02/R4/C2",
+        "video_source": "equidia_course",
+        "jockey": "Ludovic BOISSEAU",
+        "entraineur": "G.PANNIER",
+        "arrivee": [
+          {
+            "rang": 1,
+            "numero": 13,
+            "cheval": "BORN TO WIN",
+            "jockey": "H.LEBOUC"
+          },
+          {
+            "rang": 2,
+            "numero": 2,
+            "cheval": "CALLA FONDA",
+            "jockey": "H.BOUTIN"
+          },
+          {
+            "rang": 3,
+            "numero": 4,
+            "cheval": "LE GARDOLOT",
+            "jockey": "A.MOLINS"
+          },
+          {
+            "rang": 4,
+            "numero": 7,
+            "cheval": "MAHJOUBA",
+            "jockey": "E.CORALLO"
+          },
+          {
+            "rang": 4,
+            "numero": 16,
+            "cheval": "MONSIEUR GEORGE",
+            "jockey": "D.PROVOST"
+          },
+          {
+            "rang": 6,
+            "numero": 8,
+            "cheval": "CREEKATTEMPS",
+            "jockey": "C.GROSBOIS"
+          },
+          {
+            "rang": 7,
+            "numero": 1,
+            "cheval": "ZARTOP",
+            "jockey": "L.BOISSEAU"
+          },
+          {
+            "rang": 8,
+            "numero": 9,
+            "cheval": "ZILCOVER",
+            "jockey": "H.TABET"
+          },
+          {
+            "rang": 9,
+            "numero": 15,
+            "cheval": "VESINABA",
+            "jockey": "T.BACHELOT"
+          },
+          {
+            "rang": 10,
+            "numero": 11,
+            "cheval": "AFTERGLOW",
+            "jockey": "H.JOURNIAC"
+          },
+          {
+            "rang": 11,
+            "numero": 10,
+            "cheval": "ALYAQUT",
+            "jockey": "A.CRASTUS"
+          },
+          {
+            "rang": 12,
+            "numero": 5,
+            "cheval": "MISS BRESIL DELF",
+            "jockey": "J.CLAUDIC"
+          },
+          {
+            "rang": 13,
+            "numero": 12,
+            "cheval": "ZAMASIYA",
+            "jockey": "M.MARQUETTE"
+          },
+          {
+            "rang": 14,
+            "numero": 6,
+            "cheval": "SALMA",
+            "jockey": "E.HARDOUIN"
+          }
+        ],
+        "prix": "Prix de la veules",
+        "type": "Plat",
+        "distance": 2500,
+        "partants": 16,
+        "allocation": 19200,
+        "allocation_place": 288
+      },
+      {
         "date": "2026-12-17",
         "hippodrome": "Deauville",
         "rang": "5",
