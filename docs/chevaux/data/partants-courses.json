@@ -129,7 +129,8 @@
           "cheval": "KARAKOY",
           "jockey": "Axel BARON",
           "corde": 5,
-          "poids": 60.0
+          "poids": 60.0,
+          "non_partant": true
         },
         {
           "numero": 4,
