@@ -62,7 +62,7 @@ def merge_live_results(editorial, live):
         for r in incoming:
             if (not isinstance(r, dict) or r.get("officiel") is not True
                 or not source(r) or not race_key(r) or not amount(r.get("allocation_place"))
-                or discipline(r.get("type") or r.get("discipline")) not in ("ATTELE","MONTE","TROT")):
+                or discipline(r.get("type") or r.get("discipline")) not in ("ATTELE","MONTE","TROT","PLAT","OBSTACLE","GALOP")):
                 continue
             matches = [i for i, old in enumerate(rows) if isinstance(old, dict)
                        and race_key(old) == race_key(r) and same_start(old, r)]
